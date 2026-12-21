@@ -16,7 +16,7 @@
 
 `tools/denali_c2_layout.py "$W"` 用原版解析和布局函数交叉核对 [C2 布局](evidence/denali-c2-layout.json)，基址仅为假设。`tools/denali_c2_dry.py "$W"` 单独构建不链接交接汇编的驱动。USB 卸载后重挂只读核对 C2Dry.efi `c7826279…`、C2 内核、TrustCache、单核 ADT 与配置 `ba2ab6fa…`；旧配置备份 `LIVE01.BAK`，旧驱动未列入新配置。
 
-手动选择 `Denali C2 copy test - no jump`，按菜单确认，不按 M。拍下包括地址、`HEAD-PROT` 和 `C2-DRY accepted=` 的完整画面，等待返回菜单。成功仅表示通过复制、布局、投影和释放检查，页保护单独记录。不执行内核，不调用 EBS；TrustCache 结构和副本核对不等于启动授权。
+[C2Dry 实机通过](evidence/denali-c2-dry.json)，无需重跑。实际入口 `0x884b97488`、参数 `0x888804000` 和分配头部 `0xe874000` 与宿主布局一致。59,508 页头部加上投影的 1,513,356 个尾部页恰为 6 GiB。成功仅表示通过复制、布局、投影和释放检查，页保护仅采样头部首尾两页。不执行内核，不调用 EBS；TrustCache 结构和副本核对不等于启动授权。
 
 ## 前一版：MarkerLive（真正尝试退出启动服务，非 XNU）
 

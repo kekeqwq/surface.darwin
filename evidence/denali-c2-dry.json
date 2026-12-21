@@ -1,0 +1,19 @@
+{
+  "source": "Owner photo manually transcribed; association with build 5b92357 by prior USB readback, not device attestation",
+  "driver_sha256": "c7826279d91918cb4bd7e143c006878c0482411773a74f150532080cadae41de",
+  "layout_reference": "denali-c2-layout.json",
+  "base": "0x880004000",
+  "args": "0x888804000",
+  "entry": "0x884b97488",
+  "head": "0xe874000",
+  "window": "0x180000000",
+  "observed": [
+    "DENALI-SHADOW projection accepted; no EBS",
+    "DARWINBOOT: boot refused: Aborted; firmware retained",
+    "SHADOW-TAIL-COMPARE line=1500 stage=0 status=Aborted",
+    "TAIL pages WB=0 WP100F=1513356 otherAttr=0 otherType=0 usable=1513356",
+    "HEAD-PROT locate=Success first=Success/0x0 last=Success/0x0",
+    "C2-DRY accepted=1; copy + projection only, no EBS or XNU jump"
+  ],
+  "scope": "Physical Denali pre-exit C2 rehearsal. Driver compared ten copied segments and TrustCache with inputs, checked slot and entry word, projected the window and released the head. Protection samples cover only first and last head pages. No evidence here of menu return, EBS, XNU execution, DMA ownership or root authorization."
+}
