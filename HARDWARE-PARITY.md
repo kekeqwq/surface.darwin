@@ -17,7 +17,7 @@ WCN7850。**同芯片 = 同驱动族**，板级参数（面板、触点、NVMe �
 | 项目 | 参考 | Denali 现状 | 下一步（模拟先行） |
 | --- | --- | --- | --- |
 | UEFI → UniXNU → DarwinBoot → XNU(EL1, Gunyah EL2) | ✅ | EBS 实机已证；VM 内部失败 | 定位 `arm_vm_init` 首段 |
-| 12 核 3 簇 SMP、GIC、PSCI、DVFS/TSENS | ✅ | 单核 ADT 已投影；VM 未过 | GIC/PSCI 静态核对 → TCG 多核 → 实机标记 |
+| 12 核 3 簇 SMP、GIC、PSCI、DVFS/TSENS | ✅ | BCM2837 `MAX_CPUS 12`/3 簇与 `HAS_CLUSTER` 补丁已在树中；12 核 ADT（`qcom,oryon`、PSCI `smc`、GIC `intc`）宿主校验并部署（`evidence/denali-full-adt.json`、`usb_full_cpus`）；step 8/10 标记待实机 | 实机确认 step 8 `arm_init_cpu`（次核）与 step 10 `processor_boot`；之后 DVFS/TSENS |
 | 8 GiB 内存窗口、48-bit 页表 | ✅ | 6 GiB 窗口；窄表已 TCG 证 | `arm_vm_init` 排除表/映射首段：用 Denali 几何在 TCG 复现，逐行加标记 |
 | IRQ 交付、定时器 | ✅ | 未验证 | 定时器 IRQ 单独标记（不依赖 VM 完成） |
 
