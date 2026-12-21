@@ -31,6 +31,13 @@ SHADOW = '''  /* Deliberately return after replaying the final-map publication; 
     if (EFI_ERROR (Status)) { goto Fail; }
     if ((UINT64)(UINTN)Map > MAX_UINT64 - PageMask ||
         Capacity > MAX_UINT64 - PageMask - (UINT64)(UINTN)Map) { Status = EFI_COMPROMISED_DATA; goto Fail; }
+    for (UINTN Di = 0; Di < 24 && Di * Stride + 40 <= MapSize; Di++) {
+      Print (L"SHADOWMAP %lu type=%lu start=%lx pages=%lx attr=%lx\\n", Di,
+             (UINT64)U32 ((UINT8 *)Map + Di * Stride),
+             U64 ((UINT8 *)Map + Di * Stride + 8),
+             U64 ((UINT8 *)Map + Di * Stride + 24),
+             U64 ((UINT8 *)Map + Di * Stride + 32));
+    }
     Keep.base = (UINT64)(UINTN)Map & ~PageMask;
     Keep.bytes = (((UINT64)(UINTN)Map + Capacity + PageMask) & ~PageMask) - Keep.base;
     if (!denali_boot_window_publish (Map, MapSize, Stride, Version, HeadSize, &ShadowGop, &Keep, 1,

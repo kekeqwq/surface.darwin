@@ -22,7 +22,7 @@ from r0 import require, sha
 from sources import ROOT
 
 TCG = ROOT/'build/tcg-shadow-genfw.qT4VLOmV/TcgShadow.efi'
-TCG_SHA = 'b39044de352cc8407bc9c0f056e6452891cf399d0defc35cf31c2b1a2fed0bc8'
+TCG_SHA = '373a5546a08384cb13f909f17474096f2ff6ec53d8e2d1c5048db6cd2c27b828'
 EXITSERVICE = 0x476915e0  # only this pinned TCG firmware
 MARKER = b'TCG-SHADOW projection accepted; no EBS'
 RETURN = b'UNIXNU: menu: entry 0 returned Aborted'
