@@ -11,6 +11,7 @@ import tempfile
 import time
 from pathlib import Path
 
+import efi
 import lease
 import lease_trace
 import pci_drain_entry
