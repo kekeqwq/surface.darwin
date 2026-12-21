@@ -4,7 +4,17 @@
 #include "../probe/denali_marker_gate.h"
 
 #define B UINT64_C(0x880004000)
+#ifdef DENALI_FIRST_CPU_ONLY
+#define N UINT64_C(243761152)
+#define PARAM UINT64_C(0x888808000)
+#define PC UINT64_C(0x884b97488)
+#define TOP UINT64_C(0x88887c000)
+#else
 #define N UINT64_C(0x6008000)
+#define PARAM (B+0x4000)
+#define PC (B+512)
+#define TOP (B+0x8000)
+#endif
 #define F UINT64_C(0xe4800000)
 static EFI_MEMORY_DESCRIPTOR map[4];
 static DARWIN_BOOT_ARGS args;
@@ -47,9 +57,9 @@ static EFI_STATUS EFIAPI leave(EFI_HANDLE h, UINTN key) {
 }
 static void reset(void) {
     args = (DARWIN_BOOT_ARGS){.Revision=2, .Version=2, .VirtualBase=UINT64_C(0xfffffff007004000),
-        .PhysicalBase=B, .MemorySize=DENALI_WINDOW_BYTES, .TopOfKernelData=B+0x8000,
+        .PhysicalBase=B, .MemorySize=DENALI_WINDOW_BYTES, .TopOfKernelData=TOP,
         .Video={F,1,11520,2880,1920,32}};
-    req = (struct marker_request){&req,capture,leave,map,sizeof(map),B,N,B+0x4000,B+512,&args,
+    req = (struct marker_request){&req,capture,leave,map,sizeof(map),B,N,PARAM,PC,&args,
                                   {F,11520*1920,2880,1920,2880,1}};
     gets = exits = retries = mutate_at = mutation = 0;
     exit_result = EFI_SUCCESS;
@@ -89,7 +99,7 @@ static jmp_buf terminal;
 static unsigned entered;
 void marker_test_park(void) { longjmp(terminal, 1); }
 VOID EFIAPI DarwinEnter(UINT64 args_pa, UINT64 entry, UINT64 base, UINT64 size, UINT64 video, UINT64 bytes) {
-    assert(args_pa == B+0x4000 && entry == B+512 && base == B && size == N &&
+    assert(args_pa == PARAM && entry == PC && base == B && size == N &&
            video == F && bytes == 11520*1920 && ++entered == 1);
     /* Deliberately return: must park, not unwind to the loader. */
 }

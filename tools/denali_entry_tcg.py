@@ -1,0 +1,103 @@
+"""Isolated first-CPU TCG test. Never reuse a span capture or its observer."""
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+import lease
+import probe
+from r0 import require
+from sources import ROOT
+import span_image as span
+
+IMAGE = '1d4eceefd493058606d6e7289c3a749357b26721f32db0010d10b9a7ed878adb'
+FIRST = 0x4cb9905c
+DRAW = 0x4cb99170
+DONE = 0x4cb9919c
+
+
+def validate(pcs):
+    # QEMU logs TB starts: first row setup is part of the preceding block,
+    # the first pixel is part of row setup, and the final TB begins at DSB.
+    prefix = [span.ENTRY] + [FIRST+i for i in (0, 4, 8, 28, 60, 68, 72, 76, 96, 108, 124,
+                                                200, 216, 228, 240, 248, 256, 264)]
+    row = [DRAW+4]*111 + [DRAW+28]
+    require(pcs == prefix + row + ([DRAW]+row)*63 + [DONE-4], 'unexpected first-CPU execution sequence')
+
+
+def pixels(data):
+    header = b'P6\n800 600\n255\n'
+    require(data.startswith(header) and len(data) == len(header)+800*600*3, 'unexpected PPM')
+    start = len(header)+3*(64*800+96)
+    rgb = b''.join(data[start+i*2400:start+i*2400+336] for i in range(64))
+    require(rgb == ((b'\xff'*48+bytes(48))*3+b'\xff'*48)*64, 'first-CPU stripes missing')
+    return span.digest(rgb)
+
+
+def screenshot(run):
+    with socket.socket(socket.AF_UNIX) as conn:
+        conn.settimeout(6)
+        conn.connect(str(run/'qmp.sock'))
+        with conn.makefile('rwb') as stream:
+            require('QMP' in json.loads(stream.readline(65536)), 'QMP greeting')
+            for cmd in ({'execute': 'qmp_capabilities'}, {'execute': 'screendump', 'arguments': {'filename': 'frame.ppm'}}):
+                stream.write(json.dumps(cmd).encode()+b'\n')
+                stream.flush()
+                for _ in range(16):
+                    reply = json.loads(stream.readline(65536))
+                    if 'event' not in reply:
+                        break
+                require('return' in reply, 'QMP failure')
+    frame = run/'frame.ppm'
+    require(frame.stat().st_size < 2 << 20, 'oversized PPM')
+    return pixels(frame.read_bytes())
+
+
+def capture(run, out, derivative):
+    qemu, _ = lease.firmware()
+    require(lease.digest(qemu) == span.QEMU, 'QEMU drift')
+    # Make a fresh, temporary virt tree from the approved fixture; replace only
+    # the private kernel copy. This is no longer a span run after substitution.
+    span.stage(run, out, 'ramfb')
+    payload = run/'synthetic/EFI/UniXNU/Payloads'
+    kernel = payload/'kernel.macho'
+    kernel.unlink()
+    shutil.copyfile(derivative/'denali-entry-fileset/kernel.macho', kernel)
+    kernel.chmod(0o400)
+    require(lease.digest(kernel) == IMAGE and lease.digest(payload/'kernel.macho.trustcache') == span.CACHE, 'entry inputs')
+    cmd = probe.tcg_args(run, True, 1024)
+    cmd[cmd.index('-cpu')+1] = 'cortex-a710,cntfrq=19200000'
+    cmd[cmd.index('stdio')] = 'file:serial.log'
+    cmd += ['-qmp', 'unix:qmp.sock,server=on,wait=off', '-D', 'trace.log', '-d', 'exec,nochain',
+            '-dfilter', f'{span.ENTRY:#x}+4,{FIRST:#x}..{DONE+8:#x}']
+    trace = run/'trace.log'
+    deadline = time.monotonic()+90
+    with (run/'qemu.log').open('xb') as log, subprocess.Popen(cmd, cwd=run, stdin=subprocess.DEVNULL,
+                                                              stdout=log, stderr=log) as proc:
+        try:
+            while proc.poll() is None and time.monotonic() < deadline:
+                if trace.exists():
+                    require(trace.stat().st_size < 8 << 20 and shutil.disk_usage(run).free > 10 << 30, 'trace or disk budget')
+                    pcs = [int(x, 16) for x in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', trace.read_bytes())]
+                    if DONE-4 in pcs or DONE in pcs or DONE+4 in pcs:
+                        validate(pcs)
+                        return screenshot(run)
+                time.sleep(.15)
+            raise ValueError('no terminal XNU trace')
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+
+
+if __name__ == '__main__':
+    require(len(sys.argv) == 3 and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'workspace, build and space')
+    os.umask(0o077)
+    tmp = Path(tempfile.mkdtemp(prefix='entry-tcg-', dir=ROOT/'build'))
+    print(tmp, flush=True)
+    print(capture(tmp, Path(sys.argv[1]).resolve()/'out', Path(sys.argv[2]).resolve()))

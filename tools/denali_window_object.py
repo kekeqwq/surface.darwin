@@ -60,10 +60,11 @@ def main():
         gate_src = ROOT/'probe/denali_marker_gate.c'
         gate_host = work/'marker-gate-host'
         dispatch = ROOT/'probe/denali_marker_dispatch.c'
-        subprocess.run([probe.CC, *CFLAGS, *include, '-I', ROOT/'probe', '-DMARKER_DISPATCH_HOST_TEST',
-                        gate_src, dispatch, ROOT/'tests/denali_marker_gate.c',
-                        '-o', gate_host], cwd=work, check=True, timeout=15)
-        require(probe.run(gate_host) == '', 'marker gate mock failure')
+        for variant in ([], ['-DDENALI_FIRST_CPU_ONLY']):
+            subprocess.run([probe.CC, *CFLAGS, *include, '-I', ROOT/'probe', '-DMARKER_DISPATCH_HOST_TEST',
+                            *variant, gate_src, dispatch, ROOT/'tests/denali_marker_gate.c',
+                            '-o', gate_host], cwd=work, check=True, timeout=15)
+            require(probe.run(gate_host) == '', 'terminal gate mock failure')
         gate = coff(work, gate_src, include, 'denali_marker_gate', [])
         terminal = work/'dispatch.obj'
         subprocess.run([probe.CC, *probe.CROSS, *include, dispatch, '-o', terminal], check=True, timeout=15)

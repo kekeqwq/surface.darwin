@@ -1,0 +1,16 @@
+{
+  "profile": "denali-entry",
+  "fileset_sha256": "1d4eceefd493058606d6e7289c3a749357b26721f32db0010d10b9a7ed878adb",
+  "fileset_bytes": 142622720,
+  "members": 80,
+  "runs": 2,
+  "machine": "QEMU virt TCG, 1 cortex-a710, 1024 MiB, ramfb, RELEASE UniXNU and DarwinBoot, read-only synthetic FAT, private variables",
+  "trace_filter": "physical __start and first CPU through the terminal loop",
+  "physical_entry": "0x4cb97488",
+  "physical_first_cpu": "0x4cb9905c",
+  "physical_final_block": "0x4cb99198",
+  "ordered_translation_blocks": 7251,
+  "verified_pixels_per_run": 7168,
+  "stripe_rgb_sha256": "5e5946092d3d9580beca0a0020f1025fa132c41ce78072a7880a6439bca7c97e",
+  "scope": "Source-instrumented XNU after initial VBAR setup and boot-argument loads. The final block begins at DSB. Intentional stop before stack setup, page tables and arm_init. The TCG run uses the virt ADT and the emulator geometry branch, not FirstCpu.efi or the Denali ADT. No hardware run inferred."
+}

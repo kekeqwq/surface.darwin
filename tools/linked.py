@@ -78,7 +78,7 @@ def layout(data):
 
 def verify_kernel(path, profile):
     board = profile in ('collection-abi', 'gui-abi')
-    require(board or profile in ('c2', 'virt-ro', 'virt-root', 'virt-data', 'virt-gop', 'virt-apfs', 'virt-commit',
+    require(board or profile in ('c2', 'denali-entry', 'virt-ro', 'virt-root', 'virt-data', 'virt-gop', 'virt-apfs', 'virt-commit',
                                   'virt-app', 'virt-pair', 'virt-guard', 'virt-hid', 'virt-system', 'virt-triad'),
             'unknown kernel profile')
     report = layout(path.read_bytes())
@@ -88,6 +88,8 @@ def verify_kernel(path, profile):
             seal['runtime_selftests_executed'] is False, 'sealer report')
     require(not run('xcrun', 'nm', '-uj', path), 'undefined kernel imports')
     symbols = set(run('xcrun', 'nm', '-gUj', path).splitlines())
+    terminal = {'_denali_first_cpu_check', '_denali_first_cpu_draw', '_denali_first_cpu_done'}
+    require((symbols & terminal) == (terminal if profile == 'denali-entry' else set()), 'entry-only kernel isolation')
     expected = {'__start', '_corecrypto_kext_start', '_source_pthread_status', '_PE_halt_restart',
                 '_native_exit_trace', '_native_owner_root_accepted', '_native_owner_root_mount_device',
                 '_sheng_cpu_idle_mach', '_armcpu_spi_attach', '_armcpu_spi_mask',

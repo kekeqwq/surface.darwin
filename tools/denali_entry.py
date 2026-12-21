@@ -1,0 +1,86 @@
+"""Build an isolated terminal XNU first-CPU diagnostic from the C2 compile records."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import collection
+import denali_c2_layout as layout
+import runtime
+from r0 import require, sha
+from sources import ROOT, check
+
+PROFILE = 'denali-entry'
+OLD = '/private/tmp/denali-xsn4s0os/'
+PROBE = ROOT/'probe/denali_first_cpu.inc'
+START = 'tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/osfmk/DEVELOPMENT/start.o'
+
+
+def instrument(src):
+    anchor = '\t// Clear the registers that will be used to store the userspace thread pointer and CPU number.'
+    require(src.count(anchor) == 1 and src.index('LEXT(start_first_cpu)') < src.index('BA_BOOT_FLAGS', src.index('LEXT(start_first_cpu)')) < src.index(anchor),
+            'unexpected first CPU insertion point')
+    return src.replace(anchor, PROBE.read_text()+'\n'+anchor)
+
+
+def build(out, run):
+    entry = run/PROFILE
+    entry.mkdir()
+    tree = out/'tree'
+    (run/'tree').symlink_to(tree, target_is_directory=True)
+    src = tree/'.cache/xnu-work/osfmk/arm64/start.s'
+    rec = out/(START+'.json')
+    link = out/'c2/link.argv.json'
+    files = out/'c2/link.filelist'
+    require(sha(src) == '159bbb6e00144454f77a3c1ca270690a0d4bb5f30719316fb2566464fba7615c' and
+            sha(rec) == '4bb3844a19da07b11c109089573066b9b36b73f1ed141a193c92a40436f67366' and
+            sha(link) == '870d5f1e2a426ab3e70a36cefa38781523e1175a6d4ad4c85a0a2f60acd086ad' and
+            sha(files) == 'c76f0645e4fb8be7e10c27face17fe95fc952bd48fb89a0c512e50f61f3a39a6', 'build records drift')
+    def relocate(s):
+        return s.replace(OLD, str(out.parent)+'/')
+    record = json.loads(relocate(rec.read_text()).strip().rstrip(','))
+    env = dict(runtime.environment(), ZERO_AR_DATE='1')
+    argv = record['arguments']
+    require(argv[2] == str(src) and argv[3] == '-o', 'unexpected assembler record')
+    def assemble(source, target):
+        cmd = [*argv[:2], str(source), '-o', str(target), *argv[5:]]
+        (target.with_suffix('.argv.json')).write_text(json.dumps(cmd, indent=2))
+        subprocess.run(cmd, cwd=record['directory'], env=env, check=True, timeout=40)
+    assemble(src, entry/'control.o')
+    require(sha(entry/'control.o') == sha(out/START), 'unmodified assembler control differs')
+    (entry/'start.s').write_text(instrument(src.read_text()))
+    assemble(entry/'start.s', entry/'start.o')
+    members = relocate(files.read_text()).splitlines()
+    require(members.count(str(out/START)) == 1 and all(Path(p).is_file() for p in members), 'missing link members')
+    members[members.index(str(out/START))] = str(entry/'start.o')
+    (entry/'link.filelist').write_text('\n'.join(members)+'\n')
+    kernel = entry/'mach.development.bcm2837'
+    cmd = json.loads(relocate(link.read_text()).replace(str(out/'c2')+'/', str(entry)+'/'))
+    require(cmd[cmd.index('-o')+1] == str(kernel) and '-Wl,-map,'+str(entry/'mach.development.map') in cmd,
+            'link output isolation')
+    (entry/'link.argv.json').write_text(json.dumps(cmd, indent=2))
+    with (entry/'link.log').open('x') as log:
+        result = subprocess.run(cmd, cwd=tree, env=env, timeout=180, stdout=log, stderr=subprocess.STDOUT)
+    require(not result.returncode, (entry/'link.log').read_text()[-1500:])
+    seal = tree/'scripts/seal-source-crypto-kernel.py'
+    require(sha(seal) == sha(check('core')/'scripts'/seal.name), 'kernel sealer drift')
+    subprocess.run([sys.executable, '-B', seal, kernel], cwd=tree, env=env, check=True, timeout=120)
+    collection.build(run, PROFILE, *collection.inputs(False))
+    report = json.loads((run/(PROFILE+'-fileset')/'verified.json').read_text())
+    image = run/(PROFILE+'-fileset')/'kernel.macho'
+    require(image.stat().st_size == 0x8804000, 'wrong boot_args offset for instrumented kernel')
+    names = ('_start_first_cpu', '_denali_first_cpu_check', '_denali_first_cpu_draw', '_denali_first_cpu_done')
+    pc = layout.c2.addresses(kernel, report['text_delta'], names)
+    require(pc['__start'] == int(report['entry'], 16) and pc['__start'] < pc[names[0]] < pc[names[1]] < pc[names[2]] < pc[names[3]], 'terminal checkpoints')
+    print({n: hex(pc[n]) for n in ('__start', *names)})
+
+
+if __name__ == '__main__':
+    require(len(sys.argv) == 2 and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    os.umask(0o077)
+    dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
+    print(dest, flush=True)
+    build(Path(sys.argv[1]).resolve()/'out', dest)
