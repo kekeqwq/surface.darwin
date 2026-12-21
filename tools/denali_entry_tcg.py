@@ -31,17 +31,20 @@ def validate(pcs):
     require(pcs == prefix + row + ([DRAW]+row)*63 + [DONE-4], 'unexpected first-CPU execution sequence')
 
 
-def pixels(data, *, tables=False):
+def pixels(data, *, tables=False, mmu=False):
     header = b'P6\n800 600\n255\n'
     require(data.startswith(header) and len(data) == len(header)+800*600*3, 'unexpected PPM')
-    left, width, bars = (128, 176, 6) if tables else (96, 112, 4)
+    left, width, bars = (128, 240, 8) if mmu else (128, 176, 6) if tables else (96, 112, 4)
+    if mmu:
+        start = len(header)+3*(64*800+64)
+        require(all(data[start+i*2400:start+i*2400+96] == b'\xff'*96 for i in range(32)), 'pre-switch square missing')
     start = len(header)+3*(64*800+left)
     rgb = b''.join(data[start+i*2400:start+i*2400+width*3] for i in range(64))
     require(rgb == ((b'\xff'*48+bytes(48))*(bars-1)+b'\xff'*48)*64, 'first-CPU stripes missing')
     return span.digest(rgb)
 
 
-def screenshot(run, *, tables=False):
+def screenshot(run, *, tables=False, mmu=False):
     with socket.socket(socket.AF_UNIX) as conn:
         conn.settimeout(6)
         conn.connect(str(run/'qmp.sock'))
@@ -57,11 +60,13 @@ def screenshot(run, *, tables=False):
                 require('return' in reply, 'QMP failure')
     frame = run/'frame.ppm'
     require(frame.stat().st_size < 2 << 20, 'oversized PPM')
-    return pixels(frame.read_bytes(), tables=tables)
+    return pixels(frame.read_bytes(), tables=tables, mmu=mmu)
 
 
-def capture(run, out, derivative, *, tables=False):
-    if tables:
+def capture(run, out, derivative, *, tables=False, mmu=False):
+    if mmu:
+        import denali_mmu_tcg as variant
+    elif tables:
         import denali_tables_tcg as variant
     else:
         variant = sys.modules[__name__]
@@ -73,15 +78,16 @@ def capture(run, out, derivative, *, tables=False):
     payload = run/'synthetic/EFI/UniXNU/Payloads'
     kernel = payload/'kernel.macho'
     kernel.unlink()
-    profile = 'denali-tables' if tables else 'denali-entry'
+    profile = 'denali-mmu' if mmu else 'denali-tables' if tables else 'denali-entry'
     shutil.copyfile(derivative/(profile+'-fileset')/'kernel.macho', kernel)
     kernel.chmod(0o400)
     require(lease.digest(kernel) == variant.IMAGE and lease.digest(payload/'kernel.macho.trustcache') == span.CACHE, 'entry inputs')
     cmd = probe.tcg_args(run, True, 1024)
     cmd[cmd.index('-cpu')+1] = 'cortex-a710,cntfrq=19200000'
     cmd[cmd.index('stdio')] = 'file:serial.log'
+    regions = variant.REGIONS if mmu else f'{FIRST:#x}..{variant.DONE+8:#x}'
     cmd += ['-qmp', 'unix:qmp.sock,server=on,wait=off', '-D', 'trace.log', '-d', 'exec,nochain',
-            '-dfilter', f'{span.ENTRY:#x}+4,{FIRST:#x}..{variant.DONE+8:#x}']
+            '-dfilter', f'{span.ENTRY:#x}+4,{regions}']
     trace = run/'trace.log'
     deadline = time.monotonic()+90
     with (run/'qemu.log').open('xb') as log, subprocess.Popen(cmd, cwd=run, stdin=subprocess.DEVNULL,
@@ -93,7 +99,7 @@ def capture(run, out, derivative, *, tables=False):
                     pcs = [int(x, 16) for x in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', trace.read_bytes())]
                     if any(pc in pcs for pc in (variant.DONE-4, variant.DONE, variant.DONE+4)):
                         variant.validate(pcs)
-                        return screenshot(run, tables=tables)
+                        return screenshot(run, tables=tables, mmu=mmu)
                 time.sleep(.15)
             raise ValueError('no terminal XNU trace')
         finally:

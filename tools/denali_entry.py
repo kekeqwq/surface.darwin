@@ -47,8 +47,20 @@ def table_instrument(src):
     return src.replace(code, prefix+guard).replace(anchor, anchor+(ROOT/'probe/denali_tables.inc').read_text()+draw)
 
 
-def build(out, run, *, tables=False):
-    profile = 'denali-tables' if tables else PROFILE
+def mmu_instrument(src):
+    src = table_instrument(src)
+    start = src.index('    mov x9, x27\n', src.index('_denali_tables_check:'))
+    end = src.index('\n\tb\t\tcommon_start', start)
+    draw = src[src.index('    add x9, x9, #512', start):end].replace('#176', '#240')
+    ret = '\t// Return to arm_init()\n\tret\n'
+    require(src.count(ret) == 1 and draw.count('Ldenali_park:') == 1, 'cold return or terminal changed')
+    src = src[:start]+(ROOT/'probe/denali_mmu.inc').read_text()+src[end:]
+    return src.replace(ret, (ROOT/'probe/denali_virtual.inc').read_text()+draw+'\n')
+
+
+def build(out, run, *, tables=False, mmu=False):
+    tables = tables or mmu
+    profile = 'denali-mmu' if mmu else 'denali-tables' if tables else PROFILE
     entry = run/profile
     entry.mkdir()
     tree = out/'tree'
@@ -73,7 +85,7 @@ def build(out, run, *, tables=False):
         subprocess.run(cmd, cwd=record['directory'], env=env, check=True, timeout=40)
     assemble(src, entry/'control.o')
     require(sha(entry/'control.o') == sha(out/START), 'unmodified assembler control differs')
-    (entry/'start.s').write_text((table_instrument if tables else instrument)(src.read_text()))
+    (entry/'start.s').write_text((mmu_instrument if mmu else table_instrument if tables else instrument)(src.read_text()))
     assemble(entry/'start.s', entry/'start.o')
     members = relocate(files.read_text()).splitlines()
     require(members.count(str(out/START)) == 1 and all(Path(p).is_file() for p in members), 'missing link members')
@@ -97,6 +109,8 @@ def build(out, run, *, tables=False):
     names = ('_start_first_cpu', '_denali_first_cpu_check', '_denali_first_cpu_draw', '_denali_first_cpu_done')
     if tables:
         names += ('_denali_tables_check',)
+    if mmu:
+        names += ('_denali_trim_tables', '_denali_virtual_pc')
     pc = layout.c2.addresses(kernel, report['text_delta'], names)
     if tables:
         require(pc[names[1]] < pc[names[4]] < pc[names[2]], 'missing table check')
@@ -105,8 +119,8 @@ def build(out, run, *, tables=False):
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)
-    build(Path(sys.argv[1]).resolve()/'out', dest, tables=len(sys.argv) == 3)
+    build(Path(sys.argv[1]).resolve()/'out', dest, tables=sys.argv[2:] == ['--tables'], mmu=sys.argv[2:] == ['--mmu'])

@@ -12,7 +12,15 @@
 
 下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
 
-## 当前 U 盘：XNU bootstrap tables - terminal test
+## 当前 U 盘：XNU MMU + stacks - terminal test
+
+`tools/denali_entry.py "$W" --mmu` 独立生成 `denali-mmu`；`tools/denali_mmu_tcg.py "$W" BUILD` 做 [TCG 验证](evidence/denali-mmu-tcg.json)，`tools/denali_entry_live.py BUILD CAPTURE --mmu` 链接专用实机驱动。USB `Mmu.efi` `6553e7ce…`、`mmu.macho` `15efb783…`、单核 ADT、TrustCache 和配置卸载后只读回验，旧配置 `TABLES01.BAK`。实机执行待验。
+
+手动选择新项，菜单确认后看到 `XNU ENTRY: M within 30s` 才按 M。右下绿块来自加载器；左上小白方块在 MMU 开启前写入，右边**八条白色竖条**表示已到高虚拟地址、读虚拟启动参数并通过两栈各 16 字节写读。拍全屏；中途黑屏或仅部分标记不推断具体失败点。停驻后需长按电源关机。
+
+本版在核对启动表后仅保留头部内 68 个完整块 `[0x880200000,0x888a00000)` 的两套映射，不保留头部之前的 16 KiB 或尾部映射。末张空闲表为显示第 64 至 127 行建立不可执行的设备别名。这是终止型诊断，不是通用页表策略，不调用 `arm_init`。
+
+## 前一版：XNU bootstrap tables - terminal test
 
 `tools/denali_entry.py "$W" --tables` 构建独立 `denali-tables`，`tools/denali_tables_tcg.py "$W" BUILD` 做 [TCG 验证](evidence/denali-tables-tcg.json)，`tools/denali_entry_live.py BUILD CAPTURE --tables` 链接对应驱动。`Tables.efi` `6923e392…`、`tables.macho` `994253e1…`、单核 ADT、TrustCache 和配置已卸载后只读回验，原配置备份 `FIRST01.BAK`。[实机六条竖条及右下绿块已确认](evidence/denali-tables-live.json)，无需重跑。菜单残影不代表返回固件。
 

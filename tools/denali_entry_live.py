@@ -16,11 +16,14 @@ from r0 import require, sha
 from sources import ROOT
 
 
-def overlay(src, code, *, tables=False):
+def overlay(src, code, *, tables=False, mmu=False):
     require(hashlib.sha256(src.encode()).hexdigest() == 'e6b5937075d17812b4bbac0f3850ee22fba4ae93acf31c0031047358b5e60b5c',
             'not the observed C2Dry loader')
     expected = ((1160, '99bf49fdfec31f983dff1e521aada984233d11f512de6a335fb91e739e703d13') if tables else
                 (332, '14481116c4fecf9f7f55f21b6351af0c6b9682d6ec8a7815b8dd2760eaf2f366'))
+    if mmu:
+        require(tables, 'MMU needs table guards')
+        expected = (2060, '8490af6c4c7072b1235fcdca95e13b6a678af8881ef1af4b4930118489818287')
     require((len(code), hashlib.sha256(code).hexdigest()) == expected, 'unexpected first-CPU path')
     src = replace(src, '#include "denali_head_attrs.h"', '''#include "denali_head_attrs.h"
 #include "denali_marker_confirm.h"
@@ -75,18 +78,31 @@ STATIC BOOLEAN Unprotected (struct denali_head_attrs A) {
       }
     }
     CONST struct marker_request Live = {''')
+    if mmu:
+        import denali_mmu_tcg as m
+        m.mappings(0x880004000, 6 << 30, 0xe4800000, 11520, 0xe878000)
+        src = replace(src, 'XNU TABLES: terminal', 'XNU MMU: terminal')
+        src = replace(src, 'build tables and halt', 'enable MMU and halt')
+        src = replace(src, 'expect six white bars', 'expect square + eight white bars')
+        src = replace(src, '    CONST struct marker_request Live = {', '''    // The sole out-of-line call on the expected cold path: set_mmu_ttb.
+    STATIC CONST UINT8 SetTtb[16] = {0x9f,0x3b,3,0xd5,0,0x20,0x18,0xd5,0xdf,0x3f,3,0xd5,0xc0,3,0x5f,0xd6};
+    if (!Unprotected (denali_head_query (gBS, Address + 0x4b9a000, 0x2000)) ||
+        CompareMem ((VOID *)(UINTN)(Address + 0x4b9b760), SetTtb, sizeof (SetTtb)) != 0) {
+      Status = EFI_COMPROMISED_DATA; ShadowLine = __LINE__; goto Fail;
+    }
+    CONST struct marker_request Live = {''')
     return src
 
 
-def build(work, code, *, tables=False):
+def build(work, code, *, tables=False, mmu=False):
     pinned, make, flags, includes = shadow.build_inputs()
     src = shadow.field_overlay(shadow.overlay((pinned/'DarwinBoot.c').read_text()))
     src = shadow.attr_overlay(replace(src, 'SHADOW-FIELD line=', 'SHADOW-TAIL-COMPARE line='))
     source = work/'DarwinBoot.c'
-    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables))
+    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu))
     entry = shadow.MODULE/'OUTPUT/Entry.obj'
     require(sha(entry) == marker_live.ENTRY, 'entry object changed')
-    pe = work/('Tables.dll' if tables else 'FirstCpu.dll')
+    pe = work/('Mmu.dll' if mmu else 'Tables.dll' if tables else 'FirstCpu.dll')
     raw, symbols, _ = shadow.link_driver(pe, source, make, flags, includes,
         ['-DDENALI_FIELD_HEAD=1', '-DDENALI_FIELD_TAIL=1', '-DDENALI_FIRST_CPU_ONLY=1'],
         [ROOT/'probe/denali_marker_gate.c', ROOT/'probe/denali_marker_dispatch.c'], [entry])
@@ -96,30 +112,37 @@ def build(work, code, *, tables=False):
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) >= 3 and sys.argv[3:] in ([], ['--tables']) and os.geteuid() != 0,
-            'non-root: build directory, TCG capture [--tables]')
+    require(len(sys.argv) >= 3 and sys.argv[3:] in ([], ['--tables'], ['--mmu']) and os.geteuid() != 0,
+            'non-root: build directory, TCG capture [--tables|--mmu]')
     tables = len(sys.argv) == 4
-    if tables:
+    mmu = sys.argv[3:] == ['--mmu']
+    if mmu:
+        import denali_mmu_tcg as variant
+    elif tables:
         import denali_tables_tcg as variant
     else:
         variant = tcg
     os.umask(0o077)
-    bundle = Path(sys.argv[1]).resolve()/('denali-tables-fileset' if tables else 'denali-entry-fileset')
+    bundle = Path(sys.argv[1]).resolve()/('denali-mmu-fileset' if mmu else 'denali-tables-fileset' if tables else 'denali-entry-fileset')
     image = bundle/'kernel.macho'
     run = Path(sys.argv[2]).resolve()
     require(lease.digest(image) == lease.digest(run/'synthetic/EFI/UniXNU/Payloads/kernel.macho') == variant.IMAGE and
             lease.digest(bundle/'kernel.macho.trustcache') == tcg.span.CACHE, 'unapproved input')
     variant.validate([int(x, 16) for x in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', (run/'trace.log').read_bytes())])
-    tcg.pixels((run/'frame.ppm').read_bytes(), tables=tables)
+    tcg.pixels((run/'frame.ppm').read_bytes(), tables=tables, mmu=mmu)
     with image.open('rb') as f:
         f.seek(0x4b93488)
         require(f.read(4) == bytes.fromhex('f5060014'), 'unexpected __start branch')
         f.seek(0x4b9505c)
-        code = f.read(1160 if tables else 332)
+        code = f.read(2060 if mmu else 1160 if tables else 332)
+        if mmu:
+            f.seek(0x4b9b760)
+            require(f.read(16) == bytes.fromhex('9f3b03d5002018d5df3f03d5c0035fd6'), 'unexpected set_mmu_ttb')
     dest = Path(tempfile.mkdtemp(prefix='first-cpu-', dir=ROOT/'build'))
     print(dest, flush=True)
     with tempfile.TemporaryDirectory() as tmp:
-        require(build(dest, code, tables=tables) == build(Path(tmp).resolve(), code, tables=tables), 'driver rebuild mismatch')
+        require(build(dest, code, tables=tables, mmu=mmu) == build(Path(tmp).resolve(), code, tables=tables, mmu=mmu),
+                'driver rebuild mismatch')
     from denali_shadow_stage import CONFIG
     config = CONFIG.replace(b'DenaliShadow.efi', b'FirstCpu.efi').replace(b'inert-shadow.macho', b'first.macho')
     config = config.replace(b'Denali memory projection - returns without XNU', b'XNU first CPU - terminal test')
@@ -127,4 +150,7 @@ if __name__ == '__main__':
     if tables:
         config = config.replace(b'FirstCpu.efi', b'Tables.efi').replace(b'first.macho', b'tables.macho')
         config = config.replace(b'XNU first CPU', b'XNU bootstrap tables')
+    if mmu:
+        config = config.replace(b'Tables.efi', b'Mmu.efi').replace(b'tables.macho', b'mmu.macho')
+        config = config.replace(b'XNU bootstrap tables', b'XNU MMU + stacks')
     (dest/'unixnu.toml').write_bytes(config)

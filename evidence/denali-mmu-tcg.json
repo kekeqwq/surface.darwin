@@ -1,0 +1,12 @@
+{
+  "profile": "denali-mmu",
+  "fileset_sha256": "15efb7839dc0edcd37d285b38af5fcb6c54da6d2e19550be8c4633b44ab0efd3",
+  "machine": "QEMU virt TCG, single cortex-a710, 1024 MiB, ramfb, RELEASE EFI, private variables, read-only synthetic FAT",
+  "captures": 2,
+  "ordered_translation_blocks_per_capture": 32273,
+  "filtered_pc_le64_sha256": "399633b40c34c3f355ed7ba2e9d1159deef94e76936e5309fa1d6de3f576b972",
+  "high_pc": "0xfffffff00bb9975c",
+  "display": "32x32 pre-switch white square then 240x64 eight-bar diagnostic via a device L3 alias",
+  "stripe_rgb_sha256": "55804a991c62101a44e3a96f4b08ddf455c008c9e817ab3e2f197c114d0063d7",
+  "scope": "Instrumented XNU, deliberately restricted mappings, checks SCTLR M/C/I, virtual boot arguments and two 16-byte stack push/pop operations with identity-alias reads. Stops instead of entering arm_init. Not hardware evidence, full page-table qualification or exception handling."
+}
