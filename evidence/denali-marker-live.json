@@ -1,0 +1,15 @@
+{
+  "platform": "Surface Pro 11 Denali OLED, physical hardware",
+  "source": "Owner confirms both corners; two photographed views of one run, manually transcribed. Build association by prior USB readback, not attestation.",
+  "revision": "098dc81",
+  "driver_sha256": "cfac2c721c32f743d47a81e984af70acd475e2c95fc663bb9d9fecbd2c37c566",
+  "payload_sha256": "3a9a8841e762680b11de73cc7d0b98cd72b7bffd6360aba1ec1953a96db31af2",
+  "observed": [
+    "MARKER LIVE: synthetic only, NOT XNU",
+    "MARKER ARMED: final checks, then EBS. Expected: top-left checkerboard.",
+    "Green square near bottom right",
+    "Black and white checkerboard at top left over earlier console text"
+  ],
+  "interpretation": "Only EFI_SUCCESS from real ExitBootServices reaches DarwinEnter (green, before MMU shutdown). Only the separate Mach-O draws the checkerboard after EL1, SCTLR_EL1 M/C/I clear, boot argument and OLED geometry checks. The two marks support successful handoff and visible post-exit framebuffer writes. Neither ARMED nor stale menu text alone establishes execution.",
+  "limits": "No EBS attempt count or direct register trace. No XNU, tail ownership, DMA quiescence, sustained display operation, NVMe media access or installed boot demonstrated."
+}

@@ -88,10 +88,11 @@
 
 ## 现场联调清单 · 需要机主在场的项目
 
-现在只做第一项；后续只有对应产物标为可用才安排。不需要重编 Linux 内核或先清盘。已有 Linux 只读 PCI/EFI 记录不算以下任何运行项。
+现场操作以 [RUNBOOK](RUNBOOK.md) 为准。不要拿早期诊断包覆盖当前 U 盘。
 
-- [ ] **现在可做：P2 单次 USB 只读探针。** 将 `build/p2-usb/P2-DENALI-USB.zip` 解压到确认独立的 FAT32 U 盘根目录，不能覆盖内盘 ESP 或已有 USB 引导文件。完全关机，插该盘，按住音量减、短按电源，一次性启动。提前录像：`DENALI-P2 ENTER` → `P2 ...` → 若 `OBSERVED` 则保留 `MSE/BME / BAR / PF` → `DENALI-P2 DONE` → 返回后的画面。若没加载、报错或无返回，记原画面后停止，不改 Secure Boot、信任库、BootOrder 或 BootNext。若固件继续启动旧系统并需解锁，由机主处理，不发密钥。详见 [DENALI](DENALI.md#专用外置-u-盘一次性实体试验)。
-- [ ] **等候选验过再约：仅返回的内存诊断。** 分别记录原厂 EFI 入口、GOP 模式、查询到的图、头部分配、排除表接受/拒绝及释放返回。私有 `DenaliShadow` 布局已组装但没有运行资格，不能和 P2 混用；其成功也不证明 EBS/DMA 安全。
+- [x] [P2 身份观察](evidence/p2-denali-screen.json)及返回；不是介质访问。
+- [x] [DenaliShadow 内存投影](evidence/denali-shadow-field-tail-compare.json)及返回；仅为 EBS 前观察。
+- [x] [MarkerLive 实机交接](evidence/denali-marker-live.json)：真实退出启动服务，DarwinEnter 绿块及独立 ARM64 合成载荷棋盘格均可见；未运行 XNU。
 - [ ] **随后：单核原生启动与只读内盘。** 确认候选、接管条件和终点后，再现场观察跨 EBS 的 XNU 阶段码、OLED、真实 NVMe 可读且拒写、SAM 键鼠。无正确证据即停在该阶段，不把 P2 通过当作 DMA 接管许可。
 - [ ] **最后单独授权：正式迁移和交付验收。** 确认合格系统根、持久 Data 和最终 GPT 后，由机主清表；随后按 E 做默认内盘冷启/重启、本地登录和 OLED/键鼠交互、写入/跨重启读回、正常关机。不用旧系统或外置系统充数。
 

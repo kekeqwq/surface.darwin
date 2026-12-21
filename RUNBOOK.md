@@ -14,7 +14,7 @@
 
 ## 当前 U 盘：MarkerLive（真正尝试退出启动服务，非 XNU）
 
-`tools/marker_live.py` 独立构建。USB 上旧菜单名称未变，驱动已换为 `cfac2c721c32f743d47a81e984af70acd475e2c95fc663bb9d9fecbd2c37c566`，上一版备份 `SHADOW08.BAK`。卸载后重新只读核对了五个文件和备份。仅限本机手动测试，尚无现场执行结果。
+`tools/marker_live.py` 独立构建。USB 上旧菜单名称未变，驱动已换为 `cfac2c721c32f743d47a81e984af70acd475e2c95fc663bb9d9fecbd2c37c566`，上一版备份 `SHADOW08.BAK`。卸载后重新只读核对了五个文件和备份。[实机已通过](evidence/denali-marker-live.json)，无需重跑。机主两张照片分别显示右下绿色方块、左上棋盘格；结合已核对的驱动和载荷路径，确认真实 EBS 成功后到达 EL1、MMU 和指令/数据缓存关闭的合成入口，并完成可见帧缓冲写入。没有测到退出重试次数，也不是 XNU 执行证据。
 
 选项启动后见 `MARKER LIVE: M within 30s` 才单按 M。超时或其他键取消；`MARKER ARMED` 只表明确认，仍可能在最后检查拒绝。第一次真实 EBS 尝试后不再回菜单。拍摄全屏：右下绿色小块标记 DarwinEnter，左上 64×64 棋盘格才是独立载荷标记。黑屏或仅有旧文字也请记录，不凭停驻推断成功。拍完若停驻，长按电源关机，再回内置 NixOS。不要重复启动来代替记录。
 
