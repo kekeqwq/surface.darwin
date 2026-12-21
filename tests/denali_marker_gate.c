@@ -54,7 +54,36 @@ static void reset(void) {
     gets = exits = retries = mutate_at = mutation = 0;
     exit_result = EFI_SUCCESS;
 }
+#ifdef MARKER_DISPATCH_HOST_TEST
+#include <setjmp.h>
+#include "../probe/denali_marker_dispatch.h"
+static jmp_buf terminal;
+static unsigned entered;
+void marker_test_park(void) { longjmp(terminal, 1); }
+VOID EFIAPI DarwinEnter(UINT64 args_pa, UINT64 entry, UINT64 base, UINT64 size, UINT64 video, UINT64 bytes) {
+    assert(args_pa == B+0x4000 && entry == B+512 && base == B && size == N &&
+           video == F && bytes == 11520*1920 && ++entered == 1);
+    /* Deliberately return: must park, not unwind to the loader. */
+}
+static void dispatch_cases(void) {
+    reset(); req.allocated = DENALI_WINDOW_BYTES;
+    denali_marker_dispatch(&req);
+    assert(!gets && !entered);
+    reset(); retries = 1; mutate_at = 2; mutation = 9;
+    if (!setjmp(terminal)) { denali_marker_dispatch(&req); assert(0); }
+    assert(gets == 2 && exits == 1 && !entered);
+    reset(); retries = 3;
+    if (!setjmp(terminal)) { denali_marker_dispatch(&req); assert(0); }
+    assert(gets == 3 && exits == 3 && !entered);
+    reset(); retries = 1;
+    if (!setjmp(terminal)) { denali_marker_dispatch(&req); assert(0); }
+    assert(gets == 2 && exits == 2 && entered == 1);
+}
+#endif
 int main(void) {
+#ifdef MARKER_DISPATCH_HOST_TEST
+    dispatch_cases();
+#endif
     for (unsigned i = 0; i <= 3; ++i) {
         reset(); retries = i;
         assert(denali_marker_gate(&req) == (i == 3 ? MARKER_PARK : MARKER_ENTER));

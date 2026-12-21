@@ -59,10 +59,20 @@ def main():
         include = ['-fshort-wchar', '-isystem', mu, '-isystem', mu/'AArch64', '-isystem', db]
         gate_src = ROOT/'probe/denali_marker_gate.c'
         gate_host = work/'marker-gate-host'
-        subprocess.run([probe.CC, *CFLAGS, *include, '-I', ROOT/'probe', gate_src, ROOT/'tests/denali_marker_gate.c',
+        dispatch = ROOT/'probe/denali_marker_dispatch.c'
+        subprocess.run([probe.CC, *CFLAGS, *include, '-I', ROOT/'probe', '-DMARKER_DISPATCH_HOST_TEST',
+                        gate_src, dispatch, ROOT/'tests/denali_marker_gate.c',
                         '-o', gate_host], cwd=work, check=True, timeout=15)
         require(probe.run(gate_host) == '', 'marker gate mock failure')
         gate = coff(work, gate_src, include, 'denali_marker_gate', [])
+        terminal = work/'dispatch.obj'
+        subprocess.run([probe.CC, *probe.CROSS, *include, dispatch, '-o', terminal], check=True, timeout=15)
+        require(probe.run(efi.LLVM/'llvm-nm', '--undefined-only', terminal).split() ==
+                ['U', 'DarwinEnter', 'U', 'denali_marker_gate'], 'unexpected dispatch dependency')
+        text = probe.run(efi.LLVM/'llvm-objdump', '-d', '--no-show-raw-insn', terminal)
+        ops = re.findall(r'^\s*[a-f0-9]+:\s+([a-z0-9.]+)\b', text, re.MULTILINE)
+        require(ops.count('bl') == 2 and ops.count('ret') == 1 and not {'br', 'blr'} & set(ops) and
+                'msr wfe b' in ' '.join(ops), 'unexpected terminal path')
         print('PASS: synthetic marker final-map and exit retry mocks; ARM64 COFF:', gate)
         attrs_host = work/'attrs-host'
         subprocess.run([probe.CC, *CFLAGS, *include, ROOT/'tests/denali_head_attrs.c', '-o', attrs_host],
