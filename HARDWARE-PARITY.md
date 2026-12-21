@@ -22,10 +22,17 @@ WCN7850。**同芯片 = 同驱动族**，板级参数（面板、触点、NVMe �
 | IRQ 交付、定时器 | ✅ | 未验证 | 定时器 IRQ 单独标记（不依赖 VM 完成） |
 
 **今晚实机结论**（[denali-vm-split-live.json](evidence/denali-vm-split-live.json)）：
-左白一绿 = 只到 `arm_vm_init` 调用前。失败窗口收窄到
-`arm_vm_init` 入口至 `arm_vm_excluded_init` 返回之间。
-模拟先行：在 TCG Denali 几何下复现并逐段插桩该区段，重点查
-physBase/memSize 与排除表边界（`0x880004000` 起、首 16 KiB 保留）。
+左白一绿 = 只到 `arm_vm_init` 调用前。根因已定位并修复：Denali ADT
+`random-seed` 全零 → `early_random` panic（[denali-vm-seed-fix.json](evidence/denali-vm-seed-fix.json)）。
+
+**下一窗口静态分析（种子修复后，尚未实测）**：
+`arm_vm_prot_init` 的 `chosen/memory-map` 与 TrustCache 区间在 Denali ADT
+中存在（全零 paddr，未锁定 DT 时跳过）；`arm_vm_physmap_init` 的
+`physmap_end` 断言按 6 GiB 窗口推算成立；`arm_vm_init` 尾部的
+TTBR 切换与返回检查依赖 `invalid_ttep` 已写入。实机复测若只到
+第 2–4 白，优先查 `prot_init`/`physmap_init` 内的 `assert`；
+若到第 5 白停住，查 TTBR 切换与 `invalid_ttep` 写入；
+若到第 6 白，查返回后的 TTBR1/分配边界检查。
 
 ## 2. 显示与图形
 
