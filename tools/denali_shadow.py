@@ -51,10 +51,12 @@ def replace(src, old, new):
 
 
 def overlay(src, *, tcg=False):
-    tail = '  Root->Close (Root); Root = NULL;\n  // Every file is read;'
+    # Replace only the EBS/enter tail; ADT parse, allocation, Args setup and
+    # DescribeWindow must run first so HeadSize/Args/TreeAddress are valid.
+    tail = '    Status = gBS->ExitBootServices (mImage, Key);'
     require(src.count(tail) == 1, 'unexpected original handoff location')
     end = src.index('\nFail:', src.index(tail))
-    src = src[:src.index(tail)]+tail.split('\n')[0]+'\n'+SHADOW+src[end:]
+    src = src[:src.index(tail)]+SHADOW+'  }\n'+src[end:]
     src = replace(src, '#include "BootArgs.h"', '#include "BootArgs.h"\n#include "denali_boot_window.h"')
     src = replace(src, 'ReadBootVideo (UINT64 Video[6])', 'ReadBootVideo (UINT64 Video[6], struct denali_gop_snapshot *Snapshot)')
     src = replace(src, '  return DarwinBootVideoFromGop (Gop, Video);', '''  Status = DarwinBootVideoFromGop (Gop, Video);
@@ -77,8 +79,7 @@ def overlay(src, *, tcg=False):
     if ((Midr != 0x512f0011 && Midr != 0x511f0011) || READ_SYSREG (cntfrq_el0) != 19200000) { return EFI_UNSUPPORTED; }
   }
   if (!RamdiskLayout (Request->Ramdisk,''')
-    src = replace(src, '  Excluded = NULL;\n  ExcludedCount = 0;\n', '')
-    src = replace(src, '  OutsideOffset = MAX_UINTN;\n  OutsideCapacity = 0;\n', '')
+
     src = replace(src, '  if (!FindOutsideTable (Tree, TreeSize, &OutsideOffset, &OutsideCapacity)) { OutsideOffset = MAX_UINTN; }', '''  /* Reject the outside-property name even if its value would be malformed. */
   for (UINTN I = 0; I + 32 <= TreeSize; I += 4) {
     STATIC CONST CHAR8 Name[32] = "darwinboot-memory-outside";

@@ -23,7 +23,7 @@ BASE = Path(os.environ.get('DENALI_EFI_BASE', '/private/tmp/denali-efi-q4of67g5'
 UNIXNU = BASE/'tree/package/Build/Out/AARCH64-RELEASE/UniXNU.efi'
 UNIXNU_SHA = '33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac'
 SHADOW = ROOT/'build/shadow-genfw.EmykKHDX/DenaliShadow.efi'
-SHADOW_SHA = '293103eef6cde13c6a47d5c0f95c0a6e6a50171bdf42608fe04b351d9d33d17f'
+SHADOW_SHA = '13c827c6d8cd67cef32edf7552bd10c7aaa8acf6d62df32ec6a78cb46de1b07b'
 OUT = ROOT/'build/denali-shadow-staged'
 BASE_VA = 0xfffffff007004000
 ENTRY_OFFSET = 512
@@ -111,7 +111,7 @@ def inputs(tmp):
             config['kits'] == {'autoload': False} and len(config['driver']) == len(config['entry']) == 1 and
             config['entry'][0]['confirm'], 'diagnostic must require explicit confirmation')
     uni = pinned(UNIXNU, 99328, UNIXNU_SHA)
-    shadow = pinned(SHADOW, 29696, SHADOW_SHA)
+    shadow = pinned(SHADOW, 33280, SHADOW_SHA)
     efi.inspect(uni, 'locked UniXNU application', 10)
     efi.inspect(shadow, 'return-only DenaliShadow', 11)
     return {'EFI/BOOT/BOOTAA64.EFI': uni, 'EFI/UniXNU/unixnu.toml': CONFIG, 'EFI/UniXNU/Payloads/DenaliShadow.efi': shadow,
