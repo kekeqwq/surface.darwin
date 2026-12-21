@@ -56,6 +56,34 @@ static void reset(void) {
 }
 #ifdef MARKER_DISPATCH_HOST_TEST
 #include <setjmp.h>
+#include "../probe/denali_marker_confirm.h"
+static unsigned ticks, ready;
+static EFI_INPUT_KEY input;
+static EFI_STATUS EFIAPI read_key(EFI_SIMPLE_TEXT_INPUT_PROTOCOL *in, EFI_INPUT_KEY *key) {
+    assert(in && key);
+    if (ticks != ready) return EFI_NOT_READY;
+    *key = input;
+    return EFI_SUCCESS;
+}
+static EFI_STATUS EFIAPI stall(UINTN us) {
+    assert(us == 100000 && ++ticks <= 300);
+    return EFI_SUCCESS;
+}
+static void confirmation_cases(void) {
+    EFI_SIMPLE_TEXT_INPUT_PROTOCOL in = {.ReadKeyStroke=read_key};
+    input.UnicodeChar = 'M';
+    assert(!MarkerConfirmed(&in, stall) && !ticks); /* queued M */
+    ready = 301;
+    assert(!MarkerConfirmed(&in, stall) && ticks == 300);
+    ready = 1;
+    for (unsigned c = 0; c <= 127; ++c) {
+        input.UnicodeChar = (CHAR16)c;
+        ticks = 0;
+        assert(MarkerConfirmed(&in, stall) == (c == 'm' || c == 'M') && ticks == 1);
+    }
+    ticks = 0; input.ScanCode = 1; input.UnicodeChar = 'm';
+    assert(!MarkerConfirmed(&in, stall));
+}
 #include "../probe/denali_marker_dispatch.h"
 static jmp_buf terminal;
 static unsigned entered;
@@ -82,6 +110,7 @@ static void dispatch_cases(void) {
 #endif
 int main(void) {
 #ifdef MARKER_DISPATCH_HOST_TEST
+    confirmation_cases();
     dispatch_cases();
 #endif
     for (unsigned i = 0; i <= 3; ++i) {

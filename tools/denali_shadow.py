@@ -171,7 +171,7 @@ def attr_overlay(src):
   if (gBS->Stall != NULL) {''')
 
 
-def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False, rehearse=False):
+def build_inputs():
     pinned = check('DarwinBoot')/'DarwinBootPkg/Driver'
     require(sha(pinned/'DarwinBoot.c') == SOURCE_SHA and sha(MODULE/'OUTPUT/DarwinBoot.efi') == EFI_SHA,
             'original DarwinBoot source or release changed')
@@ -180,6 +180,11 @@ def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False, 
     mu = check('edk2')/'MdePkg/Include'
     package = check('core')/'package/UniXNUPkg'
     includes = ['-I'+str(p) for p in (pinned, MODULE/'DEBUG', mu, mu/'AArch64', package, package/'Include', ROOT/'probe')]
+    return pinned, make, compile_flags, includes
+
+
+def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False, rehearse=False):
+    pinned, make, compile_flags, includes = build_inputs()
     src = work/'DarwinBoot.c'
     require(not (field and tcg) and (not field_tail or field) and (not field_attrs or field_tail),
             'field variant is Denali only; attribute observation requires the tail comparison')
@@ -202,6 +207,16 @@ def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False, 
         macros.append('-DDENALI_FIELD_HEAD=1')
     if field_tail:
         macros.append('-DDENALI_FIELD_TAIL=1')
+    pe = work/('AttrShadow.dll' if field_attrs else 'TailShadow.dll' if field_tail else 'FieldShadow.dll' if field
+               else 'TcgShadow.dll' if tcg else 'DenaliShadow.dll')
+    if rehearse:
+        pe = work/'MarkerDry.dll'
+    raw, layout, output = link_driver(pe, src, make, compile_flags, includes, macros, extra)
+    check_shadow(pe, src, raw, layout, output, tcg, field_tail, rehearse)
+
+
+def link_driver(pe, src, make, compile_flags, includes, macros, extra, objects=()):
+    work = pe.parent
     cc = BASE/'toolchain/clang'
     env = {**os.environ, 'SOURCE_DATE_EPOCH': '1704067200', 'LC_ALL': 'C'}
     output = []
@@ -218,17 +233,19 @@ def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False, 
     library_list = [str(BASE/Path(p).relative_to(original_base)) if Path(p).is_relative_to(original_base) else p for p in library_list]
     require(len(library_list) == 15 and Path(library_list[0]) == MODULE/'OUTPUT/DarwinBoot.lib' and
             all(Path(p).is_file() and Path(p).is_relative_to(BASE) for p in library_list), 'archived RELEASE inputs drift')
-    # Do not link the original module archive or Entry.S. Reuse only its AutoGen and EDK II library objects.
-    pe = work/('AttrShadow.dll' if field_attrs else 'TailShadow.dll' if field_tail else 'FieldShadow.dll' if field
-               else 'TcgShadow.dll' if tcg else 'DenaliShadow.dll')
-    if rehearse:
-        pe = work/'MarkerDry.dll'
+    # Never link the original module archive. Return-only callers supply no entry object.
+    output.extend(objects)
     link = BASE/'toolchain/lld-link'
     subprocess.run([link, *flags, '/timestamp:0', f'/OUT:{pe}', *output, MODULE/'OUTPUT/AutoGen.obj',
                     *library_list[1:]], cwd=work, env=env, timeout=25, check=True)
     raw = pe.read_bytes()
     efi.inspect(raw, pe.stem+' raw link (before GenFw)', 11)
     layout = pe.with_suffix('.map').read_text()
+    return raw, layout, output
+
+
+def check_shadow(pe, src, raw, layout, output, tcg, field_tail, rehearse):
+    work = pe.parent
     marker = 'TCG-SHADOW' if tcg else 'DENALI-SHADOW'
     require((marker+' projection accepted; no EBS').encode('utf-16-le') in raw and
             not re.search(r'\bDarwin(?:Enter|Flush)\b', layout), 'shadow marker or unloaded transfer code')
