@@ -121,7 +121,33 @@ def overlay(src, *, tcg=False):
     return src
 
 
-def build(work, *, tcg=False):
+def field_overlay(src):
+    # Preserve failure branches and cleanup. Print only after releasing resources.
+    start = src.index('\nBoot (')
+    end = src.index('\nFail:', start)
+    body = src[start:end]
+    require(body.count('goto Fail;') >= 10, 'missing field diagnostic branches')
+    body = body.replace('goto Fail;', 'do { ShadowLine = __LINE__; goto Fail; } while (0);')
+    body = replace(body, 'BOOLEAN                         ShadowValidated = FALSE;', '''BOOLEAN                         ShadowValidated = FALSE;
+  UINTN                           ShadowLine = 0;
+  extern int denali_publish_stage;''')
+    body = replace(body, '  if (!denali_boot_window_publish (', '  denali_publish_stage = 100;\n    if (!denali_boot_window_publish (')
+    body = replace(body, '    ShadowValidated = TRUE;', '    denali_publish_stage = 0;\n    ShadowValidated = TRUE;')
+    body = replace(body, '  Status = ParseKernel (Image, ImageSize, &Kernel);', '  denali_publish_stage = 0;\n  Status = ParseKernel (Image, ImageSize, &Kernel);')
+    src = src[:start]+body+src[end:]
+    return replace(src, '  return Status;\n}\n\nSTATIC UNIXNU_LOADER_PROTOCOL mLoader', '''  Print (L"SHADOW-FIELD line=%u stage=%u status=%r\\n", (UINT32)ShadowLine, (UINT32)denali_publish_stage, Status);
+  if (gBS->Stall != NULL) {
+    for (UINTN Tick = 0; Tick < 15; ++Tick) {
+      if (EFI_ERROR (gBS->Stall (1000000))) { break; }
+    }
+  }
+  return Status;
+}
+
+STATIC UNIXNU_LOADER_PROTOCOL mLoader''')
+
+
+def build(work, *, tcg=False, field=False):
     pinned = check('DarwinBoot')/'DarwinBootPkg/Driver'
     require(sha(pinned/'DarwinBoot.c') == SOURCE_SHA and sha(MODULE/'OUTPUT/DarwinBoot.efi') == EFI_SHA,
             'original DarwinBoot source or release changed')
@@ -131,7 +157,9 @@ def build(work, *, tcg=False):
     package = check('core')/'package/UniXNUPkg'
     includes = ['-I'+str(p) for p in (pinned, MODULE/'DEBUG', mu, mu/'AArch64', package, package/'Include', ROOT/'probe')]
     src = work/'DarwinBoot.c'
-    src.write_text(overlay((pinned/'DarwinBoot.c').read_text(), tcg=tcg))
+    require(not (field and tcg), 'field variant is Denali only')
+    derivative = overlay((pinned/'DarwinBoot.c').read_text(), tcg=tcg)
+    src.write_text(field_overlay(derivative) if field else derivative)
     macros = ['-DDENALI_SHADOW_TCG=1'] if tcg else []
     cc = BASE/'toolchain/clang'
     env = {**os.environ, 'SOURCE_DATE_EPOCH': '1704067200', 'LC_ALL': 'C'}
@@ -143,10 +171,12 @@ def build(work, *, tcg=False):
         output.append(obj)
     flags = shlex.split(re.search(r'^DLINK_FLAGS = (.+)$', make, re.MULTILINE)[1].replace('$(IMAGE_ENTRY_POINT)', '_ModuleEntryPoint'))
     library_list = shlex.split((MODULE/'OUTPUT/static_library_files.lst').read_text())
+    original_base = Path('/private/tmp/denali-efi-q4of67g5')
+    library_list = [str(BASE/Path(p).relative_to(original_base)) if Path(p).is_relative_to(original_base) else p for p in library_list]
     require(len(library_list) == 15 and Path(library_list[0]) == MODULE/'OUTPUT/DarwinBoot.lib' and
             all(Path(p).is_file() and Path(p).is_relative_to(BASE) for p in library_list), 'archived RELEASE inputs drift')
     # Do not link the original module archive or Entry.S. Reuse only its AutoGen and EDK II library objects.
-    pe = work/('TcgShadow.dll' if tcg else 'DenaliShadow.dll')
+    pe = work/('FieldShadow.dll' if field else 'TcgShadow.dll' if tcg else 'DenaliShadow.dll')
     link = BASE/'toolchain/lld-link'
     subprocess.run([link, *flags, '/timestamp:0', f'/OUT:{pe}', *output, MODULE/'OUTPUT/AutoGen.obj',
                     *library_list[1:]], cwd=work, env=env, timeout=25, check=True)
@@ -166,16 +196,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--keep', action='store_true')
     parser.add_argument('--tcg', action='store_true', help='separate return-only QEMU virt driver, never the Denali driver')
+    parser.add_argument('--field', action='store_true', help='Denali failure location and bounded console hold')
     args = parser.parse_args()
     require(os.geteuid() != 0, 'build as non-root')
     os.umask(0o077)
     if args.keep:
         work = Path(tempfile.mkdtemp(prefix='denali-shadow-', dir=ROOT/'build'))
         print('Independent derivative:', work, flush=True)
-        build(work, tcg=args.tcg)
+        build(work, tcg=args.tcg, field=args.field)
     else:
         with tempfile.TemporaryDirectory(prefix='denali-shadow-') as tmp:
-            build(Path(tmp).resolve(), tcg=args.tcg)
+            build(Path(tmp).resolve(), tcg=args.tcg, field=args.field)
 
 
 if __name__ == '__main__':
