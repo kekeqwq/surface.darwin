@@ -1,0 +1,21 @@
+"""Offline acceptance audit; hardware items must stay NOT YET."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
+import install_acceptance
+
+
+class InstallAcceptanceTest(unittest.TestCase):
+    def test_offline_plans_pass_hardware_pending(self):
+        report = install_acceptance.audit()
+        self.assertTrue(report['all_offline_pass'])
+        self.assertEqual({name: status for name, status in report['hardware']},
+                         {'cold_boot_internal_esp': 'NOT YET', 'root_authentication': 'NOT YET',
+                          'data_write_persistence': 'NOT YET', 'login_desktop': 'NOT YET',
+                          'p2_usb_probe': 'NOT YET', 'denali_shadow_usb': 'NOT YET'})
+
+
+if __name__ == '__main__':
+    unittest.main()
