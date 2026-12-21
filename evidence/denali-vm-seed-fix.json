@@ -64,5 +64,15 @@
     "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
     "readback": "USB (DENALIP2, C974-1A11) read-only mount: all five hashes match; update exit=0",
     "steps": "0-6 VM split, 7 machine_startup, 8 arm_init_cpu (secondary), 9 kernel_bootstrap, 10 processor_boot attempt, 11 bsd_init, 12 vfs_mountroot entry, 13 vfs_mountroot success, 14 IOSecureBSDRoot"
+  },
+  "usb_step15": {
+    "build": "build/vm-live-_2set5of",
+    "VmStages.efi": "651592b2b405f442688c385e2dc82e216b3ea881cc8db9436430531634de4f11",
+    "vmsplit.macho.adt": "497ad2254f5c6b0a686da5f2c9c39a89864d8047a8530507cde4ad7d4ddfef2e",
+    "vmsplit.macho": "54791c3a835157dac7b77a7d33c11e053eb7dac4bb241c7073ca06d357cb40a3",
+    "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+    "readback": "USB (DENALIP2, C974-1A11) read-only mount: all five hashes match; update exit=0",
+    "steps": "0-6 VM split, 7 machine_startup, 8 arm_init_cpu (secondary), 9 kernel_bootstrap, 10 processor_boot attempt, 11 bsd_init, 12 vfs_mountroot entry, 13 vfs_mountroot success, 14 IOSecureBSDRoot, 15 set_rootvnode"
   }
 }
