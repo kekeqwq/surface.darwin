@@ -140,7 +140,7 @@ def main():
         lease.private(run)
         require(lease.checked(run/'stop.txt', 100) == b'post-return menu candidate\n', 'incomplete private drain capture')
         print(json.dumps(classify(lease.checked(run/'console.log', UART_LIMIT),
-                                  lease.checked(run/'device.log', LIMIT)), sort_keys=True))
+                                  (run/'device.log').read_bytes()), sort_keys=True))
         return
     ready = shutil.disk_usage(ROOT/'build').free > START
     if not args.capture:
