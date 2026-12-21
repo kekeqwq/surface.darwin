@@ -14,7 +14,7 @@
 
 ## 当前 U 盘：单核合成交接演练（仅返回）
 
-`tools/denali_shadow.py --rehearse-marker --keep` 生成 MarkerDry.dll。转换后的驱动 `89b153bb…` 和合成载荷 `3a9a8841…` 已在 USB 卸载后重新只读挂载核对，旧文件备份为 `SHADOW07.BAK`、`INERT01.BAK`。沿用原菜单和路径，注意 `inert-shadow.macho` 现在包含可执行标记，**不再是空入口**。只与该演练驱动配对使用。驱动对原始文件和加载副本逐字节比较；不会跳转。它用真实 GetMemoryMap 和本地模拟退出回调，预期 `MARKER-DRY accepted=1 simulated=2 gate=2; no EBS or jump` 后回菜单。未见现场结果前不能宣称通过。
+`tools/denali_shadow.py --rehearse-marker --keep` 生成 MarkerDry.dll。转换后的驱动 `89b153bb…` 和合成载荷 `3a9a8841…` 已在 USB 卸载后重新只读挂载核对，旧文件备份为 `SHADOW07.BAK`、`INERT01.BAK`。沿用原菜单和路径，注意 `inert-shadow.macho` 现在包含可执行标记，**不再是空入口**。只与该演练驱动配对使用。驱动对原始文件和加载副本逐字节比较；不会跳转。它用真实 GetMemoryMap 和本地模拟退出回调，预期 `MARKER-DRY accepted=1 simulated=2 gate=2; no EBS or jump` 后回菜单。机主照片已核对该行，见 `evidence/denali-marker-dry.json`。演练通过；照片未覆盖返回菜单，两个退出结果都是模拟值。
 
 `tools/handoff_pixels.py` 已在 TCG 的 RELEASE 启动链中以串口和逐像素截图核对 `ExitBootServices` 后的棋盘格。`tools/denali_handoff_marker.py` 则只生成与其共享画图代码的 Denali 合成 Mach-O；原版解析器验过头部和入口。后者要求本机已观察的 boot_args 地址、6 GiB 声明和 OLED 几何，不访问串口，不是 XNU。两者均不能从屏幕上的原版预交接绿块推断载荷已经执行。
 

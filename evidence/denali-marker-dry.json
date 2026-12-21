@@ -1,0 +1,14 @@
+{
+  "source": "Owner screen photograph, manual transcription; build 63e7521 identified by preceding USB readback, not firmware attestation",
+  "driver_sha256": "89b153bbeaac6e18a694defdf4742c06d16d3414e7a743d52f4053beca29d375",
+  "payload_sha256": "3a9a8841e762680b11de73cc7d0b98cd72b7bffd6360aba1ec1953a96db31af2",
+  "observed": [
+    "DENALI-SHADOW projection accepted; no EBS",
+    "DARWINBOOT: boot refused: Aborted; firmware retained",
+    "SHADOW-TAIL-COMPARE line=1498 stage=0 status=Aborted",
+    "TAIL pages WB=0 WP100F=1548280 otherAttr=0 otherType=0 usable=1548280",
+    "HEAD-PROT locate=Success first=Success/0x0 last=Success/0x0",
+    "MARKER-DRY accepted=1 simulated=2 gate=2; no EBS or jump"
+  ],
+  "scope": "Denali real map reads and marker copy checks; both exit responses simulated. Photo precedes menu return. No EBS, marker execution, DMA ownership or XNU result."
+}
