@@ -24,6 +24,8 @@ SHADOW = '''  /* Deliberately return after replaying the final-map publication; 
     struct denali_range Keep;
     Status = ReadBootVideo (NowVideo, &ShadowGop);
     if (EFI_ERROR (Status)) { goto Fail; }
+    Print (L"SHADOWGOP base=%lx bytes=%lx width=%lu height=%lu stride=%lu format=%lu\\n",
+           ShadowGop.base, ShadowGop.bytes, ShadowGop.width, ShadowGop.height, ShadowGop.stride_pixels, ShadowGop.format);
     Status = GetMap (&Map, &Capacity, &MapSize, &Key, &Stride);
     if (EFI_ERROR (Status)) { goto Fail; }
     MapSize = Capacity;
