@@ -1,0 +1,10 @@
+{
+  "revision": "f1209d0",
+  "profile": "denali-vm-split-tcg",
+  "source": "Physical Denali operator report, no photograph reviewed. Build association by preceding USB readback, not attestation.",
+  "operator_report": "左上一白右下一绿块",
+  "driver_sha256": "a8380ba007b6f4e027ff157b62a6f897ecbcfb19cdd2f113e32569a7e8de4677",
+  "fileset_sha256": "2dbd170ffb9cb31c5aaf3da5098735a26067f71da07cae519558cf113894f03e",
+  "interpretation": "UEFI handoff and the pre-arm_vm_init checkpoint (step 0) were reported. Steps 1-6 (excluded-range init, kernel/physical mapping prep, formal TTBR switch, return, bounds check) were not reported, so the failure window is inside arm_vm_init up to and including arm_vm_excluded_init return.",
+  "limits": "No completed VM, IRQ, storage, userspace or hardware result. Hardware trials paused at operator request for the night."
+}
