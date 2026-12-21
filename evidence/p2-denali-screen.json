@@ -1,0 +1,15 @@
+{
+  "source": "Owner-provided Surface screen photograph, manually transcribed; image not published",
+  "prepared_usb_efi_sha256": "7786beb4a499150399881429d356f35fa546fb5898cf7d47111fe9d792c436ff",
+  "build_revision": "1f07cba",
+  "console": [
+    "DENALI-P2 ENTER",
+    "P2 OBSERVED",
+    "P2 MSE/BME=1111 BAR=64 PF=0",
+    "DENALI-P2 DONE"
+  ],
+  "scope": "P2 visible variant on hardware. Matching root port and endpoint among locatable handles. Location failures may be skipped; their count and full inventory are unknown. Prepared USB digest is not a measurement of the executing image.",
+  "firmware_return_confirmed": false,
+  "dma_handoff_proven": false,
+  "nvme_media_read_proven": false
+}
