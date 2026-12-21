@@ -1,0 +1,7 @@
+{
+  "diagnosis": "Denali field ADT /chosen/random-seed was 256 zero bytes. PE_get_random_seed returns 0 for an all-zero seed, so bootseed_init panics in early_random() during arm_vm_init, before arm_vm_excluded_init. This matches the hardware report of only the pre-arm_vm_init marker. TCG ADTs carry a real seed, so all TCG runs passed.",
+  "fix": "tools/denali_prevm_bounds.field_adt(blob, seed) fills /chosen/random-seed with 256 host-entropy bytes (non-zero required). tools/denali_vm_live generates one seed per build, records only its SHA-256, and stages it in vmsplit.macho.adt.",
+  "seed_sha256": "9036176fa7cdb321ad84cdca9234b51d591ede5653ba999282fac202beb355b3",
+  "usb_readback": "VmStages.efi a8380ba007b6f4e027ff157b62a6f897ecbcfb19cdd2f113e32569a7e8de4677; vmsplit.macho.adt 135dcfe68f3474347c32328193e3e813e01c585c1d1a6131b0afb357c7c2573a; vmsplit.macho 2dbd170ffb9cb31c5aaf3da5098735a26067f71da07cae519558cf113894f03e; unixnu.toml f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67; all files re-read read-only after write, USB unmounted.",
+  "scope": "Hardware result pending; no claim that the VM now completes on Denali. 292 Python tests pass."
+}

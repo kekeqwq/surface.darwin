@@ -33,7 +33,7 @@ def contains(dram_base, dram_size, window_base, window_size):
             dram_size <= (1 << 64)-dram_base and window_base-dram_base <= dram_size-window_size)
 
 
-def field_adt(blob):
+def field_adt(blob, seed=None):
     # Deliberately describe only the known containing prefix of Linux's observed
     # high RAM bank, not the entire bank. This grants no pages to the loader.
     require(entry.span.digest(blob) == ADT, 'not the known Denali C2 ADT')
@@ -47,6 +47,13 @@ def field_adt(blob):
     require(contains(db, SIZE+OFFSET, BANK+OFFSET, ws), 'bad corrected window')
     chosen['dram-size'] = struct.pack('<Q', SIZE+OFFSET)
     require(adt.decode(fixed) == old, 'unexpected board ADT delta')
+    if seed is not None:
+        # PE_get_random_seed returns 0 for an all-zero seed, which panics in
+        # bootseed_init before arm_vm_excluded_init. Fill it with host entropy.
+        require(len(seed) == 256 and seed != bytes(256), 'boot entropy seed')
+        pos = entry.span.property_offset(fixed, 'random-seed', 256)
+        fixed = fixed[:pos]+seed+fixed[pos+256:]
+        require(adt.decode(fixed)['/chosen']['random-seed'] == seed, 'seed not staged')
     return fixed
 
 

@@ -66,7 +66,11 @@ def main():
     profile = 'denali-vm-split-tcg' if split else 'denali-vm-display-tcg'
     image = Path(sys.argv[1]).resolve()/(profile+'-fileset/kernel.macho')
     run = Path(sys.argv[2]).resolve()
-    tree = bounds.field_adt(Path(sys.argv[3]).read_bytes())
+    seed = os.urandom(256)
+    tree = bounds.field_adt(Path(sys.argv[3]).read_bytes(), seed)
+    (dst := Path(tempfile.mkdtemp(prefix='vm-live-', dir=ROOT/'build')))
+    print(dst, flush=True)
+    (dst/'seed.sha256').write_text(hashlib.sha256(seed).hexdigest()+'  random-seed (never staged in git)\n')
     require(lease.digest(image) == (tcg.SPLIT_IMAGE if split else tcg.DISPLAY_IMAGE) == lease.digest(run/'synthetic/EFI/UniXNU/Payloads/kernel.macho') and
             lease.digest(image.with_name('kernel.macho.trustcache')) == tcg.span.CACHE, 'VM input qualification')
     trace = run/'trace.log'
@@ -84,8 +88,6 @@ def main():
         require(at(0x4b93488, 4) == bytes.fromhex('f5060014') and
                 at(0x4b9b5c0, 16) == bytes.fromhex('9f3b03d5002018d5df3f03d5c0035fd6'), 'VM transfer drift')
         code, bodies = at(0x4b9505c, 1644), tuple(at(o, n) for o,n,_ in (SPLIT_CHECKS if split else CHECKS))
-    dst = Path(tempfile.mkdtemp(prefix='vm-live-', dir=ROOT/'build'))
-    print(dst, flush=True)
     flags = dict(tables=True, mmu=True, rebase=bodies, vm_display=True)
     with tempfile.TemporaryDirectory() as tmp:
         require(build(dst, code, **flags) == build(Path(tmp).resolve(), code, **flags), 'non-reproducible VM driver')

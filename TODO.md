@@ -110,7 +110,8 @@
 - [x] [VM 前后屏幕标记](evidence/denali-vm-display-tcg.json) 两次 TCG 通过，实机驱动和载荷已写入并回验 U 盘。
 - [x] [实机首次 VM 批次](evidence/denali-vm-display-live.json) 只见左白一绿，未确认 VM 返回。
 - [x] [细分 VM 阶段实机](evidence/denali-vm-split-live.json)：左白一绿，只到 `arm_vm_init` 调用前；失败窗口收窄至入口至 `arm_vm_excluded_init` 返回之间。今晚实机试验暂停。
-- [ ] **自主探索（实机暂停）**：按 [HARDWARE-PARITY.md](HARDWARE-PARITY.md) 推进——先在 TCG Denali 几何下复现并逐段插桩 `arm_vm_init` 首段定位失败；各硬件（显示/GPU/NVMe/输入/USB/Wi-Fi/BT/音频/相机/NPU/电源/USB4）先模拟验证，实机标记陆续计入。目标：与同芯片参考仓库硬件支持对等。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
+- [x] [VM 失败根因](evidence/denali-vm-seed-fix.json)：Denali ADT `random-seed` 全零 → `early_random` panic。构建时以主机熵填充，U 盘已只读回验。待实机复测七白一绿。
+- [ ] **自主探索（实机暂停）**：按 [HARDWARE-PARITY.md](HARDWARE-PARITY.md) 推进——VM 复测通过后验证中断与 SMP；各硬件（显示/GPU/NVMe/输入/USB/Wi-Fi/BT/音频/相机/NPU/电源/USB4）先模拟验证，实机标记陆续计入。目标：与同芯片参考仓库硬件支持对等。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
 - [ ] **最后单独授权：正式迁移和交付验收。** 确认合格系统根、持久 Data 和最终 GPT 后，由机主清表；随后按 E 做默认内盘冷启/重启、本地登录和 OLED/键鼠交互、写入/跨重启读回、正常关机。不用旧系统或外置系统充数。
 
 ## C · 原厂 UEFI 的可逆实机验证（非首版）
