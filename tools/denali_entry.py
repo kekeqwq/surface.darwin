@@ -260,6 +260,29 @@ def bsd_object(out, entry, relocate, env):  # step 11 marks bsd_init entry
     return str(obj), str(target)
 
 
+def vfs_object(out, entry, relocate, env):  # step 12 marks vfs_mountroot entry
+    obj = out/'tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/bsd/DEVELOPMENT/vfs_subr.o'
+    rec = out/'tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/bsd/DEVELOPMENT/vfs_subr.o.json'
+    src = out/'tree/.cache/xnu-work/bsd/vfs/vfs_subr.c'
+    require(sha(src) == '2277614ecf2fd97b7bf22093dc62cfb8c9784a4f71aa9b40d2ece39b5cc8672d' and
+            sha(rec) == 'fccc406cfb8fd995215a72baffacdbef598d0f71380af36199e6886e3bb5eba0', 'vfs_subr TU drift')
+    source = src.read_text()
+    body = 'int\nvfs_mountroot(void)\n{'
+    require(source.count(body) == 1, 'vfs_mountroot body anchor')
+    source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 12);')
+    r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
+    argv = r['arguments']
+    require(argv[2:5] == [str(src), '-o', 'vfs_subr.o'], 'vfs_subr compile record')
+    target, derived = entry/'vfs_subr.o', entry/'vfs_subr.c'
+    derived.write_text(source)
+    cmd = [*argv[:2], str(derived), '-o', str(target), *argv[5:]]
+    (entry/'vfs_subr.argv.json').write_text(json.dumps(cmd, indent=2))
+    with (entry/'vfs_subr.log').open('x') as log:
+        result = subprocess.run(cmd, cwd=r['directory'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    require(not result.returncode, (entry/'vfs_subr.log').read_text()[-1500:])
+    return str(obj), str(target)
+
+
 def vm_object(out, entry, relocate, env):
     obj = out/START.replace('start.o', 'arm_vm_init.o')
     rec = obj.with_suffix('.o.json')
@@ -401,6 +424,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
         members[members.index(old)] = new
         old, new = bsd_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous bsd_init link member')
+        members[members.index(old)] = new
+        old, new = vfs_object(out, entry, relocate, env)
+        require(members.count(old) == 1, 'ambiguous vfs_subr link member')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
     kernel = entry/'mach.development.bcm2837'
