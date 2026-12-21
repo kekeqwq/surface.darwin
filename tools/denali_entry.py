@@ -248,6 +248,11 @@ def bsd_object(out, entry, relocate, env):  # step 11 marks bsd_init entry
     body = 'void\nbsd_init(void)\n{'
     require(source.count(body) == 1, 'bsd_init body anchor')
     source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 11);')
+    # Step 13: vfs_mountroot returned 0 (root mounted, authentication pending).
+    # Step 12 alone means vfs_mountroot was entered but never succeeded.
+    mounted = '\t\t\tboot_progress_stage("vfs_mountroot mounted; authentication pending");'
+    require(source.count(mounted) == 1, 'vfs_mountroot success anchor')
+    source = source.replace(mounted, mounted+'\n\t\t\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 13);')
     argv = json.loads(relocate(rec.read_text()))
     require(argv[2] == str(src) and argv[3] == '-o', 'bsd_init compile record')
     target, derived = entry/'bsd_init.o', entry/'bsd_init.c'
