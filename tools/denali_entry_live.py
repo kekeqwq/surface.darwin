@@ -16,7 +16,7 @@ from r0 import require, sha
 from sources import ROOT
 
 
-def overlay(src, code, *, tables=False, mmu=False, c_body=None):
+def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None):
     require(hashlib.sha256(src.encode()).hexdigest() == 'e6b5937075d17812b4bbac0f3850ee22fba4ae93acf31c0031047358b5e60b5c',
             'not the observed C2Dry loader')
     expected = ((1160, '99bf49fdfec31f983dff1e521aada984233d11f512de6a335fb91e739e703d13') if tables else
@@ -28,6 +28,9 @@ def overlay(src, code, *, tables=False, mmu=False, c_body=None):
         require(mmu and len(c_body) == 284 and hashlib.sha256(c_body).hexdigest() ==
                 '42e395d20aa3d8d26920f55890480fcdeba67b311e6ab240af6ebeb8d524bada', 'unexpected arm_init body')
         expected = (2140, '677b350ad2f3572b486fb01a0d0b5772366c59d5acf090ebeb744762322f4ebf')
+    if rebase is not None:
+        require(mmu and tables and c_body is None, 'invalid relocation profile')
+        expected = (2132, '98527ce877012ab4b0cb9d8370271c4c7566420058b487c7e1b1efe32e4063b9')
     require((len(code), hashlib.sha256(code).hexdigest()) == expected, 'unexpected first-CPU path')
     src = replace(src, '#include "denali_head_attrs.h"', '''#include "denali_head_attrs.h"
 #include "denali_marker_confirm.h"
@@ -116,24 +119,28 @@ STATIC BOOLEAN Unprotected (struct denali_head_attrs A) {
       Status = EFI_COMPROMISED_DATA; ShadowLine = __LINE__; goto Fail;
     }
     CONST struct marker_request Live = {''')
+    if rebase is not None:
+        from denali_rebase_live import bind_rebase
+        src = bind_rebase(src, rebase, replace)
     return src
 
 
-def build(work, code, *, tables=False, mmu=False, c_body=None):
+def build(work, code, *, tables=False, mmu=False, c_body=None, rebase=None):
     pinned, make, flags, includes = shadow.build_inputs()
     src = shadow.field_overlay(shadow.overlay((pinned/'DarwinBoot.c').read_text()))
     src = shadow.attr_overlay(replace(src, 'SHADOW-FIELD line=', 'SHADOW-TAIL-COMPARE line='))
     source = work/'DarwinBoot.c'
-    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu, c_body=c_body))
+    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu, c_body=c_body, rebase=rebase))
     entry = shadow.MODULE/'OUTPUT/Entry.obj'
     require(sha(entry) == marker_live.ENTRY, 'entry object changed')
-    pe = work/('CEntry.dll' if c_body is not None else 'Mmu.dll' if mmu else 'Tables.dll' if tables else 'FirstCpu.dll')
+    pe = work/('Rebase.dll' if rebase is not None else 'CEntry.dll' if c_body is not None else
+               'Mmu.dll' if mmu else 'Tables.dll' if tables else 'FirstCpu.dll')
     defines = ['-DDENALI_FIELD_HEAD=1', '-DDENALI_FIELD_TAIL=1', '-DDENALI_FIRST_CPU_ONLY=1']
     if c_body is not None:
         defines.append('-DDENALI_C_ENTRY_ONLY=1')
     raw, symbols, _ = shadow.link_driver(pe, source, make, flags, includes, defines,
         [ROOT/'probe/denali_marker_gate.c', ROOT/'probe/denali_marker_dispatch.c'], [entry])
-    require(code in raw and (c_body is None or c_body in raw) and 'XNU ENTRY: M within 30s'.encode('utf-16le') in raw and
+    require(code in raw and (c_body is None or c_body in raw) and all(b in raw for b in rebase or ()) and 'XNU ENTRY: M within 30s'.encode('utf-16le') in raw and
             all(s in symbols for s in ('denali_marker_gate', 'denali_marker_dispatch', 'DarwinEnter')), 'transfer not linked')
     return sha(pe)
 
