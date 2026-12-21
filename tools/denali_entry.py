@@ -195,6 +195,13 @@ def machine_object(out, entry, relocate, env):  # step 7 falls through into kern
     body = 'void\nmachine_startup(__unused boot_args * args)\n{'
     require(source.count(body) == 1, 'machine_startup body anchor')
     source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tdenali_vm_mark(args, 7);')
+    # Step 10: a secondary is being booted (processor_boot call in
+    # ml_processor_register). Step 8 (arm_init_cpu entry) proves the wake
+    # succeeded; step 10 alone means the attempt happened but the secondary
+    # never entered arm_init_cpu.
+    wake = '\tprocessor_boot(processor);'
+    require(source.count(wake) == 1, 'processor_boot anchor')
+    source = source.replace(wake, '\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 10);\n'+wake)
     r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
     argv = r['arguments']
     require(argv[2:5] == [str(src), '-o', 'machine_routines.o'], 'machine_routines compile record')
