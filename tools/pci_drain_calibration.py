@@ -48,10 +48,11 @@ def build_tcg(report):
     include = check('edk2')/'MdePkg/Include'
     headers = ['-isystem', str(include), '-isystem', str(include/'AArch64'), '-fshort-wchar']
     env = {**os.environ, 'LC_ALL': 'C'}
+    cc = shutil.which('clang') or pci_drain_entry.CC
     for src, obj, macros in ((pci_drain_entry.SOURCE, 'entry.obj', ['-DDRAIN_TCG=1']),
                              (pci_drain_entry.pci_drain.SOURCE, 'drain.obj', []),
                              (pci_drain_entry.pci_identity.SOURCE, 'identity.obj', [])):
-        subprocess.run([pci_drain_entry.CC, *probe.CROSS, *headers, *macros, str(src), '-o', str(work/obj)],
+        subprocess.run([cc, *probe.CROSS, *headers, *macros, str(src), '-o', str(work/obj)],
                        cwd=work, env=env, stdin=subprocess.DEVNULL, check=True, timeout=25)
     subprocess.run([probe.LLD/'lld-link', *probe.LINK[:-3], '/base:0x48200000', '/map:tcg.map', '/out:tcg.efi',
                     'entry.obj', 'drain.obj', 'identity.obj'], cwd=work, env={**os.environ, 'LC_ALL': 'C'},
