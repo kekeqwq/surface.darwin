@@ -34,6 +34,14 @@ TTBR 切换与返回检查依赖 `invalid_ttep` 已写入。实机复测若只�
 若到第 5 白停住，查 TTBR 切换与 `invalid_ttep` 写入；
 若到第 6 白，查返回后的 TTBR1/分配边界检查。
 
+**VM 之后的下一批标记（待复测通过后）**：`arm_init` 尾部依次为
+`PE_init_platform(TRUE)` → `cpu_init()` → `cpu_timebase_init(FALSE)`
+→ `machine_startup(args)` → `begin_multiprocessor`（PSCI 唤核）。
+下一版应在 `machine_startup` 入口（单核、定时器已初始化）与
+`begin_multiprocessor` 入口各加一个屏幕标记，区分「单核启动」与
+「多核唤醒」；`cpu_config_correct` panic 与 `wfe_timeout_init` 段
+为 Denali 12 核/PSCI 的首个真实考验。
+
 ## 2. 显示与图形
 
 | 项目 | 参考 | Denali 现状 | 下一步 |
