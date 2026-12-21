@@ -46,6 +46,7 @@ python3 -Bu tools/denali_shadow_parser.py | tee build/denali-shadow-parser.log
 python3 -Bu tools/tcg_shadow.py | tee build/tcg-shadow-preflight.log
 python3 -B tools/objects.py
 python3 -Bu tools/pci_identity.py | tee build/pci-identity-host.log
+python3 -Bu tools/pci_drain.py | tee build/pci-drain-host.log
 python3 -Bu tools/pci_entry.py | tee build/pci-entry-build.log
 python3 -B -m unittest discover -s tests -v
 python3 -B tools/probe.py --abi ${tcg:+"$tcg"} | tee build/probe.log

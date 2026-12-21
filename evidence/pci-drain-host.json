@@ -1,0 +1,32 @@
+{
+  "coff_bytes": 2250,
+  "coff_sha256_without_timestamp": "75c313b690aaf03aa5a09b7f80ddc22afa5891686d720fef90edb059ebfdd3d4",
+  "efi_application": false,
+  "enumeration_without_connect": true,
+  "external_symbols": [
+    "denali_pci_observe"
+  ],
+  "handle_limit": 256,
+  "hardware": false,
+  "host_cases": 11,
+  "mu": "cfb93724a06ff86ff5ba971413368a7809ee42a5",
+  "mu_headers": {
+    "AArch64/ProcessorBind.h": "c3f547e05561baa01d0dd8caa6ddc18607122660d2700861c64b3891eb953beb",
+    "Protocol/PciIo.h": "11ef99b00e6b5013842996447a6ec410d4020332075cd9d211a2734318d71197",
+    "Uefi/UefiSpec.h": "b9ae7c3067e372690edef10299288007773496b810982bc5fcf81873dd651325"
+  },
+  "polls_max": 200,
+  "project_inputs": {
+    "probe/pci_drain.c": "edc22057cb745f86f12bd80986b74c218b9b585de9256276760adbb2534e8c3e",
+    "probe/pci_drain.h": "a662e1a308fc90b7f138dea71029ecbf62af02400c2da445f6889c52f5b1c256",
+    "tests/pci_drain.c": "0f492bb3774bb923f18d3b4e4adcf4f4639460c2facf8e833d3b5c946e116a77"
+  },
+  "repeated_object_match_without_timestamp": true,
+  "required_segment": 6,
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "scope": "Host services mocked; unlinked ARM64 object only. No EFI run, physical controller, block I/O, DMA, or handoff.",
+  "stall_us": 500
+}
