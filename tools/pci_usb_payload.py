@@ -17,9 +17,9 @@ from sources import ROOT
 INPUT = ROOT/'build/p2-manual/DenaliP2.efi'
 OUTPUT = ROOT/'build/p2-usb/P2-DENALI-USB.zip'
 EFI_NAME = 'EFI/BOOT/BOOTAA64.EFI'
-DENALI = 'c67ef89b91e65b4e015e541f8e521dd2f41f5fdc9f2b0658916092987ecbf0bb'
+DENALI = '9356fe6f0cc465f4da5176a6a81dafe7642580f607aa04001914abe25471d170'
 BUILD = ROOT/'evidence/pci-entry-build.json'
-BUILD_SHA = '055b607e2b0b4f2c4e37982c2932e5e6aff62a08052d0a2113f9ea436fca2765'
+BUILD_SHA = '1cdad587e37581ae67e5d664f31559bc91ec85c12e6c9dfd2b830009dba5189e'
 
 
 def archive(denali):

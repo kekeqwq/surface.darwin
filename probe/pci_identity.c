@@ -106,6 +106,7 @@ enum denali_pci_result denali_pci_observe(EFI_HANDLE image, EFI_SYSTEM_TABLE *st
     for (UINTN i = 0; i < bytes / sizeof(*handles); ++i) {
         UINTN bus = NO_BUS;
         enum denali_pci_result r = inspect(bs, &guid, image, handles[i], &bus, NO_BUS, NULL);
+        if (r == DENALI_PCI_LOCATION) continue; /* one bad handle does not invalidate the rest */
         if (r) return r;
         if (bus == NO_BUS) continue;
         if (fixed[bus]) return DENALI_PCI_AMBIGUOUS;

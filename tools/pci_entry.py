@@ -25,8 +25,8 @@ EXPORT_NAME = 'DenaliP2.efi'
 CC = pci_identity.CC
 # Preferred PE base, observed function entry RVAs, indirect sites, report-pointer table RVA.
 PROFILES = {
-    'denali': (0x140000000, 0x123c, (0x122c, 0x1360, 0x1574, 0x1694, 0x16fc, 0x1838, 0x1934), 0x2038),
-    'tcg': (0x48200000, 0x11b4, (0x11a4, 0x12d8, 0x14ec, 0x160c, 0x1674, 0x17b0, 0x18ac), 0x2018),
+    'denali': (0x140000000, 0x123c, (0x122c, 0x1360, 0x1580, 0x16a0, 0x1708, 0x1844, 0x1940), 0x2038),
+    'tcg': (0x48200000, 0x11b4, (0x11a4, 0x12d8, 0x14f8, 0x1618, 0x1680, 0x17bc, 0x18b8), 0x2018),
 }
 MESSAGES = (b'P2 OBSERVED', b'P2 TABLE', b'P2 ENUMERATION', b'P2 HANDLE', b'P2 OPEN', b'P2 LOCATION', b'P2 CLOSE',
             b'P2 MISSING', b'P2 AMBIGUOUS', b'P2 CONFIG', b'P2 IDENTITY', b'P2 BUS', b'P2 BAR', b'P2 CHANGED')

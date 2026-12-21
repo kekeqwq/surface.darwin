@@ -1,5 +1,5 @@
 {
-  "coff_bytes": 2713,
+  "coff_bytes": 2725,
   "coff_indirect_sites": [
     "LocateHandle",
     "OpenProtocol",
@@ -8,7 +8,7 @@
     "Pci.Read16",
     "Pci.Read32"
   ],
-  "coff_sha256_without_timestamp": "0869a05390a8ea2bdd091ca35a758d2f36457a5470709bf2e202882f0636c036",
+  "coff_sha256_without_timestamp": "e25c4354a69f187a7c213706237a19d0f9155804ece00866edf3b4947e434653",
   "efi_application": false,
   "enumeration_without_connect": true,
   "external_symbols": 0,
@@ -22,9 +22,9 @@
     "Uefi/UefiSpec.h": "b9ae7c3067e372690edef10299288007773496b810982bc5fcf81873dd651325"
   },
   "project_inputs": {
-    "probe/pci_identity.c": "bb5e9b563c808a63e694ceefcb26ddf012082287083c3ee6c560e9cecac98c31",
+    "probe/pci_identity.c": "491540f993495a573605f3eea7290c58f64c065a60cd68b5c5b6912192552d95",
     "probe/pci_identity.h": "12bdee03adb41dfb0d752ad7b6745b14fec62f4ef4714bb142ec764132e40a12",
-    "tests/pci_identity.c": "d4db1021cc2eee23bc63fe3a2932769d2839fb409f0d6bdcd01dac251546acc7"
+    "tests/pci_identity.c": "9b664eb534123b7b9071219909d99c329548b6221aedf8ab4be4784b294cdd43"
   },
   "repeated_object_match_without_timestamp": true,
   "required_functions": [
