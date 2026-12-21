@@ -14,7 +14,7 @@
 
 ## 当前 U 盘：XNU pre-VM bounds - batch test
 
-`tools/denali_entry.py "$W" --prevm-bounds`、`tools/denali_prevm_bounds.py "$W" BUILD`、`tools/denali_prevm_bounds_live.py BUILD CAPTURE PREVIOUS_ADT`。新 ADT 仅将 `/chosen/dram-size` 从 6 GiB 改为 6 GiB + 16 KiB，描述包含完整管理窗口的最小高 RAM 范围。仍只声明 6 GiB 管理窗口，不映射或分配窗口前 16 KiB。两次 TCG 用 virt ADT；新 Denali ADT 系独立宿主转换而非 TCG 运行结果，见 [记录](evidence/denali-prevm-bounds-tcg.json)。USB `PreVmBounds.efi` `a2a78278…`、`bounds.macho` `2a04006c…`、更正 ADT `26f33c54…`、TrustCache 和配置均卸载后只读回验；旧配置备份 `PREVM01.BAK`。实机待测。
+`tools/denali_entry.py "$W" --prevm-bounds`、`tools/denali_prevm_bounds.py "$W" BUILD`、`tools/denali_prevm_bounds_live.py BUILD CAPTURE PREVIOUS_ADT`。新 ADT 仅将 `/chosen/dram-size` 从 6 GiB 改为 6 GiB + 16 KiB，描述包含完整管理窗口的最小高 RAM 范围。仍只声明 6 GiB 管理窗口，不映射或分配窗口前 16 KiB。两次 TCG 用 virt ADT；新 Denali ADT 系独立宿主转换而非 TCG 运行结果，见 [记录](evidence/denali-prevm-bounds-tcg.json)。USB `PreVmBounds.efi` `a2a78278…`、`bounds.macho` `2a04006c…`、更正 ADT `26f33c54…`、TrustCache 和配置均卸载后只读回验；旧配置备份 `PREVM01.BAK`。[机主报告八白一绿](evidence/denali-prevm-bounds-live.json)，记录为口述实机通过，无需补拍。
 
 选择 `XNU pre-VM bounds - batch test`，菜单确认后见 `XNU ENTRY: M within 30s` 才按 M。右下绿块之外，左上预计共 **八个白方块**，从左到右分别为：MMU 前准备、前期 PE、拓扑、引导线程与递增计数器、早期启动与 timer-call、引导处理器、DRAM 范围、4 KiB 页粒度与分配顶。仍停在 `arm_vm_init` 之前，不访问 NVMe。报告数量即可；若缺块、空隙或回菜单，再记录画面。
 

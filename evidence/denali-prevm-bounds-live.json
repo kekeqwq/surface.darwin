@@ -1,0 +1,11 @@
+{
+  "revision": "2b5a331",
+  "profile": "denali-prevm-bounds",
+  "source": "Physical Denali operator report; no photo reviewed. Build association by preceding USB readback, not attestation.",
+  "operator_report": "八白一绿",
+  "driver_sha256": "a2a7827887912dab408f8571697d26c55f798c54ac9242bad9416c656c39b95a",
+  "fileset_sha256": "2a04006cbdd4c794a9bfb1467f28c82a79bf8d9a963047dd3e743b5e34f425f4",
+  "adt_sha256": "26f33c544aeb1779f4cb4db2b3253262793da4412e1b8ff31febe47f423a938b",
+  "interpretation": "All markers reported, including the new timer-call, processor bootstrap, DRAM containment and final page size and allocation-top checkpoints.",
+  "limits": "Stops before arm_vm_init. No runtime VM, IRQ delivery, device ownership, storage or userspace result."
+}
