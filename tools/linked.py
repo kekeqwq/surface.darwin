@@ -78,7 +78,7 @@ def layout(data):
 
 def verify_kernel(path, profile):
     board = profile in ('collection-abi', 'gui-abi')
-    require(board or profile in ('c2', 'denali-entry', 'denali-tables', 'denali-mmu', 'denali-c-entry', 'denali-rebase', 'virt-ro', 'virt-root', 'virt-data', 'virt-gop', 'virt-apfs', 'virt-commit',
+    require(board or profile in ('c2', 'denali-entry', 'denali-tables', 'denali-mmu', 'denali-c-entry', 'denali-rebase', 'denali-platform', 'virt-ro', 'virt-root', 'virt-data', 'virt-gop', 'virt-apfs', 'virt-commit',
                                   'virt-app', 'virt-pair', 'virt-guard', 'virt-hid', 'virt-system', 'virt-triad'),
             'unknown kernel profile')
     report = layout(path.read_bytes())
@@ -90,7 +90,7 @@ def verify_kernel(path, profile):
     symbols = set(run('xcrun', 'nm', '-gUj', path).splitlines())
     terminal = {'_denali_first_cpu_check', '_denali_first_cpu_draw', '_denali_first_cpu_done'}
     virtual = {'_denali_trim_tables', '_denali_virtual_pc'}
-    translated = ('denali-mmu', 'denali-c-entry', 'denali-rebase')
+    translated = ('denali-mmu', 'denali-c-entry', 'denali-rebase', 'denali-platform')
     require((symbols & terminal) == (terminal if profile in ('denali-entry', 'denali-tables', *translated) else set()) and
             ('_denali_tables_check' in symbols) == (profile in ('denali-tables', *translated)) and
             (symbols & virtual) == (virtual if profile in translated else set()), 'terminal kernel isolation')

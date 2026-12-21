@@ -16,7 +16,7 @@ from r0 import require, sha
 from sources import ROOT
 
 
-def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None):
+def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False):
     require(hashlib.sha256(src.encode()).hexdigest() == 'e6b5937075d17812b4bbac0f3850ee22fba4ae93acf31c0031047358b5e60b5c',
             'not the observed C2Dry loader')
     expected = ((1160, '99bf49fdfec31f983dff1e521aada984233d11f512de6a335fb91e739e703d13') if tables else
@@ -121,19 +121,20 @@ STATIC BOOLEAN Unprotected (struct denali_head_attrs A) {
     CONST struct marker_request Live = {''')
     if rebase is not None:
         from denali_rebase_live import bind_rebase
-        src = bind_rebase(src, rebase, replace)
+        src = bind_rebase(src, rebase, replace, platform=platform)
     return src
 
 
-def build(work, code, *, tables=False, mmu=False, c_body=None, rebase=None):
+def build(work, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False):
+    require(not platform or rebase is not None, 'platform requires relocation layout')
     pinned, make, flags, includes = shadow.build_inputs()
     src = shadow.field_overlay(shadow.overlay((pinned/'DarwinBoot.c').read_text()))
     src = shadow.attr_overlay(replace(src, 'SHADOW-FIELD line=', 'SHADOW-TAIL-COMPARE line='))
     source = work/'DarwinBoot.c'
-    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu, c_body=c_body, rebase=rebase))
+    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu, c_body=c_body, rebase=rebase, platform=platform))
     entry = shadow.MODULE/'OUTPUT/Entry.obj'
     require(sha(entry) == marker_live.ENTRY, 'entry object changed')
-    pe = work/('Rebase.dll' if rebase is not None else 'CEntry.dll' if c_body is not None else
+    pe = work/('Platform.dll' if platform else 'Rebase.dll' if rebase is not None else 'CEntry.dll' if c_body is not None else
                'Mmu.dll' if mmu else 'Tables.dll' if tables else 'FirstCpu.dll')
     defines = ['-DDENALI_FIELD_HEAD=1', '-DDENALI_FIELD_TAIL=1', '-DDENALI_FIRST_CPU_ONLY=1']
     if c_body is not None:

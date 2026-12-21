@@ -31,12 +31,12 @@ def validate(pcs):
     require(pcs == prefix + row + ([DRAW]+row)*63 + [DONE-4], 'unexpected first-CPU execution sequence')
 
 
-def pixels(data, *, tables=False, mmu=False, c_entry=False, rebase=False):
+def pixels(data, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False):
     header = b'P6\n800 600\n255\n'
     require(data.startswith(header) and len(data) == len(header)+800*600*3, 'unexpected PPM')
-    left, width, bars = ((128, 368, 12) if rebase else (128, 304, 10) if c_entry else (128, 240, 8) if mmu else
+    left, width, bars = ((128, 432, 14) if platform else (128, 368, 12) if rebase else (128, 304, 10) if c_entry else (128, 240, 8) if mmu else
                          (128, 176, 6) if tables else (96, 112, 4))
-    if mmu or c_entry or rebase:
+    if mmu or c_entry or rebase or platform:
         start = len(header)+3*(64*800+64)
         require(all(data[start+i*2400:start+i*2400+96] == b'\xff'*96 for i in range(32)), 'pre-switch square missing')
     start = len(header)+3*(64*800+left)
@@ -45,7 +45,7 @@ def pixels(data, *, tables=False, mmu=False, c_entry=False, rebase=False):
     return span.digest(rgb)
 
 
-def screenshot(run, *, tables=False, mmu=False, c_entry=False, rebase=False):
+def screenshot(run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False):
     with socket.socket(socket.AF_UNIX) as conn:
         conn.settimeout(6)
         conn.connect(str(run/'qmp.sock'))
@@ -61,11 +61,13 @@ def screenshot(run, *, tables=False, mmu=False, c_entry=False, rebase=False):
                 require('return' in reply, 'QMP failure')
     frame = run/'frame.ppm'
     require(frame.stat().st_size < 2 << 20, 'oversized PPM')
-    return pixels(frame.read_bytes(), tables=tables, mmu=mmu, c_entry=c_entry, rebase=rebase)
+    return pixels(frame.read_bytes(), tables=tables, mmu=mmu, c_entry=c_entry, rebase=rebase, platform=platform)
 
 
-def capture(run, out, derivative, *, tables=False, mmu=False, c_entry=False, rebase=False):
-    if rebase:
+def capture(run, out, derivative, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False):
+    if platform:
+        import denali_platform_tcg as variant
+    elif rebase:
         import denali_rebase_tcg as variant
     elif c_entry:
         import denali_c_entry_tcg as variant
@@ -83,15 +85,15 @@ def capture(run, out, derivative, *, tables=False, mmu=False, c_entry=False, reb
     payload = run/'synthetic/EFI/UniXNU/Payloads'
     kernel = payload/'kernel.macho'
     kernel.unlink()
-    profile = 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else 'denali-mmu' if mmu else 'denali-tables' if tables else 'denali-entry'
+    profile = 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else 'denali-mmu' if mmu else 'denali-tables' if tables else 'denali-entry'
     shutil.copyfile(derivative/(profile+'-fileset')/'kernel.macho', kernel)
     kernel.chmod(0o400)
     require(lease.digest(kernel) == variant.IMAGE and lease.digest(payload/'kernel.macho.trustcache') == span.CACHE, 'entry inputs')
     cmd = probe.tcg_args(run, True, 1024)
     cmd[cmd.index('-cpu')+1] = 'cortex-a710,cntfrq=19200000'
     cmd[cmd.index('stdio')] = 'file:serial.log'
-    regions = variant.REGIONS if mmu or c_entry or rebase else f'{FIRST:#x}..{variant.DONE+8:#x}'
-    entry_pc = variant.ENTRY if c_entry or rebase else span.ENTRY
+    regions = variant.REGIONS if mmu or c_entry or rebase or platform else f'{FIRST:#x}..{variant.DONE+8:#x}'
+    entry_pc = variant.ENTRY if c_entry or rebase or platform else span.ENTRY
     cmd += ['-qmp', 'unix:qmp.sock,server=on,wait=off', '-D', 'trace.log', '-d', 'exec,nochain',
             '-dfilter', f'{entry_pc:#x}+4,{regions}']
     trace = run/'trace.log'
@@ -105,7 +107,7 @@ def capture(run, out, derivative, *, tables=False, mmu=False, c_entry=False, reb
                     pcs = [int(x, 16) for x in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', trace.read_bytes())]
                     if any(pc in pcs for pc in (variant.DONE-4, variant.DONE, variant.DONE+4)):
                         variant.validate(pcs)
-                        return screenshot(run, tables=tables, mmu=mmu, c_entry=c_entry, rebase=rebase)
+                        return screenshot(run, tables=tables, mmu=mmu, c_entry=c_entry, rebase=rebase, platform=platform)
                 time.sleep(.15)
             raise ValueError('no terminal XNU trace')
         finally:

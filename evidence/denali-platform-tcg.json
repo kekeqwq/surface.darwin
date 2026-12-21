@@ -1,0 +1,11 @@
+{
+  "profile": "denali-platform",
+  "fileset_sha256": "0fc6192ae7e889937047a789a828653d4efe3ffd60149073e87a6297c7c28f80",
+  "machine": "QEMU virt TCG, one cortex-a710, 1024 MiB, ramfb, RELEASE EFI, private variables, read-only synthetic FAT",
+  "captures": 2,
+  "ordered_translation_blocks_per_capture": 45095,
+  "filtered_pc_le64_sha256": "7544cb5f2f00bb612da1c567c4472581fdf874454ae7abcf738b5b4eb1e2e50b",
+  "stripe_pixels": 27648,
+  "stripe_rgb_sha256": "0eea96e4cb66c943932857a1a542aee2a1026bdb430879541740ce4a2c1dd525",
+  "scope": "Stock C path through static-if initialization, boot-argument copying, and PE_init_platform(FALSE) returns. Terminal diagnostic checks the separate copy byte for byte, PE bootArgs and ADT pointer and length, and SecureDT's /cpus/cpu0 19.2 MHz input property. Does not prove hardware timer operation, interrupt initialization, arm_vm_init, or Denali execution. First over-budget capture retained privately; subsequent captures restrict execution trace to named checkpoints and the terminal draw path."
+}

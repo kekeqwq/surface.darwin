@@ -69,7 +69,7 @@ def c_instrument(src, *, rebase=False):
     return src.replace(anchor, '    ret\n'+anchor)
 
 
-def c_object(out, entry, relocate, env, *, rebase=False):
+def c_object(out, entry, relocate, env, *, rebase=False, platform=False):
     obj = out/START.replace('start.o', 'arm_init.o')
     record = obj.with_suffix('.o.json')
     src = out/'tree/.cache/xnu-work/osfmk/arm/arm_init.c'
@@ -92,7 +92,15 @@ def c_object(out, entry, relocate, env, *, rebase=False):
 \t\tfor (;;) __asm__ volatile("wfe");
 \t}
 \t/* Twelve bars, only after the unmodified collection routine returns. */''').replace('x < 304', 'x < 368')
-    source.write_text(original.replace(anchor, diagnostic+'\n'+anchor))
+    if platform:
+        # Preserve the real call sequence through the pre-VM PE invocation.
+        receive = '\tboot_args *denali_received = args;\n'
+        mark = '\tboot_progress_init();'
+        require(original.count(mark) == 1, 'missing pre-VM platform checkpoint')
+        source.write_text(original.replace(anchor, receive+anchor).replace(
+            mark, (ROOT/'probe/denali_platform.inc').read_text()+'\n'+mark))
+    else:
+        source.write_text(original.replace(anchor, diagnostic+'\n'+anchor))
     target = entry/'arm_init.o'
     cmd = [*argv[:2], str(source), '-o', str(target), *argv[5:]]
     (entry/'arm_init.argv.json').write_text(json.dumps(cmd, indent=2))
@@ -100,11 +108,13 @@ def c_object(out, entry, relocate, env, *, rebase=False):
     return str(obj), str(target)
 
 
-def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False):
+def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False):
+    rebase = rebase or platform
     c_entry = c_entry or rebase
     mmu = mmu or c_entry
     tables = tables or mmu
-    profile = 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else 'denali-mmu' if mmu else 'denali-tables' if tables else PROFILE
+    profile = ('denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
+               'denali-mmu' if mmu else 'denali-tables' if tables else PROFILE)
     entry = run/profile
     entry.mkdir()
     tree = out/'tree'
@@ -137,7 +147,7 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False):
     require(members.count(str(out/START)) == 1 and all(Path(p).is_file() for p in members), 'missing link members')
     members[members.index(str(out/START))] = str(entry/'start.o')
     if c_entry:
-        old, new = c_object(out, entry, relocate, env, rebase=rebase)
+        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform)
         require(members.count(old) == 1, 'ambiguous arm_init object')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
@@ -171,9 +181,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False):
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)
     build(Path(sys.argv[1]).resolve()/'out', dest, tables=sys.argv[2:] == ['--tables'], mmu=sys.argv[2:] == ['--mmu'],
-          c_entry=sys.argv[2:] == ['--c-entry'], rebase=sys.argv[2:] == ['--rebase'])
+          c_entry=sys.argv[2:] == ['--c-entry'], rebase=sys.argv[2:] == ['--rebase'], platform=sys.argv[2:] == ['--platform'])

@@ -21,19 +21,31 @@ CHECKS = (
 )
 
 
-def bind_rebase(src, blocks, replace):
+PLATFORM_CHECKS = (
+    (0x5293400, 2172, 'a7de0b3a31568c57ff1cc1087b16da2080080d2f019d0e7b9c30b82f06092404'),
+    (0x51edff4, 1076, 'd3541bc1ff6a881d79e94f4d6696a18539cb557d6cc1e28cae4f345198455c42'),
+    (0x51eadd4, 108, '4ae4527152b8ba25ff0404eaa4d104a4d32296f1ed9d7cc8f1698eaee9acdeec'),
+    (0x49c17e4, 196, '2772e4ddcd5918bf7e94c5c74863a0c432b30961cca6b780aa9ddbc21acbdc63'),
+    (0x53176b0, 432, '20273376ef40ad01d55d5089dfae349251eb3e659fc19a9fa3c1c4aa33208701'),
+    (0x51eb2ac, 500, 'd4538c7c5e5b52fb473953499fd62a070a6b6373ea690abff64d654ab255632b'),
+)
+
+
+def bind_rebase(src, blocks, replace, *, platform=False):
     from denali_mmu_tcg import mappings
     pa = 0x880004000
     lo, hi, *_ = mappings(pa, 6 << 30, 0xe4800000, 11520, 0xe878000)
-    src = replace(src, 'XNU MMU: terminal', 'XNU REBASE: terminal')
-    src = replace(src, 'enable MMU and halt', 'run collection relocation and halt')
-    src = replace(src, 'expect square + eight white bars', 'expect square + twelve white bars')
-    src = replace(src, '136986624', '136970240')
+    src = replace(src, 'XNU MMU: terminal', 'XNU PLATFORM: terminal' if platform else 'XNU REBASE: terminal')
+    src = replace(src, 'enable MMU and halt', 'run pre-VM platform init and halt' if platform else 'run collection relocation and halt')
+    src = replace(src, 'expect square + eight white bars',
+                  'expect square + fourteen white bars' if platform else 'expect square + twelve white bars')
+    if not platform:
+        src = replace(src, '136986624', '136970240')
     src = replace(src, '0x4b9b760', '0x4b9b7a0')
     check = []
-    for i, ((offset, n, digest), block) in enumerate(zip(CHECKS, blocks, strict=True)):
+    for i, ((offset, n, digest), block) in enumerate(zip(PLATFORM_CHECKS if platform else CHECKS, blocks, strict=True)):
         require(len(block) == n and hashlib.sha256(block).hexdigest() == digest and
-                lo <= pa+offset < pa+offset+n <= hi and (offset & 4095)+n <= 4096, 'unrecognized relocated body')
+                lo <= pa+offset < pa+offset+n <= hi and (offset & 4095)+n <= 8192, 'unrecognized relocated body')
         check.append(f'    STATIC CONST UINT8 Body{i}[] = {{'+','.join(map(str, block))+'};')
         check.append(f'''    if (!Unprotected (denali_head_query (gBS, Address + {offset & -4096:#x}, 2 * EFI_PAGE_SIZE)) ||
         CompareMem ((VOID *)(UINTN)(Address + {offset:#x}), Body{i}, sizeof (Body{i})) != 0) {{
@@ -43,7 +55,7 @@ def bind_rebase(src, blocks, replace):
     CONST struct marker_request Live = {''')
 
 
-def validate_layout(header):
+def validate_layout(header, *, platform=False):
     require(len(header) == 0x19a000 and struct.unpack_from('<4I', header, 12) == (12, 94, 6840, 0) and
             struct.unpack_from('<5I', header, 0x198000)[0] == 0xfeedfacf and
             struct.unpack_from('<3I', header, 0x19800c) == (2, 26, 6112), 'Mach-O geometry changed')
@@ -60,43 +72,54 @@ def validate_layout(header):
                 inner.append((va, foff))
     segs.sort()
     require(len(segs) == 10 and segs[0][0] == 0 and segs[-1][1] == 0x8804000 and
-            all(a[1] <= b[0] for a,b in zip(segs, segs[1:])) and sum(b-a for a,b in segs) == 136970240 and
+            all(a[1] <= b[0] for a,b in zip(segs, segs[1:])) and sum(b-a for a,b in segs) == (136986624 if platform else 136970240) and
             inner == [(tcg.entry.span.VA+0x198000, 0x198000)], 'unexpected relocation copy layout')
-    for offset, n, _ in CHECKS:
+    for offset, n, _ in PLATFORM_CHECKS if platform else CHECKS:
         require(any(a <= offset < offset+n <= b for a,b in segs), 'bound function outside copied ranges')
 
 
-def inputs(image, run):
-    require(lease.digest(image) == lease.digest(run/'synthetic/EFI/UniXNU/Payloads/kernel.macho') == tcg.IMAGE and
+def inputs(image, run, *, platform=False):
+    if platform:
+        import denali_platform_tcg as variant
+    else:
+        variant = tcg
+    require(lease.digest(image) == lease.digest(run/'synthetic/EFI/UniXNU/Payloads/kernel.macho') == variant.IMAGE and
             lease.digest(image.with_name('kernel.macho.trustcache')) == tcg.entry.span.CACHE, 'unqualified relocation inputs')
-    tcg.validate([int(x, 16) for x in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', (run/'trace.log').read_bytes())])
-    require(tcg.entry.pixels((run/'frame.ppm').read_bytes(), rebase=True) ==
-            '894d6138bb19ca6af8929c2551f9dc240486ad8aaeb3bb7b3af3a71e6cc03676', 'wrong relocation marker')
+    variant.validate([int(x, 16) for x in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', (run/'trace.log').read_bytes())])
+    require(tcg.entry.pixels((run/'frame.ppm').read_bytes(), rebase=True, platform=platform) ==
+            ('0eea96e4cb66c943932857a1a542aee2a1026bdb430879541740ce4a2c1dd525' if platform else
+             '894d6138bb19ca6af8929c2551f9dc240486ad8aaeb3bb7b3af3a71e6cc03676'), 'wrong terminal marker')
     with image.open('rb') as f:
-        validate_layout(f.read(0x19a000))
+        validate_layout(f.read(0x19a000), platform=platform)
         def at(offset, n):
             f.seek(offset)
             return f.read(n)
         require(at(0x4b93488, 4) == bytes.fromhex('f5060014') and
                 at(0x4b9b7a0, 16) == bytes.fromhex('9f3b03d5002018d5df3f03d5c0035fd6') and
-                at(tcg.DONE-4-tcg.entry.span.VA, 12) == bytes.fromhex('9f3f03d55f2003d5ffffff17'), 'unexpected entry instructions')
-        return at(0x4b9505c, 2132), tuple(at(o, n) for o,n,_ in CHECKS)
+                at(variant.DONE-4-tcg.entry.span.VA, 12) == bytes.fromhex('9f3f03d55f2003d5ffffff17'), 'unexpected entry instructions')
+        return at(0x4b9505c, 2132), tuple(at(o, n) for o,n,_ in (PLATFORM_CHECKS if platform else CHECKS))
 
 
 def main():
     from denali_entry_live import build
-    require(len(sys.argv) == 3 and os.geteuid() != 0, 'non-root: build directory and relocation TCG capture')
+    require(len(sys.argv) >= 3 and sys.argv[3:] in ([], ['--platform']) and os.geteuid() != 0,
+            'non-root: build directory and TCG capture [--platform]')
+    platform = len(sys.argv) == 4
     os.umask(0o077)
-    image = Path(sys.argv[1]).resolve()/'denali-rebase-fileset/kernel.macho'
-    first, blocks = inputs(image, Path(sys.argv[2]).resolve())
+    profile = 'denali-platform-fileset' if platform else 'denali-rebase-fileset'
+    image = Path(sys.argv[1]).resolve()/profile/'kernel.macho'
+    first, blocks = inputs(image, Path(sys.argv[2]).resolve(), platform=platform)
     dest = Path(tempfile.mkdtemp(prefix='rebase-live-', dir=ROOT/'build'))
     print(dest, flush=True)
     with tempfile.TemporaryDirectory() as tmp:
-        require(build(dest, first, tables=True, mmu=True, rebase=blocks) ==
-                build(Path(tmp).resolve(), first, tables=True, mmu=True, rebase=blocks), 'different rebuilt driver')
+        require(build(dest, first, tables=True, mmu=True, rebase=blocks, platform=platform) ==
+                build(Path(tmp).resolve(), first, tables=True, mmu=True, rebase=blocks, platform=platform), 'different rebuilt driver')
     config = CONFIG.replace(b'DenaliShadow.efi', b'Rebase.efi').replace(b'inert-shadow.macho', b'rebase.macho')
     config = config.replace(b'Denali memory projection - returns without XNU', b'XNU collection relocation - terminal test')
     config = config.replace(b'Diagnostic only. No EBS or installed system. Confirm once?', b'XNU collection relocation. Manual power off required. Continue?')
+    if platform:
+        config = config.replace(b'Rebase.efi', b'Platform.efi').replace(b'rebase.macho', b'platform.macho')
+        config = config.replace(b'XNU collection relocation', b'XNU pre-VM platform init')
     (dest/'unixnu.toml').write_bytes(config)
 
 
