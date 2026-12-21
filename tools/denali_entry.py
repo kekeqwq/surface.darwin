@@ -316,6 +316,30 @@ def vfs_object(out, entry, relocate, env):  # step 12 marks vfs_mountroot entry
     return str(obj), str(target)
 
 
+def kern_exec_object(out, entry, relocate, env):  # step 21 marks execve entry (first userland exec)
+    obj = out/'tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/bsd/DEVELOPMENT/kern_exec.o'
+    rec = out/'tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/bsd/DEVELOPMENT/kern_exec.o.json'
+    src = out/'tree/.cache/xnu-work/bsd/kern/kern_exec.c'
+    require(sha(src) == '4fb6cab801bd0f98a542e561c31514ebc78a1f7347176865a97019f16f43ef65' and
+            sha(rec) == '81ad1b5c3a02dc0cbe3db07ee4e375100c2a71d9247fbffa0898340ed62f0ca0', 'kern_exec TU drift')
+    source = src.read_text()
+    body = 'int\nexecve(proc_t p, struct execve_args *uap, int32_t *retval)\n{'
+    require(source.count(body) == 1, 'execve body anchor')
+    source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 21);')
+    r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
+    argv = r['arguments']
+    require(argv[2:5] == [str(src), '-o', 'kern_exec.o'], 'kern_exec compile record')
+    target, derived = entry/'kern_exec.o', entry/'kern_exec.c'
+    derived.write_text(source)
+    (entry/'kern_exec_internal.h').write_bytes((src.parent/'kern_exec_internal.h').read_bytes())
+    cmd = [*argv[:2], str(derived), '-o', str(target), *argv[5:]]
+    (entry/'kern_exec.argv.json').write_text(json.dumps(cmd, indent=2))
+    with (entry/'kern_exec.log').open('x') as log:
+        result = subprocess.run(cmd, cwd=r['directory'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    require(not result.returncode, (entry/'kern_exec.log').read_text()[-1500:])
+    return str(obj), str(target)
+
+
 def vm_object(out, entry, relocate, env):
     obj = out/START.replace('start.o', 'arm_vm_init.o')
     rec = obj.with_suffix('.o.json')
@@ -460,6 +484,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
         members[members.index(old)] = new
         old, new = vfs_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous vfs_subr link member')
+        members[members.index(old)] = new
+        old, new = kern_exec_object(out, entry, relocate, env)
+        require(members.count(old) == 1, 'ambiguous kern_exec link member')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
     kernel = entry/'mach.development.bcm2837'

@@ -33,7 +33,7 @@ def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None, pla
         expected = (2132, 'a5404e851aaf17b70aaa9e724790fd25f3e1671b1b2c1ae05cbd908c8f04c8f9' if prevm else
                     '98527ce877012ab4b0cb9d8370271c4c7566420058b487c7e1b1efe32e4063b9')
     if vm_display:
-        expected = (1644, '1dccf90da9f255aceef55142548cef1de1d16cb00cdc5d1ad6403ebb13825c26')
+        expected = (1644, '477980e0fd397a272da4493542f551823e416238662ebd04a8bc9004f65fbb0f')
     require((len(code), hashlib.sha256(code).hexdigest()) == expected, 'unexpected first-CPU path')
     src = replace(src, '#include "denali_head_attrs.h"', '''#include "denali_head_attrs.h"
 #include "denali_marker_confirm.h"
