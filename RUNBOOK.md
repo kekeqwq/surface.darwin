@@ -14,7 +14,7 @@
 
 ## 当前 U 盘：XNU first CPU - terminal test
 
-独立 `denali-entry` 只替换原 C2 链接清单中的 `start.o`，对照重编未修改对象逐字节一致。`tools/denali_entry.py "$W"` 构建，`tools/denali_entry_tcg.py "$W" BUILD` 做 [TCG 检查](evidence/denali-entry-tcg.json)，`tools/denali_entry_live.py BUILD CAPTURE` 链接实机驱动。相较原 C2 多 16 KiB。`FirstCpu.efi` `03b10bd8…`、`first.macho` `1d4eceef…`、单核 ADT、TrustCache 和配置已卸载后重挂只读核对，上一配置备份 `C2DRY01.BAK`。未取得实机执行证据。
+独立 `denali-entry` 只替换原 C2 链接清单中的 `start.o`，对照重编未修改对象逐字节一致。`tools/denali_entry.py "$W"` 构建，`tools/denali_entry_tcg.py "$W" BUILD` 做 [TCG 检查](evidence/denali-entry-tcg.json)，`tools/denali_entry_live.py BUILD CAPTURE` 链接实机驱动。相较原 C2 多 16 KiB。`FirstCpu.efi` `03b10bd8…`、`first.macho` `1d4eceef…`、单核 ADT、TrustCache 和配置已卸载后重挂只读核对，上一配置备份 `C2DRY01.BAK`。[实机已通过](evidence/denali-entry-live.json)，无需重跑。机主分别拍到右下绿块和左上四条白色竖条。结合实测参数地址 `0x888808000`、入口 `0x884b97488` 和该版代码路径，确认插桩 XNU 已到达 `_start_first_cpu` 内部诊断点。未验证异常处理、栈、页表、MMU 开启或 `arm_init`。
 
 选 `XNU first CPU - terminal test` 并按菜单确认。只有看到 `XNU ENTRY: M within 30s` 后单按 M 才尝试真正退出启动服务。右下绿色块是加载器；左上靠内的四条白色竖条才是 XNU `_start_first_cpu` 设置 VBAR 并读取启动参数后的诊断标记。拍摄全屏。该版本刻意停在栈和页表初始化之前，不进入 `arm_init`，停驻后需长按电源关机。若拒绝，记录最后各行。不要拿未插桩内核或旧配置替代。
 

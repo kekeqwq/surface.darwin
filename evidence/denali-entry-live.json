@@ -1,0 +1,19 @@
+{
+  "source": "Owner confirms both indicators; two photographic views of one physical Denali run, manually transcribed. Build association by prior USB readback, not attestation.",
+  "revision": "57984ba",
+  "profile": "denali-entry",
+  "driver_sha256": "03b10bd8aa377dbdc28f44599966ea37abbf693ad412f5783ba828fe55c6e3ad",
+  "fileset_sha256": "1d4eceefd493058606d6e7289c3a749357b26721f32db0010d10b9a7ed878adb",
+  "base": "0x880004000",
+  "args": "0x888808000",
+  "entry": "0x884b97488",
+  "head": "0xe878000",
+  "observed": [
+    "DARWINBOOT: XNU FIRST CPU: terminal diagnostic, not a system boot",
+    "XNU ENTRY ARMED: expect four white bars near top left.",
+    "Green square near bottom right",
+    "Four white vertical bars near top left"
+  ],
+  "interpretation": "DarwinEnter after successful ExitBootServices, then source-instrumented XNU __start -> _start_first_cpu past the initial VBAR_EL1 write and boot argument loads. Only the first-CPU diagnostic draws these bars after checking EL1, SCTLR_EL1 M/C/I clear and the physical layout and display geometry.",
+  "limits": "Not a CPU trace or an exception handling test. Intentional terminal path before stack setup, bootstrap page tables, MMU enable and arm_init. No NVMe, DMA ownership, system root or userspace result."
+}
