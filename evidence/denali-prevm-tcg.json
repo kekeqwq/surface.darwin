@@ -1,0 +1,11 @@
+{
+  "profile": "denali-prevm",
+  "fileset_sha256": "f8ea0c677bacc4f0cd6c887de6f58b81218736034c8f8ef1b0c0439c7305aa25",
+  "machine": "QEMU virt TCG, one cortex-a710, 1024 MiB, ramfb, RELEASE EFI, private variables, read-only synthetic FAT",
+  "captures": 2,
+  "ordered_translation_blocks_per_capture": 17369,
+  "filtered_pc_le64_sha256": "880375ba32680269fff2d0196f1445b485bf84417bd6afd9c21c6b626864f981",
+  "diagnostic_rgb_sha256": "abfad3de4b058c21d96e32c70993111b098adc5e3f19a0df4ef86d21383e9249",
+  "sequence": ["MMU-preparation square", "boot arguments copy and Platform Expert", "single CPU topology", "current bootstrap thread, early clock setup and advancing CNTVCT at CNTFRQ=19200000", "processor bootstrap and DRAM bounds before arm_vm_init"],
+  "scope": "Checkpoints in one restricted terminal build. Confirms a counter read and increase, not timer interrupts or timing accuracy. The failed initial TCG case is retained; the counter asm used separators that were comments in the Mach-O assembler, corrected by explicit instruction newlines. Successful runs stop before arm_vm_init; no hardware, storage or root result."
+}

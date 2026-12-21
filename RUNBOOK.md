@@ -12,9 +12,15 @@
 
 下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
 
-## 当前 U 盘：XNU pre-VM platform init - terminal test
+## 当前 U 盘：XNU pre-VM batch - terminal test
 
-`tools/denali_entry.py "$W" --platform`、`tools/denali_platform_tcg.py "$W" BUILD` 和 `tools/denali_rebase_live.py BUILD CAPTURE --platform` 复现本轮。[TCG 两次运行](evidence/denali-platform-tcg.json)验证复制和前期 Platform Expert 路径。`Platform.efi` `6f25c547…`、`platform.macho` `0fc6192a…`、ADT、TrustCache 和配置均卸载后只读回验，旧配置备份 `REBASE01.BAK`。驱动检查新入口和实际加载的 C 诊断与相关函数。本版没有实机执行证据。
+`tools/denali_entry.py "$W" --prevm`、`tools/denali_prevm_tcg.py "$W" BUILD`、`tools/denali_rebase_live.py BUILD CAPTURE --prevm`。[两轮 TCG](evidence/denali-prevm-tcg.json)的四个内核里程碑均通过。已卸载后只读回验 `PreVm.efi` `2f313139…`、`prevm.macho` `f8ea0c67…`、ADT、TrustCache 和新配置；上一配置备份 `PLAT01.BAK`。本版尚无实机结果。
+
+从 USB 选择 `XNU pre-VM batch - terminal test`，确认菜单，看到 `XNU ENTRY: M within 30s` 后按一次 M。右下绿块仍代表加载器交接。**左上从左往右共五个白方块**：MMU 切换前准备、启动参数副本与前期 PE、单核拓扑、引导线程与早期计时器（实际读到 19.2 MHz 和递增的 CNTVCT）、引导处理器与 DRAM 边界检查。最后停在 `arm_vm_init` 前；不是 VM 初始化、计时中断或内盘测试。标记齐全可直接口述数量，无需拍照。若只有部分标记或返回菜单，记录最后标记／拒绝行。停驻后长按电源关机。
+
+## 前一版：XNU pre-VM platform init - terminal test
+
+`tools/denali_entry.py "$W" --platform`、`tools/denali_platform_tcg.py "$W" BUILD` 和 `tools/denali_rebase_live.py BUILD CAPTURE --platform` 复现本轮。[TCG 两次运行](evidence/denali-platform-tcg.json)验证复制和前期 Platform Expert 路径。`Platform.efi` `6f25c547…`、`platform.macho` `0fc6192a…`、ADT、TrustCache 和配置均卸载后只读回验，旧配置备份 `REBASE01.BAK`。驱动检查新入口和实际加载的 C 诊断与相关函数。[机主现场确认标记齐全](evidence/denali-platform-live.json)，未要求补拍，记录为口述实机通过。无需重跑。
 
 选择 `XNU pre-VM platform init - terminal test`，菜单确认并见 `XNU ENTRY: M within 30s` 后按 M。预期右下绿块、左上白方块加 **十四条**白色竖条。十四条表示原版 `PE_init_platform(FALSE)` 返回、启动参数独立副本及 PE 记录匹配、从 ADT 读到 CPU0 的 19.2 MHz 时基属性。不是硬件定时器、中断、完整页表、内盘或用户态测试。拍全屏后长按电源关机；若只见部分标记或返回菜单，仍记录原画面。
 

@@ -16,7 +16,7 @@ from r0 import require, sha
 from sources import ROOT
 
 
-def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False):
+def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False, prevm=False):
     require(hashlib.sha256(src.encode()).hexdigest() == 'e6b5937075d17812b4bbac0f3850ee22fba4ae93acf31c0031047358b5e60b5c',
             'not the observed C2Dry loader')
     expected = ((1160, '99bf49fdfec31f983dff1e521aada984233d11f512de6a335fb91e739e703d13') if tables else
@@ -30,7 +30,8 @@ def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None, pla
         expected = (2140, '677b350ad2f3572b486fb01a0d0b5772366c59d5acf090ebeb744762322f4ebf')
     if rebase is not None:
         require(mmu and tables and c_body is None, 'invalid relocation profile')
-        expected = (2132, '98527ce877012ab4b0cb9d8370271c4c7566420058b487c7e1b1efe32e4063b9')
+        expected = (2132, 'a5404e851aaf17b70aaa9e724790fd25f3e1671b1b2c1ae05cbd908c8f04c8f9' if prevm else
+                    '98527ce877012ab4b0cb9d8370271c4c7566420058b487c7e1b1efe32e4063b9')
     require((len(code), hashlib.sha256(code).hexdigest()) == expected, 'unexpected first-CPU path')
     src = replace(src, '#include "denali_head_attrs.h"', '''#include "denali_head_attrs.h"
 #include "denali_marker_confirm.h"
@@ -121,20 +122,20 @@ STATIC BOOLEAN Unprotected (struct denali_head_attrs A) {
     CONST struct marker_request Live = {''')
     if rebase is not None:
         from denali_rebase_live import bind_rebase
-        src = bind_rebase(src, rebase, replace, platform=platform)
+        src = bind_rebase(src, rebase, replace, platform=platform, prevm=prevm)
     return src
 
 
-def build(work, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False):
-    require(not platform or rebase is not None, 'platform requires relocation layout')
+def build(work, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False, prevm=False):
+    require((not platform or rebase is not None) and (not prevm or platform), 'platform requires relocation layout')
     pinned, make, flags, includes = shadow.build_inputs()
     src = shadow.field_overlay(shadow.overlay((pinned/'DarwinBoot.c').read_text()))
     src = shadow.attr_overlay(replace(src, 'SHADOW-FIELD line=', 'SHADOW-TAIL-COMPARE line='))
     source = work/'DarwinBoot.c'
-    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu, c_body=c_body, rebase=rebase, platform=platform))
+    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu, c_body=c_body, rebase=rebase, platform=platform, prevm=prevm))
     entry = shadow.MODULE/'OUTPUT/Entry.obj'
     require(sha(entry) == marker_live.ENTRY, 'entry object changed')
-    pe = work/('Platform.dll' if platform else 'Rebase.dll' if rebase is not None else 'CEntry.dll' if c_body is not None else
+    pe = work/('PreVm.dll' if prevm else 'Platform.dll' if platform else 'Rebase.dll' if rebase is not None else 'CEntry.dll' if c_body is not None else
                'Mmu.dll' if mmu else 'Tables.dll' if tables else 'FirstCpu.dll')
     defines = ['-DDENALI_FIELD_HEAD=1', '-DDENALI_FIELD_TAIL=1', '-DDENALI_FIRST_CPU_ONLY=1']
     if c_body is not None:

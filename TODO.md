@@ -99,7 +99,9 @@
 - [x] [Denali `arm_init` 入口实测](evidence/denali-c-entry-live.json)：绑定重新链接后的入口及函数体，十条竖条确认读过两个 Mach-O 头字段，仍在重定位前停驻。
 - [x] [TCG 固定零 slide 的集合重定位实验](evidence/denali-rebase-tcg.json)：原例程返回，核对集合上下界，停在 `arm_static_if_init` 前。[Denali 实机](evidence/denali-rebase-live.json) 同样显示十二条白线。
 - [x] [TCG 启动参数复制及前期 Platform Expert](evidence/denali-platform-tcg.json)：`PE_init_platform(FALSE)` 返回，启动参数副本及 CPU0 时基属性通过检查。
-- [ ] 此版已绑定实机驱动并只读回验 U 盘。验证 Denali 上的前期 Platform Expert，再分开验证 `arm_vm_init` 和中断。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
+- [x] [Denali 前期 Platform Expert](evidence/denali-platform-live.json)：机主口述十四条竖条及两方块齐全，未审阅照片。
+- [x] [一次启动的 pre-VM 批量诊断](evidence/denali-prevm-tcg.json) 两次 TCG 及 U 盘回验通过。
+- [ ] 现场验证 pre-VM 四个检查点，然后验证完整 VM 和中断。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
 - [ ] **最后单独授权：正式迁移和交付验收。** 确认合格系统根、持久 Data 和最终 GPT 后，由机主清表；随后按 E 做默认内盘冷启/重启、本地登录和 OLED/键鼠交互、写入/跨重启读回、正常关机。不用旧系统或外置系统充数。
 
 ## C · 原厂 UEFI 的可逆实机验证（非首版）

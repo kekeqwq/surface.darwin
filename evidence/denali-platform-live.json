@@ -1,0 +1,11 @@
+{
+  "revision": "718d15f",
+  "profile": "denali-platform",
+  "source": "Owner reports all expected indicators on the physical Denali; no photograph requested or reviewed. Build association by preceding USB readback, not attestation.",
+  "driver_sha256": "6f25c547b080c05df1b86a8322a35c6673b525081f42e5c83f4c0e944ac40abe",
+  "fileset_sha256": "0fc6192ae7e889937047a789a828653d4efe3ffd60149073e87a6297c7c28f80",
+  "operator_report": "依然都有，不用拍了",
+  "expected_indicators": ["green square at bottom right", "white square near top left", "fourteen white vertical bars to its right"],
+  "interpretation": "Operator-reported pass of the pre-VM PE_init_platform(FALSE) checkpoint: the copied boot arguments matched byte for byte, the PE references matched, and SecureDT supplied the 19.2 MHz CPU0 property.",
+  "limits": "No photo-level confirmation, hardware timer, IRQ delivery, full VM initialization, storage, root authorization or userspace result. Stops before boot_progress_init."
+}
