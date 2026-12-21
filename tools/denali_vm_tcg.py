@@ -29,11 +29,11 @@ DISPLAY_IMAGE = '5fa20a213da9a60ba9d5107e3c1c583743ead547f407a6bba2500b3d58c712f
 MARK = 0xfffffff00bb8b2ec
 DISPLAY_PCS = (span.ENTRY, 0x4cb99290, 0x4cb996c0, 0xfffffff00c297220, MARK, 0xfffffff00bb8c768,
                0xfffffff00bb9f5b0, MARK, 0xfffffff00c297e34)
-SPLIT_IMAGE = '9c737514c130e9eaf7a8b24fe61493404d77842d40e93400a9537d83bbd9400b'
+SPLIT_IMAGE = '13e3eb0cb11c1fe14f892d645a45aa402087b0a34ead3bb55f05a7e24b4e5689'
 SPLIT_MARK = 0xfffffff00bb8b2cc
 SPLIT_PCS = (span.ENTRY, 0x4cb99290, 0x4cb996c0, SPLIT_MARK, SPLIT_MARK,
              SPLIT_MARK, SPLIT_MARK, SPLIT_MARK, SPLIT_MARK, SPLIT_MARK,
-             0xfffffff00c297f40)
+             0xfffffff00c297f80)
 
 
 def expected(*, head=False, narrow=False, display=False, split=False):
