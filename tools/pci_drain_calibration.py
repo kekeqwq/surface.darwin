@@ -52,7 +52,7 @@ def build_tcg(report):
     for src, obj, macros in ((pci_drain_entry.SOURCE, 'entry.obj', ['-DDRAIN_TCG=1']),
                              (pci_drain_entry.pci_drain.SOURCE, 'drain.obj', []),
                              (pci_drain_entry.pci_identity.SOURCE, 'identity.obj', [])):
-        subprocess.run([cc, *probe.CROSS, *headers, *macros, str(src), '-o', str(work/obj)],
+        subprocess.run([cc, *probe.CROSS, '-Wno-unused-command-line-argument', *headers, *macros, str(src), '-o', str(work/obj)],
                        cwd=work, env=env, stdin=subprocess.DEVNULL, check=True, timeout=25)
     subprocess.run([probe.LLD/'lld-link', *probe.LINK[:-3], '/base:0x48200000', '/map:tcg.map', '/out:tcg.efi',
                     'entry.obj', 'drain.obj', 'identity.obj'], cwd=work, env={**os.environ, 'LC_ALL': 'C'},
