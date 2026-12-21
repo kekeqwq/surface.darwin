@@ -14,5 +14,15 @@
     "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
     "readback": "USB (DENALIP2, C974-1A11) read-only mount: all five hashes match",
     "steps": "0-6 VM split, 7 machine_startup, 8 arm_init_cpu (secondary), 9 kernel_bootstrap"
+  },
+  "usb_step10": {
+    "build": "build/vm-live-ddthw6aw",
+    "VmStages.efi": "064e044a6c0334dc2adbf321eb118db95bc2d6f77b3d4fd55cfd7727658cb4a8",
+    "vmsplit.macho.adt": "28b9eafe2e46adbcaacef94c7f17b5e3e9df0e07809013604f376e68e45cb852",
+    "vmsplit.macho": "36d7e001874588021423ac5193a9f70afd32e7c6cac1a8e76f76f649880f4d3c",
+    "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+    "readback": "USB (DENALIP2, C974-1A11) read-only mount: all five hashes match; update exit=0",
+    "steps": "0-6 VM split, 7 machine_startup, 8 arm_init_cpu (secondary), 9 kernel_bootstrap, 10 processor_boot attempt"
   }
 }
