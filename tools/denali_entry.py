@@ -185,7 +185,7 @@ def vm_instrument(original, *, head=False, narrow=False, display=False, split=Fa
     return original.replace(before, check)
 
 
-def machine_object(out, entry, relocate, env):
+def machine_object(out, entry, relocate, env):  # step 7 falls through into kernel_bootstrap; step 9 marks its entry
     obj = out/START.replace('start.o', 'machine_routines.o')
     rec = obj.with_suffix('.o.json')
     src = out/'tree/.cache/xnu-work/osfmk/arm64/machine_routines.c'
@@ -194,7 +194,7 @@ def machine_object(out, entry, relocate, env):
     source = src.read_text()
     body = 'void\nmachine_startup(__unused boot_args * args)\n{'
     require(source.count(body) == 1, 'machine_startup body anchor')
-    source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tif (!denali_vm_mark(args, 7)) { for (;;) __asm__ volatile("wfe"); }\n\tfor (;;) __asm__ volatile("wfe");')
+    source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tdenali_vm_mark(args, 7);')
     r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
     argv = r['arguments']
     require(argv[2:5] == [str(src), '-o', 'machine_routines.o'], 'machine_routines compile record')
@@ -205,6 +205,29 @@ def machine_object(out, entry, relocate, env):
     with (entry/'machine_routines.log').open('x') as log:
         result = subprocess.run(cmd, cwd=r['directory'], env=env, stdout=log, stderr=subprocess.STDOUT)
     require(not result.returncode, (entry/'machine_routines.log').read_text()[-1500:])
+    return str(obj), str(target)
+
+
+def startup_object(out, entry, relocate, env):
+    obj = out/START.replace('start.o', 'startup.o')
+    rec = obj.with_suffix('.o.json')
+    src = out/'tree/.cache/xnu-work/osfmk/kern/startup.c'
+    require(sha(src) == 'c4f226c70e0ae819609e56837298f071c979a22fe8d71986c4c06f8de11bdcc2' and
+            sha(rec) == '1a2de5a46c18779967d57d42d74e2e69a3b890c22dad728003568ebc9a171350', 'startup TU drift')
+    source = src.read_text()
+    body = 'void\nkernel_bootstrap(void)\n{'
+    require(source.count(body) == 1, 'kernel_bootstrap anchor')
+    source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 9);')
+    r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
+    argv = r['arguments']
+    require(argv[2:5] == [str(src), '-o', 'startup.o'], 'startup compile record')
+    target, derived = entry/'startup.o', entry/'startup.c'
+    derived.write_text(source)
+    cmd = [*argv[:2], str(derived), '-o', str(target), *argv[5:]]
+    (entry/'startup.argv.json').write_text(json.dumps(cmd, indent=2))
+    with (entry/'startup.log').open('x') as log:
+        result = subprocess.run(cmd, cwd=r['directory'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    require(not result.returncode, (entry/'startup.log').read_text()[-1500:])
     return str(obj), str(target)
 
 
@@ -343,6 +366,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
         members[members.index(old)] = new
         old, new = machine_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous machine_routines link member')
+        members[members.index(old)] = new
+        old, new = startup_object(out, entry, relocate, env)
+        require(members.count(old) == 1, 'ambiguous startup link member')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
     kernel = entry/'mach.development.bcm2837'

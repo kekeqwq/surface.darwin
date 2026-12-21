@@ -19,13 +19,13 @@ CHECKS = (
     (0x5293220, 3164, '8ed459f5acb957fb3fa71d5ddc7d96c9ff7638caea557844fa5e17b5fe862b93'),
     (0x4b872ec, 392, 'a23ea0358143ced245f668d31042ab900ea64281ba8b5e4952fb3ed76cfc2a8c'),
     (0x4b88768, 7656, 'acf1119e0c51eae542448412b4e58fbed546a716f03bb392e448f345e066703f'),
-    (0x4b9b5b0, 32, '82956abc46cbcea832e20b32df3950ed914cb4c40f76a9b264e8d1ed1b00ee15'),
+    (0x4b9b5b0, 32, '456ca60daae75bda63f2c8457ca0a4857acf02f1548077a020b17e3e2e0fbf28'),
 )
 
 SPLIT_CHECKS = (
-    (0x5293220, 3208, '37639b5a251798a859ae24afb3f644550eae8a1ccef16a8a46ff68dfa38b1a4d'),
-    (0x4b872cc, 384, '3223595e408e3d53d75c5e15a91da07c617c66813186ae2924567ecda17386f0'),
-    (0x4b88760, 7756, 'b5c23551e1c232b08495703872f152696a28efa1ea624e45dbc9eb5291b266fb'),
+    (0x5293220, 3208, '2138e2b072a7de1d09afdf4ad90436ad20d808026ad6963459a88e4267495278'),
+    (0x4b872cc, 384, 'd6b0668f732a7468a958535a879a544ad215ee7cde670815ce5a212ce74e7007'),
+    (0x4b88760, 7756, '8b84a466b2af4e9d7d734238d5d71c1d1212e0b785f3f847b6fe1684f9357439'),
     CHECKS[-1],
 )
 
@@ -86,7 +86,7 @@ def main():
             f.seek(p)
             return f.read(n)
         require(at(0x4b93488, 4) == bytes.fromhex('f5060014') and
-                at(0x4b9b5c0, 16) == bytes.fromhex('9f3b03d5002018d5df3f03d5c0035fd6'), 'VM transfer drift')
+                at(0x4b9b5c8, 16) == bytes.fromhex('9f3b03d5002018d5df3f03d5c0035fd6'), 'VM transfer drift')
         code, bodies = at(0x4b9505c, 1644), tuple(at(o, n) for o,n,_ in (SPLIT_CHECKS if split else CHECKS))
     flags = dict(tables=True, mmu=True, rebase=bodies, vm_display=True)
     with tempfile.TemporaryDirectory() as tmp:
