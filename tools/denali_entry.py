@@ -238,6 +238,28 @@ def startup_object(out, entry, relocate, env):
     return str(obj), str(target)
 
 
+def bsd_object(out, entry, relocate, env):  # step 11 marks bsd_init entry
+    obj = out/'c2/bsd_init.o'
+    rec = out/'c2/bsd_init.argv.json'
+    src = out/'tree/.cache/xnu-work/bsd/kern/bsd_init.c'
+    require(sha(src) == 'd204162174eb22df967aef18177a13d92fdd0fa1b3f9b2bc0acdb142c70cadbe' and
+            sha(rec) == '622fa82087b898b351b39d073e9671928a65cfadc285691464fb7e6aebf27358', 'bsd_init TU drift')
+    source = src.read_text()
+    body = 'void\nbsd_init(void)\n{'
+    require(source.count(body) == 1, 'bsd_init body anchor')
+    source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 11);')
+    argv = json.loads(relocate(rec.read_text()))
+    require(argv[2] == str(src) and argv[3] == '-o', 'bsd_init compile record')
+    target, derived = entry/'bsd_init.o', entry/'bsd_init.c'
+    derived.write_text(source)
+    cmd = [*argv[:2], str(derived), '-o', str(target), *argv[5:]]
+    (entry/'bsd_init.argv.json').write_text(json.dumps(cmd, indent=2))
+    with (entry/'bsd_init.log').open('x') as log:
+        result = subprocess.run(cmd, cwd=out/'tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/bsd/DEVELOPMENT', env=env, stdout=log, stderr=subprocess.STDOUT)
+    require(not result.returncode, (entry/'bsd_init.log').read_text()[-1500:])
+    return str(obj), str(target)
+
+
 def vm_object(out, entry, relocate, env):
     obj = out/START.replace('start.o', 'arm_vm_init.o')
     rec = obj.with_suffix('.o.json')
@@ -376,6 +398,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
         members[members.index(old)] = new
         old, new = startup_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous startup link member')
+        members[members.index(old)] = new
+        old, new = bsd_object(out, entry, relocate, env)
+        require(members.count(old) == 1, 'ambiguous bsd_init link member')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
     kernel = entry/'mach.development.bcm2837'
