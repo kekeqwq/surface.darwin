@@ -1,0 +1,13 @@
+{
+  "profile": "denali-c-entry",
+  "fileset_sha256": "bc7ec062a3030c93b71390124e3734228f5a4b606b61cd847f8d2e172699a41e",
+  "machine": "QEMU virt TCG, single cortex-a710, 1024 MiB, ramfb, RELEASE EFI, private variables, read-only synthetic FAT",
+  "captures": 2,
+  "ordered_translation_blocks_per_capture": 36895,
+  "filtered_pc_le64_sha256": "b6a126fa5e206e7daa433303d0d1d859639098dee5ee08f68d12c50fb8dfd320",
+  "physical_entry": "0x4cb96488",
+  "virtual_arm_init": "0xfffffff00c296400",
+  "verified_stripe_pixels": 19456,
+  "stripe_rgb_sha256": "6afc7c84db3b437e952a8d3b6314e51644a668ae3723f5fa0ca1b1595c07e14c",
+  "scope": "C diagnostic runs in arm_init after the normal virtual transition and two stack checks. It reads fields in both Mach-O headers through four added read-only, non-executable KVA pages and draws ten bars. Linked success path ends in DSB then WFE loop. No fixups, boot-args copy, platform init, full VM initialization, hardware or storage result."
+}
