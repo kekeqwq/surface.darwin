@@ -54,7 +54,7 @@ def build_tcg(report):
                              (pci_drain_entry.pci_identity.SOURCE, 'identity.obj', [])):
         subprocess.run([cc, *probe.CROSS, '-Wno-unused-command-line-argument', *headers, *macros, str(src), '-o', str(work/obj)],
                        cwd=work, env=env, stdin=subprocess.DEVNULL, check=True, timeout=25)
-    subprocess.run([probe.LLD/'lld-link', *probe.LINK[:-3], '/base:0x48200000', '/map:tcg.map', '/out:tcg.efi',
+    subprocess.run([efi.LLD/'lld-link', *probe.LINK[:-3], '/base:0x48200000', '/map:tcg.map', '/out:tcg.efi',
                     'entry.obj', 'drain.obj', 'identity.obj'], cwd=work, env={**os.environ, 'LC_ALL': 'C'},
                    stdin=subprocess.DEVNULL, check=True, timeout=25)
     image = (work/'tcg.efi').read_bytes()
