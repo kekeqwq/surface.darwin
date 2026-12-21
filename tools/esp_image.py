@@ -48,7 +48,7 @@ def entry(name, first, size, directory):
     return bytes(raw)
 
 
-def build(files, names):
+def build(files, names, sectors=SECTORS, fat_sectors=FAT_SECTORS):
     """files: ordered dict of relative path -> bytes. Returns image bytes."""
     dirs = {}
     for path in files:
@@ -99,10 +99,10 @@ def build(files, names):
             root_items.append(entry(names[path].decode(), alloc[path], len(files[path]), False))
     root_data = b''.join(root_items).ljust(512, b'\0')
 
-    data_sectors = RESERVED + 2*FAT_SECTORS
-    image = bytearray(SECTORS*512)
+    data_sectors = RESERVED + 2*fat_sectors
+    image = bytearray(sectors*512)
     # FAT entries: cluster 0/1 reserved, then chains.
-    fat = bytearray(FAT_SECTORS*512)
+    fat = bytearray(fat_sectors*512)
     fat[0:4] = struct.pack('<I', 0x0FFFFFF8)
     fat[4:8] = struct.pack('<I', 0x0FFFFFFF)
     # File chains.
@@ -115,7 +115,7 @@ def build(files, names):
     for d in order:
         fat[dir_first[d]*4:dir_first[d]*4+4] = struct.pack('<I', EOC)
     fat[ROOT_CLUSTER*4:ROOT_CLUSTER*4+4] = struct.pack('<I', EOC)
-    image[RESERVED*512:(RESERVED+2*FAT_SECTORS)*512] = fat*2
+    image[RESERVED*512:(RESERVED+2*fat_sectors)*512] = fat*2
     # Data area.
     off = data_sectors*512 + 512  # cluster 3: cluster 2 is the root directory
     for data in clusters:
@@ -137,8 +137,8 @@ def build(files, names):
     struct.pack_into('<H', b, 19, 0)
     b[21] = 0xF8
     struct.pack_into('<H', b, 22, 0)
-    struct.pack_into('<I', b, 32, SECTORS)
-    struct.pack_into('<I', b, 36, FAT_SECTORS)
+    struct.pack_into('<I', b, 32, sectors)
+    struct.pack_into('<I', b, 36, fat_sectors)
     struct.pack_into('<H', b, 40, 0)
     struct.pack_into('<H', b, 42, 0)
     struct.pack_into('<I', b, 44, ROOT_CLUSTER)
@@ -161,12 +161,14 @@ def build(files, names):
 
 
 def verify(image, files, names):
+    sectors = struct.unpack_from('<I', image, 32)[0]
+    require(sectors*512 == len(image), 'BPB total sectors differ from image length')
     def read(lba, count):
-        require(0 <= lba and lba + count <= SECTORS, 'image read outside bounds')
+        require(0 <= lba and lba + count <= sectors, 'image read outside bounds')
         return image[lba*512:(lba+count)*512]
     # Walk every staged file through a fresh Fat reader (its used-set is per path).
     for path in sorted(files):
-        fat = esp_fat.Fat(read, SECTORS)
+        fat = esp_fat.Fat(read, sectors)
         parts = path.split('/')
         obj = esp_fat.Object(fat.root, 0, True)
         for part in parts:
