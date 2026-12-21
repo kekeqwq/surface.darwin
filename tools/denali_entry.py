@@ -261,6 +261,10 @@ def bsd_object(out, entry, relocate, env):  # step 11 marks bsd_init entry
     rootv = '\tset_rootvnode(init_rootvnode);'
     require(source.count(rootv) == 1, 'set_rootvnode anchor')
     source = source.replace(rootv, rootv+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 15);')
+    # Step 16: init process bootstrap (bsd_utaskbootstrap call).
+    utask = '\tbsd_utaskbootstrap();'
+    require(source.count(utask) == 1, 'bsd_utaskbootstrap anchor')
+    source = source.replace(utask, '\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 16);\n'+utask)
     argv = json.loads(relocate(rec.read_text()))
     require(argv[2] == str(src) and argv[3] == '-o', 'bsd_init compile record')
     target, derived = entry/'bsd_init.o', entry/'bsd_init.c'

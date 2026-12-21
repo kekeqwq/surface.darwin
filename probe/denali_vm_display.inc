@@ -7,7 +7,7 @@ extern uint8_t bootstrap_pagetables[];
 __attribute__((noinline)) bool
 denali_vm_mark(const boot_args *args, unsigned step)
 {
-	if (step > 15) return false;
+	if (step > 16) return false;
 	const bool finished = step >= 4;
 #else
 static __attribute__((noinline)) bool
