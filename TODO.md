@@ -94,7 +94,8 @@
 - [x] [DenaliShadow 内存投影](evidence/denali-shadow-field-tail-compare.json)及返回；仅为 EBS 前观察。
 - [x] [MarkerLive 实机交接](evidence/denali-marker-live.json)：真实退出启动服务，DarwinEnter 绿块及独立 ARM64 合成载荷棋盘格均可见；未运行 XNU。
 - [x] [实机插桩 XNU 首核入口](evidence/denali-entry-live.json)：在 `_start_first_cpu` 写入早期异常向量并读取启动参数后绘制四条白色竖条，刻意停驻。
-- [ ] **下一步：首核栈和早期页表。** 区分栈指针设置、建表、启用 MMU、虚拟地址执行及 `arm_init`，分别验证。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
+- [x] [首核栈指针及启动页表](evidence/denali-tables-live.json)、[诊断映射下的 MMU、高虚拟地址执行及双栈短读写](evidence/denali-mmu-live.json) 已分版实测。
+- [ ] **下一步：`arm_init` 入口及内核集合头部映射。** 当前跳过首个 2 MiB 块，不能直接沿用到 `arm_slide_rebase_and_sign_image()`。区分 C 入口、集合重定位、启动参数复制及平台初始化。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
 - [ ] **最后单独授权：正式迁移和交付验收。** 确认合格系统根、持久 Data 和最终 GPT 后，由机主清表；随后按 E 做默认内盘冷启/重启、本地登录和 OLED/键鼠交互、写入/跨重启读回、正常关机。不用旧系统或外置系统充数。
 
 ## C · 原厂 UEFI 的可逆实机验证（非首版）

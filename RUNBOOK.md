@@ -14,7 +14,7 @@
 
 ## 当前 U 盘：XNU MMU + stacks - terminal test
 
-`tools/denali_entry.py "$W" --mmu` 独立生成 `denali-mmu`；`tools/denali_mmu_tcg.py "$W" BUILD` 做 [TCG 验证](evidence/denali-mmu-tcg.json)，`tools/denali_entry_live.py BUILD CAPTURE --mmu` 链接专用实机驱动。USB `Mmu.efi` `6553e7ce…`、`mmu.macho` `15efb783…`、单核 ADT、TrustCache 和配置卸载后只读回验，旧配置 `TABLES01.BAK`。实机执行待验。
+`tools/denali_entry.py "$W" --mmu` 独立生成 `denali-mmu`；`tools/denali_mmu_tcg.py "$W" BUILD` 做 [TCG 验证](evidence/denali-mmu-tcg.json)，`tools/denali_entry_live.py BUILD CAPTURE --mmu` 链接专用实机驱动。USB `Mmu.efi` `6553e7ce…`、`mmu.macho` `15efb783…`、单核 ADT、TrustCache 和配置卸载后只读回验，旧配置 `TABLES01.BAK`。[实机已通过](evidence/denali-mmu-live.json)，无需重跑。照片可见绿块、白方块及八条白色竖条。仅证明本诊断映射下的高虚拟地址执行、启动参数读取及双栈短读写；未进入 `arm_init`。
 
 手动选择新项，菜单确认后看到 `XNU ENTRY: M within 30s` 才按 M。右下绿块来自加载器；左上小白方块在 MMU 开启前写入，右边**八条白色竖条**表示已到高虚拟地址、读虚拟启动参数并通过两栈各 16 字节写读。拍全屏；中途黑屏或仅部分标记不推断具体失败点。停驻后需长按电源关机。
 

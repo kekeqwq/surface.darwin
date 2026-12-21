@@ -1,0 +1,10 @@
+{
+  "revision": "a9f86ed",
+  "profile": "denali-mmu",
+  "source": "Owner confirmation and one physical Denali photograph, manually transcribed. Build association by preceding USB readback, not device attestation.",
+  "driver_sha256": "6553e7ceae870e2578bad97d613a3c8802f936cc4472bde7b005b7100d27fd86",
+  "fileset_sha256": "15efb7839dc0edcd37d285b38af5fcb6c54da6d2e19550be8c4633b44ab0efd3",
+  "observed": ["XNU MMU + stacks - terminal test", "green square at bottom right", "white square near top left", "eight white vertical bars to its right"],
+  "interpretation": "The green and white squares precede translation. Only the high-KVA XNU diagnostic draws eight bars after checking PC, SCTLR_EL1 M/C/I, virtual boot argument base fields, and a 16-byte push, identity-alias read and pop on each selected stack. Visible output is consistent with the display L3 alias working.",
+  "limits": "Diagnostic mappings only. No direct register trace, exception delivery, arm_init, full VM setup, DMA ownership, storage or userspace result. Old menu pixels do not establish return to firmware."
+}
