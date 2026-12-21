@@ -118,7 +118,17 @@ def prevm_instrument(original, *, bounds=False):
     return original
 
 
-def vm_instrument(original, *, head=False, narrow=False):
+def vm_instrument(original, *, head=False, narrow=False, display=False):
+    if display:
+        anchor = '\n__startup_func\nvoid\narm_init(\n'
+        require(original.count(anchor) == 1, 'VM display definition anchor')
+        original = original.replace(anchor, '\n'+(ROOT/'probe/denali_vm_display.inc').read_text()+anchor)
+        enter = '\tboot_progress_stage("arm_vm_init enter");'
+        require(original.count(enter) == 1, 'VM display pre-switch anchor')
+        original = original.replace(enter, '''\tif (!denali_vm_mark(args, false)) {
+\t\tfor (;;) __asm__ volatile("wfe");
+\t}
+'''+enter)
     if head:
         # TCG only: the pinned RELEASE loader actually allocates 0xa878000 bytes.
         # Leave the original bootstrap tables in place for this control. Only VM
@@ -138,7 +148,7 @@ def vm_instrument(original, *, head=False, narrow=False):
             original = original.replace('= 0xa878000;', '= (args->physBase == 0x48004000) ? 0xa878000 : 0xe878000;')
     before = '\tboot_progress_stage("arm_vm_init returned");'
     require(original.count(before) == 1, 'VM return anchor')
-    return original.replace(before, '''\t/* TCG-only terminal observation after the unmodified arm_vm_init. */
+    check = '''\t/* TCG-only terminal observation after the unmodified arm_vm_init. */
 \textern vm_offset_t first_avail;
 \textern pmap_paddr_t avail_end, cpu_ttep;
 \tuint64_t ttbr;
@@ -149,10 +159,14 @@ def vm_instrument(original, *, head=False, narrow=False):
 \t\t__asm__ volatile("dsb sy\\n1: wfe\\nb 1b" ::: "memory");
 \t\t__builtin_unreachable();
 \t}
-\tfor (;;) __asm__ volatile("wfe");''')
+\tfor (;;) __asm__ volatile("wfe");'''
+    if display:
+        check = check.replace('avail_end <= args->physBase + args->memSize)',
+                              'avail_end <= args->physBase + args->memSize && denali_vm_mark(args, true))')
+    return original.replace(before, check)
 
 
-def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False):
+def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False, display=False):
     obj = out/START.replace('start.o', 'arm_init.o')
     record = obj.with_suffix('.o.json')
     src = out/'tree/.cache/xnu-work/osfmk/arm/arm_init.c'
@@ -176,7 +190,7 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
 \t}
 \t/* Twelve bars, only after the unmodified collection routine returns. */''').replace('x < 304', 'x < 368')
     if vm:
-        source.write_text(vm_instrument(original, head=vm_head, narrow=narrow))
+        source.write_text(vm_instrument(original, head=vm_head, narrow=narrow, display=display))
     elif prevm:
         source.write_text(prevm_instrument(original, bounds=bounds))
     elif platform:
@@ -195,7 +209,8 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
     return str(obj), str(target)
 
 
-def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False):
+def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False, display=False):
+    narrow = narrow or display
     vm_head = vm_head or narrow
     vm = vm or vm_head
     prevm = prevm or bounds
@@ -204,7 +219,7 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     c_entry = c_entry or rebase
     mmu = mmu or c_entry
     tables = tables or mmu
-    profile = ('denali-vm-narrow-tcg' if narrow else 'denali-vm-head-tcg' if vm_head else 'denali-vm-tcg' if vm else 'denali-prevm-bounds' if bounds else 'denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
+    profile = ('denali-vm-display-tcg' if display else 'denali-vm-narrow-tcg' if narrow else 'denali-vm-head-tcg' if vm_head else 'denali-vm-tcg' if vm else 'denali-prevm-bounds' if bounds else 'denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
                'denali-mmu' if mmu else 'denali-tables' if tables else PROFILE)
     entry = run/profile
     entry.mkdir()
@@ -237,7 +252,8 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
         cold = '\t// Return to arm_init()\n\tret\n'
         require(original.count(cold) == 1, 'cold C return anchor')
         (entry/'start.s').write_text(original.replace(anchor, 'Lbootstrap_tables_ready:\n'+
-            (ROOT/'probe/denali_vm_narrow.inc').read_text()+'\t/* Ensure TTEs are visible */').replace(
+            (ROOT/'probe/denali_vm_narrow.inc').read_text()+
+            ((ROOT/'probe/denali_vm_display_table.inc').read_text() if display else '')+'\t/* Ensure TTEs are visible */').replace(
             cold, (ROOT/'probe/denali_vm_translation.inc').read_text()+cold))
         assemble(entry/'start.s', entry/'start.o')
     elif not vm:
@@ -249,7 +265,7 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     if not vm or narrow:
         members[members.index(str(out/START))] = str(entry/'start.o')
     if c_entry or vm:
-        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm, vm_head=vm_head, narrow=narrow)
+        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm, vm_head=vm_head, narrow=narrow, display=display)
         require(members.count(old) == 1, 'ambiguous arm_init object')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
@@ -286,10 +302,11 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg'], ['--vm-head-tcg'], ['--vm-narrow-tcg']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg'], ['--vm-head-tcg'], ['--vm-narrow-tcg'], ['--vm-display-tcg']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)
     build(Path(sys.argv[1]).resolve()/'out', dest, tables=sys.argv[2:] == ['--tables'], mmu=sys.argv[2:] == ['--mmu'],
           c_entry=sys.argv[2:] == ['--c-entry'], rebase=sys.argv[2:] == ['--rebase'], platform=sys.argv[2:] == ['--platform'],
-          prevm=sys.argv[2:] == ['--prevm'], bounds=sys.argv[2:] == ['--prevm-bounds'], vm=sys.argv[2:] == ['--vm-tcg'], vm_head=sys.argv[2:] == ['--vm-head-tcg'], narrow=sys.argv[2:] == ['--vm-narrow-tcg'])
+          prevm=sys.argv[2:] == ['--prevm'], bounds=sys.argv[2:] == ['--prevm-bounds'], vm=sys.argv[2:] == ['--vm-tcg'], vm_head=sys.argv[2:] == ['--vm-head-tcg'], narrow=sys.argv[2:] == ['--vm-narrow-tcg'],
+          display=sys.argv[2:] == ['--vm-display-tcg'])

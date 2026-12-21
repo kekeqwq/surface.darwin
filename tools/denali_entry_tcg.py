@@ -51,7 +51,7 @@ def pixels(data, *, tables=False, mmu=False, c_entry=False, rebase=False, platfo
     return span.digest(rgb)
 
 
-def screenshot(run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False):
+def capture_frame(run, verify):
     with socket.socket(socket.AF_UNIX) as conn:
         conn.settimeout(6)
         conn.connect(str(run/'qmp.sock'))
@@ -67,7 +67,12 @@ def screenshot(run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
                 require('return' in reply, 'QMP failure')
     frame = run/'frame.ppm'
     require(frame.stat().st_size < 2 << 20, 'oversized PPM')
-    return pixels(frame.read_bytes(), tables=tables, mmu=mmu, c_entry=c_entry, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds)
+    return verify(frame.read_bytes())
+
+
+def screenshot(run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False):
+    return capture_frame(run, lambda data: pixels(data, tables=tables, mmu=mmu, c_entry=c_entry, rebase=rebase,
+                                                 platform=platform, prevm=prevm, bounds=bounds))
 
 
 def capture(run, out, derivative, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False):

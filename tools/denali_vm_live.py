@@ -1,0 +1,86 @@
+"""Build a manually armed Denali VM batch from a qualified TCG capture."""
+import hashlib
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+
+import denali_prevm_bounds as bounds
+import denali_rebase_live as shared
+from denali_shadow_stage import CONFIG
+import denali_vm_tcg as tcg
+from denali_vm_layout import BASE, HEAD, VA, bootstrap_model
+import lease
+from r0 import require
+from sources import ROOT
+
+CHECKS = (
+    (0x5293220, 3164, '8ed459f5acb957fb3fa71d5ddc7d96c9ff7638caea557844fa5e17b5fe862b93'),
+    (0x4b872ec, 392, 'a23ea0358143ced245f668d31042ab900ea64281ba8b5e4952fb3ed76cfc2a8c'),
+    (0x4b88768, 7656, 'acf1119e0c51eae542448412b4e58fbed546a716f03bb392e448f345e066703f'),
+    (0x4b9b5b0, 32, '82956abc46cbcea832e20b32df3950ed914cb4c40f76a9b264e8d1ed1b00ee15'),
+)
+
+
+def bind(src, blocks, replace):
+    require(len(bootstrap_model(BASE, VA, HEAD, BASE+0xdd7000)) == 6, 'invalid Denali VM geometry')
+    for a, b in [('XNU MMU: terminal', 'XNU VM BATCH: terminal'), ('enable MMU and halt', 'run VM batch and halt'),
+                 ('expect square + eight white bars', 'expect two white squares'), ('0x4b9b760', '0x4b9b5c0')]:
+        src = replace(src, a, b)
+    src = replace(src, 'TreeSize != 11544 || TrustCacheOffset', '''TreeSize != 11544 ||
+      U64 ((CONST UINT8 *)Tree+700) != 0x880000000ULL || U64 ((CONST UINT8 *)Tree+744) != 0x180004000ULL ||
+      U64 ((CONST UINT8 *)Tree+9136) != 0x180000000ULL || TrustCacheOffset''')
+    check = []
+    for i, ((off, n, digest), block) in enumerate(zip(CHECKS, blocks, strict=True)):
+        require(len(block) == n and hashlib.sha256(block).hexdigest() == digest and off+n <= 0x8804000,
+                'VM body drift')
+        first, end = off & -4096, (off+n+4095) & -4096
+        check.append(f'    STATIC CONST UINT8 VmBody{i}[] = {{'+','.join(map(str, block))+'};')
+        check.append(f'''    for (UINTN Off = {first:#x}; Off < {end:#x}; Off += 4096) {{
+      if (!Unprotected (denali_head_query (gBS, Address + Off, 8192))) {{
+        Status = EFI_COMPROMISED_DATA; ShadowLine = __LINE__; goto Fail;
+      }}
+    }}
+    if (CompareMem ((VOID *)(UINTN)(Address + {off:#x}), VmBody{i}, sizeof (VmBody{i})) != 0) {{
+      Status = EFI_COMPROMISED_DATA; ShadowLine = __LINE__; goto Fail;
+    }}''')
+    return replace(src, '    CONST struct marker_request Live = {', '\n'.join(check)+'\n    CONST struct marker_request Live = {')
+
+
+def main():
+    from denali_entry_live import build
+    require(len(sys.argv) == 4 and os.geteuid() != 0, 'non-root: build, TCG capture, previous Denali ADT')
+    os.umask(0o077)
+    image = Path(sys.argv[1]).resolve()/'denali-vm-display-tcg-fileset/kernel.macho'
+    run = Path(sys.argv[2]).resolve()
+    tree = bounds.field_adt(Path(sys.argv[3]).read_bytes())
+    require(lease.digest(image) == tcg.DISPLAY_IMAGE == lease.digest(run/'synthetic/EFI/UniXNU/Payloads/kernel.macho') and
+            lease.digest(image.with_name('kernel.macho.trustcache')) == tcg.span.CACHE, 'VM input qualification')
+    trace = run/'trace.log'
+    require(trace.stat().st_size < 1 << 20 and (run/'frame.ppm').stat().st_size < 2 << 20, 'oversized capture')
+    tcg.validate([int(p,16) for p in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', trace.read_bytes())], display=True)
+    require(tcg.pixels((run/'frame.ppm').read_bytes()) == '3af51b09ed79f4d6f07bcb89ec3e7b1401bc6de54f29226ebd60c8cf291c71dd',
+            'wrong VM visual capture')
+    with image.open('rb') as f:
+        shared.validate_layout(f.read(0x19a000), platform=True)
+        def at(p, n):
+            f.seek(p)
+            return f.read(n)
+        require(at(0x4b93488, 4) == bytes.fromhex('f5060014') and
+                at(0x4b9b5c0, 16) == bytes.fromhex('9f3b03d5002018d5df3f03d5c0035fd6'), 'VM transfer drift')
+        code, bodies = at(0x4b9505c, 1644), tuple(at(o, n) for o,n,_ in CHECKS)
+    dst = Path(tempfile.mkdtemp(prefix='vm-live-', dir=ROOT/'build'))
+    print(dst, flush=True)
+    flags = dict(tables=True, mmu=True, rebase=bodies, vm_display=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        require(build(dst, code, **flags) == build(Path(tmp).resolve(), code, **flags), 'non-reproducible VM driver')
+    config = CONFIG.replace(b'DenaliShadow.efi', b'VmDisplay.efi').replace(b'inert-shadow.macho', b'vm.macho')
+    config = config.replace(b'Denali memory projection - returns without XNU', b'XNU full VM - batch test')
+    config = config.replace(b'Diagnostic only. No EBS or installed system. Confirm once?', b'XNU full VM batch. Manual power off required. Continue?')
+    (dst/'unixnu.toml').write_bytes(config)
+    (dst/'vm.macho.adt').write_bytes(tree)
+
+
+if __name__ == '__main__':
+    main()

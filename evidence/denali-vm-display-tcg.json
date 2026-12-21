@@ -1,0 +1,8 @@
+{
+  "profile": "denali-vm-display-tcg",
+  "fileset_sha256": "5fa20a213da9a60ba9d5107e3c1c583743ead547f407a6bba2500b3d58c712fa",
+  "captures": 2,
+  "filtered_pcs": ["0x4cb97488", "0x4cb99290", "0x4cb996c0", "0xfffffff00c297220", "0xfffffff00bb8b2ec", "0xfffffff00bb8c768", "0xfffffff00bb9f5b0", "0xfffffff00bb8b2ec", "0xfffffff00c297e34"],
+  "tile_rgb_sha256": "3af51b09ed79f4d6f07bcb89ec3e7b1401bc6de54f29226ebd60c8cf291c71dd",
+  "scope": "Narrow bootstrap including active boundary checks; pre- and post-arm_vm_init marks drawn via a temporary display-only TTBR0. The post-return mark requires expected TTBR1 and bounded bootstrap allocations. Both marks are observed after reaching the final DSB in TCG, which also requires restoring TTBR0. The distinct Denali geometry and loader remain untested on hardware. No storage, interrupt delivery or userspace."
+}

@@ -1,0 +1,34 @@
+/* Diagnostic only: program a display-only TTBR0 while all IRQs are masked.
+ * The drawing loop and its stack use TTBR1. Invalidate and restore TTBR0
+ * before returning, on both the success and refusal paths. */
+extern uint8_t bootstrap_pagetables[];
+
+static __attribute__((noinline)) bool
+denali_vm_mark(const boot_args *args, bool finished)
+{
+	const uint64_t pa = args->physBase;
+	const uint64_t row = args->Video.v_rowBytes;
+	const uint64_t fb = args->Video.v_baseAddr;
+	if (!((pa == 0x48004000 && row == 3200 && fb == 0x7c7a0000) ||
+	    (pa == 0x880004000ULL && row == 11520 && fb == 0xe4800000))) return false;
+	const uint64_t alias = 0x3e800000;
+	const uint64_t root = (uintptr_t)bootstrap_pagetables-args->virtBase+pa;
+	uint64_t daif, save, par, restored;
+	__asm__ volatile("mrs %0, DAIF\n\tmrs %1, TTBR0_EL1" : "=r"(daif), "=r"(save));
+	if ((daif & 0x3c0) != 0x3c0 || (root & 4095) != 0 || root < pa || root-pa > 0x8804000-65536 ||
+	    (save & 0x0000fffffffff000ULL) != (finished ? invalid_ttep : root)) return false;
+	__asm__ volatile("dsb sy\n\tmsr TTBR0_EL1, %0\n\tisb\n\ttlbi vmalle1\n\tdsb sy\n\tisb"
+	    :: "r"(root+6*4096) : "memory");
+	__asm__ volatile("at s1e1w, %1\n\tisb\n\tmrs %0, PAR_EL1" : "=r"(par) : "r"(alias) : "memory");
+	const bool ok = !(par & 1) && (par & 0x0000fffffffff000ULL) == fb+64*row;
+	if (ok) {
+		for (unsigned y = 0; y < 32; ++y) {
+			volatile uint32_t *p = (volatile uint32_t *)(alias+y*row+(finished ? 192 : 128)*4);
+			for (unsigned x = 0; x < 64; ++x) p[x] = x < 32 ? UINT32_MAX : 0;
+		}
+	}
+	__asm__ volatile("dsb sy\n\tmsr TTBR0_EL1, %0\n\tisb\n\ttlbi vmalle1\n\tdsb sy\n\tisb"
+	    :: "r"(save) : "memory");
+	__asm__ volatile("mrs %0, TTBR0_EL1" : "=r"(restored));
+	return ok && restored == save;
+}

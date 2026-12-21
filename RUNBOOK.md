@@ -12,7 +12,13 @@
 
 下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
 
-## 当前 U 盘：XNU pre-VM bounds - batch test
+## 当前 U 盘：XNU full VM - batch test
+
+[TCG 两次验证](evidence/denali-vm-display-tcg.json)。`tools/denali_entry.py "$W" --vm-display-tcg`、`tools/denali_vm_tcg.py "$W" BUILD --display`、`tools/denali_vm_live.py BUILD CAPTURE PREVIOUS_ADT`。`VmDisplay.efi` `24daf863…`、`vm.macho` `5fa20a21…`、ADT、TrustCache 和配置均已卸载后只读回验。旧配置保留为 `BOUND01.BAK`。
+
+选择 `XNU full VM - batch test`，菜单确认后看到 `XNU ENTRY: M within 30s` 再按 M。预期右下绿块和左上两个白方块。第一白块在启动翻译边界及前置初始化通过后、`arm_vm_init` 前出现；第二白块表示 `arm_vm_init` 返回、正式 TTBR1 和首批分配界限已核对，且暂时建立的显示映射能写。随后尝试恢复 TTBR0 并停驻；白块不能单独证明恢复已经发生。齐全报“两白一绿”，缺块时记录数量或拒绝信息。不访问内盘，不测试 IRQ 或用户态。停驻后长按电源关机。
+
+## 前一版：XNU pre-VM bounds - batch test
 
 `tools/denali_entry.py "$W" --prevm-bounds`、`tools/denali_prevm_bounds.py "$W" BUILD`、`tools/denali_prevm_bounds_live.py BUILD CAPTURE PREVIOUS_ADT`。新 ADT 仅将 `/chosen/dram-size` 从 6 GiB 改为 6 GiB + 16 KiB，描述包含完整管理窗口的最小高 RAM 范围。仍只声明 6 GiB 管理窗口，不映射或分配窗口前 16 KiB。两次 TCG 用 virt ADT；新 Denali ADT 系独立宿主转换而非 TCG 运行结果，见 [记录](evidence/denali-prevm-bounds-tcg.json)。USB `PreVmBounds.efi` `a2a78278…`、`bounds.macho` `2a04006c…`、更正 ADT `26f33c54…`、TrustCache 和配置均卸载后只读回验；旧配置备份 `PREVM01.BAK`。[机主报告八白一绿](evidence/denali-prevm-bounds-live.json)，记录为口述实机通过，无需补拍。
 
