@@ -7,7 +7,11 @@ extern uint8_t bootstrap_pagetables[];
 __attribute__((noinline)) bool
 denali_vm_mark(const boot_args *args, unsigned step)
 {
-	if (step > 24) return false;
+	if (step > 25) return false;
+	if (step == 22) {
+		static unsigned exec_ok;
+		if (++exec_ok == 2) step = 25; /* second successful execve: launchd spawned a child */
+	}
 	const bool finished = step >= 4;
 #else
 static __attribute__((noinline)) bool
