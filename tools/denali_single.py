@@ -117,7 +117,10 @@ def projection(tmp):
 
 
 def validate_full(nodes):
-    adt.validate(nodes)
+    try:
+        adt.validate(nodes)
+    except KeyError as exc:
+        raise ValueError(f'full ADT missing node/property: {exc}') from exc
     cpus = [nodes[k] for k in sorted((k for k in nodes if k.startswith('/cpus/')), key=lambda k: int(k.rsplit('/', 1)[1][3:]))]
     require(len(cpus) == 12, 'full ADT must export twelve CPUs')
     for n, cpu in enumerate(cpus):
