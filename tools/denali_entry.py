@@ -277,6 +277,10 @@ def bsd_object(out, entry, relocate, env):  # step 11 marks bsd_init entry
     post = '\tif (mountroot_post_hook != NULL) {'
     require(source.count(post) == 1, 'mountroot_post_hook anchor')
     source = source.replace(post, '\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 19);\n'+post)
+    # Step 20: bsd_utaskbootstrap tail (init thread woken, return wait cleared).
+    tail = '\ttask_clear_return_wait(task, TCRW_CLEAR_ALL_WAIT);'
+    require(source.count(tail) == 1, 'task_clear_return_wait anchor')
+    source = source.replace(tail, tail+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 20);')
     argv = json.loads(relocate(rec.read_text()))
     require(argv[2] == str(src) and argv[3] == '-o', 'bsd_init compile record')
     target, derived = entry/'bsd_init.o', entry/'bsd_init.c'
