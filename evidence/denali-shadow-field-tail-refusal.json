@@ -1,0 +1,11 @@
+{
+  "source": "Owner-supplied Surface screen photo, manually transcribed; photo private",
+  "prepared_driver_sha256": "4a415e687fd10135ed0b497ca82924a58e9244cffa29e58ede77e68eb8b06135",
+  "build_revision": "7debfeb",
+  "console": [
+    "DARWINBOOT: inputs validated; projection only, no EBS",
+    "DARWINBOOT: boot refused: Compromised Data; firmware retained",
+    "SHADOW-FIELD line=1463 stage=100 status=Compromised Data"
+  ],
+  "scope": "No stage-107 head mismatch was reported. Stage 100 was a sentinel also left unchanged by the final missing-head and no-usable-tail conditions. This image does not distinguish those cases. Preliminary window numbers do not certify the final projection; no EBS or XNU execution."
+}

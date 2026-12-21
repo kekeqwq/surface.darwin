@@ -4,6 +4,9 @@
 int denali_publish_stage;
 #ifdef DENALI_FIELD_HEAD
 uint64_t denali_head_detail[4];
+/* Clipped tail pages: conventional/standard attrs, conventional/0x100f,
+ * conventional/other attrs, other types, and remaining usable tail. */
+uint64_t denali_tail_detail[5];
 #endif
 
 #define WB UINT64_C(8)
@@ -67,6 +70,9 @@ int denali_window_project(const void *map, size_t length, size_t stride,
         const uint64_t a = keep[k].base, n = keep[k].bytes;
         if (!interval(a, n) || (k && keep[k-1].base + keep[k-1].bytes > a) || (a < head && base < a+n)) { denali_publish_stage = 105; return 0; }
     }
+#ifdef DENALI_FIELD_HEAD
+    for (size_t i = 0; i < 5; ++i) denali_tail_detail[i] = 0;
+#endif
     uint64_t cursor = head;
     int seen_head = 0;
     size_t k = 0;
@@ -103,6 +109,9 @@ int denali_window_project(const void *map, size_t length, size_t stride,
         if (b <= head || a >= limit) continue;
         const uint64_t lo = a < head ? head : a, hi = b > limit ? limit : b;
         if (!add(w, cursor, lo)) { denali_publish_stage = 108; return 0; }
+#ifdef DENALI_FIELD_HEAD
+        denali_tail_detail[kind != 7 ? 3 : wb ? 0 : attr == UINT64_C(0x100f) ? 1 : 2] += (hi-lo)/DENALI_PAGE;
+#endif
         if (kind != 7 || !wb) {
             if (!add(w, lo, hi)) { denali_publish_stage = 109; return 0; }
         } else {
@@ -116,5 +125,13 @@ int denali_window_project(const void *map, size_t length, size_t stride,
         }
         cursor = hi;
     }
+#ifdef DENALI_FIELD_HEAD
+    if (!seen_head) { denali_publish_stage = 111; return 0; }
+    if (!add(w, cursor, limit)) return 0;
+    if (w->actual <= head_bytes) { denali_publish_stage = 112; return 0; }
+    denali_tail_detail[4] = (w->actual-head_bytes)/DENALI_PAGE;
+    return 1;
+#else
     return seen_head && add(w, cursor, limit) && w->actual > head_bytes;
+#endif
 }

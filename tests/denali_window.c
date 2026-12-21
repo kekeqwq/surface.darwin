@@ -85,6 +85,17 @@ int main(void) {
     row(map+STRIDE, 1, B, H-P, 0x100f);
     assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
     assert(denali_publish_stage == 107 && denali_head_detail[0] == 2);
+    extern uint64_t denali_tail_detail[5];
+    unsigned char tail_map[2*STRIDE];
+    row(tail_map, 1, B, H, 0x100f);
+    row(tail_map+STRIDE, 7, H, E, 0x100f);
+    assert(!denali_window_project(tail_map, sizeof tail_map, STRIDE, B, N, keep, 3, &w));
+    assert(denali_publish_stage == 112 && denali_tail_detail[1] == (E-H)/P && !denali_tail_detail[4]);
+    assert(!denali_window_project(tail_map+STRIDE, STRIDE, STRIDE, B, N, keep, 3, &w));
+    assert(denali_publish_stage == 111);
+    row(tail_map+STRIDE, 7, H, E, 8);
+    assert(denali_window_project(tail_map, sizeof tail_map, STRIDE, B, N, keep, 3, &w));
+    assert(denali_tail_detail[0] == (E-H)/P && denali_tail_detail[4] == (E-H)/P-8);
     row(map+STRIDE, 1, B, H, 8);
     row(map+2*STRIDE, 7, H, H+4*P, 8);
 #else

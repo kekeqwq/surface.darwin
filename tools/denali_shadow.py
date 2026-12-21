@@ -131,7 +131,8 @@ def field_overlay(src):
     body = replace(body, 'BOOLEAN                         ShadowValidated = FALSE;', '''BOOLEAN                         ShadowValidated = FALSE;
   UINTN                           ShadowLine = 0;
   extern int denali_publish_stage;
-  extern uint64_t denali_head_detail[4];''')
+  extern uint64_t denali_head_detail[4];
+  extern uint64_t denali_tail_detail[5];''')
     body = replace(body, 'inputs validated; exiting boot services', 'inputs validated; projection only, no EBS')
     body = replace(body, '  if (!denali_boot_window_publish (', '  denali_publish_stage = 100;\n    if (!denali_boot_window_publish (')
     body = replace(body, '    ShadowValidated = TRUE;', '    denali_publish_stage = 0;\n    ShadowValidated = TRUE;')
@@ -142,6 +143,11 @@ def field_overlay(src):
     Print (L"HEAD mask=0x%x type=%u pages=%Lu attr=0x%Lx\\n",
            (UINT32)denali_head_detail[0], (UINT32)denali_head_detail[1],
            (UINT64)denali_head_detail[2], (UINT64)denali_head_detail[3]);
+  }
+  if (denali_publish_stage == 111 || denali_publish_stage == 112 || ShadowValidated) {
+    Print (L"TAIL pages WB=%Lu WP100F=%Lu otherAttr=%Lu otherType=%Lu usable=%Lu\\n",
+           (UINT64)denali_tail_detail[0], (UINT64)denali_tail_detail[1], (UINT64)denali_tail_detail[2],
+           (UINT64)denali_tail_detail[3], (UINT64)denali_tail_detail[4]);
   }
   if (gBS->Stall != NULL) {
     for (UINTN Tick = 0; Tick < 15; ++Tick) {
