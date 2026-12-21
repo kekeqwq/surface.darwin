@@ -15,7 +15,7 @@ import esp_image
 from r0 import require
 from sources import ROOT
 
-C2 = Path(os.environ.get('DENALI_C2', '/private/tmp/denali-xsn4s0os/out/c2-fileset'))
+C2 = Path(os.environ.get('DENALI_C2', os.path.expanduser('~/.cache/surface.darwin/work/denali-xsn4s0os/out/c2-fileset')))
 TREE = ROOT/'build/denali-shadow-staged/private-tree'
 OUT = ROOT/'build/esp-install/DenaliInstallESP.img'
 SECTORS = 2097152  # 1 GiB
