@@ -174,6 +174,14 @@ def vm_instrument(original, *, head=False, narrow=False, display=False, split=Fa
         # TCG hangs between the step-6 check and machine_startup
         # (PE_init_platform/cpu_init region), so the step-6 park is kept
         # for the TCG gate; step 7 is exercised only on Denali.
+        # Step 8 marks a secondary CPU entering arm_init_cpu (PSCI wake).
+        # Non-blocking and via PE_state.bootArgs, set by the boot CPU in
+        # PE_init_platform before waking secondaries. Dead in TCG (single
+        # core) and after the step-7 park; live only once step 7 falls
+        # through into machine_startup on Denali.
+        cpu = 'arm_init_cpu(\n\tcpu_data_t      *cpu_data_ptr,\n\tuint64_t __unused hib_header_phys)\n{'
+        require(original.count(cpu) == 1, 'arm_init_cpu anchor')
+        original = original.replace(cpu, cpu+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 8);')
     return original.replace(before, check)
 
 
