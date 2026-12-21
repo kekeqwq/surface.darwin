@@ -34,7 +34,9 @@ def coff(work, source, flags, export, imports):
                 'wrong architecture, exports or imports')
         asm = probe.run(efi.LLVM/'llvm-objdump', '-d', '--no-show-raw-insn', obj)
         ops = re.findall(r'^\s*[a-f0-9]+:\s+([a-z0-9.]+)\b', asm, re.MULTILINE)
-        require('ret' in ops and not set(ops) & {'br', 'blr', 'mrs', 'msr', 'hvc', 'smc', 'svc', 'wfi', 'wfe'},
+        is_gate = source == ROOT/'probe/denali_marker_gate.c'
+        require(ops.count('blr') == (2 if is_gate else 0) and 'ret' in ops and
+                not set(ops) & {'br', 'mrs', 'msr', 'hvc', 'smc', 'svc', 'wfi', 'wfe'},
                 'missing disassembly or unexpected indirect branch or privileged operation')
         normalized = data[:4]+bytes(4)+data[8:]
         require(previous is None or normalized == previous, 'non-reproducible Denali helper COFF')
@@ -55,6 +57,13 @@ def main():
         mu = check('edk2')/'MdePkg/Include'
         db = check('DarwinBoot')/'DarwinBootPkg/Driver'
         include = ['-fshort-wchar', '-isystem', mu, '-isystem', mu/'AArch64', '-isystem', db]
+        gate_src = ROOT/'probe/denali_marker_gate.c'
+        gate_host = work/'marker-gate-host'
+        subprocess.run([probe.CC, *CFLAGS, *include, '-I', ROOT/'probe', gate_src, ROOT/'tests/denali_marker_gate.c',
+                        '-o', gate_host], cwd=work, check=True, timeout=15)
+        require(probe.run(gate_host) == '', 'marker gate mock failure')
+        gate = coff(work, gate_src, include, 'denali_marker_gate', [])
+        print('PASS: synthetic marker final-map and exit retry mocks; ARM64 COFF:', gate)
         attrs_host = work/'attrs-host'
         subprocess.run([probe.CC, *CFLAGS, *include, ROOT/'tests/denali_head_attrs.c', '-o', attrs_host],
                        cwd=work, check=True, timeout=15)
