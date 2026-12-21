@@ -88,5 +88,5 @@
 
 - 旧 `pci_drain.c` 从 PCIe 配置空间读取链路字段，不是 NVMe BAR0 的 CSTS。不得把 `DRAINED` 当作控制器排空或固件退权。需重新设计并验证。
 - DenaliShadow 是独立的内存诊断，不是系统引导器。对照版接纳的是描述符能力组合，不证明活跃页属性、跨 EBS 之后的页归属或能执行内核。
-- `install_acceptance.py` 的离线计划通过不代表具备安装条件。`install_gpt_plan.py` 只读回本地稀疏镜像，不核验实盘（示例 1,953,525,168 扇区与 Surface Linux 实测 2,000,409,264 个 512 字节扇区不符）；`boot_default_plan.py` 不读写固件。ESP 计划缺少 DarwinBoot 驱动，合成 Data 常规文件为空，APFS 角色只是声明。原根认证仍为 `EAUTH=80`。
+- `install_acceptance.py` 的离线计划通过不代表具备安装条件。`install_gpt_plan.py` 只读回本地稀疏镜像，不核验实盘（默认仍为历史示例；`--denali-geometry` 已按实测 2,000,409,264 个 512 字节扇区生成并验回稀疏镜像，不代表当前设备身份或清盘授权）；`boot_default_plan.py` 不读写固件。ESP 计划缺少 DarwinBoot 驱动，合成 Data 常规文件为空，APFS 角色只是声明。原根认证仍为 `EAUTH=80`。
 - 在真实设备交接、合格系统根、持久 Data 及安装流程获验证之前，不执行内盘迁移。原厂默认内置冷启、独立登录和可操作桌面仍未验证。

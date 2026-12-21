@@ -118,7 +118,24 @@ def prevm_instrument(original, *, bounds=False):
     return original
 
 
-def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False):
+def vm_instrument(original):
+    before = '\tboot_progress_stage("arm_vm_init returned");'
+    require(original.count(before) == 1, 'VM return anchor')
+    return original.replace(before, '''\t/* TCG-only terminal observation after the unmodified arm_vm_init. */
+\textern vm_offset_t first_avail;
+\textern pmap_paddr_t avail_end, cpu_ttep;
+\tuint64_t ttbr;
+\t__asm__ volatile("mrs %0, TTBR1_EL1" : "=r"(ttbr));
+\tif ((ttbr & 0x0000fffffffff000ULL) == cpu_ttep && cpu_ttep != 0 &&
+\t    first_avail > args->topOfKernelData && first_avail < avail_end &&
+\t    !(first_avail & 4095) && avail_end <= args->physBase + args->memSize) {
+\t\t__asm__ volatile("dsb sy\\n1: wfe\\nb 1b" ::: "memory");
+\t\t__builtin_unreachable();
+\t}
+\tfor (;;) __asm__ volatile("wfe");''')
+
+
+def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False, vm=False):
     obj = out/START.replace('start.o', 'arm_init.o')
     record = obj.with_suffix('.o.json')
     src = out/'tree/.cache/xnu-work/osfmk/arm/arm_init.c'
@@ -141,7 +158,9 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
 \t\tfor (;;) __asm__ volatile("wfe");
 \t}
 \t/* Twelve bars, only after the unmodified collection routine returns. */''').replace('x < 304', 'x < 368')
-    if prevm:
+    if vm:
+        source.write_text(vm_instrument(original))
+    elif prevm:
         source.write_text(prevm_instrument(original, bounds=bounds))
     elif platform:
         # Preserve the real call sequence through the pre-VM PE invocation.
@@ -159,14 +178,14 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
     return str(obj), str(target)
 
 
-def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False):
+def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False, vm=False):
     prevm = prevm or bounds
     platform = platform or prevm
     rebase = rebase or platform
     c_entry = c_entry or rebase
     mmu = mmu or c_entry
     tables = tables or mmu
-    profile = ('denali-prevm-bounds' if bounds else 'denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
+    profile = ('denali-vm-tcg' if vm else 'denali-prevm-bounds' if bounds else 'denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
                'denali-mmu' if mmu else 'denali-tables' if tables else PROFILE)
     entry = run/profile
     entry.mkdir()
@@ -193,14 +212,16 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     assemble(src, entry/'control.o')
     require(sha(entry/'control.o') == sha(out/START), 'unmodified assembler control differs')
     original = src.read_text()
-    (entry/'start.s').write_text(c_instrument(original, rebase=rebase) if c_entry else
-                                 (mmu_instrument if mmu else table_instrument if tables else instrument)(original))
-    assemble(entry/'start.s', entry/'start.o')
+    if not vm:
+        (entry/'start.s').write_text(c_instrument(original, rebase=rebase) if c_entry else
+                                     (mmu_instrument if mmu else table_instrument if tables else instrument)(original))
+        assemble(entry/'start.s', entry/'start.o')
     members = relocate(files.read_text()).splitlines()
     require(members.count(str(out/START)) == 1 and all(Path(p).is_file() for p in members), 'missing link members')
-    members[members.index(str(out/START))] = str(entry/'start.o')
-    if c_entry:
-        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds)
+    if not vm:
+        members[members.index(str(out/START))] = str(entry/'start.o')
+    if c_entry or vm:
+        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm)
         require(members.count(old) == 1, 'ambiguous arm_init object')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
@@ -218,6 +239,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     collection.build(run, profile, *collection.inputs(False))
     report = json.loads((run/(profile+'-fileset')/'verified.json').read_text())
     image = run/(profile+'-fileset')/'kernel.macho'
+    if vm:
+        print('VM diagnostic linked; still requires independent TCG execution')
+        return
     require(image.stat().st_size == 0x8804000, 'wrong boot_args offset for instrumented kernel')
     names = ('_start_first_cpu', '_denali_first_cpu_check', '_denali_first_cpu_draw', '_denali_first_cpu_done')
     if tables:
@@ -234,10 +258,10 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)
     build(Path(sys.argv[1]).resolve()/'out', dest, tables=sys.argv[2:] == ['--tables'], mmu=sys.argv[2:] == ['--mmu'],
           c_entry=sys.argv[2:] == ['--c-entry'], rebase=sys.argv[2:] == ['--rebase'], platform=sys.argv[2:] == ['--platform'],
-          prevm=sys.argv[2:] == ['--prevm'], bounds=sys.argv[2:] == ['--prevm-bounds'])
+          prevm=sys.argv[2:] == ['--prevm'], bounds=sys.argv[2:] == ['--prevm-bounds'], vm=sys.argv[2:] == ['--vm-tcg'])

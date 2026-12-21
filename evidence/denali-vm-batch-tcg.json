@@ -1,0 +1,14 @@
+{
+  "profile": "denali-vm-tcg",
+  "fileset_sha256": "5ca2383578c722f5b074ba9c8065254a14bf432011cf0649b859717e2598af32",
+  "machine": "fixed single cortex-a710 QEMU virt TCG, 1024 MiB, pinned RELEASE EFI, private variables, read-only synthetic FAT",
+  "captures": 2,
+  "filtered_pcs": {
+    "physical_entry": "0x4cb97488",
+    "arm_init": "0xfffffff00c296fa0",
+    "arm_vm_init": "0xfffffff00bb8c5e0",
+    "set_mmu_ttb_alternate": "0xfffffff00bb9f330",
+    "validated_return_dsb": "0xfffffff00c297b14"
+  },
+  "scope": "Stock TCG bootstrap mappings and unmodified arm_vm_init. The terminal check after return requires TTBR1 to match cpu_ttep and first_avail to be aligned and within the bootstrap allocation bounds. Not a per-page ownership audit, Denali VM run, interrupt test, NVMe result, or installation authorization."
+}

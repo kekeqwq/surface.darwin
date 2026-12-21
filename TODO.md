@@ -103,7 +103,8 @@
 - [x] [一次启动的 pre-VM 批量诊断](evidence/denali-prevm-tcg.json) 两次 TCG 及 U 盘回验通过。
 - [x] [首次 pre-VM 批量实机](evidence/denali-prevm-live.json)：四白一绿，计数器通过，最终检查点未出现；ADT 声明范围比管理窗口末端少 16 KiB。
 - [x] [细分边界批次](evidence/denali-prevm-bounds-tcg.json) 两次 TCG、Denali ADT 更正及 USB 回验；[机主实机报告八白一绿](evidence/denali-prevm-bounds-live.json)。
-- [ ] 验证完整 VM 和中断。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
+- [x] [完整 VM 批次 TCG](evidence/denali-vm-batch-tcg.json)：`arm_vm_init` 返回，TTBR1 对应正式根且早期分配界限检查通过。未部署实机。
+- [ ] 为 Denali 约束初始映射及分配范围，验证完整 VM 和中断。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
 - [ ] **最后单独授权：正式迁移和交付验收。** 确认合格系统根、持久 Data 和最终 GPT 后，由机主清表；随后按 E 做默认内盘冷启/重启、本地登录和 OLED/键鼠交互、写入/跨重启读回、正常关机。不用旧系统或外置系统充数。
 
 ## C · 原厂 UEFI 的可逆实机验证（非首版）

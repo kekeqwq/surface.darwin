@@ -78,7 +78,7 @@ def layout(data):
 
 def verify_kernel(path, profile):
     board = profile in ('collection-abi', 'gui-abi')
-    require(board or profile in ('c2', 'denali-entry', 'denali-tables', 'denali-mmu', 'denali-c-entry', 'denali-rebase', 'denali-platform', 'denali-prevm', 'denali-prevm-bounds', 'virt-ro', 'virt-root', 'virt-data', 'virt-gop', 'virt-apfs', 'virt-commit',
+    require(board or profile in ('c2', 'denali-entry', 'denali-tables', 'denali-mmu', 'denali-c-entry', 'denali-rebase', 'denali-platform', 'denali-prevm', 'denali-prevm-bounds', 'denali-vm-tcg', 'virt-ro', 'virt-root', 'virt-data', 'virt-gop', 'virt-apfs', 'virt-commit',
                                   'virt-app', 'virt-pair', 'virt-guard', 'virt-hid', 'virt-system', 'virt-triad'),
             'unknown kernel profile')
     report = layout(path.read_bytes())
