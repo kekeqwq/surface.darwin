@@ -58,17 +58,18 @@ def mmu_instrument(src):
     return src.replace(ret, (ROOT/'probe/denali_virtual.inc').read_text()+draw+'\n')
 
 
-def c_instrument(src):
+def c_instrument(src, *, rebase=False):
     src = mmu_instrument(src)
     anchor = '    // Last pool page is unused.'
     require(src.count(anchor) == 1, 'missing display alias anchor')
-    src = src.replace(anchor, (ROOT/'probe/denali_headers.inc').read_text()+anchor)
+    prefix = 'denali_rebase_prefix.inc' if rebase else 'denali_headers.inc'
+    src = src.replace(anchor, (ROOT/'probe'/prefix).read_text()+anchor)
     anchor = '    add x9, x9, #512'
     require(src.count(anchor) == 1, 'missing virtual draw anchor')
     return src.replace(anchor, '    ret\n'+anchor)
 
 
-def c_object(out, entry, relocate, env):
+def c_object(out, entry, relocate, env, *, rebase=False):
     obj = out/START.replace('start.o', 'arm_init.o')
     record = obj.with_suffix('.o.json')
     src = out/'tree/.cache/xnu-work/osfmk/arm/arm_init.c'
@@ -81,7 +82,17 @@ def c_object(out, entry, relocate, env):
     original = src.read_text()
     require(original.count(anchor) == 1, 'missing C entry anchor')
     source = entry/'arm_init.c'
-    source.write_text(original.replace(anchor, (ROOT/'probe/denali_arm_init.inc').read_text()+'\n'+anchor))
+    diagnostic = (ROOT/'probe/denali_arm_init.inc').read_text()
+    if rebase:
+        marker = '\t/* Ten bars via the same device alias, without touching other rows. */'
+        require(diagnostic.count(marker) == 1, 'missing C diagnostic checkpoint')
+        diagnostic = diagnostic.replace(marker, '''\tarm_slide_rebase_and_sign_image();
+\tif (vm_kernel_slide != 0 || segLOWESTKC != args->virtBase ||
+\t    segHIGHESTKC != args->virtBase + 0x8804000ULL) {
+\t\tfor (;;) __asm__ volatile("wfe");
+\t}
+\t/* Twelve bars, only after the unmodified collection routine returns. */''').replace('x < 304', 'x < 368')
+    source.write_text(original.replace(anchor, diagnostic+'\n'+anchor))
     target = entry/'arm_init.o'
     cmd = [*argv[:2], str(source), '-o', str(target), *argv[5:]]
     (entry/'arm_init.argv.json').write_text(json.dumps(cmd, indent=2))
@@ -89,10 +100,11 @@ def c_object(out, entry, relocate, env):
     return str(obj), str(target)
 
 
-def build(out, run, *, tables=False, mmu=False, c_entry=False):
+def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False):
+    c_entry = c_entry or rebase
     mmu = mmu or c_entry
     tables = tables or mmu
-    profile = 'denali-c-entry' if c_entry else 'denali-mmu' if mmu else 'denali-tables' if tables else PROFILE
+    profile = 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else 'denali-mmu' if mmu else 'denali-tables' if tables else PROFILE
     entry = run/profile
     entry.mkdir()
     tree = out/'tree'
@@ -117,13 +129,15 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False):
         subprocess.run(cmd, cwd=record['directory'], env=env, check=True, timeout=40)
     assemble(src, entry/'control.o')
     require(sha(entry/'control.o') == sha(out/START), 'unmodified assembler control differs')
-    (entry/'start.s').write_text((c_instrument if c_entry else mmu_instrument if mmu else table_instrument if tables else instrument)(src.read_text()))
+    original = src.read_text()
+    (entry/'start.s').write_text(c_instrument(original, rebase=rebase) if c_entry else
+                                 (mmu_instrument if mmu else table_instrument if tables else instrument)(original))
     assemble(entry/'start.s', entry/'start.o')
     members = relocate(files.read_text()).splitlines()
     require(members.count(str(out/START)) == 1 and all(Path(p).is_file() for p in members), 'missing link members')
     members[members.index(str(out/START))] = str(entry/'start.o')
     if c_entry:
-        old, new = c_object(out, entry, relocate, env)
+        old, new = c_object(out, entry, relocate, env, rebase=rebase)
         require(members.count(old) == 1, 'ambiguous arm_init object')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
@@ -157,9 +171,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False):
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)
     build(Path(sys.argv[1]).resolve()/'out', dest, tables=sys.argv[2:] == ['--tables'], mmu=sys.argv[2:] == ['--mmu'],
-          c_entry=sys.argv[2:] == ['--c-entry'])
+          c_entry=sys.argv[2:] == ['--c-entry'], rebase=sys.argv[2:] == ['--rebase'])

@@ -1,0 +1,14 @@
+{
+  "profile": "denali-rebase",
+  "fileset_sha256": "8b52ba71e8ee1c5175db7a744d98e99205172cefb9caf7e8ae8852880f436f95",
+  "machine": "QEMU virt TCG, single cortex-a710, 1024 MiB, ramfb, RELEASE EFI, read-only synthetic FAT, private variables",
+  "captures": 2,
+  "ordered_translation_blocks_per_capture": 40993,
+  "filtered_pc_le64_sha256": "96337f8051b2074e2a3914b29e020451cf16b4fb163549cf1329a69f995a7b5e",
+  "virtual_arm_init": "0xfffffff00c297400",
+  "virtual_rebase": "0xfffffff00bb8b2cc",
+  "virtual_pe_set_kc_header": "0xfffffff00c1f0c94",
+  "verified_stripe_pixels": 23552,
+  "stripe_rgb_sha256": "894d6138bb19ca6af8929c2551f9dc240486ad8aaeb3bb7b3af3a71e6cc03676",
+  "scope": "Original collection relocation and signing routine returns on the fixed zero-slide fileset. Twelve bars require exact resulting slide and collection bounds. The first KVA block maps only owned pages 4-511, writable and non-executable; no identity alias for that block. Stops before arm_static_if_init, boot args copy, platform init, or full VM initialization. Not a per-fixup audit, hardware run or root authorization result."
+}

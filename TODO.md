@@ -97,7 +97,8 @@
 - [x] [首核栈指针及启动页表](evidence/denali-tables-live.json)、[诊断映射下的 MMU、高虚拟地址执行及双栈短读写](evidence/denali-mmu-live.json) 已分版实测。
 - [x] [TCG `arm_init` 入口及两个 Mach-O 头](evidence/denali-c-entry-tcg.json)：精确补四页只读不可执行 KVA 映射，不映射分配前的 16 KiB。十条竖条后停驻，不执行集合重定位。
 - [x] [Denali `arm_init` 入口实测](evidence/denali-c-entry-live.json)：绑定重新链接后的入口及函数体，十条竖条确认读过两个 Mach-O 头字段，仍在重定位前停驻。
-- [ ] 分别验证集合重定位、启动参数复制及平台初始化。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
+- [x] [TCG 固定零 slide 的集合重定位实验](evidence/denali-rebase-tcg.json)：原例程返回，核对集合上下界，停在 `arm_static_if_init` 前。尚未部署到实机。
+- [ ] 为重定位版独立绑定实机加载布局，再分别验证启动参数复制及平台初始化。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
 - [ ] **最后单独授权：正式迁移和交付验收。** 确认合格系统根、持久 Data 和最终 GPT 后，由机主清表；随后按 E 做默认内盘冷启/重启、本地登录和 OLED/键鼠交互、写入/跨重启读回、正常关机。不用旧系统或外置系统充数。
 
 ## C · 原厂 UEFI 的可逆实机验证（非首版）
