@@ -118,7 +118,19 @@ def prevm_instrument(original, *, bounds=False):
     return original
 
 
-def vm_instrument(original):
+def vm_instrument(original, *, head=False):
+    if head:
+        # TCG only: the pinned RELEASE loader actually allocates 0xa878000 bytes.
+        # Leave the original bootstrap tables in place for this control. Only VM
+        # receives the smaller span, without claiming its unallocated tail.
+        call = '\tarm_vm_init(xmaxmem, args);'
+        require(original.count(call) == 1, 'VM call anchor')
+        original = original.replace(call, '''\tif (args->physBase != 0x48004000 || args->memSize != 0x36000000 ||
+\t    args->topOfKernelData != args->physBase + 0x8878000 || xmaxmem != 0) {
+\t\tfor (;;) __asm__ volatile("wfe");
+\t}
+\targs->memSize = args->memSizeActual = 0xa878000;
+'''+call)
     before = '\tboot_progress_stage("arm_vm_init returned");'
     require(original.count(before) == 1, 'VM return anchor')
     return original.replace(before, '''\t/* TCG-only terminal observation after the unmodified arm_vm_init. */
@@ -135,7 +147,7 @@ def vm_instrument(original):
 \tfor (;;) __asm__ volatile("wfe");''')
 
 
-def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False, vm=False):
+def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False):
     obj = out/START.replace('start.o', 'arm_init.o')
     record = obj.with_suffix('.o.json')
     src = out/'tree/.cache/xnu-work/osfmk/arm/arm_init.c'
@@ -159,7 +171,7 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
 \t}
 \t/* Twelve bars, only after the unmodified collection routine returns. */''').replace('x < 304', 'x < 368')
     if vm:
-        source.write_text(vm_instrument(original))
+        source.write_text(vm_instrument(original, head=vm_head))
     elif prevm:
         source.write_text(prevm_instrument(original, bounds=bounds))
     elif platform:
@@ -178,14 +190,15 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
     return str(obj), str(target)
 
 
-def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False, vm=False):
+def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False):
+    vm = vm or vm_head
     prevm = prevm or bounds
     platform = platform or prevm
     rebase = rebase or platform
     c_entry = c_entry or rebase
     mmu = mmu or c_entry
     tables = tables or mmu
-    profile = ('denali-vm-tcg' if vm else 'denali-prevm-bounds' if bounds else 'denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
+    profile = ('denali-vm-head-tcg' if vm_head else 'denali-vm-tcg' if vm else 'denali-prevm-bounds' if bounds else 'denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
                'denali-mmu' if mmu else 'denali-tables' if tables else PROFILE)
     entry = run/profile
     entry.mkdir()
@@ -221,7 +234,7 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     if not vm:
         members[members.index(str(out/START))] = str(entry/'start.o')
     if c_entry or vm:
-        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm)
+        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm, vm_head=vm_head)
         require(members.count(old) == 1, 'ambiguous arm_init object')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
@@ -258,10 +271,10 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg'], ['--vm-head-tcg']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)
     build(Path(sys.argv[1]).resolve()/'out', dest, tables=sys.argv[2:] == ['--tables'], mmu=sys.argv[2:] == ['--mmu'],
           c_entry=sys.argv[2:] == ['--c-entry'], rebase=sys.argv[2:] == ['--rebase'], platform=sys.argv[2:] == ['--platform'],
-          prevm=sys.argv[2:] == ['--prevm'], bounds=sys.argv[2:] == ['--prevm-bounds'], vm=sys.argv[2:] == ['--vm-tcg'])
+          prevm=sys.argv[2:] == ['--prevm'], bounds=sys.argv[2:] == ['--prevm-bounds'], vm=sys.argv[2:] == ['--vm-tcg'], vm_head=sys.argv[2:] == ['--vm-head-tcg'])

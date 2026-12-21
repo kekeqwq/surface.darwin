@@ -1,0 +1,10 @@
+{
+  "profile": "denali-vm-head-tcg",
+  "fileset_sha256": "12bc053cd10bd351467579439ea4daadab1e807e42713b03275b7c047db6df90",
+  "captures": 2,
+  "allocated_head_bytes": 176652288,
+  "vm_managed_bytes": 176652288,
+  "bootstrap_reserve_bytes": 33554432,
+  "filtered_pcs": ["0x4cb97488", "0xfffffff00c296fa0", "0xfffffff00bb8c5e0", "0xfffffff00bb9f330", "0xfffffff00c297b5c"],
+  "scope": "Pinned single-core virt TCG. Immediately before arm_vm_init, the diagnostic reduces both boot_args size fields to the verified loader allocation. Exact milestone trace reaches the conditional TTBR1 and allocation bounds success path. Original bootstrap mappings remain broad before the formal VM switch; the result does not qualify a narrow Denali bootstrap, DMA ownership or hardware execution."
+}

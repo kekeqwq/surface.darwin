@@ -20,29 +20,32 @@ ARM = 0xfffffff00c296fa0
 VM = 0xfffffff00bb8c5e0
 TTBR = 0xfffffff00bb9f330
 DONE = 0xfffffff00c297b14
+HEAD_IMAGE = '12bc053cd10bd351467579439ea4daadab1e807e42713b03275b7c047db6df90'
+HEAD_DONE = 0xfffffff00c297b5c
 
 
-def validate(pcs):
-    require(pcs == [span.ENTRY, ARM, VM, TTBR, DONE], 'missing or repeated VM milestone')
+def validate(pcs, *, head=False):
+    require(pcs == [span.ENTRY, ARM, VM, TTBR, HEAD_DONE if head else DONE], 'missing or repeated VM milestone')
 
 
-def capture(run, out, image):
+def capture(run, out, image, *, head=False):
+    done, digest = (HEAD_DONE, HEAD_IMAGE) if head else (DONE, IMAGE)
     qemu, _ = lease.firmware()
-    require(lease.digest(qemu) == span.QEMU and lease.digest(image) == IMAGE, 'input drift')
+    require(lease.digest(qemu) == span.QEMU and lease.digest(image) == digest, 'input drift')
     with image.open('rb') as f:
-        f.seek(DONE-span.VA)
+        f.seek(done-span.VA)
         require(f.read(12) == bytes.fromhex('9f3f03d55f2003d5ffffff17'), 'terminal instruction drift')
     span.stage(run, out, 'ramfb')
     p = run/'synthetic/EFI/UniXNU/Payloads/kernel.macho'
     p.unlink()
     shutil.copyfile(image, p)
     p.chmod(0o400)
-    require(lease.digest(p) == IMAGE, 'staging drift')
+    require(lease.digest(p) == digest, 'staging drift')
     cmd = probe.tcg_args(run, True, 1024)
     cmd[cmd.index('-cpu')+1] = 'cortex-a710,cntfrq=19200000'
     cmd[cmd.index('stdio')] = 'file:serial.log'
     cmd += ['-D', 'trace.log', '-d', 'exec,nochain', '-dfilter',
-            ','.join(f'{pc:#x}+4' for pc in (span.ENTRY, ARM, VM, TTBR, DONE))]
+            ','.join(f'{pc:#x}+4' for pc in (span.ENTRY, ARM, VM, TTBR, done))]
     deadline = time.monotonic()+75
     trace, serial = run/'trace.log', run/'serial.log'
     with (run/'qemu.log').open('xb') as log, subprocess.Popen(cmd, cwd=run, stdin=subprocess.DEVNULL,
@@ -53,9 +56,11 @@ def capture(run, out, image):
                         all(not p.exists() or p.stat().st_size < 1 << 20 for p in (trace, serial)), 'capture budget')
                 if trace.exists():
                     pcs = [int(p, 16) for p in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', trace.read_bytes())]
-                    if DONE in pcs:
-                        validate(pcs)
-                        return dict(fileset_sha256=IMAGE, filtered_pcs=list(map(hex, pcs)),
+                    if done in pcs:
+                        validate(pcs, head=head)
+                        if head:
+                            require(b'window head=0xA878000' in serial.read_bytes(), 'wrong firmware head allocation')
+                        return dict(fileset_sha256=digest, filtered_pcs=list(map(hex, pcs)), head_only_vm=head,
                                     scope='TCG; arm_vm_init returned; TTBR1 and early allocation bounds matched')
                 time.sleep(.15)
             raise ValueError('missing VM terminal milestone')
@@ -65,9 +70,11 @@ def capture(run, out, image):
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) == 3 and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'workspace, build and space')
+    require(len(sys.argv) >= 3 and sys.argv[3:] in ([], ['--head']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'workspace, build and space')
     os.umask(0o077)
     run = Path(tempfile.mkdtemp(prefix='vm-tcg-', dir=ROOT/'build'))
     print(run, flush=True)
+    head = sys.argv[3:] == ['--head']
+    profile = 'denali-vm-head-tcg' if head else 'denali-vm-tcg'
     print(json.dumps(capture(run, Path(sys.argv[1]).resolve()/'out',
-                             Path(sys.argv[2]).resolve()/'denali-vm-tcg-fileset/kernel.macho'), indent=2))
+                             Path(sys.argv[2]).resolve()/(profile+'-fileset/kernel.macho'), head=head), indent=2))
