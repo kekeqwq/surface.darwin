@@ -14,7 +14,7 @@
 
 ## 当前 U 盘：XNU arm_init entry - terminal test
 
-`tools/denali_c_entry_live.py BUILD CAPTURE` 绑定 [TCG 验过的 C 入口](evidence/denali-c-entry-tcg.json)。实机入口改为 `0x884b96488`，头部分配和 boot_args 地址不变。驱动在交接前验证已加载的入口汇编、TTBR0 帮助函数、`arm_init` 函数体、两个 Mach-O 头字段及相关页属性。转换后 `CEntry.efi` `9c7b6d1a…` 和 `centry.macho` `bc7ec062…` 连同 ADT、TrustCache 和配置已只读回验，旧配置保留为 `MMU01.BAK`。无实机执行结果。
+`tools/denali_c_entry_live.py BUILD CAPTURE` 绑定 [TCG 验过的 C 入口](evidence/denali-c-entry-tcg.json)。实机入口改为 `0x884b96488`，头部分配和 boot_args 地址不变。驱动在交接前验证已加载的入口汇编、TTBR0 帮助函数、`arm_init` 函数体、两个 Mach-O 头字段及相关页属性。转换后 `CEntry.efi` `9c7b6d1a…` 和 `centry.macho` `bc7ec062…` 连同 ADT、TrustCache 和配置已只读回验，旧配置保留为 `MMU01.BAK`。[实机已通过](evidence/denali-c-entry-live.json)：照片同时显示右下绿块、左上白方块及十条竖条。背景菜单为保留画面，不代表回到固件。无需重跑。
 
 选择 `XNU arm_init entry - terminal test`，菜单确认后看到 `XNU ENTRY: M within 30s` 才按 M。拍摄全屏：右下绿块是加载器，左上白方块是 MMU 开启前标记，**十条白色竖条**才表示高地址切换、双栈短读写及 `arm_init` 内两个 Mach-O 头读取和检查通过。测试刻意停在集合重定位之前；拍完长按电源关机。部分标记不作成功解释。如果返回菜单，拍下拒绝原因。内盘与固件启动项不在本次操作范围。
 

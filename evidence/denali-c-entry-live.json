@@ -1,0 +1,10 @@
+{
+  "revision": "9999c66",
+  "profile": "denali-c-entry",
+  "source": "Owner confirmation and physical Denali photograph, manually transcribed. Build association by preceding USB readback, not attestation.",
+  "driver_sha256": "9c7b6d1a56cbe8157efca04b30401b2ea3c70e9c2241f45fd2c345ea03f91560",
+  "fileset_sha256": "bc7ec062a3030c93b71390124e3734228f5a4b606b61cd847f8d2e172699a41e",
+  "observed": ["XNU arm_init entry - terminal test", "green square at bottom right", "white square near top left", "ten white vertical bars to its right"],
+  "interpretation": "The source-instrumented XNU reached the C body of arm_init at its high virtual address, read and checked fields in both Mach-O headers, and drew the expected terminal pattern via the display alias. The build checks the two stack round trips before the branch to arm_init.",
+  "limits": "This path stops before collection fixups, boot argument copying and platform initialization. No full VM, storage, root authorization, userspace or return to firmware demonstrated."
+}
