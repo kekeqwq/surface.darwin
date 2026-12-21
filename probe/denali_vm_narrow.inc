@@ -6,8 +6,19 @@ _denali_narrow_tables:
     mov x9, #0x48000000
     add x9, x9, #4, lsl #12
     cmp x23, x9
-    b.ne Lnarrow_stop
+    b.ne Lnarrow_denali
     mov x9, #0x36000000
+    mov x14, #83
+    b Lnarrow_size
+Lnarrow_denali:
+    mov x9, #0x8800
+    lsl x9, x9, #20
+    add x9, x9, #4, lsl #12
+    cmp x23, x9
+    b.ne Lnarrow_stop
+    mov x9, #0x180000000
+    mov x14, #115
+Lnarrow_size:
     cmp x24, x9
     b.ne Lnarrow_stop
     mov x9, #0x8800000
@@ -29,7 +40,7 @@ _denali_narrow_tables:
     add x11, x25, #16, lsl #12
     cmp x11, x20
     b.hi Lnarrow_stop
-    // Fixed full head span 0xa878000: 83 complete blocks between two L3s.
+    // 83 (virt) or 115 (Denali) whole blocks between the partial L3s.
     // Empty all 16 pages, then build two disjoint L1/L2 roots and two shared L3s.
     mov x0, x25
 Lnarrow_clear:
@@ -49,8 +60,7 @@ Lnarrow_first:
     cmp x5, #512
     b.lo Lnarrow_first
     // x4 now points to block 1 plus page attributes.
-    mov x6, #83
-    add x6, x4, x6, lsl #21
+    add x6, x4, x14, lsl #21
     mov x5, #0
 Lnarrow_last:
     str x6, [x2, x5, lsl #3]
@@ -71,7 +81,7 @@ Lnarrow_root:
     orr x11, x1, #3
     str x11, [x10], #8
     mov x11, x4
-    mov x5, #83
+    mov x5, x14
 Lnarrow_blocks:
     str x11, [x10], #8
     add x11, x11, #0x200000

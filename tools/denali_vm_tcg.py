@@ -22,8 +22,8 @@ TTBR = 0xfffffff00bb9f330
 DONE = 0xfffffff00c297b14
 HEAD_IMAGE = '12bc053cd10bd351467579439ea4daadab1e807e42713b03275b7c047db6df90'
 HEAD_DONE = 0xfffffff00c297b5c
-NARROW_IMAGE = '2349ca82de42d22593ed487161f52928e0c23f19c18df47db8afb18761529a2f'
-NARROW_PCS = (span.ENTRY, 0x4cb99290, 0xfffffff00c2970e0, VM, 0xfffffff00bb9f470, 0xfffffff00c297c9c)
+NARROW_IMAGE = '94a49e0199d665a2e02f1e8cfc0f5e087f7dc5e0e25284e66f275d5b8b9abb51'
+NARROW_PCS = (span.ENTRY, 0x4cb99290, 0x4cb99648, 0xfffffff00c2971a0, VM, 0xfffffff00bb9f530, 0xfffffff00c297d94)
 
 
 def expected(*, head=False, narrow=False):

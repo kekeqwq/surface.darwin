@@ -90,7 +90,8 @@ def verify_kernel(path, profile):
     symbols = set(run('xcrun', 'nm', '-gUj', path).splitlines())
     terminal = {'_denali_first_cpu_check', '_denali_first_cpu_draw', '_denali_first_cpu_done'}
     virtual = {'_denali_trim_tables', '_denali_virtual_pc'}
-    require(('_denali_narrow_tables' in symbols) == (profile == 'denali-vm-narrow-tcg'), 'narrow VM profile isolation')
+    narrow = {'_denali_narrow_tables', '_denali_narrow_verified'}
+    require((symbols & narrow) == (narrow if profile == 'denali-vm-narrow-tcg' else set()), 'narrow VM profile isolation')
     translated = ('denali-mmu', 'denali-c-entry', 'denali-rebase', 'denali-platform', 'denali-prevm', 'denali-prevm-bounds')
     require((symbols & terminal) == (terminal if profile in ('denali-entry', 'denali-tables', *translated) else set()) and
             ('_denali_tables_check' in symbols) == (profile in ('denali-tables', *translated)) and

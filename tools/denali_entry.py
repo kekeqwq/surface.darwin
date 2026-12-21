@@ -118,7 +118,7 @@ def prevm_instrument(original, *, bounds=False):
     return original
 
 
-def vm_instrument(original, *, head=False):
+def vm_instrument(original, *, head=False, narrow=False):
     if head:
         # TCG only: the pinned RELEASE loader actually allocates 0xa878000 bytes.
         # Leave the original bootstrap tables in place for this control. Only VM
@@ -131,6 +131,11 @@ def vm_instrument(original, *, head=False):
 \t}
 \targs->memSize = args->memSizeActual = 0xa878000;
 '''+call)
+        if narrow:
+            original = original.replace('args->physBase != 0x48004000 || args->memSize != 0x36000000 ||',
+                '!((args->physBase == 0x48004000 && args->memSize == 0x36000000) ||\n'
+                '\t      (args->physBase == 0x880004000ULL && args->memSize == 0x180000000ULL)) ||')
+            original = original.replace('= 0xa878000;', '= (args->physBase == 0x48004000) ? 0xa878000 : 0xe878000;')
     before = '\tboot_progress_stage("arm_vm_init returned");'
     require(original.count(before) == 1, 'VM return anchor')
     return original.replace(before, '''\t/* TCG-only terminal observation after the unmodified arm_vm_init. */
@@ -147,7 +152,7 @@ def vm_instrument(original, *, head=False):
 \tfor (;;) __asm__ volatile("wfe");''')
 
 
-def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False):
+def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False):
     obj = out/START.replace('start.o', 'arm_init.o')
     record = obj.with_suffix('.o.json')
     src = out/'tree/.cache/xnu-work/osfmk/arm/arm_init.c'
@@ -171,7 +176,7 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
 \t}
 \t/* Twelve bars, only after the unmodified collection routine returns. */''').replace('x < 304', 'x < 368')
     if vm:
-        source.write_text(vm_instrument(original, head=vm_head))
+        source.write_text(vm_instrument(original, head=vm_head, narrow=narrow))
     elif prevm:
         source.write_text(prevm_instrument(original, bounds=bounds))
     elif platform:
@@ -229,8 +234,11 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     if narrow:
         anchor = 'Lbootstrap_tables_ready:\n\t/* Ensure TTEs are visible */'
         require(original.count(anchor) == 1, 'VM bootstrap ready anchor')
+        cold = '\t// Return to arm_init()\n\tret\n'
+        require(original.count(cold) == 1, 'cold C return anchor')
         (entry/'start.s').write_text(original.replace(anchor, 'Lbootstrap_tables_ready:\n'+
-            (ROOT/'probe/denali_vm_narrow.inc').read_text()+'\t/* Ensure TTEs are visible */'))
+            (ROOT/'probe/denali_vm_narrow.inc').read_text()+'\t/* Ensure TTEs are visible */').replace(
+            cold, (ROOT/'probe/denali_vm_translation.inc').read_text()+cold))
         assemble(entry/'start.s', entry/'start.o')
     elif not vm:
         (entry/'start.s').write_text(c_instrument(original, rebase=rebase) if c_entry else
@@ -241,7 +249,7 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     if not vm or narrow:
         members[members.index(str(out/START))] = str(entry/'start.o')
     if c_entry or vm:
-        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm, vm_head=vm_head)
+        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm, vm_head=vm_head, narrow=narrow)
         require(members.count(old) == 1, 'ambiguous arm_init object')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')

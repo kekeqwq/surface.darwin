@@ -1,0 +1,8 @@
+{
+  "profile": "denali-vm-narrow-tcg",
+  "fileset_sha256": "94a49e0199d665a2e02f1e8cfc0f5e087f7dc5e0e25284e66f275d5b8b9abb51",
+  "captures": 2,
+  "filtered_pcs": ["0x4cb97488", "0x4cb99290", "0x4cb99648", "0xfffffff00c2971a0", "0xfffffff00bb8c5e0", "0xfffffff00bb9f530", "0xfffffff00c297d94"],
+  "checks": "After enabling MMU, eight AT S1E1R operations check first and last head pages and both adjacent pages under identity and kernel virtual addresses. The successful translations must resolve to the expected physical pages; both out-of-allocation translations per root must fault. Then arm_vm_init and the bounded allocation and TTBR1 checks pass.",
+  "scope": "TCG virt only. The build includes a Denali geometry branch, not executed by these runs. No data access to excluded pages and no intentional exception delivery, new hardware result or USB deployment."
+}

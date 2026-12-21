@@ -106,7 +106,8 @@
 - [x] [完整 VM 批次 TCG](evidence/denali-vm-batch-tcg.json)：`arm_vm_init` 返回，TTBR1 对应正式根且早期分配界限检查通过。未部署实机。
 - [x] [仅头部 VM 对照](evidence/denali-vm-head-tcg.json) 两次通过：模拟器 VM 仅管理固件已分配的头部，原始启动映射仍较宽。`tools/denali_vm_layout.py` 独立核对 Denali 的 115 个完整块及首尾 632 页。
 - [x] [精确启动映射 VM 批次](evidence/denali-vm-narrow-tcg.json) 两次 TCG：两套初始映射仅覆盖固件分配头部，随后完整 VM 返回并核对 TTBR1 和分配边界。
-- [ ] 将精确首尾页映射用于 Denali 几何，并补齐正式页表切换后的实机可见阶段码，再验证完整 VM 和中断。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
+- [x] [活动地址转换边界](evidence/denali-vm-translation-tcg.json)：两次 TCG 实测两个地址空间中首尾页可翻译、相邻未分配页不可翻译，之后完整 VM 返回。程序集已有 Denali 几何分支，未实测。
+- [ ] 补齐正式页表切换后的屏幕阶段码及实机驱动，再验证完整 VM 和中断。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
 - [ ] **最后单独授权：正式迁移和交付验收。** 确认合格系统根、持久 Data 和最终 GPT 后，由机主清表；随后按 E 做默认内盘冷启/重启、本地登录和 OLED/键鼠交互、写入/跨重启读回、正常关机。不用旧系统或外置系统充数。
 
 ## C · 原厂 UEFI 的可逆实机验证（非首版）

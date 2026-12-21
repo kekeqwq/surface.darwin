@@ -45,3 +45,6 @@ class DenaliVm(unittest.TestCase):
             tcg.validate(common+[tcg.DONE], head=True)
         with self.assertRaises(ValueError):
             tcg.validate(common[:-1]+[tcg.HEAD_DONE], head=True)
+        tcg.validate(tcg.NARROW_PCS, narrow=True)
+        with self.assertRaises(ValueError):
+            tcg.validate(tcg.NARROW_PCS[:2]+tcg.NARROW_PCS[3:], narrow=True)
