@@ -22,7 +22,7 @@ from r0 import require, sha
 from sources import ROOT
 
 TCG = ROOT/'build/tcg-shadow-genfw.qT4VLOmV/TcgShadow.efi'
-TCG_SHA = 'e9d517ff662b6d532060436bc8c502647bb7059363ca2b895fd136ec5ac281f2'
+TCG_SHA = 'beb31ed319fee733c4dc958e19f0b060f6b01b103b60f4588f8ceab85c0ee876'
 EXITSERVICE = 0x476915e0  # only this pinned TCG firmware
 MARKER = b'TCG-SHADOW projection accepted; no EBS'
 RETURN = b'UNIXNU: menu: entry 0 returned Aborted'
@@ -46,7 +46,7 @@ args = "window-auto=0"
 
 
 def fixtures():
-    driver = stage.pinned(TCG, 33792, TCG_SHA)
+    driver = stage.pinned(TCG, 34304, TCG_SHA)
     require(TCG_SHA != stage.SHADOW_SHA and MARKER.decode().encode('utf-16-le') in driver and
             'DENALI-SHADOW projection accepted'.encode('utf-16-le') not in driver, 'non-TCG driver')
     efi.inspect(driver, 'TCG-only return driver', 11)

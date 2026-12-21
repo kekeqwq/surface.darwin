@@ -34,7 +34,7 @@ SHADOW = '''  /* Deliberately return after replaying the final-map publication; 
     if (EFI_ERROR (Status)) { goto Fail; }
     if ((UINT64)(UINTN)Map > MAX_UINT64 - PageMask ||
         Capacity > MAX_UINT64 - PageMask - (UINT64)(UINTN)Map) { Status = EFI_COMPROMISED_DATA; goto Fail; }
-    for (UINTN Di = 0; Di < 24 && Di * Stride + 40 <= MapSize; Di++) {
+    for (UINTN Di = 0; Di < 64 && Di * Stride + 40 <= MapSize; Di++) {
       Print (L"SHADOWMAP %lu type=%lu start=%lx pages=%lx attr=%lx\\n", Di,
              (UINT64)U32 ((UINT8 *)Map + Di * Stride),
              U64 ((UINT8 *)Map + Di * Stride + 8),
