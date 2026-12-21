@@ -65,7 +65,7 @@ int denali_boot_window_publish(const void *map, size_t length, size_t stride,
     }
     if (!added && !sorted_add(regions, &used, video_start, video_end)) { denali_publish_stage = 9; return 0; }
     struct denali_window projected;
-    if (!denali_window_project(map, length, stride, args->PhysicalBase, head_bytes, regions, used, &projected)) { denali_publish_stage = 10; return 0; }
+    if (!denali_window_project(map, length, stride, args->PhysicalBase, head_bytes, regions, used, &projected)) return 0;
     for (size_t i = 0; i < DENALI_EXCLUSIONS; i++) {
         put64(exclude+16*i, projected.excluded[i].base);
         put64(exclude+16*i+8, projected.excluded[i].bytes);
