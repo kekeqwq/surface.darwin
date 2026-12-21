@@ -34,5 +34,15 @@
     "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
     "readback": "USB (DENALIP2, C974-1A11) read-only mount: all five hashes match; update exit=0",
     "steps": "0-6 VM split, 7 machine_startup, 8 arm_init_cpu (secondary), 9 kernel_bootstrap, 10 processor_boot attempt, 11 bsd_init"
+  },
+  "usb_step12": {
+    "build": "build/vm-live-kbqnpkzp",
+    "VmStages.efi": "81dc7ff8d20427cd47de8547aa84de5ebb806f3dc295d769e4b740372858427b",
+    "vmsplit.macho.adt": "825b4bb5d6a5dfb0510f92f115a543c8e4f6cf0d347171726e1221dbc9ecb665",
+    "vmsplit.macho": "e142b5809b88e2af6afe89b5833fdae708fd25d5c35513092dc3b4c6e6ecf1c5",
+    "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+    "readback": "USB (DENALIP2, C974-1A11) read-only mount: all five hashes match; update exit=0",
+    "steps": "0-6 VM split, 7 machine_startup, 8 arm_init_cpu (secondary), 9 kernel_bootstrap, 10 processor_boot attempt, 11 bsd_init, 12 vfs_mountroot"
   }
 }
