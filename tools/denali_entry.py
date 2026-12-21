@@ -253,6 +253,10 @@ def bsd_object(out, entry, relocate, env):  # step 11 marks bsd_init entry
     mounted = '\t\t\tboot_progress_stage("vfs_mountroot mounted; authentication pending");'
     require(source.count(mounted) == 1, 'vfs_mountroot success anchor')
     source = source.replace(mounted, mounted+'\n\t\t\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 13);')
+    # Step 14: root vnode secured (IOSecureBSDRoot call after the mount loop).
+    secured = '\tIOSecureBSDRoot(rootdevice);'
+    require(source.count(secured) == 1, 'IOSecureBSDRoot anchor')
+    source = source.replace(secured, '\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 14);\n'+secured)
     argv = json.loads(relocate(rec.read_text()))
     require(argv[2] == str(src) and argv[3] == '-o', 'bsd_init compile record')
     target, derived = entry/'bsd_init.o', entry/'bsd_init.c'
