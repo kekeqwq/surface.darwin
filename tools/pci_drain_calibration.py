@@ -63,6 +63,7 @@ def build_tcg(report):
     require(hashlib.sha256(image).hexdigest() == report['images']['tcg']['sha256'],
             'drain TCG PE differs from accepted build')
     lease.store(BUILT/'tcg.efi', image)
+    lease.store(BUILT/'tcg.map', (work/'tcg.map').read_bytes())
     return image
 
 
@@ -83,7 +84,10 @@ def classify(serial, trace):
 def capture(work, qemu, fw):
     args = probe.tcg_args(work, True, 768)
     args[args.index('-cpu')+1] = 'cortex-a76,cntfrq=19200000'
-    args.extend(['-D', 'device.log', '-d', 'cpu,nochain'])
+    pcs = sorted({int(m.group(2), 16) for m in re.finditer(
+        r'\s(denali_pci_(?:drain|observe)|efi_main|report|open_handle|capability|locate|word|snapshot|inspect|matches)\s+([0-9a-fA-F]{16})',
+        (BUILT/'tcg.map').read_text())})
+    args.extend(['-D', 'device.log', '-d', 'cpu,nochain', '-dfilter', ','.join(f'{pc:#x}+4' for pc in pcs)])
     for event in lease_trace.EVENTS:
         args.extend(['-trace', 'enable='+event])
     serial = bytearray()
@@ -111,7 +115,11 @@ def capture(work, qemu, fw):
             if proc.poll() is None:
                 proc.kill()
             proc.wait(timeout=5)
-            lease.store(work/'console.log', bytes(serial))
+            if serial:
+                lease.store(work/'console.log', bytes(serial))
+            else:
+                with (work/'console.log').open('xb'):
+                    pass
             lease.store(work/'stop.txt', (reason+'\n').encode())
     require(reason == 'post-return menu candidate' and 0 < trace.stat().st_size <= LIMIT, 'drain calibration failed: '+reason)
     return classify(bytes(serial), trace.read_bytes())
