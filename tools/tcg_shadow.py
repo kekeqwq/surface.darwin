@@ -46,7 +46,7 @@ args = "window-auto=0"
 
 
 def fixtures():
-    driver = stage.pinned(TCG, 34304, TCG_SHA)
+    driver = stage.pinned(TCG, 33792, TCG_SHA)
     require(TCG_SHA != stage.SHADOW_SHA and MARKER.decode().encode('utf-16-le') in driver and
             'DENALI-SHADOW projection accepted'.encode('utf-16-le') not in driver, 'non-TCG driver')
     efi.inspect(driver, 'TCG-only return driver', 11)
