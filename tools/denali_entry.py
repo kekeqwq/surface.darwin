@@ -170,7 +170,34 @@ def vm_instrument(original, *, head=False, narrow=False, display=False, split=Fa
     if split:
         original = '#define DENALI_VM_SPLIT 1\n'+original
         check = vm_step(5)+check.replace('denali_vm_mark(args, true)', 'denali_vm_mark(args, 6)')
+        # Step 7 is marked inside machine_startup (machine_routines.c).
+        # TCG hangs between the step-6 check and machine_startup
+        # (PE_init_platform/cpu_init region), so the step-6 park is kept
+        # for the TCG gate; step 7 is exercised only on Denali.
     return original.replace(before, check)
+
+
+def machine_object(out, entry, relocate, env):
+    obj = out/START.replace('start.o', 'machine_routines.o')
+    rec = obj.with_suffix('.o.json')
+    src = out/'tree/.cache/xnu-work/osfmk/arm64/machine_routines.c'
+    require(sha(src) == '412d6c3f6e7aa99b4168bb559302feb1c9ad3d2889238d5f2a85f290c03400b5' and
+            sha(rec) == 'f5f5bc1dd3b6374e7ce71c453dfea776353f7021bc5afc6ffc35aef998c90aeb', 'machine_routines TU drift')
+    source = src.read_text()
+    body = 'void\nmachine_startup(__unused boot_args * args)\n{'
+    require(source.count(body) == 1, 'machine_startup body anchor')
+    source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tif (!denali_vm_mark(args, 7)) { for (;;) __asm__ volatile("wfe"); }\n\tfor (;;) __asm__ volatile("wfe");')
+    r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
+    argv = r['arguments']
+    require(argv[2:5] == [str(src), '-o', 'machine_routines.o'], 'machine_routines compile record')
+    target, derived = entry/'machine_routines.o', entry/'machine_routines.c'
+    derived.write_text(source)
+    cmd = [*argv[:2], str(derived), '-o', str(target), *argv[5:]]
+    (entry/'machine_routines.argv.json').write_text(json.dumps(cmd, indent=2))
+    with (entry/'machine_routines.log').open('x') as log:
+        result = subprocess.run(cmd, cwd=r['directory'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    require(not result.returncode, (entry/'machine_routines.log').read_text()[-1500:])
+    return str(obj), str(target)
 
 
 def vm_object(out, entry, relocate, env):
@@ -305,6 +332,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     if split:
         old, new = vm_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous VM link member')
+        members[members.index(old)] = new
+        old, new = machine_object(out, entry, relocate, env)
+        require(members.count(old) == 1, 'ambiguous machine_routines link member')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
     kernel = entry/'mach.development.bcm2837'

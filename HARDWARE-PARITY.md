@@ -42,6 +42,13 @@ TTBR 切换与返回检查依赖 `invalid_ttep` 已写入。实机复测若只�
 「多核唤醒」；`cpu_config_correct` panic 与 `wfe_timeout_init` 段
 为 Denali 12 核/PSCI 的首个真实考验。
 
+**step 7 已就位（`machine_startup` 入口，`machine_routines.c` 独立 TU）**：
+同 TU 内插桩会被 IPA 折叠（step 6 已求值后 step 7 被推导为真/假），
+故放在独立 TU 并以外部调用保留。TCG 在 step 6 后于
+`PE_init_platform`/`cpu_init` 段停滞（virt 平台限制），无法到达
+`machine_startup`，故 TCG 门禁仍停在 step 6；step 7 仅在 Denali
+实机上才有意义。实机若见 8 白即 `machine_startup` 入口到达。
+
 ## 2. 显示与图形
 
 | 项目 | 参考 | Denali 现状 | 下一步 |
