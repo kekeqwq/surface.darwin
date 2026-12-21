@@ -55,6 +55,10 @@ def main():
         mu = check('edk2')/'MdePkg/Include'
         db = check('DarwinBoot')/'DarwinBootPkg/Driver'
         include = ['-fshort-wchar', '-isystem', mu, '-isystem', mu/'AArch64', '-isystem', db]
+        attrs_host = work/'attrs-host'
+        subprocess.run([probe.CC, *CFLAGS, *include, ROOT/'tests/denali_head_attrs.c', '-o', attrs_host],
+                       cwd=work, check=True, timeout=15)
+        require(probe.run(attrs_host) == '', 'Denali head attribute controls')
         abi_host = work/'abi-host'
         subprocess.run([probe.CC, *CFLAGS, *include, SOURCE, ABI, ABI_TEST, '-o', abi_host], cwd=work, check=True, timeout=15)
         require(probe.run(abi_host) == 'PASS: Denali boot_args and unaligned ADT exclusions publish only on validated handoff',

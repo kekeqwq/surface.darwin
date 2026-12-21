@@ -160,7 +160,18 @@ def field_overlay(src):
 STATIC UNIXNU_LOADER_PROTOCOL mLoader''')
 
 
-def build(work, *, tcg=False, field=False, field_tail=False):
+def attr_overlay(src):
+    src = replace(src, '#include "denali_boot_window.h"', '#include "denali_boot_window.h"\n#include "denali_head_attrs.h"')
+    src = replace(src, '  UINTN                           ShadowLine = 0;', '''  UINTN                           ShadowLine = 0;
+  struct denali_head_attrs        HeadAttrs = { EFI_NOT_READY, { EFI_NOT_READY, EFI_NOT_READY }, { 0, 0 } };''')
+    src = replace(src, '    ShadowValidated = TRUE;', '''    HeadAttrs = denali_head_query (gBS, Address, HeadSize);
+    ShadowValidated = TRUE;''')
+    return replace(src, '  if (gBS->Stall != NULL) {', '''  Print (L"HEAD-PROT locate=%r first=%r/0x%Lx last=%r/0x%Lx\\n",
+         HeadAttrs.locate, HeadAttrs.status[0], HeadAttrs.attrs[0], HeadAttrs.status[1], HeadAttrs.attrs[1]);
+  if (gBS->Stall != NULL) {''')
+
+
+def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False):
     pinned = check('DarwinBoot')/'DarwinBootPkg/Driver'
     require(sha(pinned/'DarwinBoot.c') == SOURCE_SHA and sha(MODULE/'OUTPUT/DarwinBoot.efi') == EFI_SHA,
             'original DarwinBoot source or release changed')
@@ -170,13 +181,14 @@ def build(work, *, tcg=False, field=False, field_tail=False):
     package = check('core')/'package/UniXNUPkg'
     includes = ['-I'+str(p) for p in (pinned, MODULE/'DEBUG', mu, mu/'AArch64', package, package/'Include', ROOT/'probe')]
     src = work/'DarwinBoot.c'
-    require(not (field and tcg) and (not field_tail or field), 'field variant is Denali only')
+    require(not (field and tcg) and (not field_tail or field) and (not field_attrs or field_tail),
+            'field variant is Denali only; attribute observation requires the tail comparison')
     derivative = overlay((pinned/'DarwinBoot.c').read_text(), tcg=tcg)
     if field:
         derivative = field_overlay(derivative)
     if field_tail:
         derivative = replace(derivative, 'SHADOW-FIELD line=', 'SHADOW-TAIL-COMPARE line=')
-    src.write_text(derivative)
+    src.write_text(attr_overlay(derivative) if field_attrs else derivative)
     macros = ['-DDENALI_SHADOW_TCG=1'] if tcg else []
     if field:
         macros.append('-DDENALI_FIELD_HEAD=1')
@@ -197,7 +209,8 @@ def build(work, *, tcg=False, field=False, field_tail=False):
     require(len(library_list) == 15 and Path(library_list[0]) == MODULE/'OUTPUT/DarwinBoot.lib' and
             all(Path(p).is_file() and Path(p).is_relative_to(BASE) for p in library_list), 'archived RELEASE inputs drift')
     # Do not link the original module archive or Entry.S. Reuse only its AutoGen and EDK II library objects.
-    pe = work/('TailShadow.dll' if field_tail else 'FieldShadow.dll' if field else 'TcgShadow.dll' if tcg else 'DenaliShadow.dll')
+    pe = work/('AttrShadow.dll' if field_attrs else 'TailShadow.dll' if field_tail else 'FieldShadow.dll' if field
+               else 'TcgShadow.dll' if tcg else 'DenaliShadow.dll')
     link = BASE/'toolchain/lld-link'
     subprocess.run([link, *flags, '/timestamp:0', f'/OUT:{pe}', *output, MODULE/'OUTPUT/AutoGen.obj',
                     *library_list[1:]], cwd=work, env=env, timeout=25, check=True)
@@ -219,18 +232,19 @@ def main():
     parser.add_argument('--tcg', action='store_true', help='separate return-only QEMU virt driver, never the Denali driver')
     parser.add_argument('--field', action='store_true', help='Denali failure location and bounded console hold')
     parser.add_argument('--field-tail', action='store_true', help='with --field: compare exact Denali conventional RAM capability mask; no EBS')
+    parser.add_argument('--field-attrs', action='store_true', help='also query first and last allocated head page protections')
     args = parser.parse_args()
-    if args.field_tail and not args.field or args.field and args.tcg:
-        parser.error('--field-tail requires --field; --field cannot be used with --tcg')
+    if args.field_tail and not args.field or args.field and args.tcg or args.field_attrs and not args.field_tail:
+        parser.error('--field-attrs requires --field-tail, which requires --field; --field cannot be used with --tcg')
     require(os.geteuid() != 0, 'build as non-root')
     os.umask(0o077)
     if args.keep:
         work = Path(tempfile.mkdtemp(prefix='denali-shadow-', dir=ROOT/'build'))
         print('Independent derivative:', work, flush=True)
-        build(work, tcg=args.tcg, field=args.field, field_tail=args.field_tail)
+        build(work, tcg=args.tcg, field=args.field, field_tail=args.field_tail, field_attrs=args.field_attrs)
     else:
         with tempfile.TemporaryDirectory(prefix='denali-shadow-') as tmp:
-            build(Path(tmp).resolve(), tcg=args.tcg, field=args.field, field_tail=args.field_tail)
+            build(Path(tmp).resolve(), tcg=args.tcg, field=args.field, field_tail=args.field_tail, field_attrs=args.field_attrs)
 
 
 if __name__ == '__main__':
