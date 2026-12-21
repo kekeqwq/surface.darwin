@@ -344,6 +344,29 @@ def kern_exec_object(out, entry, relocate, env):  # step 21 marks execve entry (
     return str(obj), str(target)
 
 
+def kern_fork_object(out, entry, relocate, env):  # step 23 marks fork entry (first child process)
+    obj = out/'tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/bsd/DEVELOPMENT/kern_fork.o'
+    rec = out/'tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/bsd/DEVELOPMENT/kern_fork.o.json'
+    src = out/'tree/.cache/xnu-work/bsd/kern/kern_fork.c'
+    require(sha(src) == '145c0b61c2e6e6288d65166a987869a60c1bb8aa4fbf9bd0700eae842f32bfdd' and
+            sha(rec) == 'c0ac77d8dabc32deb9ee08488a0f7690864f74b147556e2d32088963c8e85b02', 'kern_fork TU drift')
+    source = src.read_text()
+    body = 'int\nfork(proc_t parent_proc, __unused struct fork_args *uap, int32_t *retval)\n{'
+    require(source.count(body) == 1, 'fork body anchor')
+    source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 23);')
+    r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
+    argv = r['arguments']
+    require(argv[2:5] == [str(src), '-o', 'kern_fork.o'], 'kern_fork compile record')
+    target, derived = entry/'kern_fork.o', entry/'kern_fork.c'
+    derived.write_text(source)
+    cmd = [*argv[:2], str(derived), '-o', str(target), *argv[5:]]
+    (entry/'kern_fork.argv.json').write_text(json.dumps(cmd, indent=2))
+    with (entry/'kern_fork.log').open('x') as log:
+        result = subprocess.run(cmd, cwd=r['directory'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    require(not result.returncode, (entry/'kern_fork.log').read_text()[-1500:])
+    return str(obj), str(target)
+
+
 def vm_object(out, entry, relocate, env):
     obj = out/START.replace('start.o', 'arm_vm_init.o')
     rec = obj.with_suffix('.o.json')
@@ -491,6 +514,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
         members[members.index(old)] = new
         old, new = kern_exec_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous kern_exec link member')
+        members[members.index(old)] = new
+        old, new = kern_fork_object(out, entry, relocate, env)
+        require(members.count(old) == 1, 'ambiguous kern_fork link member')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
     kernel = entry/'mach.development.bcm2837'
