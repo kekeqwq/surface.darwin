@@ -273,6 +273,10 @@ def bsd_object(out, entry, relocate, env):  # step 11 marks bsd_init entry
     ipct = '\tipc_task_enable(task);'
     require(source.count(ipct) == 1, 'ipc_task_enable anchor')
     source = source.replace(ipct, ipct+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 18);')
+    # Step 19: mountroot_post_hook (bsd_init tail).
+    post = '\tif (mountroot_post_hook != NULL) {'
+    require(source.count(post) == 1, 'mountroot_post_hook anchor')
+    source = source.replace(post, '\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 19);\n'+post)
     argv = json.loads(relocate(rec.read_text()))
     require(argv[2] == str(src) and argv[3] == '-o', 'bsd_init compile record')
     target, derived = entry/'bsd_init.o', entry/'bsd_init.c'
