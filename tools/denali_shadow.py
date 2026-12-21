@@ -12,7 +12,7 @@ import efi
 from r0 import require, sha
 from sources import ROOT, check
 
-BASE = Path('/private/tmp/denali-efi-q4of67g5')
+BASE = Path(os.environ.get('DENALI_EFI_BASE', '/private/tmp/denali-efi-q4of67g5'))
 MODULE = BASE/'tree/build/DarwinBoot/RELEASE_CLANGPDB/AARCH64/DarwinBootPkg/Driver/DarwinBoot'
 SOURCE_SHA = '0b207e6b2ea04746389a5ad44544b9e2fb5bf13cc1633da370db6c44936e844b'
 EFI_SHA = 'd06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352'

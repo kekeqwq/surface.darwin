@@ -19,7 +19,7 @@ import lease
 from r0 import require
 from sources import ROOT
 
-BASE = Path('/private/tmp/denali-efi-q4of67g5')
+BASE = Path(os.environ.get('DENALI_EFI_BASE', '/private/tmp/denali-efi-q4of67g5'))
 UNIXNU = BASE/'tree/package/Build/Out/AARCH64-RELEASE/UniXNU.efi'
 UNIXNU_SHA = '33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac'
 SHADOW = ROOT/'build/shadow-genfw.EmykKHDX/DenaliShadow.efi'
