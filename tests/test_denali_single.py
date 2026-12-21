@@ -66,6 +66,31 @@ class Single(unittest.TestCase):
             with self.assertRaises(ValueError):
                 s.validate(many, {**single, item: {}})
 
+    def test_full_projection_accepts_twelve_cpus(self):
+        many, _ = apple()
+        report = s.validate_full(many)
+        self.assertEqual((report['cpu_count'], report['clusters']), (12, 3))
+        self.assertTrue(report['psci_exported'])
+        self.assertEqual(report['hardware_exports'], ['intc', 'psci'])
+
+    def test_full_projection_rejects_secondary_drift(self):
+        many, _ = apple()
+        many['/cpus/cpu11']['reg'] = struct.pack('<I', 0x10300)  # wrong affinity (AFF2=1, not 2)
+        with self.assertRaises(ValueError):
+            s.validate_full(many)
+        many, _ = apple()
+        many['/cpus/cpu5']['status'] = b'disabled\0'  # disabled secondary
+        with self.assertRaises(ValueError):
+            s.validate_full(many)
+        many, _ = apple()
+        del many['/psci']  # no PSCI conduit
+        with self.assertRaises(ValueError):
+            s.validate_full(many)
+        many, _ = apple()
+        del many['/cpus/cpu11']  # eleven CPUs
+        with self.assertRaises(ValueError):
+            s.validate_full(many)
+
     def test_reject_shared_chosen_drift_not_just_delta(self):
         for field, value in (('root-matching', b'test\0'), ('boot-uuid', b'test\0'), ('boot-manifest-hash', bytes(48)),
                              ('random-seed', b'x'*256), ('darwinboot-memory-outside', b'\1'*1024),
