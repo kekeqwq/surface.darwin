@@ -2,6 +2,9 @@
 #include "denali_window.h"
 
 int denali_publish_stage;
+#if defined(DENALI_FIELD_TAIL) && (!defined(DENALI_FIELD_HEAD) || defined(DENALI_SHADOW_TCG))
+#error "Denali tail comparison is confined to the hardware return-only field variant"
+#endif
 #ifdef DENALI_FIELD_HEAD
 uint64_t denali_head_detail[4];
 /* Clipped tail pages: conventional/standard attrs, conventional/0x100f,
@@ -112,7 +115,14 @@ int denali_window_project(const void *map, size_t length, size_t stride,
 #ifdef DENALI_FIELD_HEAD
         denali_tail_detail[kind != 7 ? 3 : wb ? 0 : attr == UINT64_C(0x100f) ? 1 : 2] += (hi-lo)/DENALI_PAGE;
 #endif
-        if (kind != 7 || !wb) {
+        int conventional_wb = kind == 7 && wb;
+#ifdef DENALI_FIELD_TAIL
+        /* Compare this exact capability mask, not arbitrary attributes. The
+         * page ownership and effective settings are not established here. */
+        if (lo < cursor) { denali_publish_stage = 113; return 0; }
+        if (kind == 7 && attr == UINT64_C(0x100f)) conventional_wb = 1;
+#endif
+        if (!conventional_wb) {
             if (!add(w, lo, hi)) { denali_publish_stage = 109; return 0; }
         } else {
             while (k < keep_count) {

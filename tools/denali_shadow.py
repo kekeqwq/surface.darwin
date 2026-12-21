@@ -160,7 +160,7 @@ def field_overlay(src):
 STATIC UNIXNU_LOADER_PROTOCOL mLoader''')
 
 
-def build(work, *, tcg=False, field=False):
+def build(work, *, tcg=False, field=False, field_tail=False):
     pinned = check('DarwinBoot')/'DarwinBootPkg/Driver'
     require(sha(pinned/'DarwinBoot.c') == SOURCE_SHA and sha(MODULE/'OUTPUT/DarwinBoot.efi') == EFI_SHA,
             'original DarwinBoot source or release changed')
@@ -170,12 +170,18 @@ def build(work, *, tcg=False, field=False):
     package = check('core')/'package/UniXNUPkg'
     includes = ['-I'+str(p) for p in (pinned, MODULE/'DEBUG', mu, mu/'AArch64', package, package/'Include', ROOT/'probe')]
     src = work/'DarwinBoot.c'
-    require(not (field and tcg), 'field variant is Denali only')
+    require(not (field and tcg) and (not field_tail or field), 'field variant is Denali only')
     derivative = overlay((pinned/'DarwinBoot.c').read_text(), tcg=tcg)
-    src.write_text(field_overlay(derivative) if field else derivative)
+    if field:
+        derivative = field_overlay(derivative)
+    if field_tail:
+        derivative = replace(derivative, 'SHADOW-FIELD line=', 'SHADOW-TAIL-COMPARE line=')
+    src.write_text(derivative)
     macros = ['-DDENALI_SHADOW_TCG=1'] if tcg else []
     if field:
         macros.append('-DDENALI_FIELD_HEAD=1')
+    if field_tail:
+        macros.append('-DDENALI_FIELD_TAIL=1')
     cc = BASE/'toolchain/clang'
     env = {**os.environ, 'SOURCE_DATE_EPOCH': '1704067200', 'LC_ALL': 'C'}
     output = []
@@ -191,7 +197,7 @@ def build(work, *, tcg=False, field=False):
     require(len(library_list) == 15 and Path(library_list[0]) == MODULE/'OUTPUT/DarwinBoot.lib' and
             all(Path(p).is_file() and Path(p).is_relative_to(BASE) for p in library_list), 'archived RELEASE inputs drift')
     # Do not link the original module archive or Entry.S. Reuse only its AutoGen and EDK II library objects.
-    pe = work/('FieldShadow.dll' if field else 'TcgShadow.dll' if tcg else 'DenaliShadow.dll')
+    pe = work/('TailShadow.dll' if field_tail else 'FieldShadow.dll' if field else 'TcgShadow.dll' if tcg else 'DenaliShadow.dll')
     link = BASE/'toolchain/lld-link'
     subprocess.run([link, *flags, '/timestamp:0', f'/OUT:{pe}', *output, MODULE/'OUTPUT/AutoGen.obj',
                     *library_list[1:]], cwd=work, env=env, timeout=25, check=True)
@@ -203,7 +209,7 @@ def build(work, *, tcg=False, field=False):
             not re.search(r'\bDarwin(?:Enter|Flush)\b', layout), 'shadow marker or unloaded transfer code')
     print(json.dumps({'source_sha256': sha(src), 'objects': {p.name: sha(p) for p in output},
                       'firmware_executed': False, 'ebs_path': False, 'linked': True, 'genfw': False, 'tcg': tcg,
-                      'raw_pe_sha256': sha(pe)}, sort_keys=True))
+                      'field_tail_comparison': field_tail, 'raw_pe_sha256': sha(pe)}, sort_keys=True))
     require(sha(MODULE/'OUTPUT/DarwinBoot.efi') == EFI_SHA, 'original release changed during compile')
 
 
@@ -212,16 +218,19 @@ def main():
     parser.add_argument('--keep', action='store_true')
     parser.add_argument('--tcg', action='store_true', help='separate return-only QEMU virt driver, never the Denali driver')
     parser.add_argument('--field', action='store_true', help='Denali failure location and bounded console hold')
+    parser.add_argument('--field-tail', action='store_true', help='with --field: compare exact Denali conventional RAM capability mask; no EBS')
     args = parser.parse_args()
+    if args.field_tail and not args.field or args.field and args.tcg:
+        parser.error('--field-tail requires --field; --field cannot be used with --tcg')
     require(os.geteuid() != 0, 'build as non-root')
     os.umask(0o077)
     if args.keep:
         work = Path(tempfile.mkdtemp(prefix='denali-shadow-', dir=ROOT/'build'))
         print('Independent derivative:', work, flush=True)
-        build(work, tcg=args.tcg, field=args.field)
+        build(work, tcg=args.tcg, field=args.field, field_tail=args.field_tail)
     else:
         with tempfile.TemporaryDirectory(prefix='denali-shadow-') as tmp:
-            build(Path(tmp).resolve(), tcg=args.tcg, field=args.field)
+            build(Path(tmp).resolve(), tcg=args.tcg, field=args.field, field_tail=args.field_tail)
 
 
 if __name__ == '__main__':

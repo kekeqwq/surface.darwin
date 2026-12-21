@@ -73,7 +73,11 @@ int main(void) {
     row(map+STRIDE, 1, B, H, 0x100f);
     row(map+2*STRIDE, 7, H, H+4*P, 0x100f);
     assert(denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+#ifdef DENALI_FIELD_TAIL
+    check(&w, 0, H+P, 1);  // explicit keep-out survives comparison
+#else
     check(&w, 0, H, 14);  // the WP tail stays excluded
+#endif
     const uint64_t rejected_attrs[] = {0x1007, 0x1008, 0x500f, 0x2100f};
     for (size_t i = 0; i < sizeof(rejected_attrs)/sizeof(*rejected_attrs); ++i) {
         row(map+STRIDE, 1, B, H, rejected_attrs[i]);
@@ -89,8 +93,10 @@ int main(void) {
     unsigned char tail_map[2*STRIDE];
     row(tail_map, 1, B, H, 0x100f);
     row(tail_map+STRIDE, 7, H, E, 0x100f);
+#ifndef DENALI_FIELD_TAIL
     assert(!denali_window_project(tail_map, sizeof tail_map, STRIDE, B, N, keep, 3, &w));
     assert(denali_publish_stage == 112 && denali_tail_detail[1] == (E-H)/P && !denali_tail_detail[4]);
+#endif
     assert(!denali_window_project(tail_map+STRIDE, STRIDE, STRIDE, B, N, keep, 3, &w));
     assert(denali_publish_stage == 111);
     row(tail_map+STRIDE, 7, H, E, 8);
@@ -102,11 +108,33 @@ int main(void) {
     const struct denali_range off_window = {E, P};
     row(tail_map, 1, B, B+observed_head, 0x100f);
     row(tail_map+STRIDE, 7, B+observed_head, E, 0x100f);
+#ifdef DENALI_FIELD_TAIL
+    const struct denali_range field_keep[] = {{B+observed_head+P, P}};
+    assert(denali_window_project(tail_map, sizeof tail_map, STRIDE, B, observed_head, field_keep, 1, &w));
+    assert(w.count == 1 && denali_tail_detail[1] == 1548280 && denali_tail_detail[4] == 1548279);
+    check(&w, 0, field_keep[0].base, 1);
+    const uint64_t odd[] = {0x1007, 0x1008, 0x500f, 0x2100f, UINT64_C(0x800000000000100f)};
+    for (size_t i = 0; i < sizeof(odd)/sizeof(*odd); ++i) {
+        row(tail_map+STRIDE, 7, B+observed_head, E, odd[i]);
+        assert(!denali_window_project(tail_map, sizeof tail_map, STRIDE, B, observed_head, &off_window, 1, &w));
+        assert(denali_publish_stage == 112 && denali_tail_detail[2] == 1548280);
+    }
+    row(tail_map+STRIDE, 6, B+observed_head, E, 0x100f);
+    assert(!denali_window_project(tail_map, sizeof tail_map, STRIDE, B, observed_head, &off_window, 1, &w));
+    assert(denali_publish_stage == 112 && denali_tail_detail[3] == 1548280);
+    unsigned char overlap_map[3*STRIDE];
+    memcpy(overlap_map, tail_map, STRIDE);
+    row(overlap_map+STRIDE, 7, B+observed_head, E-P, 0x100f);
+    row(overlap_map+2*STRIDE, 7, E-2*P, E, 0x100f);
+    assert(!denali_window_project(overlap_map, sizeof overlap_map, STRIDE, B, observed_head, &off_window, 1, &w));
+    assert(denali_publish_stage == 113);
+#else
     assert(!denali_window_project(tail_map, sizeof tail_map, STRIDE, B, observed_head, &off_window, 1, &w));
     assert(denali_publish_stage == 112 && w.actual == observed_head && w.count == 1);
     check(&w, 0, B+observed_head, 1548280);
     assert(denali_tail_detail[0] == 0 && denali_tail_detail[1] == 1548280 && denali_tail_detail[2] == 0 &&
            denali_tail_detail[3] == 0 && denali_tail_detail[4] == 0);
+#endif
     row(map+STRIDE, 1, B, H, 8);
     row(map+2*STRIDE, 7, H, H+4*P, 8);
 #else
