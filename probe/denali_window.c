@@ -2,6 +2,9 @@
 #include "denali_window.h"
 
 int denali_publish_stage;
+#ifdef DENALI_FIELD_HEAD
+uint64_t denali_head_detail[4];
+#endif
 
 #define WB UINT64_C(8)
 #define CACHE_BITS UINT64_C(31)
@@ -76,7 +79,18 @@ int denali_window_project(const void *map, size_t length, size_t stride,
         const uint64_t b = a + pages*DENALI_PAGE;
         const int wb = (attr & WB) && !(attr & ~(CACHE_BITS | UINT64_C(0x8000000000000000)));
         if (a < head && base < b) {
-            if (a != base || b != head || (kind != 1 && kind != 2) || !wb || seen_head) { denali_publish_stage = 107; return 0; }
+            if (a != base || b != head || (kind != 1 && kind != 2) || !wb || seen_head) {
+#ifdef DENALI_FIELD_HEAD
+                /* Capture only the rejecting descriptor, not physical addresses. */
+                denali_head_detail[0] = (a != base) | ((b != head) << 1) |
+                    ((kind != 1 && kind != 2) << 2) | ((!wb) << 3) | (seen_head << 4);
+                denali_head_detail[1] = kind;
+                denali_head_detail[2] = pages;
+                denali_head_detail[3] = attr;
+#endif
+                denali_publish_stage = 107;
+                return 0;
+            }
             seen_head = 1;
         }
         if (b <= head || a >= limit) continue;

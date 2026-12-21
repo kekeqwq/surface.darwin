@@ -58,7 +58,20 @@ int main(void) {
     const struct denali_range overlaps[] = {{H-P, 2*P}}, unordered[] = {{H+2*P, P}, {H+P, P}};
     assert(!denali_window_project(map, length, STRIDE, B, N, overlaps, 1, &w));
     assert(!denali_window_project(map, length, STRIDE, B, N, unordered, 2, &w));
-    map[STRIDE] = 2;  // allocated head is EfiLoaderCode, not conventional
+#ifdef DENALI_FIELD_HEAD
+    extern uint64_t denali_head_detail[4];
+    extern int denali_publish_stage;
+    for (unsigned bit = 0; bit < 5; ++bit) {
+        row(map+STRIDE, bit == 2 ? 3 : 1, B+(bit == 0 ? P : 0), H-(bit == 1 ? P : 0), bit == 3 ? 1 : 8);
+        if (bit == 4) row(map, 1, B, H, 8);
+        assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+        assert(denali_publish_stage == 107 && denali_head_detail[0] == (1u << bit));
+        assert(denali_head_detail[1] == (bit == 2 ? 3u : 1u));
+        assert(denali_head_detail[2] == N/P-(bit < 2) && denali_head_detail[3] == (bit == 3 ? 1u : 8u));
+    }
+    row(map, 7, B-256*P, B, 8);
+#endif
+    map[STRIDE] = 2;  // EfiLoaderData
     assert(denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
     field(map+STRIDE+32, UINT64_C(0x8000000000000008), 8);  // RUNTIME|WB head
     assert(denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));

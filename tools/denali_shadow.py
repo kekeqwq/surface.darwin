@@ -130,12 +130,19 @@ def field_overlay(src):
     body = body.replace('goto Fail;', 'do { ShadowLine = __LINE__; goto Fail; } while (0);')
     body = replace(body, 'BOOLEAN                         ShadowValidated = FALSE;', '''BOOLEAN                         ShadowValidated = FALSE;
   UINTN                           ShadowLine = 0;
-  extern int denali_publish_stage;''')
+  extern int denali_publish_stage;
+  extern uint64_t denali_head_detail[4];''')
+    body = replace(body, 'inputs validated; exiting boot services', 'inputs validated; projection only, no EBS')
     body = replace(body, '  if (!denali_boot_window_publish (', '  denali_publish_stage = 100;\n    if (!denali_boot_window_publish (')
     body = replace(body, '    ShadowValidated = TRUE;', '    denali_publish_stage = 0;\n    ShadowValidated = TRUE;')
-    body = replace(body, '  Status = ParseKernel (Image, ImageSize, &Kernel);', '  denali_publish_stage = 0;\n  Status = ParseKernel (Image, ImageSize, &Kernel);')
+    body = replace(body, '  if (!RamdiskLayout (Request->Ramdisk,', '  denali_publish_stage = 0;\n  if (!RamdiskLayout (Request->Ramdisk,')
     src = src[:start]+body+src[end:]
     return replace(src, '  return Status;\n}\n\nSTATIC UNIXNU_LOADER_PROTOCOL mLoader', '''  Print (L"SHADOW-FIELD line=%u stage=%u status=%r\\n", (UINT32)ShadowLine, (UINT32)denali_publish_stage, Status);
+  if (denali_publish_stage == 107) {
+    Print (L"HEAD mask=0x%x type=%u pages=%Lu attr=0x%Lx\\n",
+           (UINT32)denali_head_detail[0], (UINT32)denali_head_detail[1],
+           (UINT64)denali_head_detail[2], (UINT64)denali_head_detail[3]);
+  }
   if (gBS->Stall != NULL) {
     for (UINTN Tick = 0; Tick < 15; ++Tick) {
       if (EFI_ERROR (gBS->Stall (1000000))) { break; }
@@ -161,6 +168,8 @@ def build(work, *, tcg=False, field=False):
     derivative = overlay((pinned/'DarwinBoot.c').read_text(), tcg=tcg)
     src.write_text(field_overlay(derivative) if field else derivative)
     macros = ['-DDENALI_SHADOW_TCG=1'] if tcg else []
+    if field:
+        macros.append('-DDENALI_FIELD_HEAD=1')
     cc = BASE/'toolchain/clang'
     env = {**os.environ, 'SOURCE_DATE_EPOCH': '1704067200', 'LC_ALL': 'C'}
     output = []
