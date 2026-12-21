@@ -1,0 +1,14 @@
+{
+  "source": "Owner-supplied Surface screen photo, manually transcribed; photo private",
+  "prepared_driver_sha256": "4c818ef834469b3361bd9e81f598eb40e23644e56cae27c9bf4bc03cc77e4fef",
+  "build_revision": "bd2fb95",
+  "console": [
+    "DARWINBOOT: inputs validated; projection only, no EBS",
+    "DARWINBOOT: boot refused: Compromised Data; firmware retained",
+    "SHADOW-FIELD line=1463 stage=107 status=Compromised Data",
+    "HEAD mask=0x8 type=1 pages=24584 attr=0x100F"
+  ],
+  "head_bytes": 100696064,
+  "framebuffer": {"width": 2880, "height": 1920, "row_bytes": 11520, "depth": 32},
+  "scope": "Post-allocation projection refused: exact EfiLoaderCode head geometry matched, but attribute predicate rejected EFI_MEMORY_WP alongside UC/WC/WT/WB. No XNU execution or EBS path; photo does not show menu after this attempt."
+}

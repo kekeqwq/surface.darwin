@@ -70,6 +70,27 @@ int main(void) {
         assert(denali_head_detail[2] == N/P-(bit < 2) && denali_head_detail[3] == (bit == 3 ? 1u : 8u));
     }
     row(map, 7, B-256*P, B, 8);
+    row(map+STRIDE, 1, B, H, 0x100f);
+    row(map+2*STRIDE, 7, H, H+4*P, 0x100f);
+    assert(denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    check(&w, 0, H, 14);  // the WP tail stays excluded
+    const uint64_t rejected_attrs[] = {0x1007, 0x1008, 0x500f, 0x2100f};
+    for (size_t i = 0; i < sizeof(rejected_attrs)/sizeof(*rejected_attrs); ++i) {
+        row(map+STRIDE, 1, B, H, rejected_attrs[i]);
+        assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+        assert(denali_publish_stage == 107 && denali_head_detail[0] == 8);
+    }
+    row(map+STRIDE, 2, B, H, 0x100f);
+    assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    row(map+STRIDE, 1, B, H-P, 0x100f);
+    assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    assert(denali_publish_stage == 107 && denali_head_detail[0] == 2);
+    row(map+STRIDE, 1, B, H, 8);
+    row(map+2*STRIDE, 7, H, H+4*P, 8);
+#else
+    row(map+STRIDE, 1, B, H, 0x100f);
+    assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    row(map+STRIDE, 1, B, H, 8);
 #endif
     map[STRIDE] = 2;  // EfiLoaderData
     assert(denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));

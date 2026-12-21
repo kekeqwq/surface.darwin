@@ -79,11 +79,18 @@ int denali_window_project(const void *map, size_t length, size_t stride,
         const uint64_t b = a + pages*DENALI_PAGE;
         const int wb = (attr & WB) && !(attr & ~(CACHE_BITS | UINT64_C(0x8000000000000000)));
         if (a < head && base < b) {
-            if (a != base || b != head || (kind != 1 && kind != 2) || !wb || seen_head) {
+            int head_wb = wb;
+#ifdef DENALI_FIELD_HEAD
+            /* Denali field 02: exact allocated EfiLoaderCode descriptor carries
+             * UC|WC|WT|WB|WP capabilities. Shadow only: this does not qualify
+             * execution, transfer ownership or change the conventional tail. */
+            if (kind == 1 && attr == UINT64_C(0x100f)) head_wb = 1;
+#endif
+            if (a != base || b != head || (kind != 1 && kind != 2) || !head_wb || seen_head) {
 #ifdef DENALI_FIELD_HEAD
                 /* Capture only the rejecting descriptor, not physical addresses. */
                 denali_head_detail[0] = (a != base) | ((b != head) << 1) |
-                    ((kind != 1 && kind != 2) << 2) | ((!wb) << 3) | (seen_head << 4);
+                    ((kind != 1 && kind != 2) << 2) | ((!head_wb) << 3) | (seen_head << 4);
                 denali_head_detail[1] = kind;
                 denali_head_detail[2] = pages;
                 denali_head_detail[3] = attr;
