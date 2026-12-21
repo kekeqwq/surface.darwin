@@ -1,0 +1,13 @@
+{
+  "source": "Owner-supplied Surface screen photograph, manually transcribed; image not published",
+  "build_revision": "5fd5a56",
+  "prepared_driver_sha256": "d32750c9deeb25ce7a81939bb8e83e216d92e1da0f2a2c2f5e81f98c83d317bb",
+  "console": [
+    "DENALI-SHADOW projection accepted; no EBS",
+    "DARWINBOOT: boot refused: Aborted; firmware retained",
+    "SHADOW-TAIL-COMPARE line=1472 stage=0 status=Aborted",
+    "TAIL pages WB=0 WP100F=1548280 otherAttr=0 otherType=0 usable=1548280",
+    "HEAD-PROT locate=Success first=Success/0x0 last=Success/0x0"
+  ],
+  "scope": "EFI Memory Attribute Protocol located and returned no RP, RO, or XP flags for the first and last 4 KiB pages of the allocated head, sampled before release. This is a firmware report, not a write/execute test, does not cover intervening or tail pages, and says nothing about cacheability or state after ExitBootServices. No EBS or XNU execution. The photo is before the menu return in this variant."
+}
