@@ -1,0 +1,10 @@
+{
+  "revision": "74052b0",
+  "profile": "denali-rebase",
+  "source": "Owner confirmation and physical Denali photograph, manually transcribed. Build association by preceding USB readback, not attestation.",
+  "driver_sha256": "b227965b8bbbff1edf286e6ea40696314274ba3479036916d5c6a870bb9f34fc",
+  "fileset_sha256": "8b52ba71e8ee1c5175db7a744d98e99205172cefb9caf7e8ae8852880f436f95",
+  "observed": ["XNU collection relocation - terminal test", "green square at bottom right", "white square near top left", "twelve white vertical bars to its right"],
+  "interpretation": "The physical Denali run reached the diagnostic after arm_slide_rebase_and_sign_image returned on its fixed zero-slide fileset. Drawing all twelve bars required vm_kernel_slide == 0 and collection bounds matching the boot arguments and full fileset span.",
+  "limits": "Not a per-fixup or nonzero-slide test. Stops before arm_static_if_init, boot arguments copying, platform init and full VM setup. No result for device ownership, NVMe, system root or userspace. Old menu pixels are not evidence of returning to firmware."
+}

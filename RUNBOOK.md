@@ -14,7 +14,7 @@
 
 ## 当前 U 盘：XNU collection relocation - terminal test
 
-`tools/denali_rebase_live.py BUILD CAPTURE` 绑定 [TCG 验过的零 slide 重定位版](evidence/denali-rebase-tcg.json)。实机入口 `0x884b97488`，退出前核对新首核代码、TTBR0 帮助函数和 `arm_init`／重定位／`PE_set_kc_header` 实际加载副本。`Rebase.efi` `b227965b…`、`rebase.macho` `8b52ba71…`、ADT、TrustCache 及配置已卸载后只读回验，前一版配置为 `CENTRY01.BAK`。内盘未动，本版尚无实机结果。
+`tools/denali_rebase_live.py BUILD CAPTURE` 绑定 [TCG 验过的零 slide 重定位版](evidence/denali-rebase-tcg.json)。实机入口 `0x884b97488`，退出前核对新首核代码、TTBR0 帮助函数和 `arm_init`／重定位／`PE_set_kc_header` 实际加载副本。`Rebase.efi` `b227965b…`、`rebase.macho` `8b52ba71…`、ADT、TrustCache 及配置已卸载后只读回验，前一版配置为 `CENTRY01.BAK`。内盘未动。[实机已通过](evidence/denali-rebase-live.json)，照片同时显示右下绿块、左上白方块和十二条白色竖条。无需重跑。
 
 选择 `XNU collection relocation - terminal test`，菜单确认并见 `XNU ENTRY: M within 30s` 后按 M。拍全屏，记录右下绿块、左上白方块及 **十二条白色竖条**。十二条只在原版集合重定位例程返回、核对零 slide 和集合上下界后绘出。测试随后主动停驻，不进入启动参数复制或平台初始化；拍完长按电源关机。若只有部分标记或发生返回，保留原画面。
 
