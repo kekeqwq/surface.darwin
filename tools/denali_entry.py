@@ -354,6 +354,10 @@ def kern_fork_object(out, entry, relocate, env):  # step 23 marks fork entry (fi
     body = 'int\nfork(proc_t parent_proc, __unused struct fork_args *uap, int32_t *retval)\n{'
     require(source.count(body) == 1, 'fork body anchor')
     source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 23);')
+    # Step 24: fork succeeded (child task enabled via ipc_task_enable).
+    fdone = '\t\tipc_task_enable(child_task);'
+    require(source.count(fdone) == 1, 'fork child enable anchor')
+    source = source.replace(fdone, fdone+'\n\t\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 24);')
     r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
     argv = r['arguments']
     require(argv[2:5] == [str(src), '-o', 'kern_fork.o'], 'kern_fork compile record')
