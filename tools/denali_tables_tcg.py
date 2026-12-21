@@ -33,12 +33,12 @@ def geometry(pa, va, size):
     return blocks, counts, (pa-0x4000, pa-0x4000+size)
 
 
-def check_pool(code):
+def check_pool(code, *, c_entry=False):
     # Decode the actual relocated ADRP x25 in the terminal fileset.
     word = int.from_bytes(code[40:44], 'little')
     require(word & 0x9f00001f == 0x90000019, 'not ADRP x25')
     pages = (((word >> 5 & 0x7ffff) << 2 | (word >> 29 & 3)) ^ 0x100000)-0x100000
-    offset = 0x4b95000+pages*4096
+    offset = (0x4b94000 if c_entry else 0x4b95000)+pages*4096
     require(offset == 0xdd7000 and 0 < offset < offset+65536 <= 0x8804000, 'pool not in kernel head')
     return offset
 

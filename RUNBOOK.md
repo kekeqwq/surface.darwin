@@ -12,7 +12,13 @@
 
 下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
 
-## 当前 U 盘：XNU MMU + stacks - terminal test
+## 当前 U 盘：XNU arm_init entry - terminal test
+
+`tools/denali_c_entry_live.py BUILD CAPTURE` 绑定 [TCG 验过的 C 入口](evidence/denali-c-entry-tcg.json)。实机入口改为 `0x884b96488`，头部分配和 boot_args 地址不变。驱动在交接前验证已加载的入口汇编、TTBR0 帮助函数、`arm_init` 函数体、两个 Mach-O 头字段及相关页属性。转换后 `CEntry.efi` `9c7b6d1a…` 和 `centry.macho` `bc7ec062…` 连同 ADT、TrustCache 和配置已只读回验，旧配置保留为 `MMU01.BAK`。无实机执行结果。
+
+选择 `XNU arm_init entry - terminal test`，菜单确认后看到 `XNU ENTRY: M within 30s` 才按 M。拍摄全屏：右下绿块是加载器，左上白方块是 MMU 开启前标记，**十条白色竖条**才表示高地址切换、双栈短读写及 `arm_init` 内两个 Mach-O 头读取和检查通过。测试刻意停在集合重定位之前；拍完长按电源关机。部分标记不作成功解释。如果返回菜单，拍下拒绝原因。内盘与固件启动项不在本次操作范围。
+
+## 前一版：XNU MMU + stacks - terminal test
 
 `tools/denali_entry.py "$W" --mmu` 独立生成 `denali-mmu`；`tools/denali_mmu_tcg.py "$W" BUILD` 做 [TCG 验证](evidence/denali-mmu-tcg.json)，`tools/denali_entry_live.py BUILD CAPTURE --mmu` 链接专用实机驱动。USB `Mmu.efi` `6553e7ce…`、`mmu.macho` `15efb783…`、单核 ADT、TrustCache 和配置卸载后只读回验，旧配置 `TABLES01.BAK`。[实机已通过](evidence/denali-mmu-live.json)，无需重跑。照片可见绿块、白方块及八条白色竖条。仅证明本诊断映射下的高虚拟地址执行、启动参数读取及双栈短读写；未进入 `arm_init`。
 

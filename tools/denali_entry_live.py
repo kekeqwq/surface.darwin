@@ -16,7 +16,7 @@ from r0 import require, sha
 from sources import ROOT
 
 
-def overlay(src, code, *, tables=False, mmu=False):
+def overlay(src, code, *, tables=False, mmu=False, c_body=None):
     require(hashlib.sha256(src.encode()).hexdigest() == 'e6b5937075d17812b4bbac0f3850ee22fba4ae93acf31c0031047358b5e60b5c',
             'not the observed C2Dry loader')
     expected = ((1160, '99bf49fdfec31f983dff1e521aada984233d11f512de6a335fb91e739e703d13') if tables else
@@ -24,6 +24,10 @@ def overlay(src, code, *, tables=False, mmu=False):
     if mmu:
         require(tables, 'MMU needs table guards')
         expected = (2060, '8490af6c4c7072b1235fcdca95e13b6a678af8881ef1af4b4930118489818287')
+    if c_body is not None:
+        require(mmu and len(c_body) == 284 and hashlib.sha256(c_body).hexdigest() ==
+                '42e395d20aa3d8d26920f55890480fcdeba67b311e6ab240af6ebeb8d524bada', 'unexpected arm_init body')
+        expected = (2140, '677b350ad2f3572b486fb01a0d0b5772366c59d5acf090ebeb744762322f4ebf')
     require((len(code), hashlib.sha256(code).hexdigest()) == expected, 'unexpected first-CPU path')
     src = replace(src, '#include "denali_head_attrs.h"', '''#include "denali_head_attrs.h"
 #include "denali_marker_confirm.h"
@@ -64,7 +68,7 @@ STATIC BOOLEAN Unprotected (struct denali_head_attrs A) {
             'ShadowValidated' not in src, 'unexpected entry path')
     if tables:
         import denali_tables_tcg as t
-        t.check_pool(code)
+        t.check_pool(code, c_entry=c_body is not None)
         require(t.geometry(0x880004000, tcg.span.VA, 6 << 30)[:2] == (3072, (6, 7)), 'Denali bootstrap layout')
         src = replace(src, 'XNU FIRST CPU: terminal', 'XNU TABLES: terminal')
         src = replace(src, 'run first CPU and halt', 'build tables and halt')
@@ -91,22 +95,45 @@ STATIC BOOLEAN Unprotected (struct denali_head_attrs A) {
       Status = EFI_COMPROMISED_DATA; ShadowLine = __LINE__; goto Fail;
     }
     CONST struct marker_request Live = {''')
+    if c_body is not None:
+        # The collection kept its full span but lost four KiB of copied __TEXT_EXEC.
+        require(src.count('0x4b93488') == 3, 'unexpected old entry guard count')
+        src = src.replace('0x4b93488', '0x4b92488')
+        for before, after in [('0x4b93000, 0x3000', '0x4b92000, 0x3000'),
+                              ('0x4b9505c', '0x4b9405c'), ('0x4b9a000, 0x2000', '0x4b99000, 0x2000'),
+                              ('0x4b9b760', '0x4b9a7a0'), ('136986624', '136970240'),
+                              ('XNU MMU: terminal', 'XNU C ENTRY: terminal'),
+                              ('enable MMU and halt', 'run arm_init diagnostic and halt'),
+                              ('expect square + eight white bars', 'expect square + ten white bars')]:
+            src = replace(src, before, after)
+        src = replace(src, '    CONST struct marker_request Live = {', '''    STATIC CONST UINT8 ArmInit[] = {'''+','.join(map(str, c_body))+'''};
+    if (!Unprotected (denali_head_query (gBS, Address + 0x5292000, 2 * EFI_PAGE_SIZE)) ||
+        CompareMem ((VOID *)(UINTN)(Address + 0x5292400), ArmInit, sizeof (ArmInit)) != 0 ||
+        U32 ((VOID *)(UINTN)Address) != 0xfeedfacf || U32 ((VOID *)(UINTN)(Address+12)) != 12 ||
+        U32 ((VOID *)(UINTN)(Address+16)) != 94 || U32 ((VOID *)(UINTN)(Address+20)) != 6840 ||
+        U32 ((VOID *)(UINTN)(Address+0x198000)) != 0xfeedfacf || U32 ((VOID *)(UINTN)(Address+0x19800c)) != 2 ||
+        U32 ((VOID *)(UINTN)(Address+0x198010)) != 26 || U32 ((VOID *)(UINTN)(Address+0x198014)) != 6032) {
+      Status = EFI_COMPROMISED_DATA; ShadowLine = __LINE__; goto Fail;
+    }
+    CONST struct marker_request Live = {''')
     return src
 
 
-def build(work, code, *, tables=False, mmu=False):
+def build(work, code, *, tables=False, mmu=False, c_body=None):
     pinned, make, flags, includes = shadow.build_inputs()
     src = shadow.field_overlay(shadow.overlay((pinned/'DarwinBoot.c').read_text()))
     src = shadow.attr_overlay(replace(src, 'SHADOW-FIELD line=', 'SHADOW-TAIL-COMPARE line='))
     source = work/'DarwinBoot.c'
-    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu))
+    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu, c_body=c_body))
     entry = shadow.MODULE/'OUTPUT/Entry.obj'
     require(sha(entry) == marker_live.ENTRY, 'entry object changed')
-    pe = work/('Mmu.dll' if mmu else 'Tables.dll' if tables else 'FirstCpu.dll')
-    raw, symbols, _ = shadow.link_driver(pe, source, make, flags, includes,
-        ['-DDENALI_FIELD_HEAD=1', '-DDENALI_FIELD_TAIL=1', '-DDENALI_FIRST_CPU_ONLY=1'],
+    pe = work/('CEntry.dll' if c_body is not None else 'Mmu.dll' if mmu else 'Tables.dll' if tables else 'FirstCpu.dll')
+    defines = ['-DDENALI_FIELD_HEAD=1', '-DDENALI_FIELD_TAIL=1', '-DDENALI_FIRST_CPU_ONLY=1']
+    if c_body is not None:
+        defines.append('-DDENALI_C_ENTRY_ONLY=1')
+    raw, symbols, _ = shadow.link_driver(pe, source, make, flags, includes, defines,
         [ROOT/'probe/denali_marker_gate.c', ROOT/'probe/denali_marker_dispatch.c'], [entry])
-    require(code in raw and 'XNU ENTRY: M within 30s'.encode('utf-16le') in raw and
+    require(code in raw and (c_body is None or c_body in raw) and 'XNU ENTRY: M within 30s'.encode('utf-16le') in raw and
             all(s in symbols for s in ('denali_marker_gate', 'denali_marker_dispatch', 'DarwinEnter')), 'transfer not linked')
     return sha(pe)
 

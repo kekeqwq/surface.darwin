@@ -7,7 +7,11 @@
 #ifdef DENALI_FIRST_CPU_ONLY
 #define N UINT64_C(243761152)
 #define PARAM UINT64_C(0x888808000)
+#ifdef DENALI_C_ENTRY_ONLY
+#define PC UINT64_C(0x884b96488)
+#else
 #define PC UINT64_C(0x884b97488)
+#endif
 #define TOP UINT64_C(0x88887c000)
 #else
 #define N UINT64_C(0x6008000)

@@ -60,7 +60,7 @@ def main():
         gate_src = ROOT/'probe/denali_marker_gate.c'
         gate_host = work/'marker-gate-host'
         dispatch = ROOT/'probe/denali_marker_dispatch.c'
-        for variant in ([], ['-DDENALI_FIRST_CPU_ONLY']):
+        for variant in ([], ['-DDENALI_FIRST_CPU_ONLY'], ['-DDENALI_FIRST_CPU_ONLY', '-DDENALI_C_ENTRY_ONLY']):
             subprocess.run([probe.CC, *CFLAGS, *include, '-I', ROOT/'probe', '-DMARKER_DISPATCH_HOST_TEST',
                             *variant, gate_src, dispatch, ROOT/'tests/denali_marker_gate.c',
                             '-o', gate_host], cwd=work, check=True, timeout=15)
