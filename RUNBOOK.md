@@ -8,7 +8,7 @@
 
 本次为 `pci_visible.py` 生成的约 15 秒停留版，不是标准压缩包。`DONE` 在停留和返回之前打印。机主已确认随后回到 UEFI，手动调整 USB 启动顺序后进入 NixOS。无需重跑。
 
-[DenaliShadow 尾部对照版](evidence/denali-shadow-field-tail-compare.json) 已在实机报告 `projection accepted; no EBS`，投影窗口 6 GiB，含 1,548,280 个尾部页。`Aborted` 是刻意保留固件的返回状态，照片不包含停留结束后的菜单。旧严格版的 [stage=112 拒绝](evidence/denali-shadow-field-tail-counts.json) 仍保留。两者都未退出启动服务或运行 XNU。
+[DenaliShadow 尾部对照版](evidence/denali-shadow-field-tail-compare.json) 已在实机报告 `projection accepted; no EBS`，投影窗口 6 GiB，含 1,548,280 个尾部页。`Aborted` 是刻意保留固件的返回状态。机主另行确认等待结束后回到 UniXNU 菜单，随后强制关机才回到 NixOS；这不证明存在正常退出菜单的路径。旧严格版的 [stage=112 拒绝](evidence/denali-shadow-field-tail-counts.json) 仍保留。两者都未退出启动服务或运行 XNU。
 
 下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
 

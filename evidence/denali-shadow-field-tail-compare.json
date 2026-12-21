@@ -12,5 +12,7 @@
   "window_pages": 1572864,
   "head_pages": 24584,
   "tail_projected_pages": 1548280,
-  "scope": "Successful return-only projection after matching the Denali firmware descriptor capability mask. The success marker is printed after cleanup and checked head release, before the console hold and return. The photo does not show the subsequent menu. No ExitBootServices, XNU execution, active page-attribute proof, or memory/DMA ownership transfer."
+  "unixnu_menu_return_confirmed": true,
+  "return_source": "Owner observed the UniXNU menu after the diagnostic, then used a forced power-off before booting NixOS. No graceful exit from the menu or unattended NixOS boot was verified.",
+  "scope": "Successful return-only projection after matching the Denali firmware descriptor capability mask. The success marker is printed after cleanup and checked head release, before the console hold and return. Menu return is separately attested by the owner, not photographed. No ExitBootServices, XNU execution, active page-attribute proof, or memory/DMA ownership transfer."
 }
