@@ -39,7 +39,7 @@ def preflight():
     require(all(sha(ROOT/name) == pin for name, pin in report['inputs'].items()) and
             sha(pci_entry.pci_identity.EVIDENCE) == report['identity_evidence_sha256'], 'P2 source/evidence mismatch')
     qemu, fw = lease.firmware()
-    require(sha(qemu) == span_image.QEMU, 'unrecognized P2 QEMU')
+    require(sha(qemu) in (span_image.QEMU, span_image.QEMU_LINUX), 'unrecognized P2 QEMU')
     require(BUILT.resolve() == BUILT and pci_entry.inspect(BUILT, 'tcg') == report['images']['tcg'], 'P2 TCG PE drift')
     image = (BUILT/'tcg.efi').read_bytes()
     require(len(image) == 5120 and hashlib.sha256(image).hexdigest() == report['images']['tcg']['sha256'] !=

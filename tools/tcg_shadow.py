@@ -125,7 +125,7 @@ def main():
     os.umask(0o077)
     data = fixtures()
     qemu, fw = lease.firmware()
-    require(sha(qemu) == span_image.QEMU, 'shadow QEMU identity')
+    require(sha(qemu) in (span_image.QEMU, span_image.QEMU_LINUX), 'shadow QEMU identity')
     available = shutil.disk_usage(ROOT/'build').free > p2.START
     if not args.capture:
         print(json.dumps({'fixtures': {name: stage.digest(blob) for name, blob in data.items()},

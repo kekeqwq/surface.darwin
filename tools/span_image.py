@@ -38,7 +38,8 @@ LOADER = {True: 0x7fb7d000, False: 0x7fb85000}
 APP = {True: 0x7c454000, False: 0x7c754000}
 EFI = {'UniXNU': '33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac',
        'DarwinBoot': 'd06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352'}
-QEMU = '9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d'
+QEMU = '9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d'  # Mac Darwin build
+QEMU_LINUX = '89ecad9f7c040c0115198c5b51abee796798c2e1be3d115331037effdaf5e14e'  # Surface Linux build (nixpkgs qemu 11.1.2)
 GLIB = Path('/nix/store/8jrdkfar64cnwpdy05g44lh999wfpzmv-glib-2.90.1')
 DEV = Path('/nix/store/pzjdsvz3xn2gscfd8gz3wsvhrx95f1a3-glib-2.90.1-dev')
 PLUGIN = ROOT/'probe/span.c'
