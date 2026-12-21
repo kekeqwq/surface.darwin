@@ -20,6 +20,23 @@ class DenaliVm(unittest.TestCase):
             with self.assertRaises(ValueError):
                 geom.cover(*args)
 
+    def test_model_has_no_prefix_or_suffix(self):
+        cases = ((0x48004000, 0xa878000, 83), (geom.BASE, geom.HEAD, 115))
+        for pa, length, blocks in cases:
+            pool = pa+0xdd7000
+            tt = geom.bootstrap_model(pa, geom.VA, length, pool)
+            for root, base in enumerate((pa, geom.VA)):
+                self.assertEqual(sum(bool(x) for x in tt[root]), 1)
+                first = (base >> 21) & 511
+                self.assertEqual(tt[root+2][first] & 0xfffffffff000, pool+4*4096)
+                self.assertEqual(tt[root+2][first+1] & 0xfffffffff000, (pa+0x200000) & -0x200000)
+                self.assertEqual(tt[root+2][first+blocks+1] & 0xfffffffff000, pool+5*4096)
+                self.assertEqual(sum(bool(x) for x in tt[root+2]), blocks+2)
+            self.assertEqual(tt[4][:4], [0]*4)
+            self.assertEqual(tt[4][4] & 0xfffffffff000, pa)
+            self.assertEqual(tt[5][123] & 0xfffffffff000, pa+length-4096)
+            self.assertEqual(tt[5][124:], [0]*(512-124))
+
     def test_trace_profile_isolation(self):
         common = [tcg.span.ENTRY, tcg.ARM, tcg.VM, tcg.TTBR]
         tcg.validate(common+[tcg.DONE])

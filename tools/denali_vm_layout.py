@@ -24,6 +24,31 @@ def cover(pa, va, size):
     return result
 
 
+def bootstrap_model(pa, va, size, pool):
+    """Independently encode the two-root, six-page narrow prototype."""
+    spans = cover(pa, va, size)
+    end = pa+size
+    require(pool % PAGE == 0 and pa <= pool < pool+16*PAGE <= end and
+            spans[0][3] == spans[-1][3] == PAGE and len(spans) > 2,
+            'pool or partial blocks')
+    tables = [[0] * 512 for _ in range(6)]
+    flags = 0x40000000000601
+    for root, start in enumerate((pa, va)):
+        require(start >> 30 == (start+size-1) >> 30, 'more than one L2 per root')
+        tables[root][(start >> 30) & 255] = pool+(2+root)*PAGE | 3
+        i = (start >> 21) & 511
+        tables[2+root][i] = pool+4*PAGE | 3
+        tables[2+root][i+len(spans)-1] = pool+5*PAGE | 3
+        for j, (base, _, _, granule) in enumerate(spans[1:-1], 1):
+            require(granule == BLOCK, 'unexpected interior mapping')
+            tables[2+root][i+j] = base | flags
+    for i, (base, _, length, _) in enumerate((spans[0], spans[-1]), 4):
+        slot = (base % BLOCK)//PAGE
+        for j in range(length//PAGE):
+            tables[i][slot+j] = base+j*PAGE | flags | 2
+    return tables
+
+
 def plan():
     maps = cover(BASE, VA, HEAD)
     blocks = sum(length // BLOCK for _, _, length, g in maps if g == BLOCK)

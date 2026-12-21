@@ -1,0 +1,9 @@
+{
+  "profile": "denali-vm-narrow-tcg",
+  "fileset_sha256": "2349ca82de42d22593ed487161f52928e0c23f19c18df47db8afb18761529a2f",
+  "captures": 2,
+  "mapped_head": ["0x48004000", "0x5287c000"],
+  "bootstrap": "Replace both roots before programming TTBRs; each root uses 83 full 2 MiB blocks and shared start and end L3 tables. The 16 KiB prefix and pages following the allocation are omitted.",
+  "filtered_pcs": ["0x4cb97488", "0x4cb99290", "0xfffffff00c2970e0", "0xfffffff00bb8c5e0", "0xfffffff00bb9f470", "0xfffffff00c297c9c"],
+  "scope": "Fixed single-core virt TCG. The diagnostic reaches the conditional success path after arm_vm_init with TTBR1 and aligned first_avail bounded within the allocated head. The separate host model checks both geometries; not a hardware run, raw page-table dump, or NVMe/IRQ/installation result."
+}

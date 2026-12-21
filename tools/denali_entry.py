@@ -190,7 +190,8 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
     return str(obj), str(target)
 
 
-def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False):
+def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False):
+    vm_head = vm_head or narrow
     vm = vm or vm_head
     prevm = prevm or bounds
     platform = platform or prevm
@@ -198,7 +199,7 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     c_entry = c_entry or rebase
     mmu = mmu or c_entry
     tables = tables or mmu
-    profile = ('denali-vm-head-tcg' if vm_head else 'denali-vm-tcg' if vm else 'denali-prevm-bounds' if bounds else 'denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
+    profile = ('denali-vm-narrow-tcg' if narrow else 'denali-vm-head-tcg' if vm_head else 'denali-vm-tcg' if vm else 'denali-prevm-bounds' if bounds else 'denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
                'denali-mmu' if mmu else 'denali-tables' if tables else PROFILE)
     entry = run/profile
     entry.mkdir()
@@ -225,13 +226,19 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     assemble(src, entry/'control.o')
     require(sha(entry/'control.o') == sha(out/START), 'unmodified assembler control differs')
     original = src.read_text()
-    if not vm:
+    if narrow:
+        anchor = 'Lbootstrap_tables_ready:\n\t/* Ensure TTEs are visible */'
+        require(original.count(anchor) == 1, 'VM bootstrap ready anchor')
+        (entry/'start.s').write_text(original.replace(anchor, 'Lbootstrap_tables_ready:\n'+
+            (ROOT/'probe/denali_vm_narrow.inc').read_text()+'\t/* Ensure TTEs are visible */'))
+        assemble(entry/'start.s', entry/'start.o')
+    elif not vm:
         (entry/'start.s').write_text(c_instrument(original, rebase=rebase) if c_entry else
                                      (mmu_instrument if mmu else table_instrument if tables else instrument)(original))
         assemble(entry/'start.s', entry/'start.o')
     members = relocate(files.read_text()).splitlines()
     require(members.count(str(out/START)) == 1 and all(Path(p).is_file() for p in members), 'missing link members')
-    if not vm:
+    if not vm or narrow:
         members[members.index(str(out/START))] = str(entry/'start.o')
     if c_entry or vm:
         old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm, vm_head=vm_head)
@@ -271,10 +278,10 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg'], ['--vm-head-tcg']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg'], ['--vm-head-tcg'], ['--vm-narrow-tcg']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)
     build(Path(sys.argv[1]).resolve()/'out', dest, tables=sys.argv[2:] == ['--tables'], mmu=sys.argv[2:] == ['--mmu'],
           c_entry=sys.argv[2:] == ['--c-entry'], rebase=sys.argv[2:] == ['--rebase'], platform=sys.argv[2:] == ['--platform'],
-          prevm=sys.argv[2:] == ['--prevm'], bounds=sys.argv[2:] == ['--prevm-bounds'], vm=sys.argv[2:] == ['--vm-tcg'], vm_head=sys.argv[2:] == ['--vm-head-tcg'])
+          prevm=sys.argv[2:] == ['--prevm'], bounds=sys.argv[2:] == ['--prevm-bounds'], vm=sys.argv[2:] == ['--vm-tcg'], vm_head=sys.argv[2:] == ['--vm-head-tcg'], narrow=sys.argv[2:] == ['--vm-narrow-tcg'])
