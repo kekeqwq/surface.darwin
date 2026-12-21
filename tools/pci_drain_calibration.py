@@ -49,7 +49,8 @@ def build_tcg(report):
     include = check('edk2')/'MdePkg/Include'
     headers = ['-isystem', str(include), '-isystem', str(include/'AArch64'), '-fshort-wchar']
     env = {**os.environ, 'LC_ALL': 'C'}
-    cc = shutil.which('clang') or pci_drain_entry.CC
+    unwrapped = sorted(Path('/nix/store').glob('*-clang-21.1.8/bin/clang'))
+    cc = str(unwrapped[0]) if unwrapped else (shutil.which('clang') or pci_drain_entry.CC)
     for src, obj, macros in ((pci_drain_entry.SOURCE, 'entry.obj', ['-DDRAIN_TCG=1']),
                              (pci_drain_entry.pci_drain.SOURCE, 'drain.obj', []),
                              (pci_drain_entry.pci_identity.SOURCE, 'identity.obj', [])):
