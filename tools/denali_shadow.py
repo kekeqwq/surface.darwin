@@ -19,14 +19,11 @@ EFI_SHA = 'd06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352'
 
 SHADOW = '''  /* Deliberately return after replaying the final-map publication; there is no EBS path. */
   {
-    extern int denali_publish_stage;
     UINT64 NowVideo[6];
     CONST UINT64 PageMask = EFI_PAGE_SIZE - 1;
     struct denali_range Keep;
     Status = ReadBootVideo (NowVideo, &ShadowGop);
     if (EFI_ERROR (Status)) { goto Fail; }
-    Print (L"SHADOWGOP base=%lx bytes=%lx width=%lu height=%lu stride=%lu format=%lu\\n",
-           ShadowGop.base, ShadowGop.bytes, ShadowGop.width, ShadowGop.height, ShadowGop.stride_pixels, ShadowGop.format);
     Status = GetMap (&Map, &Capacity, &MapSize, &Key, &Stride);
     if (EFI_ERROR (Status)) { goto Fail; }
     MapSize = Capacity;
@@ -34,18 +31,10 @@ SHADOW = '''  /* Deliberately return after replaying the final-map publication; 
     if (EFI_ERROR (Status)) { goto Fail; }
     if ((UINT64)(UINTN)Map > MAX_UINT64 - PageMask ||
         Capacity > MAX_UINT64 - PageMask - (UINT64)(UINTN)Map) { Status = EFI_COMPROMISED_DATA; goto Fail; }
-    for (UINTN Di = 0; Di < 64 && Di * Stride + 40 <= MapSize; Di++) {
-      Print (L"SHADOWMAP %lu type=%lu start=%lx pages=%lx attr=%lx\\n", Di,
-             (UINT64)U32 ((UINT8 *)Map + Di * Stride),
-             U64 ((UINT8 *)Map + Di * Stride + 8),
-             U64 ((UINT8 *)Map + Di * Stride + 24),
-             U64 ((UINT8 *)Map + Di * Stride + 32));
-    }
     Keep.base = (UINT64)(UINTN)Map & ~PageMask;
     Keep.bytes = (((UINT64)(UINTN)Map + Capacity + PageMask) & ~PageMask) - Keep.base;
     if (!denali_boot_window_publish (Map, MapSize, Stride, Version, HeadSize, &ShadowGop, &Keep, 1,
                                      NULL, 0, (UINT8 *)(UINTN)(TreeAddress + ExcludedOffset), 16 * ExcludedCapacity, Args)) {
-      Print (L"SHADOWPUBLISH stage=%lu\\n", (UINT64)denali_publish_stage);
       Status = EFI_COMPROMISED_DATA;
       goto Fail;
     }
