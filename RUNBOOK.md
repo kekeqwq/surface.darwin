@@ -14,7 +14,7 @@
 
 ## 当前 U 盘：XNU bootstrap tables - terminal test
 
-`tools/denali_entry.py "$W" --tables` 构建独立 `denali-tables`，`tools/denali_tables_tcg.py "$W" BUILD` 做 [TCG 验证](evidence/denali-tables-tcg.json)，`tools/denali_entry_live.py BUILD CAPTURE --tables` 链接对应驱动。`Tables.efi` `6923e392…`、`tables.macho` `994253e1…`、单核 ADT、TrustCache 和配置已卸载后只读回验，原配置备份 `FIRST01.BAK`。还没有实机执行结果。
+`tools/denali_entry.py "$W" --tables` 构建独立 `denali-tables`，`tools/denali_tables_tcg.py "$W" BUILD` 做 [TCG 验证](evidence/denali-tables-tcg.json)，`tools/denali_entry_live.py BUILD CAPTURE --tables` 链接对应驱动。`Tables.efi` `6923e392…`、`tables.macho` `994253e1…`、单核 ADT、TrustCache 和配置已卸载后只读回验，原配置备份 `FIRST01.BAK`。[实机六条竖条及右下绿块已确认](evidence/denali-tables-live.json)，无需重跑。菜单残影不代表返回固件。
 
 选择新菜单项并确认，看到 `XNU ENTRY: M within 30s` 后单按 M。预期右下绿色小块、左上靠内**六条**白色竖条，拍摄全屏，停驻时长按电源关机。若只见绿块，不能确定停在哪条检查。若返回菜单，记录拒绝行。
 

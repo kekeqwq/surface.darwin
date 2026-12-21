@@ -1,0 +1,9 @@
+{
+  "revision": "d918dc3",
+  "source": "Owner photograph and confirmation of both indicators on physical Denali. Manual transcription; build association by preceding USB readback, not attestation.",
+  "driver_sha256": "6923e392e6667cecef4501c6ddcf68ef2aeedac6a1b58f203d97b04ffe7b2867",
+  "fileset_sha256": "994253e167ca9a424a78734933b69bd62b66d540ade845fc01105538a10f7c87",
+  "observed": ["XNU bootstrap tables - terminal test", "green square at bottom right", "six white vertical bars near top left"],
+  "interpretation": "Source-instrumented first CPU reached the terminal marker after checking both selected stack pointer values, arm_init link address and 3072 expected block descriptors per root before enabling the MMU.",
+  "limits": "No evidence of stack memory accesses, active translations, arm_init execution, or ownership of mapped memory. Retained menu pixels do not establish a firmware return."
+}
