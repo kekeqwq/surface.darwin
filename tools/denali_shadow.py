@@ -19,6 +19,7 @@ EFI_SHA = 'd06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352'
 
 SHADOW = '''  /* Deliberately return after replaying the final-map publication; there is no EBS path. */
   {
+    extern int denali_publish_stage;
     UINT64 NowVideo[6];
     CONST UINT64 PageMask = EFI_PAGE_SIZE - 1;
     struct denali_range Keep;
@@ -44,6 +45,7 @@ SHADOW = '''  /* Deliberately return after replaying the final-map publication; 
     Keep.bytes = (((UINT64)(UINTN)Map + Capacity + PageMask) & ~PageMask) - Keep.base;
     if (!denali_boot_window_publish (Map, MapSize, Stride, Version, HeadSize, &ShadowGop, &Keep, 1,
                                      NULL, 0, (UINT8 *)(UINTN)(TreeAddress + ExcludedOffset), 16 * ExcludedCapacity, Args)) {
+      Print (L"SHADOWPUBLISH stage=%lu\\n", (UINT64)denali_publish_stage);
       Status = EFI_COMPROMISED_DATA;
       goto Fail;
     }

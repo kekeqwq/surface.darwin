@@ -26,9 +26,11 @@ def coff(work, source, flags, export, imports):
         obj = work/(source.stem+f'-{i}.obj')
         subprocess.run([probe.CC, *probe.CROSS, *flags, source, '-o', obj], cwd=work, check=True, timeout=15)
         data = obj.read_bytes()
+        defined = probe.run(efi.LLVM/'llvm-nm', '--defined-only', '--extern-only', obj).split()
+        names = [defined[i] for i in range(2, len(defined), 3)]
         require(struct.unpack_from('<H', data)[0] == 0xaa64 and
-                probe.run(efi.LLVM/'llvm-nm', '--defined-only', '--extern-only', obj).split() ==
-                ['00000000', 'T', export] and probe.run(efi.LLVM/'llvm-nm', '--undefined-only', obj).split() == imports,
+                names in ([export], [export, 'denali_publish_stage'], ['denali_publish_stage', export]) and
+                probe.run(efi.LLVM/'llvm-nm', '--undefined-only', obj).split() in (imports, imports + ['U', 'denali_publish_stage'], ['U', 'denali_publish_stage'] + imports),
                 'wrong architecture, exports or imports')
         asm = probe.run(efi.LLVM/'llvm-objdump', '-d', '--no-show-raw-insn', obj)
         ops = re.findall(r'^\s*[a-f0-9]+:\s+([a-z0-9.]+)\b', asm, re.MULTILINE)

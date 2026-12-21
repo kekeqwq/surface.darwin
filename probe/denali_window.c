@@ -1,6 +1,8 @@
 /* Strict Denali memory exclusions, evaluated on stable post-allocation EFI map. */
 #include "denali_window.h"
 
+int denali_publish_stage;
+
 #define WB UINT64_C(8)
 #define CACHE_BITS UINT64_C(31)
 #ifdef DENALI_SHADOW_TCG
@@ -27,14 +29,14 @@ static int add(struct denali_window *w, uint64_t a, uint64_t b) {
     if (w->count) {
         struct denali_range *last = &w->excluded[w->count - 1];
         uint64_t end = last->base + last->bytes;
-        if (a < end) return 0;
+        if (a < end) { denali_publish_stage = 101; return 0; }
         if (a == end) {
             last->bytes = b - last->base;
             w->actual -= b - a;
             return 1;
         }
     }
-    if (w->count == DENALI_EXCLUSIONS) return 0;
+    if (w->count == DENALI_EXCLUSIONS) { denali_publish_stage = 102; return 0; }
     w->excluded[w->count].base = a;
     w->excluded[w->count].bytes = b - a;
     w->count++;
@@ -46,7 +48,7 @@ int denali_window_project(const void *map, size_t length, size_t stride,
                           uint64_t base, uint64_t head_bytes,
                           const struct denali_range *keep, size_t keep_count,
                           struct denali_window *w) {
-    if (!w) return 0;
+    if (!w) { denali_publish_stage = 103; return 0; }
     w->count = 0;
     w->actual = 0;
     for (size_t i = 0; i < DENALI_EXCLUSIONS; i++) {
@@ -56,11 +58,11 @@ int denali_window_project(const void *map, size_t length, size_t stride,
     if (!map || stride < 40 || stride > 128 || stride % 8 || !length || length > MAX_MAP_BYTES || length % stride ||
         base < BANK || base > BANK_END - DENALI_WINDOW_BYTES || (base & ((UINT64_C(2) << 20)-1)) != 0x4000 ||
         !interval(base, head_bytes) || head_bytes <= DENALI_WINDOW_RESERVE_BYTES || head_bytes >= DENALI_WINDOW_BYTES ||
-        !keep || !keep_count || keep_count > DENALI_EXCLUSIONS) return 0;
+        !keep || !keep_count || keep_count > DENALI_EXCLUSIONS) { denali_publish_stage = 104; return 0; }
     const uint64_t head = base + head_bytes, limit = base + DENALI_WINDOW_BYTES;
     for (size_t k = 0; k < keep_count; k++) {
         const uint64_t a = keep[k].base, n = keep[k].bytes;
-        if (!interval(a, n) || (k && keep[k-1].base + keep[k-1].bytes > a) || (a < head && base < a+n)) return 0;
+        if (!interval(a, n) || (k && keep[k-1].base + keep[k-1].bytes > a) || (a < head && base < a+n)) { denali_publish_stage = 105; return 0; }
     }
     uint64_t prev = 0, cursor = head;
     int seen_head = 0;
@@ -70,24 +72,24 @@ int denali_window_project(const void *map, size_t length, size_t stride,
         const unsigned char *d = (const unsigned char *)map + off;
         uint64_t kind = le(d, 4), a = le(d+8, 8), pages = le(d+24, 8), attr = le(d+32, 8);
         if (kind > 15 || le(d+16, 8) || a < prev || pages > (UINT64_MAX-a)/DENALI_PAGE ||
-            !interval(a, pages*DENALI_PAGE)) return 0;
+            !interval(a, pages*DENALI_PAGE)) { denali_publish_stage = 106; return 0; }
         const uint64_t b = a + pages*DENALI_PAGE;
         const int wb = (attr & WB) && !(attr & ~(CACHE_BITS | UINT64_C(0x8000000000000000)));
         prev = b;
         if (a < head && base < b) {
-            if (a != base || b != head || (kind != 1 && kind != 2) || !wb || seen_head) return 0;
+            if (a != base || b != head || (kind != 1 && kind != 2) || !wb || seen_head) { denali_publish_stage = 107; return 0; }
             seen_head = 1;
         }
         if (b <= head || a >= limit) continue;
         const uint64_t lo = a < head ? head : a, hi = b > limit ? limit : b;
-        if (!add(w, cursor, lo)) return 0;
+        if (!add(w, cursor, lo)) { denali_publish_stage = 108; return 0; }
         if (kind != 7 || !wb) {
-            if (!add(w, lo, hi)) return 0;
+            if (!add(w, lo, hi)) { denali_publish_stage = 109; return 0; }
         } else {
             while (k < keep_count) {
                 const uint64_t s = keep[k].base, e = s+keep[k].bytes;
                 if (s >= hi) break;
-                if (!add(w, s < lo ? lo : s, e < hi ? e : hi)) return 0;
+                if (!add(w, s < lo ? lo : s, e < hi ? e : hi)) { denali_publish_stage = 110; return 0; }
                 if (e > hi) break;
                 k++;
             }
