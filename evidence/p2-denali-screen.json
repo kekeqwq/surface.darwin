@@ -9,7 +9,8 @@
     "DENALI-P2 DONE"
   ],
   "scope": "P2 visible variant on hardware. Matching root port and endpoint among locatable handles. Location failures may be skipped; their count and full inventory are unknown. Prepared USB digest is not a measurement of the executing image.",
-  "firmware_return_confirmed": false,
+  "firmware_return_confirmed": true,
+  "return_source": "Owner observed return to UEFI, then manually changed USB boot priority and booted NixOS. Not an unattended cold boot.",
   "dma_handoff_proven": false,
   "nvme_media_read_proven": false
 }
