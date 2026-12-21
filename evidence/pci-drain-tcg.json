@@ -1,0 +1,8 @@
+{
+  "console": "DENALI-DRAIN ENTER / DRAIN OBSERVE / DENALI-DRAIN DONE / second menu",
+  "efi_return_and_menu": true,
+  "fat_writes": 0,
+  "run": "build/drain-calibration-lj0hh0e4 (Surface, nix shell qemu+llvm+clang+lld)",
+  "scope": "TCG calibration only; no segment-6 device, so the identity gate reports OBSERVE",
+  "verdict": "OBSERVE"
+}
