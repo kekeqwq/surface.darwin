@@ -12,6 +12,12 @@
 
 下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
 
+## 下一实验：单核合成交接（尚未部署）
+
+`tools/handoff_pixels.py` 已在 TCG 的 RELEASE 启动链中以串口和逐像素截图核对 `ExitBootServices` 后的棋盘格。`tools/denali_handoff_marker.py` 则只生成与其共享画图代码的 Denali 合成 Mach-O；原版解析器验过头部和入口。后者要求本机已观察的 boot_args 地址、6 GiB 声明和 OLED 几何，不访问串口，不是 XNU。两者均不能从屏幕上的原版预交接绿块推断载荷已经执行。
+
+在实机部署前，要单独验证对应驱动的最后取图、EBS key 重试、分配头部及 GOP 完整孔径的边界，限制交接对已分配的头部操作，不把对照版投影出的普通尾部当作已接管内存。还要明确试验停驻与恢复路径。不要用现有返回型 DenaliShadow 或原版驱动替代这项验收。
+
 ## 尚不能执行的步骤
 
 - 旧 `pci_drain.c` 从 PCIe 配置空间读取链路字段，不是 NVMe BAR0 的 CSTS。不得把 `DRAINED` 当作控制器排空或固件退权。需重新设计并验证。

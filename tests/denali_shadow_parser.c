@@ -47,7 +47,7 @@ static int layout(const unsigned char *data, size_t size, UINT64 expected, UINTN
 }
 
 int main(int argc, char **argv) {
-    assert(argc == 4);
+    assert(argc == 4 || argc == 5);
     unsigned char macho[CKC], denali[ADT_LIMIT], tcg[ADT_LIMIT];
     const size_t klen = bytes(argv[1], macho, sizeof(macho));
     const size_t denali_len = bytes(argv[2], denali, sizeof(denali));
@@ -59,6 +59,13 @@ int main(int argc, char **argv) {
     assert(EFI_ERROR(ParseKernel(macho, klen-1, &kernel)));
     macho[4] ^= 1;
     assert(ParseKernel(macho, klen, &kernel) == EFI_UNSUPPORTED);
+    if (argc == 5) {
+        const size_t mlen = bytes(argv[4], macho, sizeof(macho));
+        assert(ParseKernel(macho, mlen, &kernel) == EFI_SUCCESS);
+        assert(kernel.Base == BASE_VA && kernel.Entry == BASE_VA+512 && kernel.End == BASE_VA+4096 &&
+               kernel.Count == 1 && kernel.Segments[0].FileSize == CKC && U32(macho+512) == 0xd5384249);
+        assert(EFI_ERROR(ParseKernel(macho, mlen-1, &kernel)));
+    }
     UINTN table = MAX_UINTN;
     assert(layout(denali, denali_len, UINT64_C(6)<<30, &table));
     assert(!layout(denali, denali_len, UINT64_C(256)<<20, &table));
