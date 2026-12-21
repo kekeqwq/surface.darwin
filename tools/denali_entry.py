@@ -69,10 +69,14 @@ def c_instrument(src, *, rebase=False):
     return src.replace(anchor, '    ret\n'+anchor)
 
 
-def prevm_instrument(original):
+def prevm_instrument(original, *, bounds=False):
     anchor = '\nvoid\narm_init(\n'
     require(original.count(anchor) == 1, 'definition anchor')
-    original = original.replace(anchor, '\n'+(ROOT/'probe/denali_prevm.inc').read_text()+anchor)
+    overlay = (ROOT/'probe/denali_prevm.inc').read_text()
+    if bounds:
+        require(overlay.count('step >= 4') == 1, 'pre-VM display bounds')
+        overlay = overlay.replace('step >= 4', 'step >= 7')
+    original = original.replace(anchor, '\n'+overlay+anchor)
     diagnostic = (ROOT/'probe/denali_platform.inc').read_text().split('\tconst uintptr_t alias', 1)[0]
     anchors = {
         '\tarm_slide_rebase_and_sign_image();': '\tboot_args *denali_received = args;\n\tarm_slide_rebase_and_sign_image();',
@@ -97,13 +101,24 @@ def prevm_instrument(original):
 \t__builtin_unreachable();
 \tarm_vm_init(xmaxmem, args);''',
     }
+    if bounds:
+        anchors['\ttimer_call_init();'] = '\ttimer_call_init();\n\tdenali_prevm_tile(args, 3);'
+        anchors['\tprocessor_bootstrap();'] = '\tprocessor_bootstrap();\n\tdenali_prevm_tile(args, 4);'
+        key = '\tarm_vm_init(xmaxmem, args);'
+        original_check = anchors[key]
+        require(original_check.count('gDramSize - (args->physBase - gDramBase) ||') == 1, 'DRAM check drift')
+        anchors[key] = original_check.replace('gDramSize - (args->physBase - gDramBase) ||', '''gDramSize - (args->physBase - gDramBase)) {
+\t\tfor (;;) __asm__ volatile("wfe");
+\t}
+\tdenali_prevm_tile(args, 5);
+\tif (''').replace('denali_prevm_tile(args, 3)', 'denali_prevm_tile(args, 6)')
     for before, after in anchors.items():
         require(original.count(before) == 1, 'pre-VM checkpoint drift')
         original = original.replace(before, after)
     return original
 
 
-def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False):
+def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False):
     obj = out/START.replace('start.o', 'arm_init.o')
     record = obj.with_suffix('.o.json')
     src = out/'tree/.cache/xnu-work/osfmk/arm/arm_init.c'
@@ -127,7 +142,7 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
 \t}
 \t/* Twelve bars, only after the unmodified collection routine returns. */''').replace('x < 304', 'x < 368')
     if prevm:
-        source.write_text(prevm_instrument(original))
+        source.write_text(prevm_instrument(original, bounds=bounds))
     elif platform:
         # Preserve the real call sequence through the pre-VM PE invocation.
         receive = '\tboot_args *denali_received = args;\n'
@@ -144,13 +159,14 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
     return str(obj), str(target)
 
 
-def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False):
+def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False):
+    prevm = prevm or bounds
     platform = platform or prevm
     rebase = rebase or platform
     c_entry = c_entry or rebase
     mmu = mmu or c_entry
     tables = tables or mmu
-    profile = ('denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
+    profile = ('denali-prevm-bounds' if bounds else 'denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
                'denali-mmu' if mmu else 'denali-tables' if tables else PROFILE)
     entry = run/profile
     entry.mkdir()
@@ -184,7 +200,7 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     require(members.count(str(out/START)) == 1 and all(Path(p).is_file() for p in members), 'missing link members')
     members[members.index(str(out/START))] = str(entry/'start.o')
     if c_entry:
-        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm)
+        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds)
         require(members.count(old) == 1, 'ambiguous arm_init object')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
@@ -218,10 +234,10 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)
     build(Path(sys.argv[1]).resolve()/'out', dest, tables=sys.argv[2:] == ['--tables'], mmu=sys.argv[2:] == ['--mmu'],
           c_entry=sys.argv[2:] == ['--c-entry'], rebase=sys.argv[2:] == ['--rebase'], platform=sys.argv[2:] == ['--platform'],
-          prevm=sys.argv[2:] == ['--prevm'])
+          prevm=sys.argv[2:] == ['--prevm'], bounds=sys.argv[2:] == ['--prevm-bounds'])

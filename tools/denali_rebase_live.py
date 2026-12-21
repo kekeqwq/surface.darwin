@@ -43,11 +43,22 @@ PREVM_CHECKS = (
 )
 
 
-def checks(platform, prevm):
-    return PREVM_CHECKS if prevm else PLATFORM_CHECKS if platform else CHECKS
+BOUNDS_CHECKS = (
+    (0x49a504c, 508, '81be9e497afea8d665036c8a0fc37445b4bbec944c74a40ff9841563bf05004a'),
+    (0x49e8ef4, 788, '132179bdb7f92f30827fabee67b2faeacf467e92433df0fdc189b6ca69c67a1c'),
+    (0x4b872cc, 3224, 'fc6a84527ede810b178b520c3d3e521d323f5068746f8e2bf1bbee6ed74fe1c2'),
+    (0x4b87f64, 84, '3c854d3c42f1d2f99f96a0f92e1e8750ab771d5412597c8e271b24e7ce635d1a'),
+    *PREVM_CHECKS[3:7],
+    (0x52626c4, 220, '63bb67aae1246be247b83c40972230ecd3cb7b30a4da7621eb7ef552162cdb3b'),
+    (0x5293400, 156, '2db069c4ab14514f784571da6f1c4063dff6191d7d7775405337fe37274a76ec'),
+)
 
 
-def bind_rebase(src, blocks, replace, *, platform=False, prevm=False):
+def checks(platform, prevm, bounds=False):
+    return BOUNDS_CHECKS if bounds else PREVM_CHECKS if prevm else PLATFORM_CHECKS if platform else CHECKS
+
+
+def bind_rebase(src, blocks, replace, *, platform=False, prevm=False, bounds=False):
     from denali_mmu_tcg import mappings
     pa = 0x880004000
     lo, hi, *_ = mappings(pa, 6 << 30, 0xe4800000, 11520, 0xe878000)
@@ -59,11 +70,16 @@ def bind_rebase(src, blocks, replace, *, platform=False, prevm=False):
         src = replace(src, 'XNU PLATFORM: terminal', 'XNU PRE-VM BATCH: terminal')
         src = replace(src, 'run pre-VM platform init and halt', 'run pre-VM batch and halt')
         src = replace(src, 'expect square + fourteen white bars', 'expect five white squares')
+    if bounds:
+        src = replace(src, 'expect five white squares', 'expect eight white squares')
+        src = replace(src, 'TreeSize != 11544 || TrustCacheOffset', '''TreeSize != 11544 ||
+      U64 ((CONST UINT8 *)Tree+700) != 0x880000000ULL || U64 ((CONST UINT8 *)Tree+744) != 0x180004000ULL ||
+      U64 ((CONST UINT8 *)Tree+9136) != 0x180000000ULL || TrustCacheOffset''')
     if not platform or prevm:
         src = replace(src, '136986624', '136970240')
     src = replace(src, '0x4b9b760', '0x4b9b7a0')
     check = []
-    for i, ((offset, n, digest), block) in enumerate(zip(checks(platform, prevm), blocks, strict=True)):
+    for i, ((offset, n, digest), block) in enumerate(zip(checks(platform, prevm, bounds), blocks, strict=True)):
         require(len(block) == n and hashlib.sha256(block).hexdigest() == digest and
                 lo <= pa+offset < pa+offset+n <= hi and (offset & 4095)+n <= 8192, 'unrecognized relocated body')
         check.append(f'    STATIC CONST UINT8 Body{i}[] = {{'+','.join(map(str, block))+'};')
@@ -75,7 +91,7 @@ def bind_rebase(src, blocks, replace, *, platform=False, prevm=False):
     CONST struct marker_request Live = {''')
 
 
-def validate_layout(header, *, platform=False, prevm=False):
+def validate_layout(header, *, platform=False, prevm=False, bounds=False):
     require(len(header) == 0x19a000 and struct.unpack_from('<4I', header, 12) == (12, 94, 6840, 0) and
             struct.unpack_from('<5I', header, 0x198000)[0] == 0xfeedfacf and
             struct.unpack_from('<3I', header, 0x19800c) == (2, 26, 6112), 'Mach-O geometry changed')
@@ -94,12 +110,14 @@ def validate_layout(header, *, platform=False, prevm=False):
     require(len(segs) == 10 and segs[0][0] == 0 and segs[-1][1] == 0x8804000 and
             all(a[1] <= b[0] for a,b in zip(segs, segs[1:])) and sum(b-a for a,b in segs) == (136986624 if platform and not prevm else 136970240) and
             inner == [(tcg.entry.span.VA+0x198000, 0x198000)], 'unexpected relocation copy layout')
-    for offset, n, _ in checks(platform, prevm):
+    for offset, n, _ in checks(platform, prevm, bounds):
         require(any(a <= offset < offset+n <= b for a,b in segs), 'bound function outside copied ranges')
 
 
-def inputs(image, run, *, platform=False, prevm=False):
-    if prevm:
+def inputs(image, run, *, platform=False, prevm=False, bounds=False):
+    if bounds:
+        import denali_prevm_bounds as variant
+    elif prevm:
         import denali_prevm_tcg as variant
     elif platform:
         import denali_platform_tcg as variant
@@ -108,19 +126,20 @@ def inputs(image, run, *, platform=False, prevm=False):
     require(lease.digest(image) == lease.digest(run/'synthetic/EFI/UniXNU/Payloads/kernel.macho') == variant.IMAGE and
             lease.digest(image.with_name('kernel.macho.trustcache')) == tcg.entry.span.CACHE, 'unqualified relocation inputs')
     variant.validate([int(x, 16) for x in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', (run/'trace.log').read_bytes())])
-    require(tcg.entry.pixels((run/'frame.ppm').read_bytes(), rebase=True, platform=platform, prevm=prevm) ==
-            ('abfad3de4b058c21d96e32c70993111b098adc5e3f19a0df4ef86d21383e9249' if prevm else
+    require(tcg.entry.pixels((run/'frame.ppm').read_bytes(), rebase=True, platform=platform, prevm=prevm, bounds=bounds) ==
+            ('da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084' if bounds else
+             'abfad3de4b058c21d96e32c70993111b098adc5e3f19a0df4ef86d21383e9249' if prevm else
              '0eea96e4cb66c943932857a1a542aee2a1026bdb430879541740ce4a2c1dd525' if platform else
              '894d6138bb19ca6af8929c2551f9dc240486ad8aaeb3bb7b3af3a71e6cc03676'), 'wrong terminal marker')
     with image.open('rb') as f:
-        validate_layout(f.read(0x19a000), platform=platform, prevm=prevm)
+        validate_layout(f.read(0x19a000), platform=platform, prevm=prevm, bounds=bounds)
         def at(offset, n):
             f.seek(offset)
             return f.read(n)
         require(at(0x4b93488, 4) == bytes.fromhex('f5060014') and
                 at(0x4b9b7a0, 16) == bytes.fromhex('9f3b03d5002018d5df3f03d5c0035fd6') and
                 at(variant.DONE-4-tcg.entry.span.VA, 12) == bytes.fromhex('9f3f03d55f2003d5ffffff17'), 'unexpected entry instructions')
-        return at(0x4b9505c, 2132), tuple(at(o, n) for o,n,_ in checks(platform, prevm))
+        return at(0x4b9505c, 2132), tuple(at(o, n) for o,n,_ in checks(platform, prevm, bounds))
 
 
 def main():

@@ -12,9 +12,15 @@
 
 下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
 
-## 当前 U 盘：XNU pre-VM batch - terminal test
+## 当前 U 盘：XNU pre-VM bounds - batch test
 
-`tools/denali_entry.py "$W" --prevm`、`tools/denali_prevm_tcg.py "$W" BUILD`、`tools/denali_rebase_live.py BUILD CAPTURE --prevm`。[两轮 TCG](evidence/denali-prevm-tcg.json)的四个内核里程碑均通过。已卸载后只读回验 `PreVm.efi` `2f313139…`、`prevm.macho` `f8ea0c67…`、ADT、TrustCache 和新配置；上一配置备份 `PLAT01.BAK`。本版尚无实机结果。
+`tools/denali_entry.py "$W" --prevm-bounds`、`tools/denali_prevm_bounds.py "$W" BUILD`、`tools/denali_prevm_bounds_live.py BUILD CAPTURE PREVIOUS_ADT`。新 ADT 仅将 `/chosen/dram-size` 从 6 GiB 改为 6 GiB + 16 KiB，描述包含完整管理窗口的最小高 RAM 范围。仍只声明 6 GiB 管理窗口，不映射或分配窗口前 16 KiB。两次 TCG 用 virt ADT；新 Denali ADT 系独立宿主转换而非 TCG 运行结果，见 [记录](evidence/denali-prevm-bounds-tcg.json)。USB `PreVmBounds.efi` `a2a78278…`、`bounds.macho` `2a04006c…`、更正 ADT `26f33c54…`、TrustCache 和配置均卸载后只读回验；旧配置备份 `PREVM01.BAK`。实机待测。
+
+选择 `XNU pre-VM bounds - batch test`，菜单确认后见 `XNU ENTRY: M within 30s` 才按 M。右下绿块之外，左上预计共 **八个白方块**，从左到右分别为：MMU 前准备、前期 PE、拓扑、引导线程与递增计数器、早期启动与 timer-call、引导处理器、DRAM 范围、4 KiB 页粒度与分配顶。仍停在 `arm_vm_init` 之前，不访问 NVMe。报告数量即可；若缺块、空隙或回菜单，再记录画面。
+
+## 前一版：XNU pre-VM batch - terminal test
+
+`tools/denali_entry.py "$W" --prevm`、`tools/denali_prevm_tcg.py "$W" BUILD`、`tools/denali_rebase_live.py BUILD CAPTURE --prevm`。[两轮 TCG](evidence/denali-prevm-tcg.json)的四个内核里程碑均通过。已卸载后只读回验 `PreVm.efi` `2f313139…`、`prevm.macho` `f8ea0c67…`、ADT、TrustCache 和新配置；上一配置备份 `PLAT01.BAK`。[实机仅见四白块](evidence/denali-prevm-live.json)，机主确认右下绿块。实际读取计数器通过，第五标记缺失；6 GiB ADT 描述与偏移 16 KiB 的 6 GiB 窗口不相容。无需重跑此版。
 
 从 USB 选择 `XNU pre-VM batch - terminal test`，确认菜单，看到 `XNU ENTRY: M within 30s` 后按一次 M。右下绿块仍代表加载器交接。**左上从左往右共五个白方块**：MMU 切换前准备、启动参数副本与前期 PE、单核拓扑、引导线程与早期计时器（实际读到 19.2 MHz 和递增的 CNTVCT）、引导处理器与 DRAM 边界检查。最后停在 `arm_vm_init` 前；不是 VM 初始化、计时中断或内盘测试。标记齐全可直接口述数量，无需拍照。若只有部分标记或返回菜单，记录最后标记／拒绝行。停驻后长按电源关机。
 

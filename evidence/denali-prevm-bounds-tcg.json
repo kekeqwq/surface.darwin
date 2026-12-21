@@ -1,0 +1,10 @@
+{
+  "profile": "denali-prevm-bounds",
+  "fileset_sha256": "2a04006cbdd4c794a9bfb1467f28c82a79bf8d9a963047dd3e743b5e34f425f4",
+  "captures": 2,
+  "ordered_translation_blocks_per_capture": 17374,
+  "filtered_pc_le64_sha256": "e82a0d07cfbb939c4b284645d7da16316a69b8a4af1ccdbf0cd91543e3e8cbd0",
+  "tile_rgb_sha256": "da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084",
+  "denali_adt_sha256": "26f33c544aeb1779f4cb4db2b3253262793da4412e1b8ff31febe47f423a938b",
+  "scope": "Two isolated single-core virt TCG runs with the normal virt ADT. One pre-MMU square and seven ordered milestones through timer-call setup, processor bootstrap, DRAM containment, and final 4 KiB page and allocation-top checks. Does not call arm_vm_init. The distinct Denali ADT is a host-generated one-property correction (dram-size includes the 16 KiB prefix before the allocation), constrained by the independently observed high bank and granting no page ownership. No corrected hardware run inferred."
+}

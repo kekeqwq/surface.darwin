@@ -1,0 +1,11 @@
+{
+  "revision": "550ab60",
+  "profile": "denali-prevm",
+  "source": "Owner manually reports the bottom-right green mark. Photo confirms four white tiles at the upper left, with the fifth absent. Build association by preceding USB readback, not attestation.",
+  "driver_sha256": "2f313139d81ede95ee404dee013c38fc7a9b81e256e25e39795bb2b8b8754b1f",
+  "fileset_sha256": "f8ea0c677bacc4f0cd6c887de6f58b81218736034c8f8ef1b0c0439c7305aa25",
+  "passed_through": "current bootstrap thread, early clock setup, and increasing CNTVCT with CNTFRQ=19200000",
+  "next_checkpoint": "not observed: processor bootstrap and pre-arm_vm_init DRAM and page-size checks",
+  "confirmed_input_mismatch": "The observed 6 GiB window starts at 0x880004000, while the exact staged ADT declares only 6 GiB from 0x880000000. The diagnostic containment check would refuse a window whose end lies 16 KiB beyond that declaration, if reached. The photograph does not pinpoint a single instruction or prove processor bootstrap returned.",
+  "limits": "No full VM initialization, timer interrupt, NVMe, device ownership or userspace result."
+}
