@@ -72,7 +72,7 @@ int denali_window_project(const void *map, size_t length, size_t stride,
         if (kind > 15 || le(d+16, 8) || a < prev || pages > (UINT64_MAX-a)/DENALI_PAGE ||
             !interval(a, pages*DENALI_PAGE)) return 0;
         const uint64_t b = a + pages*DENALI_PAGE;
-        const int wb = (attr & WB) && !(attr & ~CACHE_BITS);
+        const int wb = (attr & WB) && !(attr & ~(CACHE_BITS | UINT64_C(0x8000000000000000)));
         prev = b;
         if (a < head && base < b) {
             if (a != base || b != head || (kind != 1 && kind != 2) || !wb || seen_head) return 0;

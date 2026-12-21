@@ -37,7 +37,7 @@ int main(void) {
     row(map+2*STRIDE, 7, H, H+4*P, 8);
     row(map+3*STRIDE, 2, H+4*P, H+10*P, 8);
     row(map+4*STRIDE, 7, H+10*P, H+16*P, 8);
-    row(map+5*STRIDE, 7, H+17*P, H+20*P, UINT64_C(1)<<63 | 8);
+    row(map+5*STRIDE, 7, H+17*P, H+20*P, UINT64_C(1)<<63);  // RUNTIME without WB: excluded
     row(map+6*STRIDE, 7, H+20*P, E-P, 8);
     row(map+7*STRIDE, 7, E, E+P, 8);
     assert(denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
@@ -60,6 +60,9 @@ int main(void) {
     assert(!denali_window_project(map, length, STRIDE, B, N, unordered, 2, &w));
     map[STRIDE] = 2;  // allocated head is EfiLoaderCode, not conventional
     assert(denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    field(map+STRIDE+32, UINT64_C(0x8000000000000008), 8);  // RUNTIME|WB head
+    assert(denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    field(map+STRIDE+32, 8, 8);
     map[STRIDE] = 3;
     assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
     map[STRIDE] = 1;
