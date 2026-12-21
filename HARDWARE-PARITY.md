@@ -42,6 +42,12 @@ TTBR 切换与返回检查依赖 `invalid_ttep` 已写入。实机复测若只�
 「多核唤醒」；`cpu_config_correct` panic 与 `wfe_timeout_init` 段
 为 Denali 12 核/PSCI 的首个真实考验。
 
+**次核唤醒链（XNU 12377，无 `begin_multiprocessor`）**：`machine_startup`
+→ `processor_register` → `processor_boot`（`machine_routines.c:1828`，
+非 `USE_APPLEARMSMP` 时直接启动）→ 复位向量 `start_cpu`（`start.s`）→
+`arm_init_cpu`。step 8 标记 `arm_init_cpu` 入口即证明 PSCI 唤醒成功；
+若 step 7 到达但 step 8 不到，查 `processor_boot`/`start_cpu` 段。
+
 **step 7 已就位（`machine_startup` 入口，`machine_routines.c` 独立 TU）**：
 同 TU 内插桩会被 IPA 折叠（step 6 已求值后 step 7 被推导为真/假），
 故放在独立 TU 并以外部调用保留。TCG 在 step 6 后于
