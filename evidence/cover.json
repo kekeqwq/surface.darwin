@@ -1,0 +1,43 @@
+{
+  "devices": {
+    "09AE": {
+      "descriptor_bytes": 288,
+      "driver": "hid-generic",
+      "iid": 1,
+      "input_bytes": {
+        "01": 24,
+        "03": 3,
+        "5B": 2,
+        "5E": 2,
+        "7F": 2,
+        "D5": 2
+      },
+      "sha256": "2682a58c7ad52acd3b790c1425c3aabb80a7cfe08c999a8b1dbda1e2a1d24bde"
+    },
+    "09AF": {
+      "descriptor_bytes": 697,
+      "driver": "hid-multitouch",
+      "iid": 3,
+      "input_bytes": {
+        "02": 4,
+        "04": 30,
+        "09": 39,
+        "0A": 39,
+        "0E": 60
+      },
+      "sha256": "5a9efe5a41e955cb59d6bfc845c39e5d07ef42c33d4b1cb6b76e38e109d72844"
+    }
+  },
+  "keyboard_slots": 22,
+  "pad_buttons_byte": 29,
+  "pad_count_byte": 28,
+  "pad_mode_features_84_85": false,
+  "pad_scan_byte": 26,
+  "pad_slots": 5,
+  "scope": "Cached Linux HID descriptors; not wire captures, input events, mode negotiation or XNU hardware proof.",
+  "vendor": "045E",
+  "xy_max": [
+    1924,
+    1049
+  ]
+}

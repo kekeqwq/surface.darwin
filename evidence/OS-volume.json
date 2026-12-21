@@ -1,0 +1,211 @@
+{
+  "apfs": {
+    "current_xid": 690,
+    "directory_records": 523782,
+    "extent_reference_nodes": 3185,
+    "extent_reference_records": 264667,
+    "external_streams": 254306,
+    "file_extent_pages": 3339944,
+    "file_extents": 264707,
+    "file_hash_records": 0,
+    "hard_link_records": 41351,
+    "inodes": 490466,
+    "integrity_object": false,
+    "metadata_tree_nodes": 46642,
+    "metadata_tree_records": 1773544,
+    "preallocated_zero_pages": 3,
+    "regular_files": {
+      "empty": 69,
+      "inline": 29634,
+      "lzvn": 109866,
+      "plain": 144440
+    },
+    "snapshots": 0,
+    "volume_group": false,
+    "volume_role": 1,
+    "volume_sealed_flag": false
+  },
+  "boot_root_authenticated": false,
+  "build": "26C5035r",
+  "chunks": {
+    "literal_chunks": 1,
+    "lzvn_chunks": 667
+  },
+  "cms_verified": false,
+  "export_sha256": "9e0350906ca9da58e5848522f27a59b0205abdc2d31a18918b26df7ee200e5d9",
+  "files": {
+    "/System/Library/CoreServices/Dock.app/Contents/Info.plist": {
+      "bytes": 1909,
+      "sha256": "bd5369910d3266fb902bdaa32244bb5e60d9c9429bbc29788e029c78200770f4",
+      "storage": "lzvn"
+    },
+    "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock": {
+      "bytes": 7910752,
+      "sha256": "d802e312e9286681aedf9071d739a13e5b26e1e4a9aeeadae100d41b2076319b",
+      "storage": "lzvn"
+    },
+    "/System/Library/CoreServices/Dock.app/Contents/_CodeSignature/CodeResources": {
+      "bytes": 747,
+      "sha256": "54c07b4c0c0587dc53fa4b37dec98526993eb4eae392938164f42157b4e90378",
+      "storage": "lzvn"
+    },
+    "/System/Library/CoreServices/Finder.app/Contents/Info.plist": {
+      "bytes": 12844,
+      "sha256": "705902096bc99b294afea7269c1279ebb938d0846f89f52349e8fca57df23dca",
+      "storage": "lzvn"
+    },
+    "/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder": {
+      "bytes": 26093360,
+      "sha256": "9bae37945279ba221103449215dacef870ca07aa5ad0c26a3923189e74f29ad4",
+      "storage": "lzvn"
+    },
+    "/System/Library/CoreServices/Finder.app/Contents/_CodeSignature/CodeResources": {
+      "bytes": 747,
+      "sha256": "54c07b4c0c0587dc53fa4b37dec98526993eb4eae392938164f42157b4e90378",
+      "storage": "lzvn"
+    },
+    "/System/Library/CoreServices/SystemVersion.plist": {
+      "bytes": 602,
+      "sha256": "a4167fd1909b215475c6b1dab7b33a36f89833de4abff34521f6b1a922f31397",
+      "storage": "plain"
+    },
+    "/System/Library/CoreServices/loginwindow.app/Contents/Info.plist": {
+      "bytes": 1851,
+      "sha256": "eeb27d77cf43728310cb21830013c17e06926e7ff2c4df944bf2af0e97449492",
+      "storage": "lzvn"
+    },
+    "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow": {
+      "bytes": 3218496,
+      "sha256": "ae1db68111c3c9006cc7785e23ac250ecc4ba2cbc3d69a68d97bdad3300723db",
+      "storage": "lzvn"
+    },
+    "/System/Library/CoreServices/loginwindow.app/Contents/_CodeSignature/CodeResources": {
+      "bytes": 747,
+      "sha256": "54c07b4c0c0587dc53fa4b37dec98526993eb4eae392938164f42157b4e90378",
+      "storage": "lzvn"
+    },
+    "/System/Library/LaunchDaemons/com.apple.WindowServer.plist": {
+      "bytes": 1843,
+      "sha256": "4cc2d674019a2cd7a259dce01fe1aae877ca7aadd7578fce75cf9caf766c4517",
+      "storage": "lzvn"
+    },
+    "/System/Library/LaunchDaemons/com.apple.loginwindow.plist": {
+      "bytes": 831,
+      "sha256": "961147dabf501201582b19c3e1da63f111595c3f9c67a05dd88fdb50f3037c00",
+      "storage": "lzvn"
+    },
+    "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer": {
+      "bytes": 208512,
+      "sha256": "33b4985823bf5643aca9a2181a9c7d87413883fccb33ac8b4c4acda54985c486",
+      "storage": "lzvn"
+    },
+    "/sbin/launchd": {
+      "bytes": 1319360,
+      "sha256": "33cb5981d59aa60db3c27fd309a9aa95bf77ae1bef8369beffa3e9ba37f926bc",
+      "storage": "lzvn"
+    },
+    "/usr/lib/dyld": {
+      "bytes": 4146368,
+      "sha256": "22457734ab605aeeb6fd683c0912945763b3771e82801b5942e28ee0063cec22",
+      "storage": "lzvn"
+    },
+    "/usr/share/firmlinks": {
+      "bytes": 689,
+      "sha256": "bc50f9530f2136668bc8e8327fbe68d548229f10454ce66b06ac87db9726978b",
+      "storage": "lzvn"
+    }
+  },
+  "host_only": true,
+  "image": {
+    "all_zero_blocks": 107521,
+    "blocks_verified_c": 3538432,
+    "controls": {
+      "foreign_uuid_rejected": true,
+      "last_block_byte": 5,
+      "last_table_byte": 4,
+      "newer_generation": 1,
+      "past_end": 5,
+      "signature": 3
+    },
+    "envelope_bytes": 113230368,
+    "envelope_sha256": "4966d7bae81c5480867b36110a7d577c86fb2f3cef9f0c8eea83f9b7b9f2eef4",
+    "envelope_sha384": "6b3e195defa55cc9d1d831128ffb01b80de9ea099c9b67ad614ef6d5c3ee3ef14308a4a11e698bb8d3f7d8d3d88219de",
+    "generation": 1,
+    "image_and_erase_sha384": "1a322f67ef7f1e0ef62a99230b9f7e8836b07962bd90bb73c4600b8e7c490569cdc09817c056249586dec151296c78ef",
+    "image_bytes": 14493417472,
+    "image_sha256": "40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70",
+    "signed_header_sha256": "188e216dce72bc77a9b76b600d981a7a5097f99ae7182349c54ee4614b55ba2e",
+    "table_bytes": 113229824,
+    "table_sha256": "f10b77a0b2f0475c296a66c69ec3c1d26598dbca3e6b09751a0b1cc31af533b0"
+  },
+  "layout": {
+    "checked_symlinks": 9,
+    "data_template": "/System/Library/Templates/Data",
+    "empty_mount_points": 5,
+    "firmlinks": {
+      "absent_on_both": [
+        "/AppleInternal"
+      ],
+      "installed": false,
+      "listed": 19,
+      "matched_source_attribute_and_template": 18,
+      "private_present": true
+    },
+    "launch_daemons": [
+      "loginwindow",
+      "WindowServer"
+    ],
+    "preboot_cryptexes": false,
+    "private_preboot": false,
+    "shared_cache_directory": false,
+    "standalone_libsystem": false,
+    "version": "27.3",
+    "vm_template": true
+  },
+  "metadata_sha256": {
+    "Canonical": "1b6698c1482d4f02b58623a422b71075db8ed99ff7894bb6b50d78ed5a7d9196",
+    "OS": "a5b7765a61ce908c1b228109865a665e9f4699f8b1636decfd0458f3fd83c786"
+  },
+  "personalized_seal_verified": false,
+  "programs": {
+    "Dock": {
+      "arm64e_code_pages": 241,
+      "original_static_cache_entry": true,
+      "special_slots_present": 5
+    },
+    "Finder": {
+      "arm64e_code_pages": 796,
+      "original_static_cache_entry": true,
+      "special_slots_present": 5
+    },
+    "WindowServer": {
+      "arm64e_code_pages": 5,
+      "original_static_cache_entry": true,
+      "special_slots_present": 4
+    },
+    "dyld": {
+      "arm64e_code_pages": 90,
+      "original_static_cache_entry": true,
+      "special_slots_present": 2
+    },
+    "launchd": {
+      "arm64e_code_pages": 39,
+      "original_static_cache_entry": true,
+      "special_slots_present": 5
+    },
+    "loginwindow": {
+      "arm64e_code_pages": 96,
+      "original_static_cache_entry": true,
+      "special_slots_present": 5
+    }
+  },
+  "provider": {
+    "host_groups": 9,
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+  },
+  "reference_anchor_sha256": "896b32469a0214eae0b6384e100a6f9734503dce6816371988d02f2690dfe4fd",
+  "scope": "Fixed OS RAW only. Reference RSA and all blocks, current catalog and extent ownership, selected files, arm64e CodeDirectory slots and static cache membership. No mounted volume, canonical reconstruction, CMS verification, AMFI decision, personalization, installation authorization or execution.",
+  "static_cache_sha256": "6bc49e0dffade1c61401fd3e087636627f1ae7eca26df9b8890b1cb78ffb2963",
+  "upstream_verifier_sha256": "ba0fa6ba818f51767ed064a4d1f0e385809d7308cc3a738dc29486ad39bd2a20",
+  "userspace": false
+}

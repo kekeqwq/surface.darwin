@@ -1,0 +1,124 @@
+[
+  {
+    "case": "valid",
+    "checkpoint": "root search only",
+    "commands": {
+      "admin": [
+        "Identify Controller",
+        "Identify NS 1",
+        "Create CQ",
+        "Create SQ"
+      ],
+      "flushes": 0,
+      "read_lba_count": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          18,
+          8
+        ],
+        [
+          26,
+          8
+        ],
+        [
+          131071,
+          1
+        ],
+        [
+          131039,
+          8
+        ],
+        [
+          131047,
+          8
+        ],
+        [
+          131055,
+          8
+        ],
+        [
+          131063,
+          8
+        ]
+      ],
+      "writes": 0
+    },
+    "kernel_sha256": "1744abf5bc58c9d8d8bbc3e3d417e8140871b481a30d764c7ee3693b1bbc944a",
+    "mock_sha256_before_and_after": "dd3408d8344cd31e39bb70fa69f5ac7b295ee2b0d8b9ceea82ce4683adff5388",
+    "probe_result": [
+      0,
+      7,
+      10,
+      1
+    ],
+    "sources": {
+      "nvme_ro.c": "75c21038b336fcf634d877901d2db879cfe4a3f982735c4ae09bd3f18e7a987e",
+      "nvme_ro.h": "d5492eb09db815c78e7fca5dceae1eab936451fe85579df9d002e728886927c5",
+      "virt_nvme.cpp": "fb913b49d7fe7e5465660d65ceca09434851609891cb239842f87981f43c37cc"
+    }
+  },
+  {
+    "case": "bad-backup",
+    "checkpoint": "root search only",
+    "commands": {
+      "admin": [
+        "Identify Controller",
+        "Identify NS 1",
+        "Create CQ",
+        "Create SQ"
+      ],
+      "flushes": 0,
+      "read_lba_count": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          18,
+          8
+        ],
+        [
+          26,
+          8
+        ],
+        [
+          131071,
+          1
+        ]
+      ],
+      "writes": 0
+    },
+    "kernel_sha256": "1744abf5bc58c9d8d8bbc3e3d417e8140871b481a30d764c7ee3693b1bbc944a",
+    "mock_sha256_before_and_after": "37e72a6deb7302c7e3c8336b10f888ffbac60a821227b5bec8e475bfaa99953b",
+    "probe_result": [
+      8,
+      0,
+      6,
+      1
+    ],
+    "sources": {
+      "nvme_ro.c": "75c21038b336fcf634d877901d2db879cfe4a3f982735c4ae09bd3f18e7a987e",
+      "nvme_ro.h": "d5492eb09db815c78e7fca5dceae1eab936451fe85579df9d002e728886927c5",
+      "virt_nvme.cpp": "fb913b49d7fe7e5465660d65ceca09434851609891cb239842f87981f43c37cc"
+    }
+  }
+]

@@ -1,0 +1,148 @@
+{
+  "patches": {
+    "ArmCpu_apply_check": "PASS (not selected)",
+    "ArmDTPlatform_apply_check": "PASS (not selected)",
+    "GopFramebuffer_apply_check": "PASS (not selected)",
+    "clean_plan_errors": [
+      "device/patches/xnu/hamoa-series:12: patch missing: device/patches/xnu/hamoa-oryon-smp.patch",
+      "device/patches/xnu/series:7: patch missing: device/patches/xnu/macos-4k-stack-alignment.patch"
+    ],
+    "overlay_patch_count": 145,
+    "series": {
+      "core/profiles/arch/arm64e/patches/xnu/series": 75,
+      "core/profiles/os/macos-27.3-26C5035r/patches/xnu/series": 67,
+      "sp11/unixnu/sp11/patches/xnu/hamoa-series": 2,
+      "sp11/unixnu/sp11/patches/xnu/series": 1
+    },
+    "xnu_after_index_only": "1a3e51ae1247f02b7f8bccca57fb486e5a3af079",
+    "xnu_before": "cba06fba7c9d041633c55cfa3e3130fc367a5a1b"
+  },
+  "stages": {
+    "absent_compile_record": "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/iokit/DEVELOPMENT/IOPlatformExpert.cpo.json",
+    "archive_commands": [
+      "build-corecrypto-14.py",
+      "build-corecrypto-14.py --namespace",
+      "build-arm-driver.py ArmDTPlatform",
+      "build-arm-driver.py ArmCpu",
+      "build-libpthread-kernel.py",
+      "build-sp11-stage1-stubs.py",
+      "build-sp11-stage2-drivers.py",
+      "build-sp11-stage3-drivers.py"
+    ],
+    "board_args": [
+      "-v",
+      "serial=0",
+      "vc-text=1",
+      "timebase-hz=19200000",
+      "debug=0x14e",
+      "acm_fastsim=1",
+      "smp=1",
+      "armcpu-spi-ipi=1",
+      "armcpu-self-ipi=1",
+      "window-auto=0",
+      "use_contiguous_hint=0"
+    ],
+    "config_sha256": "aed4598bf58bee78cbe205b06bfddef84fd194599907255036577d3ea4604efe",
+    "options": {
+      "SP11_DPU_120HZ": false,
+      "SP11_NVME_PCIE6A": false,
+      "SP11_QCA_BLUETOOTH_GPL": false,
+      "SP11_SAM_UART2_HID": false,
+      "SP11_WCN7850_BT": false,
+      "SP11_WCN7850_WIFI": false,
+      "XNU_ARMCPU": true,
+      "XNU_ARMVIRT_PLATFORM": false,
+      "XNU_ARM_DT_PLATFORM": true,
+      "XNU_BOOT_PROGRESS": false,
+      "XNU_BUILD_ARCHIVES": true,
+      "XNU_CRYPTO_BOOTSTRAP": "source",
+      "XNU_DT_PANIC_REGION": true,
+      "XNU_EXTRA_LD_ARCHIVES": "-Wl,-force_load,{tree}/build/sp11-stage1-stubs/libSP11Stage1Stubs.a -Wl,-force_load,{tree}/build/sp11-stage2/libSP11Nvme.a -Wl,-force_load,{tree}/build/sp11-stage2/libSP11SamHid.a -Wl,-force_load,{tree}/build/sp11-stage3/libSP11Display.a -Wl,-force_load,{tree}/build/sp11-stage3/libSP11Adreno.a -Wl,-force_load,{tree}/build/sp11-stage3/libSP11BtUart.a -Wl,-force_load,{tree}/build/sp11-stage3/libSP11Wifi.a",
+      "XNU_KERNEL_CHAINED_FIXUPS": true,
+      "XNU_NATIVE_ADRENO": false,
+      "XNU_NATIVE_ARCH_TIMER": true,
+      "XNU_NATIVE_CS_HASH_CACHE": true,
+      "XNU_NATIVE_LEGACY_DISPLAY": false,
+      "XNU_NATIVE_PAN": true,
+      "XNU_NATIVE_RAM_BLOCK": false,
+      "XNU_OWNER_BOOT_MANIFEST": false,
+      "XNU_OWNER_CACHE_MOUNT": false,
+      "XNU_OWNER_CACHE_STARTUP": false,
+      "XNU_OWNER_CRYPTEX_FILES": false,
+      "XNU_OWNER_DATA_MOUNT": false,
+      "XNU_OWNER_DATA_VOLUME_UUID": "00000000-0000-0000-0000-000000000000",
+      "XNU_OWNER_ROOT_AUDIT": false,
+      "XNU_OWNER_ROOT_TRUST": false,
+      "XNU_SHENG_PMGR": true,
+      "XNU_SOURCE_CORECRYPTO14": true,
+      "XNU_SOURCE_PTHREAD": true,
+      "XNU_SOURCE_STORAGE": false
+    },
+    "selected": [
+      "ArmDTPlatform",
+      "ArmCpu",
+      "XnuPrelink",
+      "DarwinBoot"
+    ],
+    "stage1_menu_args": [
+      "-v",
+      "serial=0",
+      "vc-text=1",
+      "timebase-hz=19200000",
+      "debug=0x14e",
+      "acm_fastsim=1",
+      "smp=0",
+      "armcpu-spi-ipi=1",
+      "armcpu-self-ipi=1",
+      "window-auto=0",
+      "use_contiguous_hint=0"
+    ],
+    "target": "arm64e-apple-ios27.0"
+  },
+  "storage": {
+    "abi_kernelcache_sha256": {
+      "hid-device": "d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9",
+      "legacy-display": "d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9",
+      "net-ether": "d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9",
+      "software-aes": "d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9",
+      "usb-xhci": "d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9"
+    },
+    "after_sha256": {
+      "ShengUfs/NativeUfs.cpp": "8e172f6175e426a086e794ec6ad2ceb09ff5e4b173ca20969c9542c587e8b012",
+      "ShengUfs/RootCommands.h": "2b4d5217b1d7e40558731bd44697b64ea16f8aad39221a0235b54077bde2bbc3",
+      "ShengUfs/RootLayout.h": "3448fcd656d56447091063208169b9800db74ff3762806470c3efbb356950d11",
+      "SourceRootPolicies.cpp": "1cd77b6b70ad75537e556c738c00a52878fdb74305eb29c9abf2720a40e9e529",
+      "SourceStorage.cpp": "e407b89805d1041e67d0049fa940fa3a428a26b24b33ace5efd2abe79fb1c865",
+      "build-sheng-source-storage.py": "88e7c591efad77a200a5be3571ef9cfe8e3bbdd119ca4b686caf0a513d0cf628",
+      "ufs02/NativeUfs.cpp": "8e172f6175e426a086e794ec6ad2ceb09ff5e4b173ca20969c9542c587e8b012",
+      "ufs02/RootCommands.h": "2b4d5217b1d7e40558731bd44697b64ea16f8aad39221a0235b54077bde2bbc3",
+      "ufs02/RootLayout.h": "3448fcd656d56447091063208169b9800db74ff3762806470c3efbb356950d11",
+      "ufs86/NativeUfs.cpp": "15ef9a59942597863fa28facf437c3310f868602eb6f1652efeac39e388f3d80",
+      "ufs86/RootCommands.h": "ebdbabb25ad9dce68c6d72e704c46892138e3670b382d3dd8f082c245c0c2f88",
+      "ufs86/RootLayout.h": "3448fcd656d56447091063208169b9800db74ff3762806470c3efbb356950d11"
+    },
+    "non_strict_replacements": {
+      "\"SourceStorage: UFS ": 2,
+      "boot_reset_install_platform();": 1,
+      "startup_mark": 7,
+      "startup_probe_start();": 1
+    },
+    "policy_windows": {
+      "App": {
+        "full_manifest": false,
+        "hashes": false,
+        "metadata_matches": true
+      },
+      "OS": {
+        "full_manifest": false,
+        "hashes": false,
+        "metadata_matches": true
+      },
+      "SystemOS": {
+        "full_manifest": false,
+        "hashes": false,
+        "metadata_matches": true
+      }
+    }
+  }
+}

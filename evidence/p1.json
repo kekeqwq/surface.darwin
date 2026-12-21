@@ -1,0 +1,166 @@
+{
+  "build": {
+    "cc": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+    "denali_request_bytes": 6442450944,
+    "host_trials": 148,
+    "images": {
+      "denali": {
+        "bytes": 6144,
+        "entry_rva": "0x101c",
+        "indirect_call_sites": 7,
+        "mapped_bytes": 151552,
+        "sections": [
+          ".text",
+          ".rdata",
+          ".data",
+          ".reloc"
+        ],
+        "sha256": "d85173b8c39f8af362d50abbeb3a0dc9b04eb2f0434a1b1605129ba75c680e1d"
+      },
+      "tcg": {
+        "bytes": 6144,
+        "entry_rva": "0x101c",
+        "indirect_call_sites": 7,
+        "mapped_bytes": 151552,
+        "sections": [
+          ".text",
+          ".rdata",
+          ".data",
+          ".reloc"
+        ],
+        "sha256": "b1c23d015112a95a4b62fc4b73917a3fdf58c808ee20a40194e969422dd11c05"
+      }
+    },
+    "lld": "LLD 21.1.8",
+    "pins": {
+      "DarwinBoot": "59fcf5d493a579d1a8a81b758a06686ff23f3910",
+      "edk2": "cfb93724a06ff86ff5ba971413368a7809ee42a5",
+      "sp11": "06f7c2e45fedcbaa53360a42a029e57ac2be236e"
+    },
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "sha256": {
+      "BootVideo.h": "8d25e85a166b272a1cbc0a5238288670e2707303f4cd97aef180ebf0c42246c4",
+      "DarwinBoot.c": "0b207e6b2ea04746389a5ad44544b9e2fb5bf13cc1633da370db6c44936e844b",
+      "board.toml": "a1c035057aec69dd265103e6f30ac76bd75e5d1ed69ef4c61917ec336f00760b",
+      "probe/lease.c": "a60b101d09ad02b367a8e657bd208ba59ec68b42fd2cc26370048c99c402cbe7",
+      "probe/map.h": "81479bc07ceecf8f65ca4ba8cbff3d71a89fb7942939a0fef2db0799259e7a2c",
+      "tests/lease.c": "8f9420ef026086e24d77e03767d3ca6985b9bbbd96d94cd653ce6cbf8721604f"
+    },
+    "tcg_request_bytes": 268435456,
+    "window_offset_mod_2m": 16384
+  },
+  "cases": {
+    "denali": {
+      "application_allocations": 0,
+      "application_frees": 0,
+      "application_interval_fat_reads": 0,
+      "application_interval_flash_commands": 0,
+      "calls_to_get_memory_map": 0,
+      "conout_calls": 37,
+      "fat_write_events": 0,
+      "firmware_observations": {
+        "after": {
+          "data_write_block": 192,
+          "fat_reads": 16,
+          "io_write": 234
+        },
+        "before": {
+          "data_write_block": 2144,
+          "fat_reads": 21,
+          "io_write": 2631
+        },
+        "post_return_ui_aliases": 3
+      },
+      "nested_firmware_allocations": 0,
+      "post_entry_psci_calls": 0,
+      "profile": "denali",
+      "returned_to_bds": true,
+      "verdict": "CPU"
+    },
+    "headless": {
+      "application_allocations": 0,
+      "application_frees": 0,
+      "application_interval_fat_reads": 0,
+      "application_interval_flash_commands": 0,
+      "calls_to_get_memory_map": 0,
+      "conout_calls": 37,
+      "fat_write_events": 0,
+      "firmware_observations": {
+        "after": {
+          "fat_reads": 16
+        },
+        "before": {
+          "data_write_block": 1824,
+          "fat_reads": 21,
+          "io_write": 2237
+        },
+        "post_return_ui_aliases": 0
+      },
+      "nested_firmware_allocations": 0,
+      "post_entry_psci_calls": 0,
+      "profile": "tcg",
+      "returned_to_bds": true,
+      "verdict": "GOP"
+    },
+    "lease": {
+      "application_allocations": 1,
+      "application_frees": 1,
+      "application_interval_fat_reads": 0,
+      "application_interval_flash_commands": 0,
+      "calls_to_get_memory_map": 3,
+      "conout_calls": 37,
+      "fat_write_events": 0,
+      "firmware_observations": {
+        "after": {
+          "fat_reads": 16
+        },
+        "before": {
+          "data_write_block": 2144,
+          "fat_reads": 21,
+          "io_write": 2631
+        },
+        "post_return_ui_aliases": 0
+      },
+      "nested_firmware_allocations": 2,
+      "post_entry_psci_calls": 0,
+      "profile": "tcg",
+      "returned_to_bds": true,
+      "verdict": "RELEASED"
+    },
+    "short": {
+      "application_allocations": 0,
+      "application_frees": 0,
+      "application_interval_fat_reads": 0,
+      "application_interval_flash_commands": 0,
+      "calls_to_get_memory_map": 1,
+      "conout_calls": 37,
+      "fat_write_events": 0,
+      "firmware_observations": {
+        "after": {
+          "fat_reads": 16
+        },
+        "before": {
+          "data_write_block": 2144,
+          "fat_reads": 21,
+          "io_write": 2631
+        },
+        "post_return_ui_aliases": 0
+      },
+      "nested_firmware_allocations": 0,
+      "post_entry_psci_calls": 0,
+      "profile": "tcg",
+      "returned_to_bds": true,
+      "verdict": "SHORT"
+    }
+  },
+  "exit_boot_services": false,
+  "firmware": {
+    "edk2-aarch64-code.fd": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+    "edk2-arm-vars.fd": "b3b855c5a80310168051164986855692d1bdb06e67619856177965cd87c6774f"
+  },
+  "hardware": false,
+  "scope": "Host Denali trials and generic UEFI only. Denali image refuses the TCG CPU. Only the separate TCG build leases 256 MiB. No payload, variable services or storage protocols in the application. Private firmware flash traffic outside the observed interval; not a no-persistence guarantee."
+}

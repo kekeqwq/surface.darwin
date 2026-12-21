@@ -1,0 +1,256 @@
+{
+  "cases": [
+    {
+      "block_checks": 16,
+      "case": "valid",
+      "completed_bytes": 26112,
+      "completed_requests": 13,
+      "hfs_mounted": true,
+      "kernel_sha256": "5a8cded7eb03dc2002069f9f25c6b51bffd6a668c8bdf6f81ae5c606045bb779",
+      "mock_sha256_before_and_after": "509ac7c2e8b5a1a72d3658ebe7339e4236efef3775cdae61c9737efa9a5b364e",
+      "nvme": {
+        "admin": [
+          "Identify Controller",
+          "Identify NS 1",
+          "Create CQ",
+          "Create SQ"
+        ],
+        "flushes": 0,
+        "read_lba_count": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            18,
+            8
+          ],
+          [
+            26,
+            8
+          ],
+          [
+            131071,
+            1
+          ],
+          [
+            131039,
+            8
+          ],
+          [
+            131047,
+            8
+          ],
+          [
+            131055,
+            8
+          ],
+          [
+            131063,
+            8
+          ],
+          [
+            32768,
+            8
+          ],
+          [
+            65528,
+            8
+          ],
+          [
+            32768,
+            8
+          ],
+          [
+            32768,
+            8
+          ],
+          [
+            32768,
+            8
+          ],
+          [
+            32768,
+            8
+          ],
+          [
+            32768,
+            8
+          ],
+          [
+            32768,
+            8
+          ],
+          [
+            32784,
+            8
+          ],
+          [
+            32784,
+            8
+          ],
+          [
+            35856,
+            8
+          ],
+          [
+            35856,
+            8
+          ],
+          [
+            33040,
+            8
+          ],
+          [
+            33040,
+            8
+          ],
+          [
+            33048,
+            8
+          ],
+          [
+            35864,
+            8
+          ]
+        ],
+        "writes": 0
+      },
+      "policy_opens": 2,
+      "policy_sha256": "c955b20f50877b6b97465e1d3b986461ad32300fe5421b21413428be6d83e37d",
+      "stop": "rootvp not authenticated after mounting @%s:%d",
+      "storage_base_bytes": 144
+    },
+    {
+      "block_checks": 0,
+      "case": "bad-policy",
+      "completed_bytes": 0,
+      "completed_requests": 0,
+      "hfs_mounted": false,
+      "kernel_sha256": "5a8cded7eb03dc2002069f9f25c6b51bffd6a668c8bdf6f81ae5c606045bb779",
+      "mock_sha256_before_and_after": "509ac7c2e8b5a1a72d3658ebe7339e4236efef3775cdae61c9737efa9a5b364e",
+      "nvme": {
+        "admin": [],
+        "flushes": 0,
+        "read_lba_count": [],
+        "writes": 0
+      },
+      "policy_opens": 1,
+      "policy_sha256": "4d9c65032969198ee327a45f7dc82c8d6665c952e53ac09e348926c00b76de86",
+      "stop": "policy refused",
+      "storage_base_bytes": 144
+    },
+    {
+      "block_checks": 0,
+      "case": "bad-table",
+      "completed_bytes": 0,
+      "completed_requests": 0,
+      "hfs_mounted": false,
+      "kernel_sha256": "5a8cded7eb03dc2002069f9f25c6b51bffd6a668c8bdf6f81ae5c606045bb779",
+      "mock_sha256_before_and_after": "509ac7c2e8b5a1a72d3658ebe7339e4236efef3775cdae61c9737efa9a5b364e",
+      "nvme": {
+        "admin": [],
+        "flushes": 0,
+        "read_lba_count": [],
+        "writes": 0
+      },
+      "policy_opens": 1,
+      "policy_sha256": "d47a25c5e17ce7886e72406ca1cced63ae69e1006c77b0b7edd6d1f8fcb0bf15",
+      "stop": "policy refused",
+      "storage_base_bytes": 144
+    },
+    {
+      "block_checks": 1,
+      "case": "bad-data",
+      "completed_bytes": 0,
+      "completed_requests": 0,
+      "hfs_mounted": false,
+      "kernel_sha256": "5a8cded7eb03dc2002069f9f25c6b51bffd6a668c8bdf6f81ae5c606045bb779",
+      "mock_sha256_before_and_after": "5f533ca23ae67ee40192cdd986e043c1426e4dae4cc7e8aa9cbc7751fa78785a",
+      "nvme": {
+        "admin": [
+          "Identify Controller",
+          "Identify NS 1",
+          "Create CQ",
+          "Create SQ"
+        ],
+        "flushes": 0,
+        "read_lba_count": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            18,
+            8
+          ],
+          [
+            26,
+            8
+          ],
+          [
+            131071,
+            1
+          ],
+          [
+            131039,
+            8
+          ],
+          [
+            131047,
+            8
+          ],
+          [
+            131055,
+            8
+          ],
+          [
+            131063,
+            8
+          ],
+          [
+            32768,
+            8
+          ]
+        ],
+        "writes": 0
+      },
+      "policy_opens": 2,
+      "policy_sha256": "c955b20f50877b6b97465e1d3b986461ad32300fe5421b21413428be6d83e37d",
+      "stop": "first block refused; window close entered",
+      "storage_base_bytes": 144
+    }
+  ],
+  "profile": "virt-root",
+  "reused_members": [
+    "IOBlockStorageDevice.late.o",
+    "SourceRootPolicies.o",
+    "verified_root.o",
+    "xnu_crypto.o"
+  ],
+  "root_authenticated": false,
+  "scope": "TCG signed synthetic HFS+ only; no md0, userspace, physical controller or deployment",
+  "sources": {
+    "nvme_ro.c": "75c21038b336fcf634d877901d2db879cfe4a3f982735c4ae09bd3f18e7a987e",
+    "nvme_ro.h": "d5492eb09db815c78e7fca5dceae1eab936451fe85579df9d002e728886927c5",
+    "nvme_window.h": "f863e4c48d3dbeaaf7375968190edc0b211194c98ea18bb58b04bcb6d0d5dec7",
+    "virt_nvme.cpp": "fb913b49d7fe7e5465660d65ceca09434851609891cb239842f87981f43c37cc",
+    "virt_root.cpp": "395436f1664b1faa79635c73273ba8251b42bf5a6e413ab6da0b334b664b7082"
+  }
+}

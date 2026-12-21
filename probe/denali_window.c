@@ -1,0 +1,98 @@
+/* Strict Denali memory exclusions, evaluated on stable post-allocation EFI map. */
+#include "denali_window.h"
+
+#define WB UINT64_C(8)
+#define CACHE_BITS UINT64_C(31)
+#ifdef DENALI_SHADOW_TCG
+#define BANK UINT64_C(0x40000000)
+#define BANK_END UINT64_C(0x70000000)
+#else
+#define BANK UINT64_C(0x880000000)
+#define BANK_END UINT64_C(0xc00000000)
+#endif
+#define MAX_MAP_BYTES (128u << 10)
+
+static uint64_t le(const unsigned char *at, unsigned bytes) {
+    uint64_t value = 0;
+    for (unsigned n = 0; n < bytes; n++) value |= (uint64_t)at[n] << (8 * n);
+    return value;
+}
+
+static int interval(uint64_t a, uint64_t bytes) {
+    return bytes && !((a | bytes) & (DENALI_PAGE - 1)) && bytes <= UINT64_MAX - a;
+}
+
+static int add(struct denali_window *w, uint64_t a, uint64_t b) {
+    if (a >= b) return 1;
+    if (w->count) {
+        struct denali_range *last = &w->excluded[w->count - 1];
+        uint64_t end = last->base + last->bytes;
+        if (a < end) return 0;
+        if (a == end) {
+            last->bytes = b - last->base;
+            w->actual -= b - a;
+            return 1;
+        }
+    }
+    if (w->count == DENALI_EXCLUSIONS) return 0;
+    w->excluded[w->count].base = a;
+    w->excluded[w->count].bytes = b - a;
+    w->count++;
+    w->actual -= b - a;
+    return 1;
+}
+
+int denali_window_project(const void *map, size_t length, size_t stride,
+                          uint64_t base, uint64_t head_bytes,
+                          const struct denali_range *keep, size_t keep_count,
+                          struct denali_window *w) {
+    if (!w) return 0;
+    w->count = 0;
+    w->actual = 0;
+    for (size_t i = 0; i < DENALI_EXCLUSIONS; i++) {
+        w->excluded[i].base = 0;
+        w->excluded[i].bytes = 0;
+    }
+    if (!map || stride < 40 || stride > 128 || stride % 8 || !length || length > MAX_MAP_BYTES || length % stride ||
+        base < BANK || base > BANK_END - DENALI_WINDOW_BYTES || (base & ((UINT64_C(2) << 20)-1)) != 0x4000 ||
+        !interval(base, head_bytes) || head_bytes <= DENALI_WINDOW_RESERVE_BYTES || head_bytes >= DENALI_WINDOW_BYTES ||
+        !keep || !keep_count || keep_count > DENALI_EXCLUSIONS) return 0;
+    const uint64_t head = base + head_bytes, limit = base + DENALI_WINDOW_BYTES;
+    for (size_t k = 0; k < keep_count; k++) {
+        const uint64_t a = keep[k].base, n = keep[k].bytes;
+        if (!interval(a, n) || (k && keep[k-1].base + keep[k-1].bytes > a) || (a < head && base < a+n)) return 0;
+    }
+    uint64_t prev = 0, cursor = head;
+    int seen_head = 0;
+    size_t k = 0;
+    w->actual = DENALI_WINDOW_BYTES;
+    for (size_t off = 0; off < length; off += stride) {
+        const unsigned char *d = (const unsigned char *)map + off;
+        uint64_t kind = le(d, 4), a = le(d+8, 8), pages = le(d+24, 8), attr = le(d+32, 8);
+        if (kind > 15 || le(d+16, 8) || a < prev || pages > (UINT64_MAX-a)/DENALI_PAGE ||
+            !interval(a, pages*DENALI_PAGE)) return 0;
+        const uint64_t b = a + pages*DENALI_PAGE;
+        const int wb = (attr & WB) && !(attr & ~CACHE_BITS);
+        prev = b;
+        if (a < head && base < b) {
+            if (a != base || b != head || kind != 1 || !wb || seen_head) return 0;
+            seen_head = 1;
+        }
+        if (b <= head || a >= limit) continue;
+        const uint64_t lo = a < head ? head : a, hi = b > limit ? limit : b;
+        if (!add(w, cursor, lo)) return 0;
+        if (kind != 7 || !wb) {
+            if (!add(w, lo, hi)) return 0;
+        } else {
+            while (k < keep_count) {
+                const uint64_t s = keep[k].base, e = s+keep[k].bytes;
+                if (s >= hi) break;
+                if (!add(w, s < lo ? lo : s, e < hi ? e : hi)) return 0;
+                if (e > hi) break;
+                k++;
+            }
+        }
+        cursor = hi;
+    }
+    return seen_head && add(w, cursor, limit) && w->actual > head_bytes;
+}

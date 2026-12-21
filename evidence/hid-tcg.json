@@ -1,0 +1,117 @@
+{
+  "archive": "556bd22ca0ffd221db5f904207ab8899dbfc6f9a5535db316cb461f863a8f73f",
+  "branches": 69,
+  "bridge": {
+    "input_bytes": {
+      "05": 9,
+      "06": 3,
+      "1A": 8
+    },
+    "transport": "Serial",
+    "vid_pid": "045E:09C0"
+  },
+  "bridge_descriptor_sha256": "dd14382e5a55aa57709565b2a066b9aa13c17642ee0de59b09587b055e13c3fe",
+  "cases": [
+    {
+      "case": "disabled",
+      "registered": false,
+      "reports": 0
+    },
+    {
+      "acks_checked_in_memory": 20,
+      "case": "input",
+      "client_closed": true,
+      "crc_rejections": 0,
+      "delivered_by_id": {
+        "05": 22,
+        "06": 4,
+        "1A": 11
+      },
+      "descriptor_bytes": 163,
+      "explicit_release_checks": 2,
+      "fragments": 95,
+      "input_bytes": 1223,
+      "input_frames": 30,
+      "interface_callbacks": 37,
+      "interface_matched": true,
+      "pool_buffers_used": 8,
+      "registered": true,
+      "report_failures": 0,
+      "reports": 37,
+      "skipped_bytes": 0,
+      "transitions": 38
+    },
+    {
+      "acks_checked_in_memory": 0,
+      "case": "bad-crc",
+      "client_closed": true,
+      "crc_rejections": 30,
+      "delivered_by_id": {
+        "05": 0,
+        "06": 0,
+        "1A": 0
+      },
+      "descriptor_bytes": 163,
+      "explicit_release_checks": 2,
+      "fragments": 95,
+      "input_bytes": 1223,
+      "input_frames": 0,
+      "interface_callbacks": 0,
+      "interface_matched": true,
+      "pool_buffers_used": 0,
+      "registered": true,
+      "report_failures": 0,
+      "reports": 0,
+      "skipped_bytes": 1223,
+      "transitions": 0
+    }
+  ],
+  "codec_members": {
+    "sam-frame.o": "e9343a89bb801a2cc0b55c7f98593b85a6abba599707348a18d94f682afb9142",
+    "sam-hid-parse.o": "4440a23dae7316b2cc26c18c34c12b16828a0e665a8b533d4a8ff540f13edc84",
+    "sam-mt2.o": "a5ca455b4a00c0bcdde8df5663f80e0c36c6ec7b9161fca22eb7c8777beea8b6"
+  },
+  "derived": {
+    "SP11SamHidDevice.cpp": "b29d23c733b373385a0a6f057a3aa653b2f316674f798c5700f4b49d016135ee",
+    "bsd_init.c": "56429587f05a3710edb47c5cff4ac836c1fc279b62c604e8b6334a5b3ed677ec",
+    "cover_vectors.h": "e63c3d7cca95648c863583dab140ae4dd77e7791aabb437c0847f54b0e2de26f"
+  },
+  "descriptor_evidence": "fea1845952f9f5f764e361c7a2061d821da3e8d4b9b2f852213088e5c315c881",
+  "desktop": false,
+  "fileset": "7c927642512d6de62b582ab75f9370a271729a52c341f8f7b6332f606f23d9b9",
+  "host": {
+    "events": 38,
+    "fixture": "e63c3d7cca95648c863583dab140ae4dd77e7791aabb437c0847f54b0e2de26f",
+    "fragments": 256,
+    "frames": 30,
+    "reports": 37,
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "test": "980aba9be6362ea67a4bf9e5dc69f04fc6f266f6cb8a64102df5febd0796aa3a",
+    "unadapted_key_22_missed": true,
+    "unadapted_touch_04_missed": true
+  },
+  "kernel": "3f4bf76063db7304ecd3366ad9d65185a2033fd81de93d464e27bbd349f62652",
+  "members": [
+    "SP11SamHidDevice.late.o",
+    "cover.o",
+    "sam-frame.o",
+    "sam-hid-parse.o",
+    "sam-mt2.o",
+    "hid-bindings.o",
+    "hid-addresses.o"
+  ],
+  "original_driver": "06b2a5ecb578a4805179480cf1463847d928f4592396570aebbddf79b35d3783",
+  "physical_bus": false,
+  "probe": {
+    "cover.c": "0115bb0f74f43784383392d6e618d28b4fc487223768637d7e3dded8d38210c8",
+    "cover.h": "b1e7d63029287a6bec908125dbea66c12bf7374123b99dd4ac877ecb9d081edf",
+    "cover_stream.h": "5286afd878781c4001cede5e0ba8f56bfb1f39ea60778aa19a970bd4338f10a6",
+    "virt_hid.cpp": "985fe19e45dea07e1cec4d15982742d3141898661160ec5481f1144d70605660"
+  },
+  "profile": "virt-hid",
+  "scope": "Synthetic reports through IOHIDDevice to a private in-kernel IOHIDInterface client in TCG. No physical SAM, live user input, desktop, gesture driver or actual detach detection.",
+  "stop": "root search and test completion + 3 s; QEMU monitor"
+}

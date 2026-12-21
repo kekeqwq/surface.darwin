@@ -1,0 +1,17 @@
+local headers: xnu/iokit/DriverKit: 17
+local headers: xnu/iokit/DriverKit/crypto: 4
+local headers: trust_headers/EXTERNAL_HEADERS/TrustCache: 5
+Restored 5 omitted public headers from Apple; blob hashes verified
+PASS: patches.prepare: 145 patches, tree 1a3e51ae1247f02b7f8bccca57fb486e5a3af079
+PASS: 5 verified Apple headers, tree 449308eaabcc9e00788562f323a446388712c85d
+macOS installhdrs only: prefix SHA-256 e54ff4adddbed5558361b93756e046ec3209b5ab61d84a3cd7498e4d3a7f3d26
+Restored 0 omitted public headers from Apple; blob hashes verified
+xcrun: error: unable to lookup item 'PlatformPath' from command line tools installation
+xcrun: error: unable to lookup item 'PlatformPath' in SDK '/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk'
+xcrun: error: unable to find utility "migcom", not a developer tool or in PATH
+xcrun: error: unable to find utility "iig", not a developer tool or in PATH
+/Library/Developer/CommandLineTools/usr/bin/mig: line 183: : command not found
+installfile: open(IOBufferMemoryDescriptor.h): No such file or directory
+make: *** [Makefile:238: installhdrs] Error 2
+usr/local/libexec/availability.pl e2f136c9d013adbf532d4c72d04ea62101160c9ea07e7eb5b5e3d24ae3f647be
+FAIL: installhdrs returned 2; no kernel build attempted

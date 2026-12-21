@@ -1,0 +1,48 @@
+sp11 06f7c2e45fedcbaa53360a42a029e57ac2be236e
++ /usr/bin/clang --version
+Apple clang version 21.0.0 (clang-2100.5.3.3)
+Target: arm64-apple-darwin27.4.0
+Thread model: posix
+InstalledDir: /Library/Developer/CommandLineTools/usr/bin
++ dtc --version
+Version: DTC 1.8.1
++ /run/current-system/sw/bin/python3 -IB unixnu/sp11/scripts/verify_sp11_unixnu.py --check-all --json
+PASS board_toml schema v2 valid, mem=0x180000000, 11 kernel_args
+PASS porting_toml schema v1 valid, 14 areas, evidence discipline intact
+PASS feeds_and_defconfig feeds pinned at 40-hex commits; Stage 2/3 flags default-off
+PASS manifest_licenses 13 items verified across Stages 1-3; GPL/APSL boundaries clean
+PASS dts_hw_map 12 CPUs + 16 MMIO/memory nodes match sp11_hw_map.h
+PASS dtc_compile compiled clean DTB (5848 bytes, 0 warnings)
+PASS hygiene_provenance 75 files clean (MIT SPDX, <=50 KiB, zero forbidden inputs)
++ /run/current-system/sw/bin/python3 -IB unixnu/sp11/scripts/verify_sp11_unixnu.py --check-host-prereqs --json
+XNU preflight (separate, not host test results): [('mtools', 'MISSING_OPTIONAL'), ('cargo', 'MISSING_OPTIONAL'), ('rustc', 'MISSING_OPTIONAL'), ('xcode-iphoneos-sdk', 'MISSING_REQUIRED'), ('UNIXNU_TREE', 'MISSING_OPTIONAL')]
++ /run/current-system/sw/bin/python3 -IB tools/test-sp11-unixnu-port.py -v
+test_real_scaffold_passes_all_checks (__main__.TestSP11UniXNUPort.test_real_scaffold_passes_all_checks) ... ok
+test_rejects_address_drift_between_dts_and_hw_map (__main__.TestSP11UniXNUPort.test_rejects_address_drift_between_dts_and_hw_map) ... ok
+test_rejects_broken_dts_syntax_with_dtc (__main__.TestSP11UniXNUPort.test_rejects_broken_dts_syntax_with_dtc) ... ok
+test_rejects_corrupted_cpu_mpidr_in_dts (__main__.TestSP11UniXNUPort.test_rejects_corrupted_cpu_mpidr_in_dts) ... ok
+test_rejects_forbidden_vendor_file_and_personal_path (__main__.TestSP11UniXNUPort.test_rejects_forbidden_vendor_file_and_personal_path) ... ok
+test_rejects_gpl_item_marked_default_on (__main__.TestSP11UniXNUPort.test_rejects_gpl_item_marked_default_on) ... ok
+test_rejects_invalid_120hz_vtotal_in_hw_map (__main__.TestSP11UniXNUPort.test_rejects_invalid_120hz_vtotal_in_hw_map) ... ok
+test_rejects_missing_adt_intc_name (__main__.TestSP11UniXNUPort.test_rejects_missing_adt_intc_name) ... ok
+test_rejects_missing_contiguous_hint_workaround (__main__.TestSP11UniXNUPort.test_rejects_missing_contiguous_hint_workaround) ... ok
+test_rejects_overclaimed_device_verified_without_evidence (__main__.TestSP11UniXNUPort.test_rejects_overclaimed_device_verified_without_evidence) ... ok
+test_rejects_oversized_stage1_memory_window (__main__.TestSP11UniXNUPort.test_rejects_oversized_stage1_memory_window) ... ok
+test_rejects_stage2_defconfig_enabled_by_default (__main__.TestSP11UniXNUPort.test_rejects_stage2_defconfig_enabled_by_default) ... ok
+test_rejects_wrong_timebase_arg (__main__.TestSP11UniXNUPort.test_rejects_wrong_timebase_arg) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.459s
+
+OK
++ /usr/bin/clang -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Iunixnu/sp11/include tools/test-sp11-unixnu-hwmap.c -o hwmap
++ ./hwmap
+PASS: sp11_hw_map invariants, timing math, baud dividers, GPT fence, and MMIO layout verified
++ /usr/bin/clang -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Iunixnu/sp11/include -Iunixnu/sp11/drivers/nvme -Iunixnu/sp11/drivers/sam-hid tools/test-sp11-unixnu-stage2.c unixnu/sp11/drivers/nvme/sp11_nvme_core.c unixnu/sp11/drivers/sam-hid/sam-frame.c unixnu/sp11/drivers/sam-hid/sam-hid-parse.c unixnu/sp11/drivers/sam-hid/sam-mt2.c -o stage2
++ ./stage2
+PASS: SP11 Stage 2 NVMe core, CRC32 GPT fence, SAM HID/battery, GCC S2 64 MHz clock, and Apple MT2 trackpad verified
++ /usr/bin/clang -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Iunixnu/sp11/include -Iunixnu/sp11/drivers/bluetooth -Iunixnu/sp11/drivers/cpufreq -Iunixnu/sp11/drivers/display -Iunixnu/sp11/drivers/gpu -Iunixnu/sp11/drivers/nvme -Iunixnu/sp11/drivers/power -Iunixnu/sp11/drivers/usb -Iunixnu/sp11/drivers/wifi tools/test-sp11-unixnu-stage3.c unixnu/sp11/drivers/display/sp11_display_core.c unixnu/sp11/drivers/gpu/sp11_adreno_core.c unixnu/sp11/drivers/gpu/sp11_adreno_gmu.c unixnu/sp11/drivers/bluetooth/sp11_bt_uart14.c unixnu/sp11/drivers/wifi/sp11_wcn7850_core.c unixnu/sp11/drivers/wifi/sp11_wcn7850_mhi.c unixnu/sp11/drivers/cpufreq/sp11_cpufreq_core.c unixnu/sp11/drivers/usb/sp11_usb_core.c unixnu/sp11/drivers/power/sp11_power_core.c -o stage3
++ ./stage3
+PASS: SP11 Stage 3A+3B Display, Adreno X1-85/GMU/DVFS, WCN7850 BT/MHI/DMA, APFS NXSB, X1-85 thermal, SMP SIGP, PSCI power, SCMI v4 CPUFreq, DPU SMMU, and USB-C xHCI verified
++ /usr/bin/clang -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -Iunixnu/sp11/include -Iunixnu/sp11/drivers/nvme -Iunixnu/sp11/drivers/sam-hid tools/test-sp11-unixnu-denali.c unixnu/sp11/drivers/nvme/sp11_nvme_core.c unixnu/sp11/drivers/sam-hid/sam-frame.c unixnu/sp11/drivers/sam-hid/sam-hid-parse.c unixnu/sp11/drivers/sam-hid/sam-mt2.c -o denali
+PASS: R0 NVMe C core / synthetic Denali GPT / 128 targets refused, zero writes

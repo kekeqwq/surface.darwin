@@ -1,0 +1,22 @@
+{
+  "archive": {
+    "bytes": 11408506880,
+    "component": "OS",
+    "manifest_sha384": "1a322f67ef7f1e0ef62a99230b9f7e8836b07962bd90bb73c4600b8e7c490569cdc09817c056249586dec151296c78ef",
+    "method": 0,
+    "name": "141-22233-021.dmg.aea",
+    "zip_bytes": 11408506880
+  },
+  "archive_sha256": "b7dbb5c6c3ee18ba43fcccb2e865aee008e4388f634bcfbd611b93bf9907d434",
+  "archive_sha384": "db7064d60229229b2e555d6facf4349c0974aa82c64dc506acb2f077e3b5b033dd6fb0a685a45e5c8ab0c1e554c1f5ef",
+  "boot_root_authenticated": false,
+  "build": "26C5035r",
+  "host_only": true,
+  "image_bytes": 14493417472,
+  "image_sha256": "40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70",
+  "image_sha384": "1a322f67ef7f1e0ef62a99230b9f7e8836b07962bd90bb73c4600b8e7c490569cdc09817c056249586dec151296c78ef",
+  "manifest_matches_archive_sha384": false,
+  "range_index_16mib_sha256": "00e33e0fd465ce13e40e04da7ecf85dc3419e1644fe22a4eb2193bf8a7fc6059",
+  "scope": "Fixed OS member and RAW export only. Offline verification rehashes the RAW, not the discarded spool. No block verification, APFS checks, personalization, mounting or boot trust here.",
+  "zip_crc32": "52d83cc7"
+}

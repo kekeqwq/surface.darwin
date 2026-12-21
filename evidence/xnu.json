@@ -1,0 +1,514 @@
+{
+  "build": {
+    "archives": {
+      "libArmCpu.a": {
+        "bytes": 331184,
+        "members": 1,
+        "sha256": "ba48c799dcec2f6f96f31d01ad8145289c4c95bbe38d4c8679a94b482cd1bb01"
+      },
+      "libArmDTPlatform.a": {
+        "bytes": 244072,
+        "members": 1,
+        "sha256": "54e7b3a483a91f742bbf2c44c16907f5ef69d1b21e9a0b85c6895ba1ff6fd088"
+      },
+      "libSP11Adreno.a": {
+        "bytes": 641576,
+        "members": 5,
+        "sha256": "11418e30dcf24ad2c3d3c563a0fc5a95232e0cfbe893b10e3d1c0338eedcd0a0"
+      },
+      "libSP11BtUart.a": {
+        "bytes": 256608,
+        "members": 3,
+        "sha256": "0a9e72ecad1b4759794912532d703cbe5a0b2ad1ee2d859e06422da66f07ceae"
+      },
+      "libSP11Display.a": {
+        "bytes": 397648,
+        "members": 3,
+        "sha256": "2808ef53ce83e0652eba72ae0379801915c0a20ff54fb2ece2ecde263b9b3b73"
+      },
+      "libSP11Nvme.a": {
+        "bytes": 294368,
+        "members": 2,
+        "sha256": "4c83006891bbefc2563e99707a7b189703dfe9655cdece6e877b7e8577a3d7bc"
+      },
+      "libSP11SamHid.a": {
+        "bytes": 425896,
+        "members": 4,
+        "sha256": "711168de64afb66b5485f258ede81c070d7eb978e1f1e4e03eee6d9d7a55f38e"
+      },
+      "libSP11Stage1Stubs.a": {
+        "bytes": 15464,
+        "members": 3,
+        "sha256": "198de5034dee2a117057542b87551b2947931f69b84611432d4e75709c5e233c"
+      },
+      "libSP11UsbDiag.a": {
+        "bytes": 126664,
+        "members": 1,
+        "sha256": "ef617c54dc26c23d2110c6168e308453509c6cc0999fa8f0197531ca1282471d"
+      },
+      "libSP11UsbXhci.a": {
+        "bytes": 314880,
+        "members": 1,
+        "sha256": "9048a1842de45cdc3e4c4dc5b14c984bc2d5fdf9e5fd1ebcbc6479f091a357b4"
+      },
+      "libSP11UsbXhciBindings.a": {
+        "bytes": 54880,
+        "members": 2,
+        "sha256": "357bc222d085faffb67c8991d049f4941422674feb7e0e10dc3830b8b8f557b1"
+      },
+      "libSP11Wifi.a": {
+        "bytes": 238016,
+        "members": 3,
+        "sha256": "a5054b18c8dca5e6546a50c2501b34fa68df69fd3ca9a6dc230c5836f6280b45"
+      },
+      "libShengPlatformPower.a": {
+        "bytes": 4960,
+        "members": 1,
+        "sha256": "1f1ad3cd205528e3a559edb0cc04d165fe652986378c933e9a973a50a082423d"
+      },
+      "libcorecrypto_kernel_noasm-namespaced.a": {
+        "bytes": 966200,
+        "members": 529,
+        "sha256": "c53629e973ca7fa21df05813b14fc27f6cb8275272f922fa57ef4826d21767ac"
+      },
+      "libcorecrypto_kernel_noasm.a": {
+        "bytes": 963312,
+        "members": 529,
+        "sha256": "dc4237f8b9901747a59f7721d73fe14416bcbcfd7263cd1bcaf50451aec3f58e"
+      },
+      "libpthread_kernel.a": {
+        "bytes": 57760,
+        "members": 4,
+        "sha256": "2f9822daf430dabd0d03555e9c031a27586bbcccf8736de7903cfb985054f3ef"
+      }
+    },
+    "auxiliary": [
+      "lastkernelconstructor.o",
+      "lastkerneldataconst.o",
+      "nonlto.o",
+      "version.o"
+    ],
+    "compile_records": 1092,
+    "config_sha256": "aed4598bf58bee78cbe205b06bfddef84fd194599907255036577d3ea4604efe",
+    "corecrypto_revision": "11fba65b12d8830630e248dfa8344caf8b065f26",
+    "direct": 1088,
+    "expected_undefined": {
+      "board": [
+        "_sheng_cpu_idle_mach",
+        "_sp11_usb_service_attach"
+      ],
+      "bootstrap": [
+        "_corecrypto_kext_start",
+        "_native_exit_trace",
+        "_native_owner_root_accepted",
+        "_native_owner_root_mount_device",
+        "_sheng_pmgr_run"
+      ]
+    },
+    "xhci": {
+      "imports": 178,
+      "slots": 427,
+      "targets": 179
+    }
+  },
+  "efi": {
+    "DarwinBoot": {
+      "bytes": 47616,
+      "sha256": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352"
+    },
+    "DarwinBootValidation": {
+      "bytes": 13824,
+      "sha256": "c4343b6b0b2e32e6d81099cd4d8c33816e7a3f88eabf137c49333d1eb304514d"
+    },
+    "UniXNU": {
+      "bytes": 99328,
+      "sha256": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac"
+    }
+  },
+  "filesets": {
+    "c2": {
+      "base": "0xfffffff007004000",
+      "branches": 0,
+      "bytes": 142606336,
+      "closure": 87,
+      "entry": "0xfffffff00bb97488",
+      "members": 80,
+      "missing": 0,
+      "native_sha256": "58ac4698be73f0b5b51d0bc482d8afb3ca77dda6a9a9b2bf80be93896cd54384",
+      "profile": "c2",
+      "required_members": [
+        "com.apple.driver.AppleMobileFileIntegrity",
+        "com.apple.filesystems.apfs",
+        "com.apple.iokit.IOStorageFamily",
+        "com.apple.kec.corecrypto",
+        "com.apple.kernel",
+        "com.apple.kext.CoreTrust",
+        "com.apple.security.AppleImage4",
+        "com.apple.security.Image4",
+        "com.apple.security.sandbox"
+      ],
+      "sha256": "41ca64aa4822c0bfaa77c27bdee2003fb91fe081a41fba475f90e62a0ce0e13b",
+      "stubbed": 0,
+      "text_delta": 73695232,
+      "trust_entries": [
+        18568,
+        144,
+        87
+      ],
+      "trust_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6"
+    },
+    "collection-abi": {
+      "base": "0xfffffff007004000",
+      "branches": 177,
+      "bytes": 142721024,
+      "closure": 87,
+      "entry": "0xfffffff00bb97488",
+      "members": 80,
+      "missing": 0,
+      "native_sha256": "34cb2157c695c4c10a4218f7f149a4df11cc3b1f54488fe185503e6477969557",
+      "profile": "collection-abi",
+      "required_members": [
+        "com.apple.driver.AppleMobileFileIntegrity",
+        "com.apple.filesystems.apfs",
+        "com.apple.iokit.IOStorageFamily",
+        "com.apple.kec.corecrypto",
+        "com.apple.kernel",
+        "com.apple.kext.CoreTrust",
+        "com.apple.security.AppleImage4",
+        "com.apple.security.Image4",
+        "com.apple.security.sandbox"
+      ],
+      "sha256": "8f61f40c3d2c73a51b466e1362c735b4420f50ce19cd76bce4c8f2ce91fdeac7",
+      "stubbed": 0,
+      "text_delta": 73678848,
+      "trust_entries": [
+        18568,
+        144,
+        87
+      ],
+      "trust_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6"
+    }
+  },
+  "kernelcache_sha256": "d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9",
+  "native": {
+    "c2": {
+      "base": "0xfffffff007004000",
+      "bytes": 25020096,
+      "code_bytes": 10447848,
+      "code_file_offset": "0x2d8000",
+      "entry": "0xfffffff00754f488",
+      "format": "chained",
+      "hmac_file_offset": "0x197e75",
+      "hmac_sha256": "b381944094b1a0149fc6a680f398f83f3e38e1fa75876b41236d1f77b9d0024d",
+      "linked_archives": [
+        "libArmCpu.a",
+        "libArmDTPlatform.a",
+        "libSP11Stage1Stubs.a",
+        "libclang_rt.cc_kext_ios.a",
+        "libcorecrypto_kernel_noasm-namespaced.a",
+        "libfirehose_kernel.a",
+        "libpthread_kernel.a"
+      ],
+      "profile": "c2",
+      "required_symbols": [
+        "_PE_halt_restart",
+        "__ZN13ArmDTPlatform10gMetaClassE",
+        "__ZN6ArmCpu10gMetaClassE",
+        "__start",
+        "_armcpu_spi_attach",
+        "_armcpu_spi_mask",
+        "_corecrypto_kext_start",
+        "_native_exit_trace",
+        "_native_owner_root_accepted",
+        "_native_owner_root_mount_device",
+        "_sheng_cpu_idle_mach",
+        "_source_pthread_status"
+      ],
+      "requires_external_collection": false,
+      "runtime_selftests_executed": false,
+      "sha256": "58ac4698be73f0b5b51d0bc482d8afb3ca77dda6a9a9b2bf80be93896cd54384",
+      "static_if_sites_prepatched": 10
+    },
+    "collection-abi": {
+      "base": "0xfffffff007004000",
+      "bytes": 25251176,
+      "code_bytes": 10565132,
+      "code_file_offset": "0x2dc000",
+      "entry": "0xfffffff007553488",
+      "format": "chained",
+      "hmac_file_offset": "0x19ad8f",
+      "hmac_sha256": "e1ec6422c2b068a4d03a8dbe1e49774acad0508069ac56f23134b1bce7f1cd9e",
+      "linked_archives": [
+        "libArmCpu.a",
+        "libArmDTPlatform.a",
+        "libSP11Adreno.a",
+        "libSP11BtUart.a",
+        "libSP11Display.a",
+        "libSP11Nvme.a",
+        "libSP11SamHid.a",
+        "libSP11Stage1Stubs.a",
+        "libSP11UsbDiag.a",
+        "libSP11UsbXhci.a",
+        "libSP11UsbXhciBindings.a",
+        "libSP11Wifi.a",
+        "libShengPlatformPower.a",
+        "libclang_rt.cc_kext_ios.a",
+        "libcorecrypto_kernel_noasm-namespaced.a",
+        "libfirehose_kernel.a",
+        "libpthread_kernel.a"
+      ],
+      "profile": "collection-abi",
+      "required_symbols": [
+        "_PE_halt_restart",
+        "__ZN13ArmDTPlatform10gMetaClassE",
+        "__ZN6ArmCpu10gMetaClassE",
+        "__start",
+        "_armcpu_spi_attach",
+        "_armcpu_spi_mask",
+        "_corecrypto_kext_start",
+        "_native_exit_trace",
+        "_native_owner_root_accepted",
+        "_native_owner_root_mount_device",
+        "_sheng_cpu_idle_mach",
+        "_sheng_pmgr_run",
+        "_source_pthread_status",
+        "_sp11_nvme_service_attach",
+        "_sp11_sam_service_attach",
+        "_sp11_usb_service_attach",
+        "_sp11_usb_setup_coherent_smmu"
+      ],
+      "requires_external_collection": true,
+      "runtime_selftests_executed": false,
+      "sha256": "34cb2157c695c4c10a4218f7f149a4df11cc3b1f54488fe185503e6477969557",
+      "static_if_sites_prepatched": 10
+    },
+    "standalone": {
+      "authenticated_unchanged": 43972,
+      "base": "0xfffffff007004000",
+      "bytes": 25020112,
+      "chain_heads": 401,
+      "code_bytes": 10447848,
+      "code_file_offset": "0x2d8000",
+      "entry": "0xfffffff00754f488",
+      "format": "threaded",
+      "hmac_file_offset": "0x197e75",
+      "hmac_sha256": "ca6e5a9cccda3fce36d46806af31a61a6b8e4e19728cbcf6a3581e1684409a64",
+      "linked_archives": [
+        "libArmCpu.a",
+        "libArmDTPlatform.a",
+        "libSP11Stage1Stubs.a",
+        "libclang_rt.cc_kext_ios.a",
+        "libcorecrypto_kernel_noasm-namespaced.a",
+        "libfirehose_kernel.a",
+        "libpthread_kernel.a"
+      ],
+      "plain_reencoded": 73556,
+      "profile": "c2",
+      "required_symbols": [
+        "_PE_halt_restart",
+        "__ZN13ArmDTPlatform10gMetaClassE",
+        "__ZN6ArmCpu10gMetaClassE",
+        "__start",
+        "_armcpu_spi_attach",
+        "_armcpu_spi_mask",
+        "_corecrypto_kext_start",
+        "_native_exit_trace",
+        "_native_owner_root_accepted",
+        "_native_owner_root_mount_device",
+        "_sheng_cpu_idle_mach",
+        "_source_pthread_status"
+      ],
+      "requires_external_collection": false,
+      "runtime_selftests_executed": false,
+      "sha256": "754cb38b6bab3d7aa301ec472557e1cae37c85b347c2282ee652b46825ec15e0",
+      "static_if_sites_prepatched": 10
+    }
+  },
+  "scope": "local build and TCG only; no userspace, native boot, real NVMe or installation",
+  "tcg": {
+    "args": "-v -noprogress serial=0 vc-text=1 timebase-hz=19200000 debug=0x14e cpus=1 smp=0 armcpu-spi-ipi=0 armcpu-self-ipi=0 window-auto=0 use_contiguous_hint=0 ml-timeout-global-scale=100",
+    "cases": {
+      "headless": {
+        "checkpoint": "root search only",
+        "memory_map": [
+          "TrustCache"
+        ],
+        "observed": [
+          "__start (physical)",
+          "_arm_init",
+          "_PE_init_platform",
+          "_ml_unsafe_kernel_text_init",
+          "_arm_vm_init",
+          "_pmap_bootstrap",
+          "_machine_startup",
+          "_kernel_bootstrap",
+          "_bsd_exec_setup",
+          "_kernel_bootstrap_thread",
+          "_source_corecrypto14_bootstrap",
+          "_PE_init_iokit",
+          "_InitIOKit",
+          "_OSRuntimeInitializeCPP",
+          "_iokit_post_constructor_init",
+          "_source_corecrypto14_start_once",
+          "_img4_interface_register",
+          "_image4_v2_interface_register",
+          "_amfi_interface_register",
+          "_trust_cache_runtime_init",
+          "_load_static_trust_cache",
+          "_OSKextRemoveKextBootstrap",
+          "_machine_lockdown",
+          "_PE_lockdown_iokit",
+          "_StartIOKitMatching",
+          "__ZN6ArmCpu5startEP9IOService",
+          "_bsd_init",
+          "_bsd_bufferinit",
+          "_ml_unsafe_kernel_text",
+          "_IOKitBSDInit",
+          "_IOFindBSDRoot"
+        ]
+      },
+      "ramfb": {
+        "checkpoint": "root search only",
+        "memory_map": [
+          "TrustCache"
+        ],
+        "observed": [
+          "__start (physical)",
+          "_arm_init",
+          "_PE_init_platform",
+          "_ml_unsafe_kernel_text_init",
+          "_arm_vm_init",
+          "_pmap_bootstrap",
+          "_machine_startup",
+          "_kernel_bootstrap",
+          "_bsd_exec_setup",
+          "_kernel_bootstrap_thread",
+          "_source_corecrypto14_bootstrap",
+          "_PE_init_iokit",
+          "_InitIOKit",
+          "_OSRuntimeInitializeCPP",
+          "_iokit_post_constructor_init",
+          "_source_corecrypto14_start_once",
+          "_img4_interface_register",
+          "_image4_v2_interface_register",
+          "_amfi_interface_register",
+          "_trust_cache_runtime_init",
+          "_load_static_trust_cache",
+          "_OSKextRemoveKextBootstrap",
+          "_machine_lockdown",
+          "_PE_lockdown_iokit",
+          "_StartIOKitMatching",
+          "__ZN6ArmCpu5startEP9IOService",
+          "_bsd_init",
+          "_bsd_bufferinit",
+          "_ml_unsafe_kernel_text",
+          "_IOKitBSDInit",
+          "_IOFindBSDRoot"
+        ]
+      },
+      "ramfb-blank": {
+        "checkpoint": "blank md0 refused; root search retried",
+        "memory_map": [
+          "RAMDisk",
+          "TrustCache"
+        ],
+        "observed": [
+          "__start (physical)",
+          "_arm_init",
+          "_PE_init_platform",
+          "_ml_unsafe_kernel_text_init",
+          "_arm_vm_init",
+          "_pmap_bootstrap",
+          "_machine_startup",
+          "_kernel_bootstrap",
+          "_bsd_exec_setup",
+          "_kernel_bootstrap_thread",
+          "_source_corecrypto14_bootstrap",
+          "_PE_init_iokit",
+          "_InitIOKit",
+          "_OSRuntimeInitializeCPP",
+          "_iokit_post_constructor_init",
+          "_source_corecrypto14_start_once",
+          "_img4_interface_register",
+          "_image4_v2_interface_register",
+          "_amfi_interface_register",
+          "_trust_cache_runtime_init",
+          "_load_static_trust_cache",
+          "_OSKextRemoveKextBootstrap",
+          "_machine_lockdown",
+          "_PE_lockdown_iokit",
+          "_StartIOKitMatching",
+          "__ZN6ArmCpu5startEP9IOService",
+          "_bsd_init",
+          "_bsd_bufferinit",
+          "_ml_unsafe_kernel_text",
+          "_IOKitBSDInit",
+          "_IOFindBSDRoot",
+          "_mdevadd",
+          "_mdevlookup",
+          "_vfs_mountroot",
+          "_mdevstrategy"
+        ]
+      },
+      "ramfb-hfs": {
+        "checkpoint": "HFS+ md0 mounted; expected PID 1 exec failure",
+        "init_attempts": [
+          "/usr/appleinternal/sbin/launchd.development",
+          "/sbin/launchd"
+        ],
+        "memory_map": [
+          "RAMDisk",
+          "TrustCache"
+        ],
+        "observed": [
+          "__start (physical)",
+          "_arm_init",
+          "_PE_init_platform",
+          "_ml_unsafe_kernel_text_init",
+          "_arm_vm_init",
+          "_pmap_bootstrap",
+          "_machine_startup",
+          "_kernel_bootstrap",
+          "_bsd_exec_setup",
+          "_kernel_bootstrap_thread",
+          "_source_corecrypto14_bootstrap",
+          "_PE_init_iokit",
+          "_InitIOKit",
+          "_OSRuntimeInitializeCPP",
+          "_iokit_post_constructor_init",
+          "_source_corecrypto14_start_once",
+          "_img4_interface_register",
+          "_image4_v2_interface_register",
+          "_amfi_interface_register",
+          "_trust_cache_runtime_init",
+          "_load_static_trust_cache",
+          "_OSKextRemoveKextBootstrap",
+          "_machine_lockdown",
+          "_PE_lockdown_iokit",
+          "_StartIOKitMatching",
+          "__ZN6ArmCpu5startEP9IOService",
+          "_bsd_init",
+          "_bsd_bufferinit",
+          "_ml_unsafe_kernel_text",
+          "_IOKitBSDInit",
+          "_IOFindBSDRoot",
+          "_mdevadd",
+          "_mdevlookup",
+          "_vfs_mountroot",
+          "_mdevstrategy",
+          "_VFS_ROOT",
+          "_IOSecureBSDRoot",
+          "_devfs_kernel_mount",
+          "_bsdinit_task",
+          "_load_init_program",
+          "_load_init_program_at_path",
+          "_panic",
+          "_panic_trap_to_debugger"
+        ],
+        "panic": "Process 1 exec of %s failed, errno %d @%s:%d"
+      }
+    },
+    "cpu": "cortex-a710",
+    "memory_disk_args": "rd=md0"
+  }
+}

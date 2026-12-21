@@ -1,0 +1,162 @@
+{
+  "archive": "3276c4c1eeed37bd4fffe3961709c61731f6cd3c382be83b26d9478aa9dab11f",
+  "cases": [
+    {
+      "case": "match",
+      "checkpoint": "HFS+ md0 mounted; expected PID 1 exec failure",
+      "events": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          144,
+          144,
+          1
+        ],
+        [
+          3,
+          16777216,
+          33554432,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          1
+        ],
+        [
+          7,
+          1,
+          1,
+          1
+        ],
+        [
+          8,
+          0,
+          1,
+          0
+        ],
+        [
+          9,
+          0,
+          0,
+          0
+        ]
+      ],
+      "fsync_and_firmlink_readback": true,
+      "init_attempts": [
+        "/usr/appleinternal/sbin/launchd.development",
+        "/sbin/launchd"
+      ],
+      "mounted_writable": true,
+      "panic": "Process 1 exec of %s failed, errno %d @%s:%d",
+      "published": true,
+      "volume_uuid_match": true
+    },
+    {
+      "case": "foreign",
+      "checkpoint": "HFS+ md0 mounted; expected PID 1 exec failure",
+      "events": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          144,
+          144,
+          2
+        ],
+        [
+          3,
+          16777216,
+          33554432,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          1
+        ]
+      ],
+      "fsync_and_firmlink_readback": false,
+      "init_attempts": [
+        "/usr/appleinternal/sbin/launchd.development",
+        "/sbin/launchd"
+      ],
+      "mounted_writable": false,
+      "panic": "Process 1 exec of %s failed, errno %d @%s:%d",
+      "published": true,
+      "volume_uuid_match": false
+    }
+  ],
+  "derived": {
+    "apfs_fixture.h": "7f2080b6b7da3b38a1e092edd47ba93e1262c58e0b8b4e709cbbefe7d9a006fd",
+    "bsd_init.c": "481fddeb1cb228588d291b241e0b699bb73ec64be042da628c749b58c3a8de9d",
+    "kern_exec.c": "80978acaa7ae233c4e1419dab27a8cd439b63288c84490e2c1dbf32624f45556",
+    "start_data_disk.inc": "bb8a0713ab23ff3b053e2097f5e7ed9783b944be9958c412cc92fc9ed80a42ba"
+  },
+  "fileset": "5f3ffb8ee535ce17cf3f44ab560e58298174a594e857fd59d5d06e9f934ed8b9",
+  "fixture": {
+    "bytes": 33554432,
+    "containers": 5,
+    "encoded_bytes": 221264,
+    "encoded_sha256": "47bc34ec5338db370be02905aab596274647fc2918632fc02c9d9959a5104bba",
+    "packed": true,
+    "root_sha256": "1169b6d9beeb13783da5be49ecbc7e6f80200760f9f395af6ee9a8854798a732",
+    "sha256": "b51ff12469102cffd09d35fa8dd87ca5ebd280f1eec24d5085ab03e50f3e923d",
+    "volumes": 3
+  },
+  "kernel": "9ec19cab8c0896a54d20ee7f300ae6ba4d36f9f11536193d6a5ec087a32882cc",
+  "members": [
+    "IOBlockStorageDevice.late.o",
+    "NativeRamBlock.late.o",
+    "virt_apfs.o",
+    "apfs_nostore.o"
+  ],
+  "probe": {
+    "apfs_mount.c": "dd6a80a7c9fbf829ce95723697c8032e68dcc32280267ad80d5b8cb03d1c21ad",
+    "apfs_nostore.cpp": "0d7b77bf3c5f81026b1e48fef36d1d6e8fde725f8f3864271ea9f360d886ede7",
+    "virt_apfs.cpp": "0d17a512a29d09e9ae76c359937315d842ead394dbd4ade5e1b5a245ea90136c"
+  },
+  "profile": "virt-apfs",
+  "scope": "TCG HFS+ md0 and volatile APFS only; no owner authorization, persistence, NVMe or userspace"
+}

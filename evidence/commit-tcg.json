@@ -1,0 +1,62 @@
+{
+  "archive": "e21ddbdaaad95b6a2e7058ecbc0e3d14616a9d7b12766dab5bd4ebbf0c44b2ed",
+  "bad_claim": {
+    "fenced": false,
+    "store_identity_reads": 292,
+    "unchanged": true,
+    "writes": 0
+  },
+  "create": {
+    "firmlink": true,
+    "flushes": 3,
+    "fsync": true,
+    "marker_updated": true,
+    "state": 3,
+    "unmounted": true
+  },
+  "fileset": "f7e237f964ee852ff0596b733a4df78400a0f14c4b71019a9fe2fae90b255319",
+  "generated": {
+    "apfs_fixture.h": "7f2080b6b7da3b38a1e092edd47ba93e1262c58e0b8b4e709cbbefe7d9a006fd",
+    "bsd_init.c": "481fddeb1cb228588d291b241e0b699bb73ec64be042da628c749b58c3a8de9d",
+    "commit_bus.inc": "fc63592edd7e333502aaea9465d4071262de62046d87fff2b01c0aef598c9b37",
+    "commit_fixture.h": "dcfb53a4d34eb8efea28e6189514bbe4eaa16904a90009f600fbedeaa662d501",
+    "kern_exec.c": "65259511991f40e864574a472911c5fff6715eb3279f24f1e9a6820bf50c4726",
+    "start_data_disk.inc": "bb8a0713ab23ff3b053e2097f5e7ed9783b944be9958c412cc92fc9ed80a42ba"
+  },
+  "kernel": "0ca980acfb7c831ac0975230da3086d995f4f64dde0c08a76afc13662621c600",
+  "members": [
+    "IOBlockStorageDevice.late.o",
+    "NativeRamBlock.late.o",
+    "virt_apfs.o",
+    "sp11_nvme_core.o",
+    "virt_commit.o"
+  ],
+  "pages": 8192,
+  "probe": {
+    "apfs_mount.c": "dd6a80a7c9fbf829ce95723697c8032e68dcc32280267ad80d5b8cb03d1c21ad",
+    "virt_apfs.cpp": "0d17a512a29d09e9ae76c359937315d842ead394dbd4ade5e1b5a245ea90136c",
+    "virt_commit.cpp": "b59a9f8dea278760c8c2fc5585b4334270fecba5fed669614ba1c021c4a30c16",
+    "virt_data.cpp": "9f03b6461328dc5a1b702a6d773727a702777cc57ece8cd887f21886364682ff"
+  },
+  "profile": "virt-commit",
+  "readback_marker": "Denali-Memory-2",
+  "reopen": {
+    "firmlink": true,
+    "flushes": 1,
+    "marker_updated": false,
+    "overlay_marker_read": true,
+    "state": 2,
+    "unmounted": true
+  },
+  "same_inode_boots": [
+    "create",
+    "bad-claim",
+    "reopen"
+  ],
+  "scope": "TCG synthetic APFS, real RamBlock, FUA QEMU NVMe, clean unmount. No physical durability or userspace.",
+  "seed": "b51ff12469102cffd09d35fa8dd87ca5ebd280f1eec24d5085ab03e50f3e923d",
+  "store_lbas": [
+    32768,
+    98320
+  ]
+}

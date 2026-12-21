@@ -1,0 +1,141 @@
+{
+  "app": {
+    "apsb": 7,
+    "blocks": 13312,
+    "bytes": 54525952,
+    "envelope_sha384": "9931937c12eead779e1dc4e6299874eabecced83ff10bf049d5fb5ee202fced5e8b97011af18bf677e99d1c31c45650b",
+    "full_policy_sha256": "c3114eb396a225dc0c50e9c52482266e8f1cc8df120e1a7043bd190b11180969",
+    "nxsb_historical": 1,
+    "nxsb_primary_and_ring": 5,
+    "sha256": "797bb1e07e354e80e75d3be2658d8f586b343dbdc05cb93cb880e772ab0d23d1",
+    "table_bytes": 425984,
+    "table_sha256": "8e0bfe4d34f4bda99b8f04fb2dc7af157ebf587631ed093b344023c4a092ec62"
+  },
+  "cache_test": {
+    "bad_page_refusals": 2,
+    "cache_slots": 2,
+    "concurrent_lookups": 1600,
+    "evictions": 102,
+    "fills": 104,
+    "hits": 13208,
+    "host_test": "9badcbc6312a1e796671579c2ddfb396a481d472b31319574f8544cd39d8eb1d",
+    "negative_layout_cases": 7,
+    "parser": "3448fcd656d56447091063208169b9800db74ff3762806470c3efbb356950d11",
+    "reader": "152d25160486ad81be9ad1c8e63573adfedf68562531dc5f0790a67b114eddc2",
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "shared": {
+      "RootTransportLayout.h": "5f52df07f7db0c47feccd9234ddc2cfad0057c3ce54cc4e2746a01fb05f44d5c",
+      "RootWindowRead.h": "e8d98556290cf540204227f863b043eb09996bb87d38e1d6894b83b351c8d112",
+      "VerifiedTableCache.h": "32a81773eb0a2d20d290e7c9abb8042b41784f9aa8044f3b748d0e339c39c0d8"
+    },
+    "table_fetches_per_pass": 4,
+    "upstream_test": "d86757f6435f661fc3de4f98cee390c75a2a8acc163824e72458481887081adf",
+    "window_read_chunks": 416
+  },
+  "dry_run": {
+    "bytes": 17603493888,
+    "external_bundle_bytes": 1712,
+    "external_tables_bytes": 136445952,
+    "handoff_limit": 134217728,
+    "inline_bundle_bytes": 136447664,
+    "manifest_sha256": "d93a00b589d64b7e0757aa40288aaa927a5364382ec5a0dd08faa3629d9a7d8b",
+    "rows": [
+      {
+        "block": 512,
+        "bytes": 14493417472,
+        "flags": 1,
+        "name": "OS",
+        "offset": 1048576,
+        "sha256": "40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70"
+      },
+      {
+        "block": 512,
+        "bytes": 2917138432,
+        "flags": 1,
+        "name": "SystemOS",
+        "offset": 14494466048,
+        "sha256": "14330ed990fe7022114b10718f4defe3049d49b6e5d52fd3ac71a487541cd1f3"
+      },
+      {
+        "block": 512,
+        "bytes": 54525952,
+        "flags": 1,
+        "name": "App",
+        "offset": 17411604480,
+        "sha256": "797bb1e07e354e80e75d3be2658d8f586b343dbdc05cb93cb880e772ab0d23d1"
+      },
+      {
+        "block": 4096,
+        "bytes": 113229824,
+        "flags": 3,
+        "name": "OS.vroot",
+        "offset": 17466130432,
+        "sha256": "f10b77a0b2f0475c296a66c69ec3c1d26598dbca3e6b09751a0b1cc31af533b0"
+      },
+      {
+        "block": 4096,
+        "bytes": 22790144,
+        "flags": 3,
+        "name": "SystemOS.vroot",
+        "offset": 17579376640,
+        "sha256": "48402d8eccea26cd5e226830f97a08fe3c1d8d2265bdd38977c39b761a79d608"
+      },
+      {
+        "block": 4096,
+        "bytes": 425984,
+        "flags": 3,
+        "name": "App.vroot",
+        "offset": 17602445312,
+        "sha256": "8e0bfe4d34f4bda99b8f04fb2dc7af157ebf587631ed093b344023c4a092ec62"
+      }
+    ]
+  },
+  "ipsw_bytes": 27206093542,
+  "local_windows_verified": [
+    "App"
+  ],
+  "members": {
+    "App": {
+      "bytes": 54525952,
+      "component": "Cryptex1,AppOS",
+      "manifest_sha384": "2d165ef8f6180c18318833b8a12d104ab177fd75ff4dadf96a5032a59dc834e30a214eb225e75355c45a7640bc9fb91e",
+      "method": 8,
+      "name": "141-22106-021.dmg",
+      "zip_bytes": 33111538
+    },
+    "OS": {
+      "bytes": 11408506880,
+      "component": "OS",
+      "manifest_sha384": "1a322f67ef7f1e0ef62a99230b9f7e8836b07962bd90bb73c4600b8e7c490569cdc09817c056249586dec151296c78ef",
+      "method": 0,
+      "name": "141-22233-021.dmg.aea",
+      "zip_bytes": 11408506880
+    },
+    "SystemOS": {
+      "bytes": 2483027968,
+      "component": "Cryptex1,SystemOS",
+      "manifest_sha384": "3c2f23be814fcac03898b401970a02410473a5e1e16cdefe0bc99fe62a709fb04a9eeda20d2f9719d712afbea3edc2f0",
+      "method": 0,
+      "name": "141-22145-021.dmg.aea",
+      "zip_bytes": 2483027968
+    }
+  },
+  "missing": [
+    "OS",
+    "SystemOS"
+  ],
+  "reference_anchor_sha256": "896b32469a0214eae0b6384e100a6f9734503dce6816371988d02f2690dfe4fd",
+  "scope": "Reference policy audit only. No system extraction, install authority, mounted App, root disk or user execution.",
+  "signed_headers": {
+    "App": "eb664a311ff241fbc872b5e236210871b3c16132b518dced828cc00345e4e79a",
+    "OS": "188e216dce72bc77a9b76b600d981a7a5097f99ae7182349c54ee4614b55ba2e",
+    "SystemOS": "a44b8eef880e9f6129cdff7cba916233fb15e4667e2ba7fede61820abece9600"
+  },
+  "verified_root_host": {
+    "host_groups": 9,
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+  }
+}

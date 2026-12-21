@@ -1,0 +1,78 @@
+{
+  "archive": "f11673c1be56b1a6031776664a3322458a73c9d5402812ee1c5463a8c93d80ed",
+  "branches": 222,
+  "cases": [
+    {
+      "case": "headless",
+      "matched_firmware_mapping": false,
+      "object_initialized": false,
+      "phase": 4,
+      "presenter_ready": false,
+      "registered": false,
+      "software_aes_started_at_report": "asynchronous",
+      "stage": 2,
+      "surface_found": false
+    },
+    {
+      "case": "allocate",
+      "matched_firmware_mapping": false,
+      "object_initialized": true,
+      "phase": 1,
+      "presenter_ready": false,
+      "registered": false,
+      "software_aes_started_at_report": "asynchronous",
+      "stage": 8,
+      "surface_found": false
+    },
+    {
+      "bytes": 1920000,
+      "case": "present",
+      "invalid_stride_refused": true,
+      "matched_firmware_mapping": true,
+      "object_initialized": true,
+      "phase": 3,
+      "ppm_sha256": "efbd24a00912ae9b4f8b53e11670574aac7abc1d425a7b243c22dac66581dd5c",
+      "presenter_ready": true,
+      "registered": false,
+      "software_aes_started_at_report": true,
+      "stage": 8,
+      "successful_transfers": 1,
+      "surface_found": true
+    },
+    {
+      "case": "register",
+      "matched_firmware_mapping": true,
+      "object_initialized": true,
+      "phase": 4,
+      "presenter_ready": false,
+      "registered": true,
+      "software_aes_started_at_report": true,
+      "stage": 10,
+      "surface_found": true
+    }
+  ],
+  "derived_sources": {
+    "LegacyDisplayProbeSP11.cpp": "46362707d26582f194a28a6fe035521354205d490247f0240d1a233737988b0e",
+    "NativeGpuTrace.h": "c0a08422c3c946f36f6bd6e05f34cfd83522e3d408215a9d9cb22df496404f7b",
+    "NativeLegacyDisplay.cpp": "437d6e73fe276664330b089360abcbc230147492b94b8fbd53e885d730258dcb",
+    "SP11GuiSupport27.cpp": "565e44ba4df212840c6aa73866845f096ba4700f539bbc3a8077558a9d6b30c7",
+    "bsd_init.c": "1a293d5774e609721a7ac039a72fad68bf130e998118156f0c22fb485aba7960"
+  },
+  "fileset": "fc4ed33440e11ad70fa9c277d695cbe7b18613ed673d5cf5b93b27a478fa4cea",
+  "kernel": "bff8d7ba42268b20fbedb02d923fe059e470c39a0440b0d2740671ec2f5e54a0",
+  "members": [
+    "NativeLegacyDisplay.late.o",
+    "LegacyDisplayProbe.o",
+    "SP11GuiSupport27.o",
+    "NativeGOPPresenter.late.o",
+    "NativeAES.late.o",
+    "SoftwareAesProbe.o",
+    "original-bindings.o",
+    "original-addresses.o",
+    "aes-bindings.o",
+    "aes-addresses.o"
+  ],
+  "profile": "virt-gop",
+  "scope": "TCG ramfb, no disk service, no WindowServer, HID, GPU acceleration or physical panel",
+  "test": "6dc421261d77b27277296ed022c7caa4d99742d6a4a90bbd6e91fe84c6a07851"
+}

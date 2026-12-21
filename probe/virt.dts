@@ -1,0 +1,33 @@
+/dts-v1/;
+/* TCG virt,gic-version=3 only. Never a Surface hardware description. */
+/ {
+    #address-cells = <2>;
+    #size-cells = <2>;
+    compatible = "linux,dummy-virt";
+    model = "Denali C2 TCG test";
+    interrupt-parent = <&gic>;
+    memory@40000000 {
+        device_type = "memory";
+        reg = <0 0x40000000 0 0x40000000>;
+    };
+    cpus {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        timebase-frequency = <19200000>;
+        cpu@0 {
+            device_type = "cpu";
+            compatible = "arm,armv8";
+            reg = <0>;
+        };
+    };
+    gic: interrupt-controller@8000000 {
+        compatible = "arm,gic-v3";
+        unixnu,adt-name = "intc";
+        #interrupt-cells = <3>;
+        #address-cells = <0>;
+        interrupt-controller;
+        redistributor-stride = <0 0x20000>;
+        reg = <0 0x8000000 0 0x10000>, <0 0x80a0000 0 0xf60000>;
+        interrupts = <1 9 4>;
+    };
+};

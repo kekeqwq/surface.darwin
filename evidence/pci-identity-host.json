@@ -1,0 +1,40 @@
+{
+  "coff_bytes": 2713,
+  "coff_indirect_sites": [
+    "LocateHandle",
+    "OpenProtocol",
+    "CloseProtocol",
+    "GetLocation",
+    "Pci.Read16",
+    "Pci.Read32"
+  ],
+  "coff_sha256_without_timestamp": "0869a05390a8ea2bdd091ca35a758d2f36457a5470709bf2e202882f0636c036",
+  "efi_application": false,
+  "enumeration_without_connect": true,
+  "external_symbols": 0,
+  "handle_limit": 256,
+  "hardware": false,
+  "host_cases": 34,
+  "mu": "cfb93724a06ff86ff5ba971413368a7809ee42a5",
+  "mu_headers": {
+    "AArch64/ProcessorBind.h": "c3f547e05561baa01d0dd8caa6ddc18607122660d2700861c64b3891eb953beb",
+    "Protocol/PciIo.h": "11ef99b00e6b5013842996447a6ec410d4020332075cd9d211a2734318d71197",
+    "Uefi/UefiSpec.h": "b9ae7c3067e372690edef10299288007773496b810982bc5fcf81873dd651325"
+  },
+  "project_inputs": {
+    "probe/pci_identity.c": "bb5e9b563c808a63e694ceefcb26ddf012082287083c3ee6c560e9cecac98c31",
+    "probe/pci_identity.h": "12bdee03adb41dfb0d752ad7b6745b14fec62f4ef4714bb142ec764132e40a12",
+    "tests/pci_identity.c": "d4db1021cc2eee23bc63fe3a2932769d2839fb409f0d6bdcd01dac251546acc7"
+  },
+  "repeated_object_match_without_timestamp": true,
+  "required_functions": [
+    "root port",
+    "NVMe endpoint"
+  ],
+  "required_segment": 6,
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "scope": "Host services mocked; unlinked ARM64 object only. No EFI run, physical controller, block I/O, DMA, or handoff."
+}

@@ -1,0 +1,34 @@
+{
+  "device_mapping_verified": false,
+  "its_base_distinct_from_vendor_stream_base": true,
+  "linux_config_span_bytes": 1048576,
+  "linux_dma_coherent_annotated": true,
+  "linux_dma_ranges_present_for_port": false,
+  "linux_inputs": {
+    "hamoa.dtsi": "d5bb1f7ce37c721d75fb5b4cffc8f58bed4d3ef9786a231a0deca05e917529e0",
+    "x1-microsoft-denali.dtsi": "afbea2d7b48c1725b34a742b4c34432015ac237e6c390e94458551fb4213a239",
+    "x1e80100-microsoft-denali-oled.dts": "d936576f711043f1407a5319bcfa9135d4e64b31fd64bed9d0d5b72443a40ed3"
+  },
+  "linux_iommu_map_present_for_port": false,
+  "linux_pcie_smmu_status": "reserved",
+  "linux_phy_and_port_enabled_by_board": true,
+  "linux_revision": "b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f",
+  "linux_segment": 6,
+  "linux_split_windows": {
+    "atu": 4096,
+    "config": 1048576,
+    "dbi": 3872,
+    "elbi": 168,
+    "mhi": 4096,
+    "parf": 12288
+  },
+  "old_dma_drained": false,
+  "scope": "Pinned DTS source only, not the effective DT or a Surface firmware observation.",
+  "sp11_inputs": {
+    "sp11_denali.dts": "6d2689f4a2c379d9a52156c2140cff7d0954513c094316a0c8b951bda7fc7f10",
+    "sp11_hw_map.h": "c70d0338d15036b6616aa38a0d22b9c9742fa5cd64dd102af5b79186b2745220"
+  },
+  "stream_id_verified": false,
+  "vendor_ecam_bytes": 2097152,
+  "vendor_pcie_smmu_status": "disabled"
+}

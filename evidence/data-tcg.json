@@ -1,0 +1,139 @@
+{
+  "cases": [
+    {
+      "after": "0d3ee64286fd0c0a348fa4257921e9e5a9cf76012eb46e28856d1d6ae2c45d66",
+      "before": "836dc2897aa9d3560ede25f971ff85fc0f684e38abe82db3f239cafa4a05d971",
+      "case": "create",
+      "io": {
+        "flushes": 4,
+        "reads": 45,
+        "write_lbas": [
+          32776,
+          32768,
+          32784,
+          32792,
+          33288,
+          32776
+        ]
+      },
+      "kernel": "e8ca86753b0056983c311052a6c84be47007bc78a7cb7c9762f6a54ead412029",
+      "quiesced": true,
+      "requests": 5,
+      "root_search_only": true,
+      "seed": "86b2b28044f1bbbc69bf643ef56a9aea0e7760c9915cb026daa6843e0ae2ede9",
+      "store_states": [
+        3,
+        3
+      ]
+    },
+    {
+      "after": "0d3ee64286fd0c0a348fa4257921e9e5a9cf76012eb46e28856d1d6ae2c45d66",
+      "before": "0d3ee64286fd0c0a348fa4257921e9e5a9cf76012eb46e28856d1d6ae2c45d66",
+      "case": "reopen",
+      "io": {
+        "flushes": 0,
+        "reads": 46,
+        "write_lbas": []
+      },
+      "kernel": "e8ca86753b0056983c311052a6c84be47007bc78a7cb7c9762f6a54ead412029",
+      "quiesced": true,
+      "requests": 3,
+      "root_search_only": true,
+      "seed": "86b2b28044f1bbbc69bf643ef56a9aea0e7760c9915cb026daa6843e0ae2ede9",
+      "store_states": [
+        2,
+        2
+      ]
+    },
+    {
+      "after": "0d3ee64286fd0c0a348fa4257921e9e5a9cf76012eb46e28856d1d6ae2c45d66",
+      "before": "0d3ee64286fd0c0a348fa4257921e9e5a9cf76012eb46e28856d1d6ae2c45d66",
+      "case": "foreign",
+      "io": {
+        "flushes": 0,
+        "reads": 43,
+        "write_lbas": []
+      },
+      "kernel": "e8ca86753b0056983c311052a6c84be47007bc78a7cb7c9762f6a54ead412029",
+      "quiesced": true,
+      "requests": 0,
+      "root_search_only": true,
+      "seed": "9b69d40277af2b14d0453bf280952cb04eecafddbf2fc9c282815fefd4e305df",
+      "store_states": [
+        7
+      ]
+    },
+    {
+      "after": "1c177e5ed60546c3513cb8a3213398564c5d17f64cc65715699f1b75fceebf56",
+      "before": "1c177e5ed60546c3513cb8a3213398564c5d17f64cc65715699f1b75fceebf56",
+      "case": "bad-backup",
+      "io": {
+        "flushes": 0,
+        "reads": 2,
+        "write_lbas": []
+      },
+      "kernel": "e8ca86753b0056983c311052a6c84be47007bc78a7cb7c9762f6a54ead412029",
+      "quiesced": true,
+      "requests": 0,
+      "root_search_only": true,
+      "seed": "86b2b28044f1bbbc69bf643ef56a9aea0e7760c9915cb026daa6843e0ae2ede9",
+      "store_states": []
+    },
+    {
+      "after": "d6f900d6357bc88eb29c99410bc5409d3c1bf2c711a86a5d8e0a17bdf8d6cb4d",
+      "before": "0d3ee64286fd0c0a348fa4257921e9e5a9cf76012eb46e28856d1d6ae2c45d66",
+      "case": "sync-error",
+      "io": {
+        "flushes": 0,
+        "reads": 46,
+        "write_lbas": [
+          32800
+        ]
+      },
+      "kernel": "e8ca86753b0056983c311052a6c84be47007bc78a7cb7c9762f6a54ead412029",
+      "quiesced": true,
+      "requests": 5,
+      "root_search_only": true,
+      "seed": "86b2b28044f1bbbc69bf643ef56a9aea0e7760c9915cb026daa6843e0ae2ede9",
+      "store_states": [
+        2,
+        5
+      ]
+    },
+    {
+      "after": "d6f900d6357bc88eb29c99410bc5409d3c1bf2c711a86a5d8e0a17bdf8d6cb4d",
+      "before": "d6f900d6357bc88eb29c99410bc5409d3c1bf2c711a86a5d8e0a17bdf8d6cb4d",
+      "case": "recover",
+      "io": {
+        "flushes": 0,
+        "reads": 49,
+        "write_lbas": []
+      },
+      "kernel": "e8ca86753b0056983c311052a6c84be47007bc78a7cb7c9762f6a54ead412029",
+      "quiesced": true,
+      "requests": 3,
+      "root_search_only": true,
+      "seed": "86b2b28044f1bbbc69bf643ef56a9aea0e7760c9915cb026daa6843e0ae2ede9",
+      "store_states": [
+        2,
+        2
+      ]
+    }
+  ],
+  "data_filesystem_mounted": false,
+  "driver": "9f03b6461328dc5a1b702a6d773727a702777cc57ece8cd887f21886364682ff",
+  "profile": "virt-data",
+  "same_file_boots": [
+    "create",
+    "reopen",
+    "foreign",
+    "sync-error",
+    "recover"
+  ],
+  "scope": "QEMU TCG only; NativeRamBlock direct requests, SP11 C core, no physical NVMe or APFS selector",
+  "synthetic_store_lbas": [
+    32768,
+    33296
+  ],
+  "write_bytes_per_command": 4096
+}

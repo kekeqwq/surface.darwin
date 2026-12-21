@@ -1,0 +1,103 @@
+{
+  "archive": "dcaf9e8c59230e9f6fec6f9efe9d2b24b5eae316901d7b88b72279c4797a905d",
+  "cases": [
+    {
+      "cache_slots": 2048,
+      "case": "cached",
+      "checkpoint": "HFS+ md0 mounted; expected PID 1 exec failure",
+      "clean_unmount": true,
+      "digest_table_reads": 4,
+      "failed_requests": 0,
+      "info_plist_bytes": 22489,
+      "init_attempts": [
+        "/usr/appleinternal/sbin/launchd.development",
+        "/sbin/launchd"
+      ],
+      "initial_table_reads": 4,
+      "integrity_failures": 0,
+      "mounted_read_only": true,
+      "panic": "Process 1 exec of %s failed, errno %d @%s:%d",
+      "provider_binding": true,
+      "request_verification": "every requested block; same snapshot",
+      "table_refused": false
+    },
+    {
+      "cache_slots": 0,
+      "case": "bad-table",
+      "checkpoint": "HFS+ md0 mounted; expected PID 1 exec failure",
+      "clean_unmount": false,
+      "digest_table_reads": 0,
+      "failed_requests": 0,
+      "info_plist_bytes": 0,
+      "init_attempts": [
+        "/usr/appleinternal/sbin/launchd.development",
+        "/sbin/launchd"
+      ],
+      "initial_table_reads": 4,
+      "integrity_failures": 0,
+      "mounted_read_only": false,
+      "panic": "Process 1 exec of %s failed, errno %d @%s:%d",
+      "provider_binding": false,
+      "request_verification": "not published",
+      "table_refused": true
+    },
+    {
+      "cache_slots": 0,
+      "case": "wired",
+      "checkpoint": "HFS+ md0 mounted; expected PID 1 exec failure",
+      "clean_unmount": true,
+      "digest_table_reads": 0,
+      "failed_requests": 0,
+      "info_plist_bytes": 22489,
+      "init_attempts": [
+        "/usr/appleinternal/sbin/launchd.development",
+        "/sbin/launchd"
+      ],
+      "initial_table_reads": 4,
+      "integrity_failures": 0,
+      "mounted_read_only": true,
+      "panic": "Process 1 exec of %s failed, errno %d @%s:%d",
+      "provider_binding": true,
+      "request_verification": "every requested block; same snapshot",
+      "table_refused": false
+    }
+  ],
+  "derived": {
+    "app_fixture.h": "1b1c957f381dd86e370e0caf16015d2a22be4a8343ff6ff9534bd8f658ead96c",
+    "app_includes.inc": "33ffc31fcf312ee6935e78108ba1948c85bcb85ae0f2b42ab58c72179eefe417",
+    "app_window.inc": "97b811122f58921a2395a0586b94d1fc4913bb18013a729ed74257e850d39e7f",
+    "bsd_init.c": "ecebeea17d1ef232221218b95deef3ea721908935ac71cb59ecfe41c64454cfe",
+    "kern_exec.c": "b6a717887049cdb13f67569d681e061507aca75301c69753bfb1306c41056ed2"
+  },
+  "fileset": "a90a99c8c7823ecf494b231593a7c0b7941e73d233b4ed14294d24f37152cce1",
+  "kernel": "874454703ae98f819b7c2f79dfb00c5d0eb1a4c3f86b4a64722f2d6c73ae4800",
+  "md0_sha256": "5cd7e63825ea48dd60413ad34a50a154b4201d19e868d73391c7c747de12f3ef",
+  "members": [
+    "IOBlockStorageDevice.late.o",
+    "SourceRootPolicies.o",
+    "verified_root.o",
+    "xnu_crypto.o",
+    "SourceRootBinding.o",
+    "RootAnchor.o",
+    "virt_app.late.o"
+  ],
+  "policy_bundle": "f03f9e92ff9c9bdea71c9a1e81fa22f11a02066178c2bb8bd3eabb4d8b5b6d00",
+  "probe": {
+    "app_mount.c": "795eebcfb43e0346bb115d0d85b82f8f6a061091f1962996227e1d3faf7e75be",
+    "virt_app.cpp": "bbc452b92e2fe58345036fa71ff5798d35095fd8fb456114ceb77ef154641889"
+  },
+  "profile": "virt-app",
+  "scope": "TCG secondary App APFS mount. Read-only memory transport and reference policy, not a boot plan or install key.",
+  "volume": {
+    "apsb": 7,
+    "blocks": 13312,
+    "bytes": 54525952,
+    "envelope_sha384": "9931937c12eead779e1dc4e6299874eabecced83ff10bf049d5fb5ee202fced5e8b97011af18bf677e99d1c31c45650b",
+    "full_policy_sha256": "c3114eb396a225dc0c50e9c52482266e8f1cc8df120e1a7043bd190b11180969",
+    "nxsb_historical": 1,
+    "nxsb_primary_and_ring": 5,
+    "sha256": "797bb1e07e354e80e75d3be2658d8f586b343dbdc05cb93cb880e772ab0d23d1",
+    "table_bytes": 425984,
+    "table_sha256": "8e0bfe4d34f4bda99b8f04fb2dc7af157ebf587631ed093b344023c4a092ec62"
+  }
+}

@@ -1,0 +1,10 @@
+live CPU affinities: ['0x0', '0x100', '0x200', '0x300', '0x10000', '0x10100', '0x10200', '0x10300', '0x20000', '0x20100', '0x20200', '0x20300']
+GIC reg: ['0x17000000', '0x10000', '0x17080000', '0x300000'] stride: 0x40000
+DT timer PPI INTIDs: [29, 30, 27, 26]
+GICv3 hwirqs: 175 candidate hits (never proof of availability): []
+PASS: sp11_hw_map invariants, timing math, baud dividers, GPT fence, and MMIO layout verified
+PASS: SP11 Stage 2 NVMe core, CRC32 GPT fence, SAM HID/battery, GCC S2 64 MHz clock, and Apple MT2 trackpad verified
+PASS: SP11 Stage 3A+3B Display, Adreno X1-85/GMU/DVFS, WCN7850 BT/MHI/DMA, APFS NXSB, X1-85 thermal, SMP SIGP, PSCI power, SCMI v4 CPUFreq, DPU SMMU, and USB-C xHCI verified
+PASS: R0 NVMe C core / synthetic Denali GPT / 128 targets refused, zero writes
+PASS: 16/32 GiB, EFI stride 40/48/56/64, holes, runtime, GOP, overflow and invalid maps
+PASS: temporary Surface AArch64 host workspace removed

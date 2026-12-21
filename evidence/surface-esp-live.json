@@ -1,0 +1,13 @@
+{
+  "boot_current_matches_first": true,
+  "boot_next_present": false,
+  "cold_boot_proven": false,
+  "first_active": true,
+  "first_exact_short_path_only": true,
+  "first_matches_internal_esp_geometry": true,
+  "first_names_candidate_loader": false,
+  "loader_bytes_verified": false,
+  "order_entries": 7,
+  "secure_boot_enabled": false,
+  "setup_mode": true
+}

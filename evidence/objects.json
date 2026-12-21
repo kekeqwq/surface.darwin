@@ -1,0 +1,19 @@
+{
+  "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+  "objects": {
+    "bluetooth/sp11_bt_uart14": "c129b0ce7ca38035812a8e4e5cd29ef22bdc647e254164f5421b847260e4bf61",
+    "cpufreq/sp11_cpufreq_core": "fb85f8aed8e731eaeeba252471b3b937f263b3fe2097e90268e44877e3b05787",
+    "display/sp11_display_core": "73979653dabde8b5fbac9c81a649324cec6009d1cca43a1b2e0e80714252928d",
+    "gpu/sp11_adreno_core": "c12cc98ff8598dd8c6b8e52a867a28c86c573a3a8dd3fec50645cc244518dcc0",
+    "gpu/sp11_adreno_gmu": "08403126f34dc9c11ea1734f660e0eaa630bcc61abcf1f612d7a0e864a310209",
+    "nvme/sp11_nvme_core": "572be86c16384f9a2d095a92745b32d5f4d873939649712ee0faf20c7b950924",
+    "power/sp11_power_core": "f38cf4a86193b8f260124ce2fc93038fd1224a3bf0daa46a710a6f011412c797",
+    "sam-hid/sam-frame": "9f41ccb6fe88e760ab7ea6b9c4d5849af24847c5538cc2da735d5c384ef29dff",
+    "sam-hid/sam-hid-parse": "ea0682ab62e6de40e85b41bf207213165044487392f0b95fce0c0ff6eaf1b421",
+    "sam-hid/sam-mt2": "be7166ef633a4da8195705f4b32a6a67f2fbcac27ed1ad2d4bb1853c897f898d",
+    "usb/sp11_usb_core": "eb9e8a65fc455fe35a67c5301b7689720a2de89e592d7f65602024ae480bcfdc",
+    "wifi/sp11_wcn7850_core": "4e6e93e8f5967bdc9cfdc65c1c3434d004f2c01e6f91475a81dcf572a5c0ec4f",
+    "wifi/sp11_wcn7850_mhi": "d07e08da2082ff0cd8b92fb6741890ce559fbb20144219fff0d0e0730ba827c2"
+  },
+  "target": "arm64e-apple-ios27.0"
+}

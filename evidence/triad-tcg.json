@@ -1,0 +1,230 @@
+{
+  "archive": "1080058ecea8ae0b68c33b29b8f6edb0010bced3c24ad477b38c87d6693fccec",
+  "boot_root_authenticated": false,
+  "cases": [
+    {
+      "accepted": false,
+      "case": "match",
+      "device_and_verified_provider_match": true,
+      "discarded": [],
+      "fs_ioc_kernel_rootauth_errno": 80,
+      "nvme": {
+        "admin": [
+          "Identify Controller",
+          "Identify NS 1",
+          "Create CQ",
+          "Create SQ"
+        ],
+        "firmware_reads": 40,
+        "flushes": 0,
+        "reads": 33676,
+        "stopped": true,
+        "writes": 0
+      },
+      "panic": "rootvp not authenticated after mounting @%s:%d",
+      "published": [
+        "SystemOS",
+        "App",
+        "OS"
+      ],
+      "read_only_apfs_root": true,
+      "recovery": {
+        "attached_nvram_controller": false,
+        "empty_proxy_initialization_sets": 1,
+        "esp_write_events": 0,
+        "guarded": true,
+        "nvram_property_attempts": 0,
+        "panic_buffer_syncs": 0,
+        "panic_save_entry_observed": false,
+        "parked": true,
+        "platform_restart_requested": false,
+        "post_entry_flash_commands": 0,
+        "pre_kernel_flash_activity": true,
+        "recovery_proxy_sync_errno": null,
+        "terminal_refusal": false
+      },
+      "table_error": null,
+      "traffic": {
+        "App": {
+          "bytes": 118272,
+          "cache_fills": 4,
+          "cache_hits": 29,
+          "requests": 33,
+          "verified_blocks": 33
+        },
+        "OS": {
+          "bytes": 962048,
+          "cache_fills": 13,
+          "cache_hits": 226,
+          "requests": 239,
+          "verified_blocks": 239
+        },
+        "SystemOS": {
+          "bytes": 224768,
+          "cache_fills": 5,
+          "cache_hits": 54,
+          "requests": 59,
+          "verified_blocks": 59
+        }
+      }
+    },
+    {
+      "accepted": false,
+      "case": "bad-table",
+      "device_and_verified_provider_match": false,
+      "discarded": [
+        "App",
+        "SystemOS",
+        "OS"
+      ],
+      "fs_ioc_kernel_rootauth_errno": null,
+      "nvme": {
+        "admin": [
+          "Identify Controller",
+          "Identify NS 1",
+          "Create CQ",
+          "Create SQ"
+        ],
+        "firmware_reads": 40,
+        "flushes": 0,
+        "reads": 33323,
+        "stopped": true,
+        "writes": 0
+      },
+      "panic": "SourceStorage: SP11 NVMe %s failed (root step %u: %s) @%s:%d",
+      "published": [],
+      "read_only_apfs_root": false,
+      "recovery": {
+        "attached_nvram_controller": false,
+        "empty_proxy_initialization_sets": 1,
+        "esp_write_events": 0,
+        "guarded": true,
+        "nvram_property_attempts": 0,
+        "panic_buffer_syncs": 0,
+        "panic_save_entry_observed": false,
+        "parked": true,
+        "platform_restart_requested": false,
+        "post_entry_flash_commands": 0,
+        "pre_kernel_flash_activity": true,
+        "recovery_proxy_sync_errno": null,
+        "terminal_refusal": false
+      },
+      "table_error": "VR_HASH_TABLE",
+      "traffic": {
+        "App": {
+          "bytes": 0,
+          "cache_fills": 0,
+          "cache_hits": 0,
+          "requests": 0,
+          "verified_blocks": 0
+        },
+        "OS": {
+          "bytes": 0,
+          "cache_fills": 0,
+          "cache_hits": 0,
+          "requests": 0,
+          "verified_blocks": 0
+        },
+        "SystemOS": {
+          "bytes": 0,
+          "cache_fills": 0,
+          "cache_hits": 0,
+          "requests": 0,
+          "verified_blocks": 0
+        }
+      }
+    }
+  ],
+  "checkpoints": 155,
+  "derived": {
+    "NativeUfs.cpp": "f43956de828a335c9cd131ce64dfb0bf409de1ad692ae5fb5f611736c9e81380",
+    "bsd_init.c": "a3bda328cf8a42fea2c0acc5f0674df2730828bb8fdd0313ebce58dae86b81ca",
+    "nvme_ro.c": "ffb4e467b5f37b2b6e333969998c7f50e014380b6375a28957d7da12709f459a",
+    "nvme_window.h": "22155d9acd6e7f5d9801797e84d4fb37e99d3c24ea1d02e631b4a1328a3a3565",
+    "triad_layout.inc": "266bfa295bae47dd3f3b0ef9261a9e3f452204ca9d6c27c510a236b730814364",
+    "triad_transport.inc": "ff3c2bc9670ae25bc8e6f685a3b6ce39a23d360b376d52f0566ed8f0195ceb4c",
+    "virt_nvme.cpp": "3f421c46483788a9619e326f0de4fbb8ed37ae001e2901a1a2abec8f76c5bd26"
+  },
+  "fileset": "85da82d05986dd64103800468e441dc5330808cbdf6600666c3435b559fdd4b8",
+  "fixed_images": {
+    "App": {
+      "image_bytes": 54525952,
+      "image_sha256": "797bb1e07e354e80e75d3be2658d8f586b343dbdc05cb93cb880e772ab0d23d1",
+      "table_sha256": "8e0bfe4d34f4bda99b8f04fb2dc7af157ebf587631ed093b344023c4a092ec62"
+    },
+    "OS": {
+      "image_bytes": 14493417472,
+      "image_sha256": "40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70",
+      "table_sha256": "f10b77a0b2f0475c296a66c69ec3c1d26598dbca3e6b09751a0b1cc31af533b0"
+    },
+    "SystemOS": {
+      "image_bytes": 2917138432,
+      "image_sha256": "14330ed990fe7022114b10718f4defe3049d49b6e5d52fd3ac71a487541cd1f3",
+      "table_sha256": "48402d8eccea26cd5e226830f97a08fe3c1d8d2265bdd38977c39b761a79d608"
+    }
+  },
+  "flat_extents": 13,
+  "guard_objects": {
+    "IOKitBSDInit.cpo": "5eb33052d97e55fbd0a653f6ff160563706f38041c3c97caf9cc5bf5e0cad9a7",
+    "debug.o": "d36990c2e4c18ad72241e3aa73338c58e8cda56b12cb2ce22d1804a80d460c6d"
+  },
+  "hardware": false,
+  "host_queue": {
+    "derived": "04240c427ea459204c9b687faac937311387537ce069a2c34b14f81b0e892164",
+    "initial_reads": 33323,
+    "last_cid": 65535,
+    "mock": "4eb6ceda496009149422cb53fecca9dbcf28b45096dd6943c1610c64b818a344",
+    "read_limit": 44544,
+    "sanitizers": [
+      "address",
+      "undefined"
+    ]
+  },
+  "kernel": "7b8c9e25626f1628d4841640015bd85b8fd45e31c02d4244e87eb415cc7d6033",
+  "layout_sha256": "d93a00b589d64b7e0757aa40288aaa927a5364382ec5a0dd08faa3629d9a7d8b",
+  "members": [
+    "IOBlockStorageDevice.late.o",
+    "SourceRootPolicies.o",
+    "verified_root.o",
+    "xnu_crypto.o",
+    "SourceStorage.o",
+    "SourceRootBinding.o",
+    "NativeRamBlock.late.o",
+    "NativeUfs.late.o",
+    "RootAnchor.o",
+    "apfs_nostore.o",
+    "nvme_ro.o",
+    "virt_nvme.o"
+  ],
+  "nvram_checkpoints": 42,
+  "owner_root_audit": true,
+  "owner_root_trust": false,
+  "patch": "25c377c60db417b15fcc137acf380f0319cbff9d5ba012af1907f3485602b584",
+  "policy_bundle_sha256": "f03f9e92ff9c9bdea71c9a1e81fa22f11a02066178c2bb8bd3eabb4d8b5b6d00",
+  "probe": {
+    "apfs_nostore.cpp": "0d7b77bf3c5f81026b1e48fef36d1d6e8fde725f8f3864271ea9f360d886ede7",
+    "nvme_ro.c": "75c21038b336fcf634d877901d2db879cfe4a3f982735c4ae09bd3f18e7a987e",
+    "nvme_ro.h": "d5492eb09db815c78e7fca5dceae1eab936451fe85579df9d002e728886927c5",
+    "nvme_window.h": "f863e4c48d3dbeaaf7375968190edc0b211194c98ea18bb58b04bcb6d0d5dec7",
+    "panic_park.inc": "61885285fe58d708f32307ffcf703320501112996eaee2bf1c731e6f4c42180d",
+    "recovery_guard.inc": "7edda326d9b46d729da0e52ef7bee934308e5b811ced789e7b4c72d7ff52522b",
+    "triad_stop.inc": "d8e84e600f983a44e0f450122bb23f6abe36643feff489169fac12aa7d1be371",
+    "triad_transport.inc": "ff3c2bc9670ae25bc8e6f685a3b6ce39a23d360b376d52f0566ed8f0195ceb4c",
+    "virt_nvme.cpp": "fb913b49d7fe7e5465660d65ceca09434851609891cb239842f87981f43c37cc"
+  },
+  "profile": "virt-triad",
+  "reference_anchor_sha256": "896b32469a0214eae0b6384e100a6f9734503dce6816371988d02f2690dfe4fd",
+  "reference_audits": [
+    "94eef5836da674b88c908a1610c254a87e774a32c2d74fbf5d22c72dd32b038f",
+    "d1b012cfcfab4969e8d4d405bd86fe35499950058c006ea53b8218586205b4cf"
+  ],
+  "root_bytes": 17603493888,
+  "scope": "Fixed three-volume TCG root audit. Reference-signed windows, original root authentication refusal. No boot authorization, persistent Data, user execution, installation or physical media.",
+  "source_storage": "af749e877d220439231fde769e2fedb745ca197de552b1935d8eef516f6674d8",
+  "table_pages": [
+    27644,
+    5564,
+    104
+  ],
+  "userspace": false
+}

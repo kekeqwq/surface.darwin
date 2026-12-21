@@ -1,0 +1,181 @@
+"""Build a separate Denali return-only DarwinBoot link candidate. No execution or staging."""
+import argparse
+import json
+import os
+import re
+import shlex
+import subprocess
+import tempfile
+from pathlib import Path
+
+import efi
+from r0 import require, sha
+from sources import ROOT, check
+
+BASE = Path('/private/tmp/denali-efi-q4of67g5')
+MODULE = BASE/'tree/build/DarwinBoot/RELEASE_CLANGPDB/AARCH64/DarwinBootPkg/Driver/DarwinBoot'
+SOURCE_SHA = '0b207e6b2ea04746389a5ad44544b9e2fb5bf13cc1633da370db6c44936e844b'
+EFI_SHA = 'd06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352'
+
+SHADOW = '''  /* Deliberately return after replaying the final-map publication; there is no EBS path. */
+  {
+    UINT64 NowVideo[6];
+    CONST UINT64 PageMask = EFI_PAGE_SIZE - 1;
+    struct denali_range Keep;
+    Status = ReadBootVideo (NowVideo, &ShadowGop);
+    if (EFI_ERROR (Status)) { goto Fail; }
+    Status = GetMap (&Map, &Capacity, &MapSize, &Key, &Stride);
+    if (EFI_ERROR (Status)) { goto Fail; }
+    MapSize = Capacity;
+    Status = gBS->GetMemoryMap (&MapSize, Map, &Key, &Stride, &Version);
+    if (EFI_ERROR (Status)) { goto Fail; }
+    if ((UINT64)(UINTN)Map > MAX_UINT64 - PageMask ||
+        Capacity > MAX_UINT64 - PageMask - (UINT64)(UINTN)Map) { Status = EFI_COMPROMISED_DATA; goto Fail; }
+    Keep.base = (UINT64)(UINTN)Map & ~PageMask;
+    Keep.bytes = (((UINT64)(UINTN)Map + Capacity + PageMask) & ~PageMask) - Keep.base;
+    if (!denali_boot_window_publish (Map, MapSize, Stride, Version, HeadSize, &ShadowGop, &Keep, 1,
+                                     NULL, 0, (UINT8 *)(UINTN)(TreeAddress + ExcludedOffset), 16 * ExcludedCapacity, Args)) {
+      Status = EFI_COMPROMISED_DATA;
+      goto Fail;
+    }
+    ShadowValidated = TRUE;
+    Status = EFI_ABORTED;
+    goto Fail;
+  }
+'''
+
+
+def replace(src, old, new):
+    require(src.count(old) == 1, 'unexpected pinned source anchor: '+old[:80])
+    return src.replace(old, new)
+
+
+def overlay(src, *, tcg=False):
+    tail = '  Root->Close (Root); Root = NULL;\n  // Every file is read;'
+    require(src.count(tail) == 1, 'unexpected original handoff location')
+    end = src.index('\nFail:', src.index(tail))
+    src = src[:src.index(tail)]+tail.split('\n')[0]+'\n'+SHADOW+src[end:]
+    src = replace(src, '#include "BootArgs.h"', '#include "BootArgs.h"\n#include "denali_boot_window.h"')
+    src = replace(src, 'ReadBootVideo (UINT64 Video[6])', 'ReadBootVideo (UINT64 Video[6], struct denali_gop_snapshot *Snapshot)')
+    src = replace(src, '  return DarwinBootVideoFromGop (Gop, Video);', '''  Status = DarwinBootVideoFromGop (Gop, Video);
+  if (EFI_ERROR (Status)) { return Status; }
+  Snapshot->base = Gop->Mode->FrameBufferBase;
+  Snapshot->bytes = Gop->Mode->FrameBufferSize;
+  Snapshot->width = Gop->Mode->Info->HorizontalResolution;
+  Snapshot->height = Gop->Mode->Info->VerticalResolution;
+  Snapshot->stride_pixels = Gop->Mode->Info->PixelsPerScanLine;
+  Snapshot->format = Gop->Mode->Info->PixelFormat;
+  return EFI_SUCCESS;''')
+    src = replace(src, '  if (Status == EFI_NOT_FOUND) { return EFI_SUCCESS; }\n  if (EFI_ERROR (Status)) { return Status; }\n  Status = DarwinBootVideoFromGop',
+                  '  if (EFI_ERROR (Status)) { return Status; }\n  Status = DarwinBootVideoFromGop')
+    src = replace(src, '  UINT64                          Video[6];', '''  UINT64                          Video[6];
+  struct denali_gop_snapshot      ShadowGop;
+  BOOLEAN                         ShadowValidated = FALSE;''')
+    src = replace(src, '  Status = ReadBootVideo (Video);', '  Status = ReadBootVideo (Video, &ShadowGop);')
+    src = replace(src, '  if (!RamdiskLayout (Request->Ramdisk,', '''  {
+    CONST UINT64 Midr = READ_SYSREG (midr_el1);
+    if ((Midr != 0x512f0011 && Midr != 0x511f0011) || READ_SYSREG (cntfrq_el0) != 19200000) { return EFI_UNSUPPORTED; }
+  }
+  if (!RamdiskLayout (Request->Ramdisk,''')
+    src = replace(src, '  Excluded = NULL;\n  ExcludedCount = 0;\n', '')
+    src = replace(src, '  OutsideOffset = MAX_UINTN;\n  OutsideCapacity = 0;\n', '')
+    src = replace(src, '  if (!FindOutsideTable (Tree, TreeSize, &OutsideOffset, &OutsideCapacity)) { OutsideOffset = MAX_UINTN; }', '''  /* Reject the outside-property name even if its value would be malformed. */
+  for (UINTN I = 0; I + 32 <= TreeSize; I += 4) {
+    STATIC CONST CHAR8 Name[32] = "darwinboot-memory-outside";
+    if (CompareMem ((CONST UINT8 *)Tree + I, Name, sizeof (Name)) == 0) { Status = EFI_UNSUPPORTED; goto Fail; }
+  }''')
+    src = replace(src, '  if (WindowSize == 0) { WindowSize = WINDOW_SIZE; }', '''  if ((WindowSize != DENALI_WINDOW_BYTES) || (ExcludedOffset == MAX_UINTN) ||
+      (ExcludedCapacity != DENALI_EXCLUSIONS) || (InputsOffset != MAX_UINTN) ||
+      (Request->Ramdisk != NULL)) { Status = EFI_UNSUPPORTED; goto Fail; }''')
+    src = replace(src, '  if (Address != 0) { gBS->FreePages (Address, EFI_SIZE_TO_PAGES (Allocated)); }', '''  if (Address != 0) {
+    EFI_STATUS Released = gBS->FreePages (Address, EFI_SIZE_TO_PAGES (Allocated));
+    if (EFI_ERROR (Released)) { Status = Released; ShadowValidated = FALSE; }
+  }
+  if (ShadowValidated) { Print (L"DENALI-SHADOW projection accepted; no EBS\\n"); }''')
+    # Original variables now made redundant by the removed transfer path.
+    for name in ('Attempt', 'Cursor', 'OutsideBytes', 'OutsideCount', 'ExcludedCount', 'VideoBytes', 'Excluded',
+                 'OutsideOffset', 'OutsideCapacity', 'FirmwareFdt', 'ReleaseOutsidePayload', 'OutsideBootServices', 'ReleaseOutsideSplashTail',
+                 'ReleaseOutsideUnusedPil', 'SplashTailBytes', 'UnusedPilBytes', 'UnusedPil', 'UnusedPilCount', 'Inputs', 'Index'):
+        pattern = r'^  [A-Z_0-9]+ {6,}\*?'+name+r'(?:\[[^\n]*\])?(?: = [^;\n]*)?;\n'
+        # Restrict removal to the Boot definition and keep any variable actually used there.
+        start = src.index('  struct denali_gop_snapshot      ShadowGop;')
+        boot = src.rfind('EFI_STATUS', 0, src.rfind('\nBoot (', 0, start))
+        fail = src.index('\nFail:', start)
+        fragment = src[boot:fail]
+        if len(re.findall(r'\b'+name+r'\b', fragment)) == 1:
+            fragment, n = re.subn(pattern, '', fragment, flags=re.MULTILINE)
+            require(n == 1, 'unused variable removal: '+name)
+            src = src[:boot]+fragment+src[fail:]
+    src = replace(src, 'UINT64 EFIAPI DarwinCurrentEl (VOID);', '''STATIC UINT64 DarwinCurrentEl (VOID) {
+  UINT64 El;
+  __asm__ volatile ("mrs %0, CurrentEL" : "=r" (El));
+  return El;
+}''')
+    src, removed = re.subn(r'^VOID EFIAPI Darwin(?:Enter|Flush) \([^\n]+;\n', '', src, flags=re.MULTILINE)
+    require(removed == 2 and not re.search(r'\b(?:ExitBootServices|DarwinEnter|DarwinFlush)\s*\(', src),
+            'unexpected remaining handoff call')
+    if tcg:
+        src = replace(src, '(Midr != 0x512f0011 && Midr != 0x511f0011)', '(Midr != 0x414fd0b1)')
+        src = replace(src, 'DENALI-SHADOW projection accepted; no EBS', 'TCG-SHADOW projection accepted; no EBS')
+    return src
+
+
+def build(work, *, tcg=False):
+    pinned = check('DarwinBoot')/'DarwinBootPkg/Driver'
+    require(sha(pinned/'DarwinBoot.c') == SOURCE_SHA and sha(MODULE/'OUTPUT/DarwinBoot.efi') == EFI_SHA,
+            'original DarwinBoot source or release changed')
+    make = (MODULE/'GNUmakefile').read_text()
+    compile_flags = shlex.split(re.search(r'^CC_FLAGS = (.+)$', make, re.MULTILINE)[1].replace('$(BASE_NAME)', 'DarwinBoot'))
+    mu = check('edk2')/'MdePkg/Include'
+    package = check('core')/'package/UniXNUPkg'
+    includes = ['-I'+str(p) for p in (pinned, MODULE/'DEBUG', mu, mu/'AArch64', package, package/'Include', ROOT/'probe')]
+    src = work/'DarwinBoot.c'
+    src.write_text(overlay((pinned/'DarwinBoot.c').read_text(), tcg=tcg))
+    macros = ['-DDENALI_SHADOW_TCG=1'] if tcg else []
+    cc = BASE/'toolchain/clang'
+    env = {**os.environ, 'SOURCE_DATE_EPOCH': '1704067200', 'LC_ALL': 'C'}
+    output = []
+    for path in (src, ROOT/'probe/denali_window.c', ROOT/'probe/denali_boot_window.c'):
+        obj = work/(path.stem+'.obj')
+        subprocess.run([cc, *compile_flags, *macros, '-Wno-unused-function', *includes,
+                        '-c', path, '-o', obj], cwd=work, env=env, timeout=25, check=True)
+        output.append(obj)
+    flags = shlex.split(re.search(r'^DLINK_FLAGS = (.+)$', make, re.MULTILINE)[1].replace('$(IMAGE_ENTRY_POINT)', '_ModuleEntryPoint'))
+    library_list = shlex.split((MODULE/'OUTPUT/static_library_files.lst').read_text())
+    require(len(library_list) == 15 and Path(library_list[0]) == MODULE/'OUTPUT/DarwinBoot.lib' and
+            all(Path(p).is_file() and Path(p).is_relative_to(BASE) for p in library_list), 'archived RELEASE inputs drift')
+    # Do not link the original module archive or Entry.S. Reuse only its AutoGen and EDK II library objects.
+    pe = work/('TcgShadow.dll' if tcg else 'DenaliShadow.dll')
+    link = BASE/'toolchain/lld-link'
+    subprocess.run([link, *flags, '/timestamp:0', f'/OUT:{pe}', *output, MODULE/'OUTPUT/AutoGen.obj',
+                    *library_list[1:]], cwd=work, env=env, timeout=25, check=True)
+    raw = pe.read_bytes()
+    efi.inspect(raw, pe.stem+' raw link (before GenFw)', 11)
+    layout = pe.with_suffix('.map').read_text()
+    marker = 'TCG-SHADOW' if tcg else 'DENALI-SHADOW'
+    require((marker+' projection accepted; no EBS').encode('utf-16-le') in raw and
+            not re.search(r'\bDarwin(?:Enter|Flush)\b', layout), 'shadow marker or unloaded transfer code')
+    print(json.dumps({'source_sha256': sha(src), 'objects': {p.name: sha(p) for p in output},
+                      'firmware_executed': False, 'ebs_path': False, 'linked': True, 'genfw': False, 'tcg': tcg,
+                      'raw_pe_sha256': sha(pe)}, sort_keys=True))
+    require(sha(MODULE/'OUTPUT/DarwinBoot.efi') == EFI_SHA, 'original release changed during compile')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--keep', action='store_true')
+    parser.add_argument('--tcg', action='store_true', help='separate return-only QEMU virt driver, never the Denali driver')
+    args = parser.parse_args()
+    require(os.geteuid() != 0, 'build as non-root')
+    os.umask(0o077)
+    if args.keep:
+        work = Path(tempfile.mkdtemp(prefix='denali-shadow-', dir=ROOT/'build'))
+        print('Independent derivative:', work, flush=True)
+        build(work, tcg=args.tcg)
+    else:
+        with tempfile.TemporaryDirectory(prefix='denali-shadow-') as tmp:
+            build(Path(tmp).resolve(), tcg=args.tcg)
+
+
+if __name__ == '__main__':
+    main()

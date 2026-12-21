@@ -1,0 +1,28 @@
+{
+  "dma_ranges_present": false,
+  "endpoint_bound_to_linux_nvme": true,
+  "firmware_ownership_known": false,
+  "iommu_group_visible": false,
+  "iommu_link_visible": false,
+  "iommu_map_present": false,
+  "linux_bar0_bytes": 16384,
+  "linux_bar0_memory64_flag": true,
+  "linux_dma_coherent": true,
+  "logical_domain": 6,
+  "mask_widths": {
+    "consistent_dma_mask_bits": 64,
+    "dma_mask_bits": 64
+  },
+  "resources_bytes": {
+    "atu": 4096,
+    "config": 1048576,
+    "dbi": 3872,
+    "elbi": 168,
+    "mhi": 4096,
+    "parf": 12288
+  },
+  "root_port_matches_sp11_ids": true,
+  "scope": "Linux cached metadata; not a firmware observation, device DMA mapping or permission to take over.",
+  "smmu_status": "reserved",
+  "stream_binding_verified": false
+}

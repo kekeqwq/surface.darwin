@@ -1,0 +1,136 @@
+{
+  "archive": "576d99d4273ac37060902f0f081da4d9d820c5268c5e21452ff3291fbe40ab93",
+  "cases": [
+    {
+      "accepted": false,
+      "block_integrity_error": false,
+      "both_media_ready_before_selector_timeout": false,
+      "case": "match",
+      "controller_opened": true,
+      "device_and_verified_provider_match": true,
+      "discarded": 0,
+      "flushes": 0,
+      "fs_ioc_kernel_rootauth_errno": 80,
+      "panic": "rootvp not authenticated after mounting @%s:%d",
+      "published": 2,
+      "read_only_apfs_root": true,
+      "same_snapshot_verification": true,
+      "writes": 0
+    },
+    {
+      "accepted": false,
+      "block_integrity_error": false,
+      "both_media_ready_before_selector_timeout": false,
+      "case": "bad-policy",
+      "controller_opened": false,
+      "device_and_verified_provider_match": false,
+      "discarded": 0,
+      "flushes": 0,
+      "fs_ioc_kernel_rootauth_errno": null,
+      "panic": "SourceStorage: root policy handoff or authentication failed @%s:%d",
+      "published": 0,
+      "read_only_apfs_root": false,
+      "same_snapshot_verification": false,
+      "writes": 0
+    },
+    {
+      "accepted": false,
+      "block_integrity_error": false,
+      "both_media_ready_before_selector_timeout": false,
+      "case": "bad-table",
+      "controller_opened": true,
+      "device_and_verified_provider_match": false,
+      "discarded": 2,
+      "flushes": 0,
+      "fs_ioc_kernel_rootauth_errno": null,
+      "panic": "SourceStorage: SP11 NVMe %s failed (root step %u: %s) @%s:%d",
+      "published": 0,
+      "read_only_apfs_root": false,
+      "same_snapshot_verification": false,
+      "writes": 0
+    },
+    {
+      "accepted": false,
+      "block_integrity_error": false,
+      "both_media_ready_before_selector_timeout": true,
+      "case": "foreign",
+      "controller_opened": true,
+      "device_and_verified_provider_match": false,
+      "discarded": 0,
+      "flushes": 0,
+      "fs_ioc_kernel_rootauth_errno": null,
+      "panic": null,
+      "published": 2,
+      "read_only_apfs_root": false,
+      "same_snapshot_verification": true,
+      "writes": 0
+    },
+    {
+      "accepted": false,
+      "block_integrity_error": true,
+      "both_media_ready_before_selector_timeout": false,
+      "case": "bad-media",
+      "controller_opened": true,
+      "device_and_verified_provider_match": false,
+      "discarded": 1,
+      "flushes": 0,
+      "fs_ioc_kernel_rootauth_errno": null,
+      "panic": null,
+      "published": 1,
+      "read_only_apfs_root": false,
+      "same_snapshot_verification": true,
+      "writes": 0
+    }
+  ],
+  "derived": {
+    "NativeUfs.cpp": "7d83205c6c132f4a0a6c67d5c8acd8d62f948c9c45c65510709fa4896e185572",
+    "bsd_init.c": "7876ea374120116bc9fc6890649b0847ea93169f034c84f9499c62fe4b537a27",
+    "nvme_ro.c": "34e230566cd3aae135334eca472638346b347d0008ad1ee2510231fcbb25c70c",
+    "nvme_window.h": "8f5f43625e6373290811629947c96bd8db404b27434f1094d746f159fc0e2a99",
+    "pair_transport.inc": "053fb327b3be73e9b54e2ec286ec7347bf2c01a7e8ffce8a956361f5d9bb518a",
+    "virt_nvme.cpp": "fb913b49d7fe7e5465660d65ceca09434851609891cb239842f87981f43c37cc"
+  },
+  "fileset": "e86f96b697228e46c3f44cf3f7b669ff6b212661c031e9b01a92ec7df9f327bf",
+  "host": {
+    "publication": "3c289b44f4d7c082b3f214eda2d4225f53860dd007f4a89402bdc910f268aeda",
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "test_inputs": "e9696b79aec110b9f64f183681d00615e1eb9355f4f1689a31f92c1113d5dec5",
+    "upstream_test": "18090bc6fad3f1de39ecd83bbb23e904a263520c22c89274b76e7e64276a5b2d",
+    "verified_blocks": [
+      10240,
+      8192
+    ]
+  },
+  "kernel": "49ce3f7b2baf0b2f27b0a2c8d8def3f2e6c2a09c7461540685c718cf267b827d",
+  "members": [
+    "IOBlockStorageDevice.late.o",
+    "SourceRootPolicies.o",
+    "verified_root.o",
+    "xnu_crypto.o",
+    "SourceStorage.o",
+    "SourceRootBinding.o",
+    "NativeRamBlock.late.o",
+    "NativeUfs.late.o",
+    "TestAnchor.o",
+    "apfs_nostore.o",
+    "nvme_ro.o",
+    "virt_nvme.o"
+  ],
+  "owner_root_audit": true,
+  "owner_root_trust": false,
+  "patch": "25c377c60db417b15fcc137acf380f0319cbff9d5ba012af1907f3485602b584",
+  "probe": {
+    "apfs_nostore.cpp": "0d7b77bf3c5f81026b1e48fef36d1d6e8fde725f8f3864271ea9f360d886ede7",
+    "nvme_ro.c": "75c21038b336fcf634d877901d2db879cfe4a3f982735c4ae09bd3f18e7a987e",
+    "nvme_ro.h": "d5492eb09db815c78e7fca5dceae1eab936451fe85579df9d002e728886927c5",
+    "nvme_window.h": "f863e4c48d3dbeaaf7375968190edc0b211194c98ea18bb58b04bcb6d0d5dec7",
+    "pair_transport.inc": "053fb327b3be73e9b54e2ec286ec7347bf2c01a7e8ffce8a956361f5d9bb518a",
+    "virt_nvme.cpp": "fb913b49d7fe7e5465660d65ceca09434851609891cb239842f87981f43c37cc"
+  },
+  "profile": "virt-pair",
+  "scope": "Two synthetic APFS volumes, read-only TCG NVMe; original SourceStorage, no real OS or SystemOS. Root audit only. EAUTH enforced, no user execution or install authority.",
+  "source_storage": "af749e877d220439231fde769e2fedb745ca197de552b1935d8eef516f6674d8"
+}

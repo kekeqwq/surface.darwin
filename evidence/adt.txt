@@ -1,0 +1,4 @@
+DTB bytes / SHA-256: 4321 0f97eb98ff12747489db4195453c7fba10833915954326de1a2ed376877dfef0
+ADT bytes / normalized SHA-256: 18608 c2f8388ae41785015ea74af4e28747a9fb27cca67b082c85be036808fe1936e6
+ADT bytes / normalized SHA-256: 18648 16f3b2eb4ae014bec74b3a0a4bb6cef9bde279b5d0a4c24f387dc5b4fb162dff
+PASS: 12 CPU / smc / 19.2 MHz / 6 GiB template; arm-io=intc only; missing, zero, wrong and swapped handles rejected; candidate resolves to 1

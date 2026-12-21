@@ -1,0 +1,243 @@
+{
+  "adapted_script": "547d40a30c574ea531bfd1793f3dd34f702e9afc2a29d70a5ca322c64aa302fa",
+  "arm64e_kernel_archive": "0c35f8671dd5d68ace3f796498cd3b2a33ada156b40cc072035836941b8e6fee",
+  "bindings": {
+    "aes": {
+      "branches": 10,
+      "data": 1
+    },
+    "eth": {
+      "branches": 215,
+      "data": 4
+    },
+    "hid": {
+      "branches": 69,
+      "data": 2
+    },
+    "original": {
+      "branches": 212,
+      "data": 2
+    },
+    "usb": {
+      "branches": 177,
+      "data": 2
+    }
+  },
+  "booted": false,
+  "fileset": {
+    "branches": 683,
+    "bytes": 142966784,
+    "closure": 87,
+    "members": 80,
+    "missing": 0,
+    "sha256": "47ac30cf88fb4e54e9641503d67c7355ec05f390ed52521aa6ced0710df67a74",
+    "stubbed": 0,
+    "trust_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6"
+  },
+  "fixtures": {
+    "hid-device": "76c1f93423c8ca38dbdf30570de2ad602ba0e6c542852717404927ce230e3abe",
+    "legacy-display": "8a11d93ae977953938294f66f2b5c0d9ad3036f4ed0a1b3bced00fc32b023880",
+    "net-ether": "60026416c10909af0d814ad142aeb6c31c51cec029a8c46fc58b683e2745ee22",
+    "software-aes": "b90a887071351683d819434644bc36f782a8fbc4ad5a423c720e3c3e5a1e1f10",
+    "usb-xhci": "c6d7ad3855b213b794b11f5a6efc4922cc957cf6285e000ad69dac7ab661946b"
+  },
+  "gates": {
+    "board_probes": "not executed",
+    "device_id_source": "/chosen/unique-chip-id",
+    "display_phase_to_retain": 4,
+    "providers": [
+      "com.apple.driver.AppleMultitouchDriver",
+      "com.apple.driver.usb.AppleUSBXHCI",
+      "com.apple.iokit.IOCryptoAcceleratorFamily",
+      "com.apple.iokit.IOHIDFamily",
+      "com.apple.iokit.IOMobileGraphicsFamily",
+      "com.apple.iokit.IONetworkingFamily",
+      "com.apple.iokit.IOSurface",
+      "com.apple.iokit.IOUSBHostFamily"
+    ],
+    "sam_uses_opt_in": true,
+    "sep_protection": false
+  },
+  "host": {
+    "check-console-handoff.py": {
+      "result": "PASS: the hand-off stops the kernel's progress meter, then pauses the console, once",
+      "source": "e2ecdd411c6e2681aee1455ce347129426e6e952bfe64fd397ced3234c143677"
+    },
+    "check-fence-wait.py": {
+      "adapter": "933e351cce288abe181c6837d50266f8d571140085656ece4da9dc45d5cb2ddd",
+      "board_unknown_fence_deferred": true,
+      "control": [
+        "PASS: actual display methods defer busy/unknown/slow fences, preserve targets and clear cancelled waits",
+        "PASS: macOS timing-slot return and cancellation cleanup"
+      ],
+      "driver": "59b4473102808d2ccf8e946d35e813e251f94c0de42fba6de97859c4b9641643",
+      "methods": "b22c855459fe0dc5b333a18e9cffd8245746116eb934e70c3698008ea9c81637",
+      "no_provider_cpu_path": true,
+      "original_compile_errors": [
+        "unknown type name 'DirectSlot'",
+        "unknown type name 'E1Snapshot'",
+        "use of undeclared identifier 'pendingE1'",
+        "use of undeclared identifier 'disarmFenceWatch'"
+      ],
+      "source": "7815e789ac9f7a6d250fe3e5334b70ad0b879794442d96691593102ef8bdb792",
+      "upstream_assertions": 30
+    },
+    "request-state.c": {
+      "result": "assertions passed",
+      "source": "0689db818cb0c0806040c72338373116c88c2a2139d169db2d70e4692976cd4e"
+    },
+    "test_closed_boundary.py": {
+      "hardware_protection": false,
+      "result": "PASS: closed boundary by default; state mode answers state and bookkeeping, wraps and unwraps keys, and rejects every other selector",
+      "source": "3d59705426504fb0da1ff621727a6c84e909dca814c44a69067f1217b9f0a351"
+    },
+    "test_direct_pipeline_fsm.cpp": {
+      "result": "PASS test_direct_pipeline_fsm: 5-state pipeline + 0 us handoff + ScanReturn ovl=0 + latch-before-fence target preservation + non-direct deferral + 4-slot eviction guard + timeout/stop teardown + IRQ/timer fallback + kill-switches + PLL lock",
+      "source": "b5745e715c26afc8b0b992f1ba4f7e88d422b38a9bbc38121793a8c43e8f755b"
+    },
+    "test_frame_lag_and_timed_present.cpp": {
+      "result": "PASS test_frame_lag_and_timed_present: 7-bin lag rounding (-2..4+/unk + extremes), continuousTime post-sleep, TimedPresent Due/Early/Ordinary/OrdinaryUnphased/NeedsPhase",
+      "source": "58a1025d2a5220e6d49784797253ad5d751af7c48ce888a0685f2743e41ffe39"
+    },
+    "test_latch_2stage.cpp": {
+      "result": "PASS test_latch_2stage: Stage 1 bounds (60/120/240Hz, 24MHz/1GHz, overflow-safe), Stage 2 handoff (<=450us, stale >16f, initial=false, pollAbs=0), 100-frame steady-state + 1-frame coarse overshoot self-heal, 50ms late guard, gop-latch-2stage=0/gop-vsync-pll=0 kill-switches (>=8x IRQ drop), clean resets (directToBoot/stopVsync/cancelSwapsAfterTimeout/stop)",
+      "source": "a7d1b48f19f3136adb6c845f91c05cc1f4a268a4d17dd8a16137df4bab080f0d"
+    },
+    "test_scan_return.cpp": {
+      "result": "PASS test_scan_return: ScanReturn semantics, 200-frame 3-page rotation (ovl=0), 4 fault injections (VIG0/shown/pending/staged), blank hand-back",
+      "source": "7472b5264b5a835a740c2c5f09b51630f4640cf3c61ebaff8f8a7431017b5844"
+    },
+    "test_snapshot_pin.cpp": {
+      "result": "1499 frames, nonzero snapshots, 0 torn, 0 overlaps",
+      "source": "07d083eac22f4eecd5066d9900601b44875e159d84847345d5a318198324d1d4"
+    }
+  },
+  "link": {
+    "chained_imports": 0,
+    "display_calls": [
+      "_native_legacy_display_late_probe",
+      "_native_legacy_display_probe"
+    ],
+    "gui_only_missing": [
+      "_native_ufs_dpu_map",
+      "_native_ufs_dpu_state"
+    ],
+    "kernel": "70d91b65e336101c41bd6d28fda867276d8f440424b354d79728c93eafc60f87",
+    "local_fallbacks": [
+      "_native_adreno_arm_display_watch",
+      "_native_adreno_disarm_display_watch",
+      "_native_adreno_fences",
+      "_native_adreno_fences_detail",
+      "_native_adreno_register_display_wake",
+      "_native_adreno_surface_fence",
+      "_native_gpu_trace_enabled",
+      "_native_gpu_trace_record",
+      "_sheng_bluetooth_probe"
+    ],
+    "storage_callsite": false,
+    "storage_provider": "5f9b278d16db784bf02bd1788714564801fb17ce173165a63eb0d87f09ab7473",
+    "warnings": 11,
+    "weak_kernel": "e855281259ca2966e71026d2bbce9ff72fe33670ded4543be28ff9372fd76317",
+    "weak_list_deprecated": true,
+    "weak_prelink_failure": "Chained fixup imports are not supported",
+    "write_capable": true,
+    "zero_ar_date": true
+  },
+  "loadable": false,
+  "members": [
+    "NativeLegacyDisplay.late.o",
+    "original-bindings.o",
+    "original-addresses.o",
+    "LegacyDisplayProbe.o",
+    "SP11GuiSupport27.o",
+    "NativeGOPPresenter.late.o",
+    "KeyStoreProbe.o",
+    "NativeKeyStoreEvents.late.o",
+    "NativeAES.late.o",
+    "aes-bindings.o",
+    "aes-addresses.o",
+    "SoftwareAesProbe.o",
+    "SP11SamHidDevice.late.o",
+    "hid-bindings.o",
+    "hid-addresses.o",
+    "ShengEthernet.late.o",
+    "eth-bindings.o",
+    "eth-addresses.o",
+    "SP11UsbXhci.late.o",
+    "SP11UsbDiag.o",
+    "usb-bindings.o",
+    "usb-addresses.o"
+  ],
+  "probe_sign_conversion_warnings": 13,
+  "reassembled": [
+    "aes-addresses.o",
+    "aes-bindings.o",
+    "eth-addresses.o",
+    "eth-bindings.o",
+    "hid-addresses.o",
+    "hid-bindings.o",
+    "original-addresses.o",
+    "original-bindings.o",
+    "usb-addresses.o",
+    "usb-bindings.o"
+  ],
+  "revisions": {
+    "AppleKeyStoreState": "309cf58559f4671cc8541c9375440801a698c671",
+    "GopFramebuffer": "2bb3503f0d6206a14011abe5104448e82700f19d",
+    "IOHIDFamily": "e31e90a24c27ad6cbe981650d12a1a4124065b03",
+    "IONetworkingFamily": "bb910e2b458939f6b1f53c0fa6907f258b431ea4",
+    "SoftwareAES": "e060206f9128b40569edf12b46991828fa4633d3",
+    "core": "7b1237932be1c66c85b39ddb702e1473deb1cc3b",
+    "sheng": "639d6a008625ea9c47c5f1f59cc43bbc1641c5fb",
+    "sp11": "06f7c2e45fedcbaa53360a42a029e57ac2be236e"
+  },
+  "runtime_qualified": false,
+  "scope": "static ABI only; contains storage writes and optional board fallbacks; do not boot",
+  "script": "0a50b93ac272bb22c8664452e5cb5dc88723835284c0abf4c1b213c5ef9c9584",
+  "sources": {
+    "KeyStoreProbe.cpp": "06411388f0aabcbfbf1cfd25cb94d9f957ea31dc56ce3df2fb59835299a10391",
+    "LegacyDisplayProbeSP11.cpp": "06ded6c87b2e2558194827f58df96684b2e38257eb581e9c10360e1d8c68af1d",
+    "NativeAES.cpp": "84ff85ab76455324126b7c1e2016c2f9e843a6130426abaecb58de0dbb808a5c",
+    "NativeGOPPresenter.cpp": "6260912583decf8c4374085c5021cffa2f59898fd5c2873d75871196839dab66",
+    "NativeKeyStoreEvents.cpp": "5aaeb4fd7ca07058a5a146466ecd3770f8fb983d3336f70e17a7771aecccd37c",
+    "NativeLegacyDisplay.cpp": "59b4473102808d2ccf8e946d35e813e251f94c0de42fba6de97859c4b9641643",
+    "OriginalLegacyFramebufferABI.h": "17472e7d753a7a12ba1d14651b1df98abb6cd9715ea83407d3c3b0fd3dc2d500",
+    "SP11GuiSupport27.cpp": "b2521f80a42413737836dfb7607521c395696c172b64897a7a145f8a23f24280",
+    "SP11SamHidDevice.cpp": "06b2a5ecb578a4805179480cf1463847d928f4592396570aebbddf79b35d3783",
+    "SP11UsbDiag.cpp": "e4ec0b5b7192f7cbe8b849533a51bc8b6200fff605a996d38b5d7732fc42b587",
+    "SP11UsbXhci.cpp": "83d13b39e43f893af84e714b2e1e7c8bf8587e22b3401219201bfc53bf8f37e1",
+    "ShengEthernet.cpp": "ca415893e3b03854eb324551f0d76686b96c044e02f69f41b7e2903f25084841",
+    "SoftwareAesProbe.cpp": "532bc9a90160cfbbd51e45597946b4e0e2f9df7654abb0cb4970504e361c7d06"
+  },
+  "upstream_archive": "6d43ef39e2508ec4ca237c96c89c68cc8f0332ebb5aeda4ae63f6b47a211e971",
+  "vtables": {
+    "NativeAES": {
+      "implemented": 11,
+      "slots": 285
+    },
+    "NativeLegacyDisplay": {
+      "implemented": 31,
+      "slots": 483
+    },
+    "SP11SamHidDevice": {
+      "implemented": 15,
+      "slots": 334
+    },
+    "SP11SamTrackpadDevice": {
+      "implemented": 20,
+      "slots": 334
+    },
+    "SP11UsbXhci": {
+      "implemented": 7,
+      "slots": 427
+    },
+    "ShengEthernet": {
+      "implemented": 15,
+      "slots": 400
+    },
+    "ShengWifiInterface": {
+      "implemented": 7,
+      "slots": 346
+    }
+  }
+}

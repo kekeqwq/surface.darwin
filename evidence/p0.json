@@ -1,0 +1,17 @@
+{
+  "entry_rva": "0x1000",
+  "sections": [
+    ".text",
+    ".rdata",
+    ".data",
+    ".reloc"
+  ],
+  "bytes": 4608,
+  "sha256": "6baf47741b737e52313eeb2305c4a213d045ad3b1c91204249153297fe10d6f2",
+  "cc": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+  "lld": "LLD 21.1.8",
+  "inputs": {
+    "entry.c": "a4504ac28f95bba4b26dc5a180d32ddf92ebd3612801a9829de59b968c25ae41",
+    "map.h": "81479bc07ceecf8f65ca4ba8cbff3d71a89fb7942939a0fef2db0799259e7a2c"
+  }
+}

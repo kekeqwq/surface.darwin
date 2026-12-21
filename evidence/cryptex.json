@@ -1,0 +1,170 @@
+{
+  "archive_sha256": "00f80636bede8b709d0f6342ebefef3ec25ac43b3db03e544f4ccf692ada736d",
+  "boot_root_authenticated": false,
+  "build": "26C5035r",
+  "host_only": true,
+  "images": {
+    "App": {
+      "all_zero_blocks": 2243,
+      "apfs": {
+        "current_xid": 18,
+        "directory_records": 3211,
+        "extent_records": 2136,
+        "file_info": {
+          "hashed_bytes": 54431744,
+          "hashes": 4824,
+          "logical_bytes": 47716272,
+          "lzbitmap_chunks": 1586,
+          "plist_bytes": 22489,
+          "regular_inodes": 2511,
+          "storage": {
+            "inline": 377,
+            "lzbitmap": 1372,
+            "plain": 762
+          },
+          "streams": 2134
+        },
+        "inodes": 3102,
+        "integrity_matches_im4p": true,
+        "integrity_xid": 13,
+        "metadata_tree_nodes": 321,
+        "metadata_tree_records": 15274,
+        "personalized_seal_verified": false,
+        "regular_file": "/System/Applications/Safari.app/Contents/Info.plist",
+        "volume_group": false,
+        "volume_role": 0,
+        "volume_sealed_flag": true
+      },
+      "blocks_verified_c": 13312,
+      "controls": {
+        "foreign_uuid_rejected": true,
+        "last_block_byte": 5,
+        "last_table_byte": 4,
+        "newer_generation": 1,
+        "past_end": 5,
+        "signature": 3
+      },
+      "envelope_bytes": 426528,
+      "envelope_sha256": "c3114eb396a225dc0c50e9c52482266e8f1cc8df120e1a7043bd190b11180969",
+      "envelope_sha384": "9931937c12eead779e1dc4e6299874eabecced83ff10bf049d5fb5ee202fced5e8b97011af18bf677e99d1c31c45650b",
+      "generation": 1,
+      "image_and_erase_sha384": "2d165ef8f6180c18318833b8a12d104ab177fd75ff4dadf96a5032a59dc834e30a214eb225e75355c45a7640bc9fb91e",
+      "image_bytes": 54525952,
+      "image_sha256": "797bb1e07e354e80e75d3be2658d8f586b343dbdc05cb93cb880e772ab0d23d1",
+      "signed_header_sha256": "eb664a311ff241fbc872b5e236210871b3c16132b518dced828cc00345e4e79a",
+      "table_bytes": 425984,
+      "table_sha256": "8e0bfe4d34f4bda99b8f04fb2dc7af157ebf587631ed093b344023c4a092ec62"
+    },
+    "SystemOS": {
+      "all_zero_blocks": 36991,
+      "apfs": {
+        "arm64e_numbered_parts": 81,
+        "cache_directory": "/System/Library/dyld",
+        "cache_regular_files": 84,
+        "current_xid": 23,
+        "directory_records": 8171,
+        "extent_records": 4609,
+        "file_info": {
+          "hashed_bytes": 7700852736,
+          "hashes": 472904,
+          "literal_chunks": 1102,
+          "logical_bytes": 7687362448,
+          "lzbitmap_chunks": 118539,
+          "plist_bytes": 1777,
+          "regular_inodes": 4793,
+          "shared_cache_main_bytes": 753664,
+          "storage": {
+            "inline": 187,
+            "lzbitmap": 2959,
+            "plain": 1647
+          },
+          "streams": 4606
+        },
+        "inodes": 6277,
+        "integrity_matches_im4p": true,
+        "integrity_xid": 22,
+        "metadata_tree_nodes": 7765,
+        "metadata_tree_records": 500175,
+        "old_cache_directory_present": false,
+        "personalized_seal_verified": false,
+        "regular_file": "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/Info.plist",
+        "volume_group": false,
+        "volume_role": 0,
+        "volume_sealed_flag": true
+      },
+      "blocks_verified_c": 712192,
+      "controls": {
+        "foreign_uuid_rejected": true,
+        "last_block_byte": 5,
+        "last_table_byte": 4,
+        "newer_generation": 1,
+        "past_end": 5,
+        "signature": 3
+      },
+      "envelope_bytes": 22790688,
+      "envelope_sha256": "66dfb86410a137c49126cb8fb1bb9d6e5dea6c70e9e96546e711cd7714100377",
+      "envelope_sha384": "bfd2550ae9e665c1e168c67d79793d28597be47fd17afe685d9903632e83476708ad3c6453f338fb851679f8c22f38d0",
+      "generation": 1,
+      "image_and_erase_sha384": "3c2f23be814fcac03898b401970a02410473a5e1e16cdefe0bc99fe62a709fb04a9eeda20d2f9719d712afbea3edc2f0",
+      "image_bytes": 2917138432,
+      "image_sha256": "14330ed990fe7022114b10718f4defe3049d49b6e5d52fd3ac71a487541cd1f3",
+      "signed_header_sha256": "a44b8eef880e9f6129cdff7cba916233fb15e4667e2ba7fede61820abece9600",
+      "table_bytes": 22790144,
+      "table_sha256": "48402d8eccea26cd5e226830f97a08fe3c1d8d2265bdd38977c39b761a79d608"
+    }
+  },
+  "metadata": {
+    "App": {
+      "bytes": 229,
+      "component": "Cryptex1,AppVolume",
+      "im4p": "casy",
+      "manifest_sha384": "e692f40520c6a4d8d5ecc35b336ac1f4db71b4fa65c1766eb5c1ce428bd40ddf67d6a7110e1a0920aa18ce613acddeab",
+      "payload_bytes": 208,
+      "payload_sha256": "8120c0fd523d466e2d9ccf4ff1c8ad7b2b45034d700a39a9b2262af61d7d6b49",
+      "personalize": true,
+      "personalized_im4m_present": false,
+      "sha256": "4062a8eab4e71f373a1977c9ed6b04d75a153f895f19b6abd1c6f27cacd1180f"
+    },
+    "Canonical": {
+      "bytes": 79018205,
+      "component": "Ap,SystemVolumeCanonicalMetadata",
+      "im4p": "msys",
+      "manifest_sha384": "a16e1fd4ac81bc64fffffa8589905aa3e6f0705f52957c06342a92d9be6f6178e2206693e3ca41a96525ff49f847d3ef",
+      "payload_bytes": 79018178,
+      "payload_sha256": "eb88d5a60338f636983c932a2af9da23f129ac9c84e194b0c2325ad37c1c77e4",
+      "personalize": true,
+      "personalized_im4m_present": false,
+      "sha256": "1b6698c1482d4f02b58623a422b71075db8ed99ff7894bb6b50d78ed5a7d9196"
+    },
+    "OS": {
+      "bytes": 229,
+      "component": "SystemVolume",
+      "im4p": "isys",
+      "manifest_sha384": "cfffaf4d1d5c49f5d6a86e48ec6e588dbbd6d7007efc6e5b5c564282c933b0a9990e17dbb1bb534aaad599486fbad76e",
+      "payload_bytes": 208,
+      "payload_sha256": "f86b287bdb9aed4c1abbed62ac1cf4cdda2d516e3890a3b3e67beed2a2bea1f1",
+      "personalize": true,
+      "personalized_im4m_present": false,
+      "sha256": "a5b7765a61ce908c1b228109865a665e9f4699f8b1636decfd0458f3fd83c786"
+    },
+    "SystemOS": {
+      "bytes": 229,
+      "component": "Cryptex1,SystemVolume",
+      "im4p": "cssy",
+      "manifest_sha384": "03ba7acac66aa3bc7ace885f987dd91c5e7dc8174cffef9b2e654c1e01ff100a273f5257b41d4a22a980ce17e76a0c89",
+      "payload_bytes": 208,
+      "payload_sha256": "6dd36ceda47b6a70b71f290b6e0ef4a74d153dd5086470b7c9c84c225d00c90b",
+      "personalize": true,
+      "personalized_im4m_present": false,
+      "sha256": "678e8f6eb6a8720ffff60eca7c52ded20a09a3733b5d3a32743dd7f8d50b4d09"
+    }
+  },
+  "os_image_verified": false,
+  "provider": {
+    "host_groups": 9,
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+  },
+  "reference_anchor_sha256": "896b32469a0214eae0b6384e100a6f9734503dce6816371988d02f2690dfe4fd",
+  "scope": "Two original cryptex images only. Byte identity, reference RSA and APFS integrity, not personalization, canonical OS reconstruction, installation trust, root authentication or user execution.",
+  "upstream_verifier_sha256": "ba0fa6ba818f51767ed064a4d1f0e385809d7308cc3a738dc29486ad39bd2a20"
+}

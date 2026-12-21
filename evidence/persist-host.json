@@ -1,0 +1,80 @@
+{
+  "revisions": {
+    "DarwinBoot": "59fcf5d493a579d1a8a81b758a06686ff23f3910",
+    "RamBlock": "00a6e5dd6bb1709e817e13daec7986308cfb6d0f"
+  },
+  "scope": "host-only memory stores and synthetic seeds, not a physical drive or mounted Data",
+  "tests": {
+    "concurrent": {
+      "outputs": [
+        "concurrent write back: 4 writers x 4000 rounds, 3 readers, nonzero crash snapshots: ok\nconcurrent write through: 4 writers x 4000 rounds, 3 readers, nonzero crash snapshots: ok"
+      ],
+      "sanitizer": "address,undefined",
+      "source_sha256": "4879d96e0ac8efe2df69b42f0a8609745488b295dbeb1bf18c461e85d47902ae"
+    },
+    "concurrent-tsan": {
+      "outputs": [
+        "concurrent write back: 4 writers x 4000 rounds, 3 readers, nonzero crash snapshots: ok\nconcurrent write through: 4 writers x 4000 rounds, 3 readers, nonzero crash snapshots: ok"
+      ],
+      "sanitizer": "thread",
+      "source_sha256": "4879d96e0ac8efe2df69b42f0a8609745488b295dbeb1bf18c461e85d47902ae"
+    },
+    "direct": {
+      "outputs": [
+        "PASS: direct Data disk against a flat oracle: runs, partial pages, seed immutability, reopen, store failures, short copies"
+      ],
+      "sanitizer": "address,undefined",
+      "source_sha256": "e9984f189e1ec6110e87d29c419e8a0aa989e33f8846e20b364df683559333c8"
+    },
+    "packed-hash": {
+      "outputs": [
+        "d553796ad7b92a2951d53fba13cf80a45ff9bd517e7a873025b73605053fe2e6 262144 8192"
+      ],
+      "sanitizer": "address,undefined",
+      "source_sha256": "fd1c690c985a874ed3fa966f3e411dfab0a8c1f9bd00002eb8c0bf2a4f846b00"
+    },
+    "persist": {
+      "outputs": [
+        "PASS: overlay header, bitmap, runs, write order, stale seed kept, reset only on request, failed writes"
+      ],
+      "sanitizer": "address,undefined",
+      "source_sha256": "460e3ef6e6bdc2834adbb5c2c38d4e4576f78e4f4d133efbf0dfb936c8a557a3"
+    },
+    "seed-identity": {
+      "outputs": [
+        "d553796ad7b92a2951d53fba13cf80a45ff9bd517e7a873025b73605053fe2e6",
+        "20125bf458b287ee60126ffc214ef966b9e28a8ef165d88d0135bcee302d69da",
+        "8f86f84ccbcaeb25f121d53feb635149f46e7e87e18c2f0476151f5bcd130094",
+        "1cf27fd3761e438133d6290c4e95c22fbee9150aa659703e6caab3d533b88c80"
+      ],
+      "sanitizer": "address,undefined",
+      "source_sha256": "9adb7e8c5a2245eaa487c56067bcbec55795ff7e4f12c0b0779b3d8f43037802"
+    },
+    "seeddisk": {
+      "outputs": [
+        "PASS: compact seed import, identity, and a 64 GiB direct disk against a sparse oracle"
+      ],
+      "sanitizer": "address,undefined",
+      "source_sha256": "fdb0d795df7977ef0373e313b41c74ec63291ea2721112785a86d63405dd8020"
+    },
+    "sparse": {
+      "outputs": [
+        "PASS: actual sparse parser/import/I/O, 4000 differential operations, overflow/malformed/short-copy/allocation failures"
+      ],
+      "sanitizer": "address,undefined",
+      "source_sha256": "715f5579020260b40905229b5c245ec42c27c2312962496909bea73bc06226ff"
+    },
+    "sparse-baseline": {
+      "control_limit": 1099511627776,
+      "control_sha256": "d10b01ce2911e1d2b09070f18f8e0dedda7e2b4f726494badce43e12b97b3b4a",
+      "refusal": "sparse.cpp:30 expects 2 GiB + 4096 to be invalid"
+    },
+    "writeback": {
+      "outputs": [
+        "PASS: write back: 7468 flushes, 399 failed flushes, 4546 power losses; no bit without its page, nothing flushed lost"
+      ],
+      "sanitizer": "address,undefined",
+      "source_sha256": "40e9e63f7c67238bd4abdc95b3c20dea13e9cf7c2db5ed85a3779ba028e50a7e"
+    }
+  }
+}

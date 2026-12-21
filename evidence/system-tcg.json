@@ -1,0 +1,141 @@
+{
+  "archive": "e423c970bd5ced05b9c5344a3de378a789afebf6be230bce51477a3285bee107",
+  "boot_root_authenticated": false,
+  "cases": [
+    {
+      "case": "verified",
+      "checkpoint": "HFS+ md0 mounted; expected PID 1 exec failure",
+      "clean_unmount": true,
+      "files": [
+        {
+          "bytes": 753664,
+          "hashes": 46,
+          "path": "/private/preboot/System/Library/dyld/dyld_shared_cache_arm64e"
+        },
+        {
+          "bytes": 1777,
+          "hashes": 1,
+          "path": "/private/preboot/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/Info.plist"
+        }
+      ],
+      "init_attempts": [
+        "/usr/appleinternal/sbin/launchd.development",
+        "/sbin/launchd"
+      ],
+      "legacy_lookup_errno": 2,
+      "nvme": {
+        "admin": [
+          "Identify Controller",
+          "Identify NS 1",
+          "Create CQ",
+          "Create SQ"
+        ],
+        "firmware_reads": 40,
+        "flushes": 0,
+        "reads": 11336,
+        "stopped": true,
+        "writes": 0
+      },
+      "panic": "Process 1 exec of %s failed, errno %d @%s:%d",
+      "provider_binding": true,
+      "published": true,
+      "read_only_apfs": true,
+      "table_refused": false,
+      "traffic": {
+        "bytes": 736768,
+        "cache_fills": 13,
+        "cache_hits": 171,
+        "envelope_table_chunks": 174,
+        "initial_table_chunks": 174,
+        "requests": 143,
+        "verified_blocks": 184
+      }
+    },
+    {
+      "case": "bad-table",
+      "checkpoint": "HFS+ md0 mounted; expected PID 1 exec failure",
+      "clean_unmount": false,
+      "files": [],
+      "init_attempts": [
+        "/usr/appleinternal/sbin/launchd.development",
+        "/sbin/launchd"
+      ],
+      "legacy_lookup_errno": null,
+      "nvme": {
+        "admin": [
+          "Identify Controller",
+          "Identify NS 1",
+          "Create CQ",
+          "Create SQ"
+        ],
+        "firmware_reads": 40,
+        "flushes": 0,
+        "reads": 5575,
+        "stopped": true,
+        "writes": 0
+      },
+      "panic": "Process 1 exec of %s failed, errno %d @%s:%d",
+      "provider_binding": false,
+      "published": false,
+      "read_only_apfs": false,
+      "table_refused": true,
+      "traffic": {
+        "bytes": 0,
+        "cache_fills": 0,
+        "cache_hits": 0,
+        "envelope_table_chunks": 0,
+        "initial_table_chunks": 174,
+        "requests": 0,
+        "verified_blocks": 0
+      }
+    }
+  ],
+  "derived": {
+    "bsd_init.c": "d351beaadd0b489ab9578d5944c57fb2069fd51605f4c4e9228c92fecfb53c42",
+    "kern_exec.c": "398e5d9ab701d49b5ec7b98e9d34fabd492a23f59cefd48d14eeffde41161e86",
+    "nvme_ro.c": "221f452ac8451cc82b95fe62cb708c075f16266c638ca22fd9b6b6ba54c98195",
+    "nvme_window.h": "ae34c8f4e2f78049ae1ae0e28f597daf98028666806e9c24221d1bcbaf4a67f0",
+    "system_binding.inc": "8ab2e530619fdceea89e30812883a1c643ec686f20768e1d0ca565ae67226415",
+    "system_fixture.h": "f6bd6bf28cbf582bcf98760be244aa54d553d83d08d054be6196d15a496e2061",
+    "system_includes.inc": "16d72ebb9e38aade2b51513ac0d78a90a5a6088af30c6593cb547cfb5d3683cd",
+    "system_window.inc": "77dd8d088a075bd694040580b009d79266bf52227db38450a46779cac506e8be",
+    "virt_nvme.cpp": "8dafd7d1c23a4521f14ed5a6fbf3db663e6643e9e33602558f942700708f056d"
+  },
+  "file_hashes_sha256": "9e1bd121c87bff3f0e5ddd149bfc36e5cf99943650ca3c5e3c737f1e88f32caf",
+  "fileset": "0a85a829f1195b25b2228786a1375f8c3f0e40322ffff1ac5903152fb2951f1a",
+  "hardware": false,
+  "kernel": "7638bdd14784c8fac5222a2cd098e3a025ac27df0f2c3c745f53ed5bee1aa134",
+  "layout_sha256": "c23dac24a5338aec05957a3b29318aa8955c409be75d132856666afcb50762ff",
+  "md0_sha256": "04ee917fee72724effbccecd8a1c0035c4ba7f23c37acb018dfd9f454b04c054",
+  "members": [
+    "IOBlockStorageDevice.late.o",
+    "SourceRootPolicies.o",
+    "verified_root.o",
+    "xnu_crypto.o",
+    "SourceRootBinding.o",
+    "RootAnchor.o",
+    "virt_system.late.o",
+    "nvme_ro.o",
+    "virt_nvme.o"
+  ],
+  "policy_bundle": "f03f9e92ff9c9bdea71c9a1e81fa22f11a02066178c2bb8bd3eabb4d8b5b6d00",
+  "probe": {
+    "app_mount.c": "795eebcfb43e0346bb115d0d85b82f8f6a061091f1962996227e1d3faf7e75be",
+    "nvme_ro.c": "75c21038b336fcf634d877901d2db879cfe4a3f982735c4ae09bd3f18e7a987e",
+    "nvme_ro.h": "d5492eb09db815c78e7fca5dceae1eab936451fe85579df9d002e728886927c5",
+    "nvme_window.h": "f863e4c48d3dbeaaf7375968190edc0b211194c98ea18bb58b04bcb6d0d5dec7",
+    "system_mount.c": "6262131c8abaf3390bcf133eebf5b64b7a711557847aa5638f09d27b53065ab1",
+    "virt_nvme.cpp": "fb913b49d7fe7e5465660d65ceca09434851609891cb239842f87981f43c37cc",
+    "virt_system.cpp": "4c293f1b2938e224cb91442089920b521289f821e71c68c870a6e2e34a6f9f40"
+  },
+  "profile": "virt-system",
+  "reference": {
+    "envelope_sha384": "bfd2550ae9e665c1e168c67d79793d28597be47fd17afe685d9903632e83476708ad3c6453f338fb851679f8c22f38d0",
+    "image_bytes": 2917138432,
+    "image_sha256": "14330ed990fe7022114b10718f4defe3049d49b6e5d52fd3ac71a487541cd1f3",
+    "table_sha256": "48402d8eccea26cd5e226830f97a08fe3c1d8d2265bdd38977c39b761a79d608"
+  },
+  "scope": "TCG, temporary read-only NVMe, fixed SystemOS only. Two files checked, no union, OS, dyld execution or install trust.",
+  "table_pages": 5564,
+  "userspace": false
+}

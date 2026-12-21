@@ -1,0 +1,20 @@
+PASS: 16/32 GiB, EFI stride 40/48/56/64, holes, runtime, GOP, overflow and invalid maps
+PASS: P0 ABI vs Mu_Basecore headers
+DENALI-P0 ENTER / no EBS / no disk
+EL=0x1 CNTFRQ=0x3b9aca0 MIDR=0x414fd0b1
+GOP width=0x320 height=0x258 stride=0x320 format=0x1
+MAP status=0x0 bytes=0x6c0 stride=0x30 version=0x1
+HIGH single-run base=0x0 bytes=0x0 (no 6G run)
+DENALI-P0 RETURN in 10s
+DENALI-P0 DONE
+BdsDxe: loading Boot0000 "UiApp" from Fv(64074AFE-340A-4BE6-94BA-91B5B4D0F71E)/FvFile(462CAA21-7614-4503-836E-8AB6F4662331)
+PASS: returned to generic firmware, not Surface acceptance
+DENALI-P0 ENTER / no EBS / no disk
+EL=0x1 CNTFRQ=0x3b9aca0 MIDR=0x414fd0b1
+GOP unsupported, locate=0x800000000000000e
+MAP status=0x0 bytes=0x600 stride=0x30 version=0x1
+HIGH not evaluated
+DENALI-P0 RETURN in 10s
+DENALI-P0 DONE
+BdsDxe: loading Boot0000 "UiApp" from Fv(64074AFE-340A-4BE6-94BA-91B5B4D0F71E)/FvFile(462CAA21-7614-4503-836E-8AB6F4662331)
+PASS: returned to generic firmware, not Surface acceptance

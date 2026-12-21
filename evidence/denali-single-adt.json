@@ -1,0 +1,25 @@
+{
+  "board_sha256": "a1c035057aec69dd265103e6f30ac76bd75e5d1ed69ef4c61917ec336f00760b",
+  "clock_hz": 19200000,
+  "cpu_count": 1,
+  "declared_window_bytes": 6442450944,
+  "empty_excluded_slots": 64,
+  "empty_loader_input_records": 2,
+  "empty_outside_slots": 64,
+  "firmware_map_verified": false,
+  "generator_sha256": "02dd9dd7e98fe4d25631a1be39bfcf1093895690bb5c12a210bea37bcc5be71b",
+  "gic_phandle_verified": true,
+  "gic_redistributor_stride": 262144,
+  "hardware": false,
+  "hardware_exports": [
+    "intc"
+  ],
+  "normalized_single_adt_sha256": "a6207b483054333f274313e1f7d540b1ef3493445680d7b07742faf2cfca8f83",
+  "payloads": [],
+  "psci_exported": false,
+  "root_authorization": false,
+  "runtime_variables": false,
+  "scope": "Host-only Denali topology projection. No loader payload, root policy, boot arguments, firmware or kernel execution.",
+  "single_adt_bytes": 12652,
+  "source_sha256": "6d2689f4a2c379d9a52156c2140cff7d0954513c094316a0c8b951bda7fc7f10"
+}

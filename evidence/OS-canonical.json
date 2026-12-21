@@ -1,0 +1,52 @@
+{
+  "archive": {
+    "expanded_bytes": 226958534,
+    "expanded_sha256": "8a514f7e58a315c6208a765cefd02c4ce48855b3abac11dde5e644839f176a66",
+    "im4p_sha256": "1b6698c1482d4f02b58623a422b71075db8ed99ff7894bb6b50d78ed5a7d9196",
+    "members": {
+      "digest.db": {
+        "bytes": 135528448,
+        "sha256": "789701fffec02abe9b1946349216bfbd6ec5293c7b87ee218e3cf559d037f558"
+      },
+      "mtree.txt": {
+        "bytes": 91429842,
+        "sha256": "2c0db13583602ec39381a8d512cbd4c82d4f35c4481feefa9cf94a00a5f840cd"
+      }
+    },
+    "pbze_frames": 55
+  },
+  "boot_root_authenticated": false,
+  "build": "26C5035r",
+  "digest_db_pages": 8272,
+  "file_digests": {
+    "hashes": 2038430,
+    "literal_chunks": 6809,
+    "logical_bytes": 21871492462,
+    "lzvn_chunks": 332402,
+    "lzvn_streams": 109866,
+    "plain_streams": 144440,
+    "records_16k": 242943,
+    "records_4k": 1552544,
+    "records_8k": 242943,
+    "streams": 254306
+  },
+  "host_only": true,
+  "namespace": {
+    "entries_with_xattrs": 165252,
+    "internal_directory_excluded": 1,
+    "names": 523781,
+    "root_timestamps_differ": [
+      "btime",
+      "mtime",
+      "ctime"
+    ],
+    "sibling_ids": 41351,
+    "symlinks": 17288,
+    "xattr_values_hashed": false
+  },
+  "os_volume_sha256": "94eef5836da674b88c908a1610c254a87e774a32c2d74fbf5d22c72dd32b038f",
+  "personalized_seal_verified": false,
+  "scope": "Original OS versus external msys restore metadata. Names, types, inode/sibling IDs, xattr counts, fork IDs and every external stream digest. No digest.db records for inline or empty files. No APFS seal construction, root-hash validation, personalization, installation, mount or execution.",
+  "seal_reconstructed": false,
+  "userspace": false
+}

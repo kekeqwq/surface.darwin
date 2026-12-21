@@ -1,0 +1,12 @@
+test_all_slots_and_alignment (test_disk.Disk.test_all_slots_and_alignment) ... ok
+test_current_geometry_never_writable (test_disk.Disk.test_current_geometry_never_writable) ... ok
+test_flush_short_and_false_success (test_disk.Disk.test_flush_short_and_false_success) ... ok
+test_headers_and_table (test_disk.Disk.test_headers_and_table) ... ok
+test_identity_and_exact_layout (test_disk.Disk.test_identity_and_exact_layout) ... ok
+test_last_sector_and_neighbors (test_disk.Disk.test_last_sector_and_neighbors) ... ok
+test_reset_timeout_late_duplicate (test_disk.Disk.test_reset_timeout_late_duplicate) ... ok
+test_intid_limits (test_handoff.Handoff.test_intid_limits) ... ok
+test_no_unbounded_or_late_services (test_handoff.Handoff.test_no_unbounded_or_late_services) ... ok
+test_packer_args_not_safe (test_handoff.Handoff.test_packer_args_not_safe) ... ok
+test_topology_and_clocks (test_handoff.Handoff.test_topology_and_clocks) ... ok
+Ran 11 tests in 0.007s

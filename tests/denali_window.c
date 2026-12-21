@@ -1,0 +1,82 @@
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "../probe/denali_window.h"
+
+#define P UINT64_C(4096)
+#define B UINT64_C(0x880004000)
+#define N (UINT64_C(240) << 20)
+#define H (B+N)
+#define E (B+DENALI_WINDOW_BYTES)
+#define STRIDE 48u
+
+static void field(unsigned char *row, uint64_t value, unsigned width) {
+    for (unsigned int i = 0; i < width; i++) row[i] = (unsigned char)(value >> (8*i));
+}
+
+static void row(unsigned char *dst, unsigned type, uint64_t lo, uint64_t hi, uint64_t attr) {
+    assert(hi > lo);
+    memset(dst, 0, STRIDE);
+    field(dst, type, 4);
+    field(dst+8, lo, 8);
+    field(dst+24, (hi-lo)/P, 8);
+    field(dst+32, attr, 8);
+}
+
+static void check(const struct denali_window *w, size_t n, uint64_t a, uint64_t blocks) {
+    assert(w->excluded[n].base == a && w->excluded[n].bytes == blocks*P);
+}
+
+int main(void) {
+    unsigned char map[8*STRIDE];
+    size_t length = sizeof(map);
+    struct denali_window w;
+    struct denali_range keep[] = {{H+P, P}, {H+8*P, 6*P}, {H+30*P, P}};
+    row(map, 7, B-256*P, B, 8);
+    row(map+1*STRIDE, 1, B, H, 8);
+    row(map+2*STRIDE, 7, H, H+4*P, 8);
+    row(map+3*STRIDE, 2, H+4*P, H+10*P, 8);
+    row(map+4*STRIDE, 7, H+10*P, H+16*P, 8);
+    row(map+5*STRIDE, 7, H+17*P, H+20*P, UINT64_C(1)<<63 | 8);
+    row(map+6*STRIDE, 7, H+20*P, E-P, 8);
+    row(map+7*STRIDE, 7, E, E+P, 8);
+    assert(denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    assert(w.count == 5 && w.actual == DENALI_WINDOW_BYTES-17*P);
+    check(&w, 0, H+P, 1);
+    check(&w, 1, H+4*P, 10);
+    check(&w, 2, H+16*P, 4);
+    check(&w, 3, H+30*P, 1);
+    check(&w, 4, E-P, 1);
+    for (size_t i = w.count; i < DENALI_EXCLUSIONS; i++) check(&w, i, 0, 0);
+
+    assert(!denali_window_project(map, length-1, STRIDE, B, N, keep, 3, &w));
+    assert(!denali_window_project(map, length, 0, B, N, keep, 3, &w));
+    assert(!denali_window_project(map, length, STRIDE, B-P, N, keep, 3, &w));
+    assert(!denali_window_project(map, length, STRIDE, B, N-P, keep, 3, &w));
+    assert(!denali_window_project(map, length, STRIDE, B, N, NULL, 0, &w));
+    assert(!denali_window_project(map, length, STRIDE, B, N, keep, 65, &w));
+    const struct denali_range overlaps[] = {{H-P, 2*P}}, unordered[] = {{H+2*P, P}, {H+P, P}};
+    assert(!denali_window_project(map, length, STRIDE, B, N, overlaps, 1, &w));
+    assert(!denali_window_project(map, length, STRIDE, B, N, unordered, 2, &w));
+    map[STRIDE] = 2;
+    assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    map[STRIDE] = 1;
+    map[STRIDE+32] = 1;
+    assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    map[STRIDE+32] = 8;
+    field(map+4*STRIDE+8, H+9*P, 8);
+    assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    field(map+4*STRIDE+8, H+10*P, 8);
+    field(map+7*STRIDE+24, UINT64_MAX, 8);
+    assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    field(map+7*STRIDE+24, 1, 8);
+    field(map+7*STRIDE+16, 0x1000, 8);
+    assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+
+    unsigned char fragmented[150*STRIDE];
+    row(fragmented, 1, B, H, 8);
+    for (size_t i = 1; i < 150; i++) row(fragmented+i*STRIDE, i % 2 ? 7 : 2, H+i*P, H+(i+1)*P, 8);
+    assert(!denali_window_project(fragmented, sizeof(fragmented), STRIDE, B, N, keep, 3, &w));
+    puts("PASS: strict Denali map exclusions, keep-outs, invalid intervals and slot exhaustion");
+    return 0;
+}

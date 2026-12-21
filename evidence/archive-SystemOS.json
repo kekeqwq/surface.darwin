@@ -1,0 +1,19 @@
+{
+  "archive": {
+    "bytes": 2483027968,
+    "component": "Cryptex1,SystemOS",
+    "manifest_sha384": "3c2f23be814fcac03898b401970a02410473a5e1e16cdefe0bc99fe62a709fb04a9eeda20d2f9719d712afbea3edc2f0",
+    "method": 0,
+    "name": "141-22145-021.dmg.aea",
+    "zip_bytes": 2483027968
+  },
+  "archive_sha256": "00f80636bede8b709d0f6342ebefef3ec25ac43b3db03e544f4ccf692ada736d",
+  "archive_sha384": "5852428fc79b8006c4dbfe624ee2a1414fbcd5f4b43437d7ae986e1d07b17f693926f5ad2113b14098b1df833e2206ad",
+  "boot_root_authenticated": false,
+  "build": "26C5035r",
+  "manifest_matches_archive_sha384": false,
+  "raw_verified": false,
+  "scope": "Opaque AEA matches separate HTTPS reads, not the Erase digest. No raw volume or boot authority.",
+  "volume": "SystemOS",
+  "zip_crc32": "ae9d2e86"
+}

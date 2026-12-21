@@ -1,0 +1,269 @@
+{
+  "boot_root_authenticated": false,
+  "build": "26C5035r",
+  "contract": {
+    "base_storage_call": false,
+    "config_sha256": "aed4598bf58bee78cbe205b06bfddef84fd194599907255036577d3ea4604efe",
+    "data_gib_requested": 64,
+    "data_uuid_selected": false,
+    "disabled_in_exec": [
+      "OWNER_CACHE_MOUNT",
+      "OWNER_CACHE_STARTUP",
+      "OWNER_BOOT_MANIFEST",
+      "OWNER_DATA_MOUNT",
+      "NATIVE_RAM_BLOCK",
+      "OWNER_CRYPTEX_FILES",
+      "OWNER_UNION_SYSTEMOS"
+    ],
+    "generated_uuid_matches": [
+      "SystemOS",
+      "OS",
+      "App"
+    ],
+    "header_sha256": "dc59d3f7cd12e5d370cdedebdd92bcc19af645e89edda9264268791102afceb1",
+    "observed_in_prior_tcg": {
+      "fileset_sha256": "85da82d05986dd64103800468e441dc5330808cbdf6600666c3435b559fdd4b8",
+      "kernel_sha256": "7b8c9e25626f1628d4841640015bd85b8fd45e31c02d4244e87eb415cc7d6033",
+      "profile": "virt-triad",
+      "root_accepted": false,
+      "root_auth_errno": 80,
+      "verified_provider_match": true
+    },
+    "owner_boot_manifest_publisher": false,
+    "preprocessor_missing_include_warnings": [
+      "iBoot",
+      "AppleFeatures"
+    ],
+    "recipe_sha256": {
+      "build-xnu-4k-baseline.sh": "490e362dd26283584d98bdded562b4b7060b1f941afe1cf23e833176816e6ac5",
+      "make-macos-data-seed.py": "ab740ecd05b85eaf891113721cc925c2ea250e588dd9a5b5bff10f09c74cd66a",
+      "unixnu/kernel.py": "591ab8f97bacbc449f42f208fa2e1b26bd8f73e9568d525fc9e11417f00f7363"
+    },
+    "root_trust_override": false,
+    "source_only": {
+      "fatal_on_cache_or_data_error": true,
+      "manifest_is_personalization": false,
+      "manifest_roles": [
+        "OS",
+        "SystemOS"
+      ],
+      "required_firmlink": "/private",
+      "separate_nonfatal_status": [
+        "Hardware",
+        "VM",
+        "cryptex_view",
+        "App"
+      ]
+    },
+    "startup_compiled": false,
+    "translation_units": {
+      "IOKitBSDInit.cpo": {
+        "normalized_argv_sha256": "0ac28deb2096887adadd6dcf273e8d906102eeae5746cd85f195531b11198405",
+        "object_sha256": "6822adfb99b1b1e5eeec960895cabe786d59016b754dd5d74b0ed88ab81f6de5",
+        "source_sha256": "5cc55d800c6e141e1f2cf7ed060f4c51b780d79460091c8ae64e68e5a64510fd"
+      },
+      "bind_vfsops.o": {
+        "normalized_argv_sha256": "d37b7847dbd007eac1fd66c41a812ad77a55fbea1b912e0f473b411d0664e5fd",
+        "object_sha256": "e0c51557ad6b970bbdc6c729a9acbc36ddfa1b4eb108f2a19c15660352c5fbf7",
+        "source_sha256": "786e00cd317d710d682fd9fca2897f1d9b7eccd12f465f8ea9f365af54641685"
+      },
+      "bsd_init.o": {
+        "normalized_argv_sha256": "72405362c77cca2e85f294be78817a9c4219456832c03c0edba800fdd4cd8639",
+        "object_sha256": "ce382ec1783a87f4ac83c8bf668cb4c3ff32bfbb13494320b25823458242b451",
+        "source_sha256": "d204162174eb22df967aef18177a13d92fdd0fa1b3f9b2bc0acdb142c70cadbe"
+      },
+      "guard/IOKitBSDInit.cpo": {
+        "normalized_argv_sha256": "63c4f302bef54cb5606fec57245d4517b835866b8dbaba3b464822e70ac952a0",
+        "object_sha256": "5eb33052d97e55fbd0a653f6ff160563706f38041c3c97caf9cc5bf5e0cad9a7",
+        "source_sha256": "3e409a0e9a832f5746d77c1703ac904b599641add5df0437ad270dd79ae82543"
+      },
+      "kern_exec.o": {
+        "normalized_argv_sha256": "71120aba80f3094b97d9c74cb11e415d6cac4f99e9339d903cf41da7de5e9c78",
+        "object_sha256": "35ec5e5f83f1e46eb736dbeec47694945b3a311ac9688e35469da7f5252add50",
+        "source_sha256": "4fb6cab801bd0f98a542e561c31514ebc78a1f7347176865a97019f16f43ef65"
+      },
+      "triad/bsd_init.o": {
+        "normalized_argv_sha256": "90b3e44c0c079313d7cb376f0adcac8c6ba3ccb8c4821437039a8015fab42906",
+        "object_sha256": "52811e1e72934f2bde0510d9e25e030e05f1ca6f0026dbb74c376ff494adcfa1",
+        "source_sha256": "a3bda328cf8a42fea2c0acc5f0674df2730828bb8fdd0313ebce58dae86b81ca"
+      },
+      "vfs_cache.o": {
+        "normalized_argv_sha256": "eced9d6bfed0916cd1dd92b9189e1e0a2f7feac95a65e384c8639002f4729746",
+        "object_sha256": "53e0415f0bee30450c3b2358c219f646dcecdc759001e65c2fee9388f249ff9c",
+        "source_sha256": "7cbebc35ca10c1552140bbe89be675e8fb3a66b2596e93be5410ff5f870fcbf3"
+      },
+      "vfs_conf.o": {
+        "normalized_argv_sha256": "66c3aae3daf512b11ab22706951cc8b1ea41b91204334839852af61572450c96",
+        "object_sha256": "4eae229e10bfe9ccb6c1dcf963aee0cde728010c60f8be059814a1d60d08119f",
+        "source_sha256": "6d230506e246ed2cb27a378951c3bd459fb61e846026375dd868243405ac6eb1"
+      },
+      "vfs_lookup.o": {
+        "normalized_argv_sha256": "e89204109f52f5bf25ab4bb0d6591ae19faf527debe9d14842c1bb6ad255fd88",
+        "object_sha256": "0cd12838cce7f8b36140e8391706fb90a9a3469dce47bc7af912967f6e1f0c5a",
+        "source_sha256": "0ba7a2cd8c97c535f4cfab433199094e8d28c05e5b7fbb78b9d1a1be51384af6"
+      },
+      "vfs_syscalls.o": {
+        "normalized_argv_sha256": "1093d53c0d5cfd18407a04503627c298936873b96b1465b1443c1b7f0a8d84ea",
+        "object_sha256": "e9372a8b3fea3f9427246a8a646deb131d4f4ee8f7f12c1467ce4403b29232e5",
+        "source_sha256": "611c791a79152582812da21380c9b885d4a94f33fd4ecf4ab789b2284f14b21b"
+      }
+    },
+    "triad_storage_call": true,
+    "unchanged_direct_members": 1085,
+    "unused_cache_uuid_fallbacks_differ": 2,
+    "vfs_build_features": [
+      "BINDFS",
+      "CONFIG_FIRMLINKS",
+      "CONFIG_UNION_MOUNTS",
+      "CONFIG_SECURE_BSD_ROOT",
+      "CONFIG_IMAGEBOOT",
+      "XNU_TARGET_OS_OSX",
+      "XNU_PLATFORM_iPhoneOS",
+      "DEVELOPMENT",
+      "__arm64__"
+    ]
+  },
+  "host_only": true,
+  "layout": {
+    "absent_until": {
+      "JavaScriptCore_direct": "root union",
+      "JavaScriptCore_via_Preboot": "SystemOS binding",
+      "Safari_plist": "App attachment",
+      "private_etc": "Data firmlinks"
+    },
+    "additional_firmlinks": [
+      "Hardware",
+      "VM"
+    ],
+    "auxiliary": {
+      "additional_missing_in_systemos_binding": [
+        "/usr/lib/libruby.dylib"
+      ],
+      "names_checked_twice": {
+        "App": 3209,
+        "SystemOS": 8169
+      },
+      "unresolved_systemos_links_in_union": [
+        "/System/iOSSupport/Helpers",
+        "/System/iOSSupport/System/Library/Frameworks/AuthenticationServices.framework/XPCServices",
+        "/System/iOSSupport/System/Library/PrivateFrameworks/SafariShared.framework/XPCServices",
+        "/usr/lib/libhunspell-1.2.0.dylib",
+        "/usr/lib/libhunspell-1.2.dylib",
+        "/usr/lib/libstdc++.6.dylib",
+        "/usr/lib/libstdc++.dylib"
+      ]
+    },
+    "collisions": {
+      "covered_os_symlinks": 36,
+      "different_system_libraries": [
+        "libsystem_kernel.dylib",
+        "libsystem_platform.dylib",
+        "libsystem_pthread.dylib"
+      ],
+      "logical_bytes_compared": {
+        "OS": 347697282,
+        "SystemOS": 324966146
+      },
+      "regular_pairs": 30,
+      "shared_directories": 105,
+      "size_and_sha256": {
+        "dylib_different": 3,
+        "metallib_different": 4,
+        "metallib_equal": 21,
+        "plist_equal": 2
+      },
+      "upper_takes_precedence": true
+    },
+    "data": {
+      "actions": {
+        "bundle_link": 4,
+        "directory": 2916,
+        "file_link": 6208,
+        "inside_bundle": 9780,
+        "keep": 573,
+        "symlink": 21
+      },
+      "directories_only_via_data_mount": 12,
+      "logical_regular_bytes": {
+        "file_link": 827745375,
+        "inside_bundle": 261814118,
+        "keep": 18923999
+      },
+      "metadata_preservation_proven": false,
+      "modeled_additional_directories": 8,
+      "nonzero_uid_or_gid": {
+        "directory": 108,
+        "keep": 7
+      },
+      "projected_names": 9722,
+      "restricted_flag": {
+        "bundle_link": 1,
+        "directory": 1685,
+        "file_link": 4253,
+        "inside_bundle": 1272,
+        "keep": 15,
+        "symlink": 3
+      },
+      "rootless_xattr": {
+        "bundle_link": 1,
+        "directory": 22,
+        "keep": 1,
+        "symlink": 2
+      },
+      "seed_created": false,
+      "template_names": 19502,
+      "through_firmlinks": 9710,
+      "unresolved_preserved_symlinks": [
+        "/System/Library/Caches/com.apple.factorydata",
+        "/System/Library/CoreServices/CoreTypes.bundle/Contents/Library/_.bundle",
+        "/private/etc/resolv.conf"
+      ]
+    },
+    "firmlinks": 18,
+    "links": {
+      "Data_to_App": 3,
+      "OS_to_App": 15,
+      "SystemOS": 36,
+      "covered_links_with_doubled_separator": 3,
+      "distinct_app_targets": 17,
+      "preboot_aliases": [
+        "App",
+        "ExclaveOS",
+        "OS",
+        "Rosetta"
+      ]
+    },
+    "lookup_only": true,
+    "missing_optional_views": [
+      "Incoming/OS",
+      "Rosetta",
+      "ExclaveOS"
+    ],
+    "nonunion_cache_directory_exists": false,
+    "preboot_uuid_directory_exists": false,
+    "private_preboot_exists": false,
+    "sources": {
+      "JavaScriptCore": "SystemOS",
+      "JavaScriptCore_via_Preboot": "SystemOS binding",
+      "Safari": "App",
+      "dyld_shared_cache": "SystemOS",
+      "startup_programs": {
+        "Dock": "OS",
+        "Finder": "OS",
+        "WindowServer": "OS",
+        "dyld": "OS",
+        "launchd": "OS",
+        "loginwindow": "OS"
+      }
+    },
+    "standalone_libsystem_exists": false
+  },
+  "mounted": false,
+  "reference_audits": [
+    "94eef5836da674b88c908a1610c254a87e774a32c2d74fbf5d22c72dd32b038f",
+    "d1b012cfcfab4969e8d4d405bd86fe35499950058c006ea53b8218586205b4cf"
+  ],
+  "scope": "Rechecked fixed original media, compilers and prior refusal. Exact-spelling lookup projection only. No installation, root authorization, mount, seed, account, dyld execution or access-control proof.",
+  "triad_sha256": "7f7adf7d8c08cded8249832497f900e56121b32205b7c99e0144294c98bbb2ea",
+  "userspace": false
+}

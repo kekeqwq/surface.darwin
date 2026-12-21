@@ -1,0 +1,47 @@
+{
+  "hardware": false,
+  "host_wrapper_sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "identity_evidence_sha256": "952882c268ba3b190442abcb2090ef0adbd6006b3e34c96d3a02b69bdb3bb795",
+  "images": {
+    "denali": {
+      "bytes": 5120,
+      "dir64_relocations": 15,
+      "entry_rva": "0x1000",
+      "indirect_sites": 7,
+      "mapped_bytes": 20480,
+      "sections": [
+        ".text",
+        ".rdata",
+        ".data",
+        ".reloc"
+      ],
+      "sha256": "c67ef89b91e65b4e015e541f8e521dd2f41f5fdc9f2b0658916092987ecbf0bb"
+    },
+    "tcg": {
+      "bytes": 5120,
+      "dir64_relocations": 15,
+      "entry_rva": "0x1000",
+      "indirect_sites": 7,
+      "mapped_bytes": 20480,
+      "sections": [
+        ".text",
+        ".rdata",
+        ".data",
+        ".reloc"
+      ],
+      "sha256": "9ed6a758b6a966626bcb3b611589c08c5bae4c8960f55253495fd0ee7c2e60d1"
+    }
+  },
+  "inputs": {
+    "probe/pci_entry.c": "f179f1828ca490accbcb1bf7e5607698d707ffb6253f37c16b354d99cbf840b2",
+    "probe/pci_identity.c": "bb5e9b563c808a63e694ceefcb26ddf012082287083c3ee6c560e9cecac98c31",
+    "probe/pci_identity.h": "12bdee03adb41dfb0d752ad7b6745b14fec62f4ef4714bb142ec764132e40a12",
+    "tests/pci_entry.c": "e891fbe8f9a09ece103adf99a03539df9b4a89c701570f5e4e87c249e8a7c2c3"
+  },
+  "rebuilds_per_profile": 2,
+  "scope": "Linked PE/COFF and host mocks only; two isolated builds, neither booted or staged; no hardware qualification.",
+  "tcg": false
+}

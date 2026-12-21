@@ -1,0 +1,121 @@
+{
+  "archive": {
+    "archive_sha256": "5f9b278d16db784bf02bd1788714564801fb17ce173165a63eb0d87f09ab7473",
+    "board_imports": [
+      "_sp11_nvme_arm_write_fence",
+      "_sp11_nvme_crc32",
+      "_sp11_nvme_crc32_update",
+      "_sp11_nvme_flush",
+      "_sp11_nvme_init",
+      "_sp11_nvme_parse_gpt",
+      "_sp11_nvme_probe_ecam",
+      "_sp11_nvme_read",
+      "_sp11_nvme_write"
+    ],
+    "header_bundle_bytes": 1712,
+    "header_bundle_sha256": "f03f9e92ff9c9bdea71c9a1e81fa22f11a02066178c2bb8bd3eabb4d8b5b6d00",
+    "members": {
+      "IOBlockStorageDevice.late.o": {
+        "source_sha256": "1c29bfa49b5415120e06942178678af19c711b8e91f27a4136ffc9ecdd4e5d5a",
+        "warnings": 2
+      },
+      "NativeRamBlock.late.o": {
+        "source_sha256": "772d47a069c50c9bf92f6c9292668340e005a61d996651033d9af2b6474b897c",
+        "warnings": 0
+      },
+      "NativeUfs.late.o": {
+        "source_sha256": "8e172f6175e426a086e794ec6ad2ceb09ff5e4b173ca20969c9542c587e8b012",
+        "warnings": 27
+      },
+      "RootAnchor.o": {
+        "source_sha256": "9ada130e0d8850710bf0903dfce569a45f07a9afb4336695844f5924214b8a0c",
+        "warnings": 0
+      },
+      "SP11NvmeRootTransport.o": {
+        "source_sha256": "d08bbdd174b2bd808d1d3b19c38c1fdf25dfc9125300b173591c82a008c5dd99",
+        "warnings": 0
+      },
+      "SourceRootBinding.o": {
+        "source_sha256": "f395a15d37b89a10bc9e965d9093dc29d0ff54d5eb61ded87ef623300cdf0f20",
+        "warnings": 0
+      },
+      "SourceRootPolicies.o": {
+        "source_sha256": "1cd77b6b70ad75537e556c738c00a52878fdb74305eb29c9abf2720a40e9e529",
+        "warnings": 0
+      },
+      "SourceStorage.o": {
+        "source_sha256": "e407b89805d1041e67d0049fa940fa3a428a26b24b33ace5efd2abe79fb1c865",
+        "warnings": 0
+      },
+      "verified_root.o": {
+        "source_sha256": "9f61a30277c28eec8d11b4ac088275389917894349bb18e2cf09f697eec1e1e3",
+        "warnings": 0
+      },
+      "xnu_crypto.o": {
+        "source_sha256": "af24f73b42dbbd3d99d346fda62596bd2f6e525d7185d435a712b2b8a66d21b7",
+        "warnings": 0
+      }
+    },
+    "public_headers": 19,
+    "reference_anchor_sha256": "896b32469a0214eae0b6384e100a6f9734503dce6816371988d02f2690dfe4fd",
+    "runtime_qualified": false,
+    "target": "arm64e-apple-ios27.0",
+    "write_capable": true
+  },
+  "host_groups": 9,
+  "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "reference_headers": {
+    "App": {
+      "image_bytes": 54525952,
+      "image_verified_locally": false,
+      "signature_verified": true,
+      "signed_header_sha256": "eb664a311ff241fbc872b5e236210871b3c16132b518dced828cc00345e4e79a",
+      "table_bytes_required": 425984,
+      "table_present": false
+    },
+    "OS": {
+      "image_bytes": 14493417472,
+      "image_verified_locally": false,
+      "signature_verified": true,
+      "signed_header_sha256": "188e216dce72bc77a9b76b600d981a7a5097f99ae7182349c54ee4614b55ba2e",
+      "table_bytes_required": 113229824,
+      "table_present": false
+    },
+    "SystemOS": {
+      "image_bytes": 2917138432,
+      "image_verified_locally": false,
+      "signature_verified": true,
+      "signed_header_sha256": "a44b8eef880e9f6129cdff7cba916233fb15e4667e2ba7fede61820abece9600",
+      "table_bytes_required": 22790144,
+      "table_present": false
+    }
+  },
+  "revisions": {
+    "IOStorageFamily": "7edb88fbae296fb7c8ce2f64e115e116e566d51c",
+    "RamBlock": "00a6e5dd6bb1709e817e13daec7986308cfb6d0f",
+    "ShengUfs": "8f7ea0f20edef952a62233275c2e1ac659f281e2",
+    "VerifiedRoot": "974f043d0c71ba2e60331483a41c6c6d35274ee3",
+    "VirtioMmioBlock": "4e1013eb8c45077b57f8d38d61b389fe899ea1c3",
+    "core": "7b1237932be1c66c85b39ddb702e1473deb1cc3b",
+    "sheng": "639d6a008625ea9c47c5f1f59cc43bbc1641c5fb",
+    "sp11": "06f7c2e45fedcbaa53360a42a029e57ac2be236e"
+  },
+  "scope": "host verification and static link only; third-party public anchor, not installation trust",
+  "static_board_link": {
+    "archive_linked": true,
+    "boot_tested": false,
+    "bsd_storage_callsite": false,
+    "disabled_flags": {
+      "bsd_init": [
+        "XNU_OWNER_ROOT_AUDIT=0",
+        "XNU_OWNER_ROOT_TRUST=0"
+      ],
+      "kern_exec": [
+        "XNU_NATIVE_RAM_BLOCK=0",
+        "XNU_OWNER_DATA_MOUNT=0"
+      ]
+    },
+    "prelinked": false,
+    "sha256": "7fe46ef78f67f469e82c7af0ec3bd784843176da01a99f4a41e6a013377e507d"
+  }
+}
