@@ -1,0 +1,16 @@
+{
+  "source": "Owner-supplied Surface screen photo, manually transcribed; photo private",
+  "prepared_driver_sha256": "1c62468c36f012390a46d63eb0a921569808f2f65bdc948327b55e3e7efd05e9",
+  "build_revision": "804bca8",
+  "console": [
+    "DARWINBOOT: inputs validated; projection only, no EBS",
+    "DARWINBOOT: boot refused: Compromised Data; firmware retained",
+    "SHADOW-FIELD line=1464 stage=112 status=Compromised Data",
+    "TAIL pages WB=0 WP100F=1548280 otherAttr=0 otherType=0 usable=0"
+  ],
+  "window_pages": 1572864,
+  "head_pages": 24584,
+  "tail_conventional_0x100f_pages": 1548280,
+  "tail_accepted_pages": 0,
+  "scope": "The return-only projector recognized the allocated head. Its tail filter excluded all reported conventional pages because their descriptor capabilities include WP (0x1000), alongside WB and other cacheability bits. EFI_MEMORY_DESCRIPTOR.Attribute is not necessarily a report of current settings, so this is not evidence that the RAM is actually write-protected or safely transferable. No EBS or XNU execution."
+}

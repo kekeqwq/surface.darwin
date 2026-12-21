@@ -96,6 +96,17 @@ int main(void) {
     row(tail_map+STRIDE, 7, H, E, 8);
     assert(denali_window_project(tail_map, sizeof tail_map, STRIDE, B, N, keep, 3, &w));
     assert(denali_tail_detail[0] == (E-H)/P && denali_tail_detail[4] == (E-H)/P-8);
+
+    /* Aggregate reconstruction from field 04, not the raw firmware map. */
+    const uint64_t observed_head = UINT64_C(24584)*P;
+    const struct denali_range off_window = {E, P};
+    row(tail_map, 1, B, B+observed_head, 0x100f);
+    row(tail_map+STRIDE, 7, B+observed_head, E, 0x100f);
+    assert(!denali_window_project(tail_map, sizeof tail_map, STRIDE, B, observed_head, &off_window, 1, &w));
+    assert(denali_publish_stage == 112 && w.actual == observed_head && w.count == 1);
+    check(&w, 0, B+observed_head, 1548280);
+    assert(denali_tail_detail[0] == 0 && denali_tail_detail[1] == 1548280 && denali_tail_detail[2] == 0 &&
+           denali_tail_detail[3] == 0 && denali_tail_detail[4] == 0);
     row(map+STRIDE, 1, B, H, 8);
     row(map+2*STRIDE, 7, H, H+4*P, 8);
 #else
