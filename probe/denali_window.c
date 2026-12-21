@@ -64,18 +64,17 @@ int denali_window_project(const void *map, size_t length, size_t stride,
         const uint64_t a = keep[k].base, n = keep[k].bytes;
         if (!interval(a, n) || (k && keep[k-1].base + keep[k-1].bytes > a) || (a < head && base < a+n)) { denali_publish_stage = 105; return 0; }
     }
-    uint64_t prev = 0, cursor = head;
+    uint64_t cursor = head;
     int seen_head = 0;
     size_t k = 0;
     w->actual = DENALI_WINDOW_BYTES;
     for (size_t off = 0; off < length; off += stride) {
         const unsigned char *d = (const unsigned char *)map + off;
         uint64_t kind = le(d, 4), a = le(d+8, 8), pages = le(d+24, 8), attr = le(d+32, 8);
-        if (kind > 15 || le(d+16, 8) || a < prev || pages > (UINT64_MAX-a)/DENALI_PAGE ||
+        if (kind > 15 || le(d+16, 8) || pages > (UINT64_MAX-a)/DENALI_PAGE ||
             !interval(a, pages*DENALI_PAGE)) { denali_publish_stage = 106; return 0; }
         const uint64_t b = a + pages*DENALI_PAGE;
         const int wb = (attr & WB) && !(attr & ~(CACHE_BITS | UINT64_C(0x8000000000000000)));
-        prev = b;
         if (a < head && base < b) {
             if (a != base || b != head || (kind != 1 && kind != 2) || !wb || seen_head) { denali_publish_stage = 107; return 0; }
             seen_head = 1;
