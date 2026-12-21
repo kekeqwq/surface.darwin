@@ -12,13 +12,19 @@
 
 下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
 
-## 当前 U 盘：MarkerLive（真正尝试退出启动服务，非 XNU）
+## 当前 U 盘：C2Dry（真实内核文件，仅复制并返回）
+
+`tools/denali_c2_layout.py "$W"` 用原版解析和布局函数交叉核对 [C2 布局](evidence/denali-c2-layout.json)，基址仅为假设。`tools/denali_c2_dry.py "$W"` 单独构建不链接交接汇编的驱动。USB 卸载后重挂只读核对 C2Dry.efi `c7826279…`、C2 内核、TrustCache、单核 ADT 与配置 `ba2ab6fa…`；旧配置备份 `LIVE01.BAK`，旧驱动未列入新配置。
+
+手动选择 `Denali C2 copy test - no jump`，按菜单确认，不按 M。拍下包括地址、`HEAD-PROT` 和 `C2-DRY accepted=` 的完整画面，等待返回菜单。成功仅表示通过复制、布局、投影和释放检查，页保护单独记录。不执行内核，不调用 EBS；TrustCache 结构和副本核对不等于启动授权。
+
+## 前一版：MarkerLive（真正尝试退出启动服务，非 XNU）
 
 `tools/marker_live.py` 独立构建。USB 上旧菜单名称未变，驱动已换为 `cfac2c721c32f743d47a81e984af70acd475e2c95fc663bb9d9fecbd2c37c566`，上一版备份 `SHADOW08.BAK`。卸载后重新只读核对了五个文件和备份。[实机已通过](evidence/denali-marker-live.json)，无需重跑。机主两张照片分别显示右下绿色方块、左上棋盘格；结合已核对的驱动和载荷路径，确认真实 EBS 成功后到达 EL1、MMU 和指令/数据缓存关闭的合成入口，并完成可见帧缓冲写入。没有测到退出重试次数，也不是 XNU 执行证据。
 
 选项启动后见 `MARKER LIVE: M within 30s` 才单按 M。超时或其他键取消；`MARKER ARMED` 只表明确认，仍可能在最后检查拒绝。第一次真实 EBS 尝试后不再回菜单。拍摄全屏：右下绿色小块标记 DarwinEnter，左上 64×64 棋盘格才是独立载荷标记。黑屏或仅有旧文字也请记录，不凭停驻推断成功。拍完若停驻，长按电源关机，再回内置 NixOS。不要重复启动来代替记录。
 
-## 上一版：单核合成交接演练（仅返回）
+## 历史：单核合成交接演练（仅返回）
 
 `tools/denali_shadow.py --rehearse-marker --keep` 生成 MarkerDry.dll。转换后的驱动 `89b153bb…` 和合成载荷 `3a9a8841…` 已在 USB 卸载后重新只读挂载核对，旧文件备份为 `SHADOW07.BAK`、`INERT01.BAK`。沿用原菜单和路径，注意 `inert-shadow.macho` 现在包含可执行标记，**不再是空入口**。仅供 MarkerDry 和 MarkerLive 使用。驱动对原始文件和加载副本逐字节比较；不会跳转。它用真实 GetMemoryMap 和本地模拟退出回调，预期 `MARKER-DRY accepted=1 simulated=2 gate=2; no EBS or jump` 后回菜单。机主照片已核对该行，见 `evidence/denali-marker-dry.json`。演练通过；照片未覆盖返回菜单，两个退出结果都是模拟值。
 

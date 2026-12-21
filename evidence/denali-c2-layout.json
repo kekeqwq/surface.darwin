@@ -1,0 +1,21 @@
+{
+  "adt_bytes": 11544,
+  "adt_sha256": "99b5271e693606b2c7bf82ed169af40d413bde4664ee29ff3186ce060d6ffe5f",
+  "args": "0x888804000",
+  "arm_init_virtual": "0xfffffff00c296fa0",
+  "base": "0x880004000",
+  "copied_bytes": 136970240,
+  "entry": "0x884b97488",
+  "entry_word": "0x140006f5",
+  "fileset_sha256": "41ca64aa4822c0bfaa77c27bdee2003fb91fe081a41fba475f90e62a0ce0e13b",
+  "first_cpu": "0x884b9905c",
+  "head_bytes": 243744768,
+  "head_pages": 59508,
+  "loaded_sha256": "23a32c8669980182f4cad8de1026aba7134e96e6434f180bf43f01ca088ca686",
+  "scope": "host only; hypothetical base, no allocation, jump, root authorization or hardware qualification",
+  "tree": "0x888805000",
+  "trust_slot_offset": 10296,
+  "trustcache": "0x888808000",
+  "trustcache_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "used_bytes": 143081472
+}
