@@ -1,0 +1,11 @@
+{
+  "command": "python3 -Bu tools/handoff_pixels.py",
+  "guest": "synthetic ARM64 Mach-O; single-vCPU QEMU virt TCG with ramfb",
+  "payload_sha256": "a0ab5a116ca2e8ac46dfe3a50a06c1bccc0fa1c3d33ae1d316a57b199edf6323",
+  "serial_terminal_marker": "DARWINBOOT-FIXTURE: actual GOP boot video after ExitBootServices PASS",
+  "frame_width": 800,
+  "frame_height": 600,
+  "verified_tile_pixels": 4096,
+  "tile_rgb_sha256": "ce810a56212fd98b4f3b4fcb233bda78d4a9d37d2db0e3063b211fece39b8c28",
+  "scope": "Synthetic fixture checks boot arguments before writing a 64 by 64 checkerboard. Serial order and pixels were both checked, using private firmware variables, read-only FAT, no network and no physical disk. QMP is used for screenshot capture. This does not demonstrate Surface OLED state after ExitBootServices, DMA ownership, or XNU execution."
+}
