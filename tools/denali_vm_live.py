@@ -7,6 +7,7 @@ import sys
 import tempfile
 
 import denali_prevm_bounds as bounds
+import denali_single
 import denali_rebase_live as shared
 from denali_shadow_stage import CONFIG
 import denali_vm_tcg as tcg
@@ -59,15 +60,23 @@ def bind(src, blocks, replace):
 
 def main():
     from denali_entry_live import build
-    require(len(sys.argv) >= 4 and sys.argv[4:] in ([], ['--split']) and os.geteuid() != 0,
-            'non-root: build, TCG capture, previous Denali ADT [--split]')
+    require(len(sys.argv) >= 4 and sys.argv[4:] in ([], ['--split'], ['--split', '--full-cpus']) and
+            os.geteuid() != 0, 'non-root: build, TCG capture, previous Denali ADT [--split [--full-cpus]]')
     os.umask(0o077)
-    split = len(sys.argv) == 5
+    split = len(sys.argv) >= 5
+    full_cpus = len(sys.argv) == 6
     profile = 'denali-vm-split-tcg' if split else 'denali-vm-display-tcg'
     image = Path(sys.argv[1]).resolve()/(profile+'-fileset/kernel.macho')
     run = Path(sys.argv[2]).resolve()
     seed = os.urandom(256)
-    tree = bounds.field_adt(Path(sys.argv[3]).read_bytes(), seed)
+    if full_cpus:
+        # Denali-only: the 12-CPU ADT (PSCI + GIC) the single-core TCG gate
+        # cannot exercise. The kernel still boots from the same fileset.
+        with tempfile.TemporaryDirectory(prefix='denali-full-adt-') as tmp:
+            _, full = denali_single.full_projection(Path(tmp))
+        tree = bounds.field_adt_full(full, seed)
+    else:
+        tree = bounds.field_adt(Path(sys.argv[3]).read_bytes(), seed)
     (dst := Path(tempfile.mkdtemp(prefix='vm-live-', dir=ROOT/'build')))
     print(dst, flush=True)
     (dst/'seed.sha256').write_text(hashlib.sha256(seed).hexdigest()+'  random-seed (never staged in git)\n')

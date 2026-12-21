@@ -57,6 +57,29 @@ def field_adt(blob, seed=None):
     return fixed
 
 
+def field_adt_full(blob, seed):
+    # 12-CPU variant of field_adt: the generator emits dram-size ==
+    # darwinboot-memory-size == SIZE (6 GiB) and an all-zero random-seed;
+    # widen dram-size by OFFSET and stage host entropy, in place.
+    old = adt.decode(blob)
+    require(len([k for k in old if k.startswith('/cpus/')]) == 12 and '/psci' in old,
+            'not the Denali 12-CPU ADT')
+    chosen = old['/chosen']
+    db, ds, ws = (struct.unpack('<Q', chosen[k])[0] for k in ('dram-base', 'dram-size', 'darwinboot-memory-size'))
+    require((db, ds, ws) == (BANK, SIZE, SIZE) and chosen['random-seed'] == bytes(256),
+            'unexpected full ADT window/seed')
+    pos = entry.span.property_offset(blob, 'dram-size', 8)
+    fixed = blob[:pos]+struct.pack('<Q', SIZE+OFFSET)+blob[pos+8:]
+    require(contains(db, SIZE+OFFSET, BANK+OFFSET, ws), 'bad corrected window')
+    chosen['dram-size'] = struct.pack('<Q', SIZE+OFFSET)
+    require(adt.decode(fixed) == old, 'unexpected full ADT delta')
+    require(len(seed) == 256 and seed != bytes(256), 'boot entropy seed')
+    pos = entry.span.property_offset(fixed, 'random-seed', 256)
+    fixed = fixed[:pos]+seed+fixed[pos+256:]
+    require(adt.decode(fixed)['/chosen']['random-seed'] == seed, 'seed not staged')
+    return fixed
+
+
 def validate(pcs):
     require(pcs[:2] == [ENTRY, entry.FIRST] and pcs[-1] == DONE-4 and
             all(pcs.count(pc) == 1 for pc in PHASES), 'missing pre-VM bounds checkpoint')

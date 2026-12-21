@@ -116,6 +116,51 @@ def projection(tmp):
     return report, normalized[1]
 
 
+def validate_full(nodes):
+    adt.validate(nodes)
+    cpus = [nodes[k] for k in sorted((k for k in nodes if k.startswith('/cpus/')), key=lambda k: int(k.rsplit('/', 1)[1][3:]))]
+    require(len(cpus) == 12, 'full ADT must export twelve CPUs')
+    for n, cpu in enumerate(cpus):
+        require(cpu['reg'] == struct.pack('<I', (n//4 << 16) | ((n%4) << 8)), f'cpu{n} affinity')
+        require(cpu['compatible'] == b'qcom,oryon\0' and cpu['device_type'] == b'cpu\0', f'cpu{n} identity')
+        require('status' not in cpu, f'cpu{n} must be enabled')
+    require(nodes['/psci'] == {'name': b'psci\0', 'compatible': b'arm,psci-1.0\0', 'method': b'smc\0'}, 'PSCI node')
+    require('/arm-io/intc' in nodes and nodes['/arm-io/intc']['compatible'] == b'arm,gic-v3\0', 'GIC intc')
+    return {'cpu_count': 12, 'clusters': 3, 'psci_exported': True, 'gic_phandle_verified': True,
+            'gic_redistributor_stride': 262144, 'clock_hz': 19200000, 'declared_window_bytes': MEM,
+            'hardware_exports': ['intc', 'psci'], 'payloads': [], 'runtime_variables': False,
+            'firmware_map_verified': False, 'hardware': False, 'root_authorization': False}
+
+
+def full_projection(tmp):
+    report, _ = projection(tmp)
+    # Regenerate the full (enabled) variant deterministically and keep only its
+    # normalized form: the live build patches dram-size and the random seed in
+    # place, exactly as field_adt does for the single-CPU ADT.
+    sp = check('sp11')/'unixnu/sp11'
+    candidate = check('phandle')/'scripts/unixnu/devicetree.py'
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(CORE/'scripts'))
+    module = importlib.util.spec_from_file_location('unixnu.denali_full_candidate', candidate)
+    generator = importlib.util.module_from_spec(module)
+    sys.modules[module.name] = generator
+    module.loader.exec_module(generator)
+    path = tmp/'full.dts'
+    path.write_bytes((sp/'dts/sp11_denali.dts').read_bytes())
+    dtb = path.with_suffix('.dtb')
+    run = subprocess.run(['dtc', '-I', 'dts', '-O', 'dtb', '-o', dtb, path], stdin=subprocess.DEVNULL,
+                         capture_output=True, check=True, timeout=10)
+    require(not run.stderr, 'unexpected DT diagnostics')
+    a, b = (generator.generate(dtb, OPTIONS) for _ in range(2))
+    redacted = adt.normalized_adt(a)
+    require(a != b and redacted == adt.normalized_adt(b), 'full ADT seed nondeterminism')
+    return {**validate_full(adt.decode(redacted)), 'source_sha256': sha(sp/'dts/sp11_denali.dts'),
+            'generator_sha256': sha(candidate), 'board_sha256': sha(sp/'board.toml'),
+            'normalized_full_adt_sha256': hashlib.sha256(redacted).hexdigest(),
+            'full_adt_bytes': len(redacted),
+            'scope': 'Host-only Denali 12-CPU topology. No loader payload, root policy, boot arguments, firmware or kernel execution.'}, redacted
+
+
 def audit(tmp):
     return projection(tmp)[0]
 
