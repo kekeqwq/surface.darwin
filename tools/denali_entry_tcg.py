@@ -31,16 +31,17 @@ def validate(pcs):
     require(pcs == prefix + row + ([DRAW]+row)*63 + [DONE-4], 'unexpected first-CPU execution sequence')
 
 
-def pixels(data):
+def pixels(data, *, tables=False):
     header = b'P6\n800 600\n255\n'
     require(data.startswith(header) and len(data) == len(header)+800*600*3, 'unexpected PPM')
-    start = len(header)+3*(64*800+96)
-    rgb = b''.join(data[start+i*2400:start+i*2400+336] for i in range(64))
-    require(rgb == ((b'\xff'*48+bytes(48))*3+b'\xff'*48)*64, 'first-CPU stripes missing')
+    left, width, bars = (128, 176, 6) if tables else (96, 112, 4)
+    start = len(header)+3*(64*800+left)
+    rgb = b''.join(data[start+i*2400:start+i*2400+width*3] for i in range(64))
+    require(rgb == ((b'\xff'*48+bytes(48))*(bars-1)+b'\xff'*48)*64, 'first-CPU stripes missing')
     return span.digest(rgb)
 
 
-def screenshot(run):
+def screenshot(run, *, tables=False):
     with socket.socket(socket.AF_UNIX) as conn:
         conn.settimeout(6)
         conn.connect(str(run/'qmp.sock'))
@@ -56,10 +57,14 @@ def screenshot(run):
                 require('return' in reply, 'QMP failure')
     frame = run/'frame.ppm'
     require(frame.stat().st_size < 2 << 20, 'oversized PPM')
-    return pixels(frame.read_bytes())
+    return pixels(frame.read_bytes(), tables=tables)
 
 
-def capture(run, out, derivative):
+def capture(run, out, derivative, *, tables=False):
+    if tables:
+        import denali_tables_tcg as variant
+    else:
+        variant = sys.modules[__name__]
     qemu, _ = lease.firmware()
     require(lease.digest(qemu) == span.QEMU, 'QEMU drift')
     # Make a fresh, temporary virt tree from the approved fixture; replace only
@@ -68,14 +73,15 @@ def capture(run, out, derivative):
     payload = run/'synthetic/EFI/UniXNU/Payloads'
     kernel = payload/'kernel.macho'
     kernel.unlink()
-    shutil.copyfile(derivative/'denali-entry-fileset/kernel.macho', kernel)
+    profile = 'denali-tables' if tables else 'denali-entry'
+    shutil.copyfile(derivative/(profile+'-fileset')/'kernel.macho', kernel)
     kernel.chmod(0o400)
-    require(lease.digest(kernel) == IMAGE and lease.digest(payload/'kernel.macho.trustcache') == span.CACHE, 'entry inputs')
+    require(lease.digest(kernel) == variant.IMAGE and lease.digest(payload/'kernel.macho.trustcache') == span.CACHE, 'entry inputs')
     cmd = probe.tcg_args(run, True, 1024)
     cmd[cmd.index('-cpu')+1] = 'cortex-a710,cntfrq=19200000'
     cmd[cmd.index('stdio')] = 'file:serial.log'
     cmd += ['-qmp', 'unix:qmp.sock,server=on,wait=off', '-D', 'trace.log', '-d', 'exec,nochain',
-            '-dfilter', f'{span.ENTRY:#x}+4,{FIRST:#x}..{DONE+8:#x}']
+            '-dfilter', f'{span.ENTRY:#x}+4,{FIRST:#x}..{variant.DONE+8:#x}']
     trace = run/'trace.log'
     deadline = time.monotonic()+90
     with (run/'qemu.log').open('xb') as log, subprocess.Popen(cmd, cwd=run, stdin=subprocess.DEVNULL,
@@ -85,9 +91,9 @@ def capture(run, out, derivative):
                 if trace.exists():
                     require(trace.stat().st_size < 8 << 20 and shutil.disk_usage(run).free > 10 << 30, 'trace or disk budget')
                     pcs = [int(x, 16) for x in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', trace.read_bytes())]
-                    if DONE-4 in pcs or DONE in pcs or DONE+4 in pcs:
-                        validate(pcs)
-                        return screenshot(run)
+                    if any(pc in pcs for pc in (variant.DONE-4, variant.DONE, variant.DONE+4)):
+                        variant.validate(pcs)
+                        return screenshot(run, tables=tables)
                 time.sleep(.15)
             raise ValueError('no terminal XNU trace')
         finally:

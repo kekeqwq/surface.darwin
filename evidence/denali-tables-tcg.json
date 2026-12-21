@@ -1,0 +1,12 @@
+{
+  "profile": "denali-tables",
+  "fileset_sha256": "994253e167ca9a424a78734933b69bd62b66d540ade845fc01105538a10f7c87",
+  "machine": "QEMU virt TCG, single cortex-a710, 1024 MiB, ramfb, RELEASE EFI, private variables and read-only synthetic FAT",
+  "captures": 2,
+  "trace_blocks": 23024,
+  "ordered_pc_le64_sha256": "4c07e2639b6ea04105d0425780c5d1b266b433df7c87f034f0af5fd8c264a5e1",
+  "checked_blocks_per_root": 432,
+  "stripe_pixels": 11264,
+  "stripe_rgb_sha256": "2cdbe5d8898e3fd5ce09b0f9dfaad3f206b0b78d76c3248c5c3fb48005afdf0b",
+  "scope": "Terminal after XNU bootstrap page table construction. Checks selected stack pointer values, LR and expected descriptors, not stack memory operation, unused descriptors or actual translations. TCG uses a different window and display from Denali. Does not enable the MMU or enter arm_init."
+}

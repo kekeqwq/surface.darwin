@@ -26,8 +26,30 @@ def instrument(src):
     return src.replace(anchor, PROBE.read_text()+'\n'+anchor)
 
 
-def build(out, run):
-    entry = run/PROFILE
+def table_instrument(src):
+    src = instrument(src)
+    code = PROBE.read_text()
+    prefix, draw = code.split('    // x=96..207')
+    draw = draw[draw.index('    add x9, x9, x11'):].replace('#112', '#176').replace('#384', '#512')
+    guard = '''    // Save the checked framebuffer and stride across the table builder.
+    mov x27, x9
+    mov x28, x11
+    tst x25, #4095
+    b.ne Ldenali_park
+    cmp x25, x23
+    b.lo Ldenali_park
+    add x9, x25, #16, lsl #12
+    cmp x9, x20
+    b.hi Ldenali_park
+'''
+    anchor = 'Lbootstrap_tables_ready:\n\t/* Ensure TTEs are visible */\n\tdsb\t\tish\n'
+    require(src.count(anchor) == 1 and src.count(code) == 1, 'unexpected bootstrap barrier')
+    return src.replace(code, prefix+guard).replace(anchor, anchor+(ROOT/'probe/denali_tables.inc').read_text()+draw)
+
+
+def build(out, run, *, tables=False):
+    profile = 'denali-tables' if tables else PROFILE
+    entry = run/profile
     entry.mkdir()
     tree = out/'tree'
     (run/'tree').symlink_to(tree, target_is_directory=True)
@@ -51,7 +73,7 @@ def build(out, run):
         subprocess.run(cmd, cwd=record['directory'], env=env, check=True, timeout=40)
     assemble(src, entry/'control.o')
     require(sha(entry/'control.o') == sha(out/START), 'unmodified assembler control differs')
-    (entry/'start.s').write_text(instrument(src.read_text()))
+    (entry/'start.s').write_text((table_instrument if tables else instrument)(src.read_text()))
     assemble(entry/'start.s', entry/'start.o')
     members = relocate(files.read_text()).splitlines()
     require(members.count(str(out/START)) == 1 and all(Path(p).is_file() for p in members), 'missing link members')
@@ -68,19 +90,23 @@ def build(out, run):
     seal = tree/'scripts/seal-source-crypto-kernel.py'
     require(sha(seal) == sha(check('core')/'scripts'/seal.name), 'kernel sealer drift')
     subprocess.run([sys.executable, '-B', seal, kernel], cwd=tree, env=env, check=True, timeout=120)
-    collection.build(run, PROFILE, *collection.inputs(False))
-    report = json.loads((run/(PROFILE+'-fileset')/'verified.json').read_text())
-    image = run/(PROFILE+'-fileset')/'kernel.macho'
+    collection.build(run, profile, *collection.inputs(False))
+    report = json.loads((run/(profile+'-fileset')/'verified.json').read_text())
+    image = run/(profile+'-fileset')/'kernel.macho'
     require(image.stat().st_size == 0x8804000, 'wrong boot_args offset for instrumented kernel')
     names = ('_start_first_cpu', '_denali_first_cpu_check', '_denali_first_cpu_draw', '_denali_first_cpu_done')
+    if tables:
+        names += ('_denali_tables_check',)
     pc = layout.c2.addresses(kernel, report['text_delta'], names)
+    if tables:
+        require(pc[names[1]] < pc[names[4]] < pc[names[2]], 'missing table check')
     require(pc['__start'] == int(report['entry'], 16) and pc['__start'] < pc[names[0]] < pc[names[1]] < pc[names[2]] < pc[names[3]], 'terminal checkpoints')
     print({n: hex(pc[n]) for n in ('__start', *names)})
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) == 2 and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)
-    build(Path(sys.argv[1]).resolve()/'out', dest)
+    build(Path(sys.argv[1]).resolve()/'out', dest, tables=len(sys.argv) == 3)

@@ -12,7 +12,15 @@
 
 下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
 
-## 当前 U 盘：XNU first CPU - terminal test
+## 当前 U 盘：XNU bootstrap tables - terminal test
+
+`tools/denali_entry.py "$W" --tables` 构建独立 `denali-tables`，`tools/denali_tables_tcg.py "$W" BUILD` 做 [TCG 验证](evidence/denali-tables-tcg.json)，`tools/denali_entry_live.py BUILD CAPTURE --tables` 链接对应驱动。`Tables.efi` `6923e392…`、`tables.macho` `994253e1…`、单核 ADT、TrustCache 和配置已卸载后只读回验，原配置备份 `FIRST01.BAK`。还没有实机执行结果。
+
+选择新菜单项并确认，看到 `XNU ENTRY: M within 30s` 后单按 M。预期右下绿色小块、左上靠内**六条**白色竖条，拍摄全屏，停驻时长按电源关机。若只见绿块，不能确定停在哪条检查。若返回菜单，记录拒绝行。
+
+六条标记要求两个栈指针和 LR 符合预期，并从 16 页池中核对两套映射各 3,072 个 2 MiB 描述符。未通过栈读写或实际地址转换来验证。该轮刻意在 MMU 开启前停驻。块向下对齐使映射覆盖 `[0x880000000,0xa00000000)`，与声明窗口首尾相差 16 KiB；映射不授予内存所有权，后续启用前需单独处理边界及排除区。
+
+## 前一版：XNU first CPU - terminal test
 
 独立 `denali-entry` 只替换原 C2 链接清单中的 `start.o`，对照重编未修改对象逐字节一致。`tools/denali_entry.py "$W"` 构建，`tools/denali_entry_tcg.py "$W" BUILD` 做 [TCG 检查](evidence/denali-entry-tcg.json)，`tools/denali_entry_live.py BUILD CAPTURE` 链接实机驱动。相较原 C2 多 16 KiB。`FirstCpu.efi` `03b10bd8…`、`first.macho` `1d4eceef…`、单核 ADT、TrustCache 和配置已卸载后重挂只读核对，上一配置备份 `C2DRY01.BAK`。[实机已通过](evidence/denali-entry-live.json)，无需重跑。机主分别拍到右下绿块和左上四条白色竖条。结合实测参数地址 `0x888808000`、入口 `0x884b97488` 和该版代码路径，确认插桩 XNU 已到达 `_start_first_cpu` 内部诊断点。未验证异常处理、栈、页表、MMU 开启或 `arm_init`。
 
