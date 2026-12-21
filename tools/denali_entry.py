@@ -265,6 +265,10 @@ def bsd_object(out, entry, relocate, env):  # step 11 marks bsd_init entry
     utask = '\tbsd_utaskbootstrap();'
     require(source.count(utask) == 1, 'bsd_utaskbootstrap anchor')
     source = source.replace(utask, '\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 16);\n'+utask)
+    # Step 17: init process cloned (cloneproc inside bsd_utaskbootstrap).
+    clone = '\tthread = cloneproc(TASK_NULL, NULL, kernproc, CLONEPROC_INITPROC);'
+    require(source.count(clone) == 1, 'cloneproc anchor')
+    source = source.replace(clone, clone+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 17);')
     argv = json.loads(relocate(rec.read_text()))
     require(argv[2] == str(src) and argv[3] == '-o', 'bsd_init compile record')
     target, derived = entry/'bsd_init.o', entry/'bsd_init.c'
