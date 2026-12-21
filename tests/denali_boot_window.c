@@ -59,9 +59,10 @@ int main(void) {
     wrong = gop;
     wrong.bytes = 4095;
     assert(!denali_boot_window_publish(map, sizeof(map), STRIDE, 1, N, &wrong, keep, 2, outside, TABLE, ad, TABLE, &args));
-    map[0] = 2;
+    map[0] = 2;  // allocated head is EfiLoaderCode, not conventional
+    assert(denali_boot_window_publish(map, sizeof(map), STRIDE, 1, N, &gop, keep, 2, outside, TABLE, ad, TABLE, &args));
+    map[0] = 3;
     assert(!denali_boot_window_publish(map, sizeof(map), STRIDE, 1, N, &gop, keep, 2, outside, TABLE, ad, TABLE, &args));
-    assert(!memcmp(&args, &before, sizeof(args)) && !memcmp(buf, saved, sizeof(buf)));
     map[0] = 1;
     assert(denali_boot_window_publish(map, sizeof(map), STRIDE, 1, N, &gop, keep, 2, outside, TABLE, ad, TABLE, &args));
     assert(args.MemorySizeActual == DENALI_WINDOW_BYTES-7*P);

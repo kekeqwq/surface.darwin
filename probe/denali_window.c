@@ -75,7 +75,7 @@ int denali_window_project(const void *map, size_t length, size_t stride,
         const int wb = (attr & WB) && !(attr & ~CACHE_BITS);
         prev = b;
         if (a < head && base < b) {
-            if (a != base || b != head || kind != 1 || !wb || seen_head) return 0;
+            if (a != base || b != head || (kind != 1 && kind != 2) || !wb || seen_head) return 0;
             seen_head = 1;
         }
         if (b <= head || a >= limit) continue;

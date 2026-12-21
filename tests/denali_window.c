@@ -58,7 +58,9 @@ int main(void) {
     const struct denali_range overlaps[] = {{H-P, 2*P}}, unordered[] = {{H+2*P, P}, {H+P, P}};
     assert(!denali_window_project(map, length, STRIDE, B, N, overlaps, 1, &w));
     assert(!denali_window_project(map, length, STRIDE, B, N, unordered, 2, &w));
-    map[STRIDE] = 2;
+    map[STRIDE] = 2;  // allocated head is EfiLoaderCode, not conventional
+    assert(denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
+    map[STRIDE] = 3;
     assert(!denali_window_project(map, length, STRIDE, B, N, keep, 3, &w));
     map[STRIDE] = 1;
     map[STRIDE+32] = 1;
