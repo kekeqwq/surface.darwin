@@ -15,7 +15,9 @@ from sources import MU, ROOT, check, git
 # Paths from core/package/build.sh, not recursive submodule updates.
 LINKS = {'brotli': 'BaseTools/Source/C/BrotliCompress/brotli',
          'libfdt': 'MdePkg/Library/BaseFdtLib/libfdt', 'mipisyst': 'MdePkg/Library/MipiSysTLib/mipisyst'}
-LLVM = Path('/nix/store/gwvf55kk8fbi2v2illf1pjx9az7wni63-llvm-21.1.8/bin')
+_PINNED_LLVM = Path('/nix/store/gwvf55kk8fbi2v2illf1pjx9az7wni63-llvm-21.1.8/bin')
+LLVM = _PINNED_LLVM if (_PINNED_LLVM/'llvm-readobj').exists() else \
+    Path(shutil.which('llvm-readobj')).parent
 CLANG = Path('/nix/store/p68gp7kgr2md75cpkqkp38dw9y4ds8mn-clang-21.1.8/bin')
 LLD = Path('/nix/store/ryhbfbbxv499af7pwbn5r9jav9vhgp5x-lld-21.1.8/bin')
 
