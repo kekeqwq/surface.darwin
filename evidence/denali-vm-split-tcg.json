@@ -1,0 +1,8 @@
+{
+  "profile": "denali-vm-split-tcg",
+  "fileset_sha256": "2dbd170ffb9cb31c5aaf3da5098735a26067f71da07cae519558cf113894f03e",
+  "captures": 2,
+  "tile_rgb_sha256": "da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084",
+  "ordered_phases": ["pre arm_vm_init", "excluded ranges initialized", "kernel mappings prepared", "physical aperture prepared", "formal TTBR switch and TLB flush", "arm_vm_init returned", "TTBR1 and allocation bounds checked"],
+  "scope": "Single-core virt TCG; both captures validate the exact filtered milestones and seven display tiles. Instrumented VM diagnostic only. No hardware execution for this variant, storage or interrupt result."
+}

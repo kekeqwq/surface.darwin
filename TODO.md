@@ -108,7 +108,8 @@
 - [x] [精确启动映射 VM 批次](evidence/denali-vm-narrow-tcg.json) 两次 TCG：两套初始映射仅覆盖固件分配头部，随后完整 VM 返回并核对 TTBR1 和分配边界。
 - [x] [活动地址转换边界](evidence/denali-vm-translation-tcg.json)：两次 TCG 实测两个地址空间中首尾页可翻译、相邻未分配页不可翻译，之后完整 VM 返回。程序集已有 Denali 几何分支，未实测。
 - [x] [VM 前后屏幕标记](evidence/denali-vm-display-tcg.json) 两次 TCG 通过，实机驱动和载荷已写入并回验 U 盘。
-- [ ] 实机核对两白一绿，然后验证中断。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
+- [x] [实机首次 VM 批次](evidence/denali-vm-display-live.json) 只见左白一绿，未确认 VM 返回。
+- [ ] [细分 VM 阶段](evidence/denali-vm-split-tcg.json) 两轮 TCG 及实机 U 盘回验通过；待核对七白一绿，再验证中断。另行验证 NVMe 退权、只读介质路径和 SAM 键鼠，P2 不授予 DMA 接管许可。
 - [ ] **最后单独授权：正式迁移和交付验收。** 确认合格系统根、持久 Data 和最终 GPT 后，由机主清表；随后按 E 做默认内盘冷启/重启、本地登录和 OLED/键鼠交互、写入/跨重启读回、正常关机。不用旧系统或外置系统充数。
 
 ## C · 原厂 UEFI 的可逆实机验证（非首版）

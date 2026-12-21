@@ -1,0 +1,10 @@
+{
+  "revision": "cdc79a5",
+  "profile": "denali-vm-display-tcg",
+  "source": "Physical Denali operator report, no photograph reviewed. Build association by preceding USB readback, not attestation.",
+  "operator_report": "1白1绿，仔细看是一白一黑，看起来是左边的白块过了",
+  "driver_sha256": "24daf86333d0a745fb1d7827886ca44055daa309501a5f961939983743f567c6",
+  "fileset_sha256": "5fa20a213da9a60ba9d5107e3c1c583743ead547f407a6bba2500b3d58c712fa",
+  "interpretation": "UEFI handoff and the pre-arm_vm_init visual checkpoint were reported. The first drawing operation deliberately fills a black gap; a black region is not an independently generated status code. The post-return white marker was not reported.",
+  "limits": "Does not distinguish a stop before or within arm_vm_init, a failure of the final TTBR1/bounds checks, or a failure of the post-VM display marker. No completed VM or IRQ, storage or root result."
+}

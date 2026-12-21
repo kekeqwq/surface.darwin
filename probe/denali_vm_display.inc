@@ -3,9 +3,17 @@
  * before returning, on both the success and refusal paths. */
 extern uint8_t bootstrap_pagetables[];
 
+#ifdef DENALI_VM_SPLIT
+__attribute__((noinline)) bool
+denali_vm_mark(const boot_args *args, unsigned step)
+{
+	if (step > 6) return false;
+	const bool finished = step >= 4;
+#else
 static __attribute__((noinline)) bool
 denali_vm_mark(const boot_args *args, bool finished)
 {
+#endif
 	const uint64_t pa = args->physBase;
 	const uint64_t row = args->Video.v_rowBytes;
 	const uint64_t fb = args->Video.v_baseAddr;
@@ -23,7 +31,11 @@ denali_vm_mark(const boot_args *args, bool finished)
 	const bool ok = !(par & 1) && (par & 0x0000fffffffff000ULL) == fb+64*row;
 	if (ok) {
 		for (unsigned y = 0; y < 32; ++y) {
+#ifdef DENALI_VM_SPLIT
+			volatile uint32_t *p = (volatile uint32_t *)(alias+y*row+(128+64*step)*4);
+#else
 			volatile uint32_t *p = (volatile uint32_t *)(alias+y*row+(finished ? 192 : 128)*4);
+#endif
 			for (unsigned x = 0; x < 64; ++x) p[x] = x < 32 ? UINT32_MAX : 0;
 		}
 	}

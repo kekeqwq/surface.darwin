@@ -78,7 +78,7 @@ def layout(data):
 
 def verify_kernel(path, profile):
     board = profile in ('collection-abi', 'gui-abi')
-    require(board or profile in ('c2', 'denali-entry', 'denali-tables', 'denali-mmu', 'denali-c-entry', 'denali-rebase', 'denali-platform', 'denali-prevm', 'denali-prevm-bounds', 'denali-vm-tcg', 'denali-vm-head-tcg', 'denali-vm-narrow-tcg', 'denali-vm-display-tcg', 'virt-ro', 'virt-root', 'virt-data', 'virt-gop', 'virt-apfs', 'virt-commit',
+    require(board or profile in ('c2', 'denali-entry', 'denali-tables', 'denali-mmu', 'denali-c-entry', 'denali-rebase', 'denali-platform', 'denali-prevm', 'denali-prevm-bounds', 'denali-vm-tcg', 'denali-vm-head-tcg', 'denali-vm-narrow-tcg', 'denali-vm-display-tcg', 'denali-vm-split-tcg', 'virt-ro', 'virt-root', 'virt-data', 'virt-gop', 'virt-apfs', 'virt-commit',
                                   'virt-app', 'virt-pair', 'virt-guard', 'virt-hid', 'virt-system', 'virt-triad'),
             'unknown kernel profile')
     report = layout(path.read_bytes())
@@ -91,7 +91,7 @@ def verify_kernel(path, profile):
     terminal = {'_denali_first_cpu_check', '_denali_first_cpu_draw', '_denali_first_cpu_done'}
     virtual = {'_denali_trim_tables', '_denali_virtual_pc'}
     narrow = {'_denali_narrow_tables', '_denali_narrow_verified'}
-    require((symbols & narrow) == (narrow if profile in ('denali-vm-narrow-tcg', 'denali-vm-display-tcg') else set()), 'narrow VM profile isolation')
+    require((symbols & narrow) == (narrow if profile in ('denali-vm-narrow-tcg', 'denali-vm-display-tcg', 'denali-vm-split-tcg') else set()), 'narrow VM profile isolation')
     translated = ('denali-mmu', 'denali-c-entry', 'denali-rebase', 'denali-platform', 'denali-prevm', 'denali-prevm-bounds')
     require((symbols & terminal) == (terminal if profile in ('denali-entry', 'denali-tables', *translated) else set()) and
             ('_denali_tables_check' in symbols) == (profile in ('denali-tables', *translated)) and

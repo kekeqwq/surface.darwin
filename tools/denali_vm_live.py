@@ -22,17 +22,26 @@ CHECKS = (
     (0x4b9b5b0, 32, '82956abc46cbcea832e20b32df3950ed914cb4c40f76a9b264e8d1ed1b00ee15'),
 )
 
+SPLIT_CHECKS = (
+    (0x5293220, 3208, 'f1196886ccd83e0c6c3c18787dd8334f2db117c7c43ab3ebb11f9cd96d89ff42'),
+    (0x4b872cc, 384, '657772e42e50b13f65b60fd0c65e76dc40d8a3bb38937775f128cffc53c61dda'),
+    (0x4b88760, 7756, 'c94538b15344143cf45a352b614ecf042107ac84ed2e21de4df316454edbf836'),
+    CHECKS[-1],
+)
+
 
 def bind(src, blocks, replace):
+    split = len(blocks[0]) == 3208
+    checks = SPLIT_CHECKS if split else CHECKS
     require(len(bootstrap_model(BASE, VA, HEAD, BASE+0xdd7000)) == 6, 'invalid Denali VM geometry')
     for a, b in [('XNU MMU: terminal', 'XNU VM BATCH: terminal'), ('enable MMU and halt', 'run VM batch and halt'),
-                 ('expect square + eight white bars', 'expect two white squares'), ('0x4b9b760', '0x4b9b5c0')]:
+                 ('expect square + eight white bars', 'expect seven white squares' if split else 'expect two white squares'), ('0x4b9b760', '0x4b9b5c0')]:
         src = replace(src, a, b)
     src = replace(src, 'TreeSize != 11544 || TrustCacheOffset', '''TreeSize != 11544 ||
       U64 ((CONST UINT8 *)Tree+700) != 0x880000000ULL || U64 ((CONST UINT8 *)Tree+744) != 0x180004000ULL ||
       U64 ((CONST UINT8 *)Tree+9136) != 0x180000000ULL || TrustCacheOffset''')
     check = []
-    for i, ((off, n, digest), block) in enumerate(zip(CHECKS, blocks, strict=True)):
+    for i, ((off, n, digest), block) in enumerate(zip(checks, blocks, strict=True)):
         require(len(block) == n and hashlib.sha256(block).hexdigest() == digest and off+n <= 0x8804000,
                 'VM body drift')
         first, end = off & -4096, (off+n+4095) & -4096
@@ -50,17 +59,22 @@ def bind(src, blocks, replace):
 
 def main():
     from denali_entry_live import build
-    require(len(sys.argv) == 4 and os.geteuid() != 0, 'non-root: build, TCG capture, previous Denali ADT')
+    require(len(sys.argv) >= 4 and sys.argv[4:] in ([], ['--split']) and os.geteuid() != 0,
+            'non-root: build, TCG capture, previous Denali ADT [--split]')
     os.umask(0o077)
-    image = Path(sys.argv[1]).resolve()/'denali-vm-display-tcg-fileset/kernel.macho'
+    split = len(sys.argv) == 5
+    profile = 'denali-vm-split-tcg' if split else 'denali-vm-display-tcg'
+    image = Path(sys.argv[1]).resolve()/(profile+'-fileset/kernel.macho')
     run = Path(sys.argv[2]).resolve()
     tree = bounds.field_adt(Path(sys.argv[3]).read_bytes())
-    require(lease.digest(image) == tcg.DISPLAY_IMAGE == lease.digest(run/'synthetic/EFI/UniXNU/Payloads/kernel.macho') and
+    require(lease.digest(image) == (tcg.SPLIT_IMAGE if split else tcg.DISPLAY_IMAGE) == lease.digest(run/'synthetic/EFI/UniXNU/Payloads/kernel.macho') and
             lease.digest(image.with_name('kernel.macho.trustcache')) == tcg.span.CACHE, 'VM input qualification')
     trace = run/'trace.log'
     require(trace.stat().st_size < 1 << 20 and (run/'frame.ppm').stat().st_size < 2 << 20, 'oversized capture')
-    tcg.validate([int(p,16) for p in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', trace.read_bytes())], display=True)
-    require(tcg.pixels((run/'frame.ppm').read_bytes()) == '3af51b09ed79f4d6f07bcb89ec3e7b1401bc6de54f29226ebd60c8cf291c71dd',
+    tcg.validate([int(p,16) for p in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', trace.read_bytes())], display=True, split=split)
+    require(tcg.pixels((run/'frame.ppm').read_bytes(), split=split) ==
+            ('da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084' if split else
+             '3af51b09ed79f4d6f07bcb89ec3e7b1401bc6de54f29226ebd60c8cf291c71dd'),
             'wrong VM visual capture')
     with image.open('rb') as f:
         shared.validate_layout(f.read(0x19a000), platform=True)
@@ -69,7 +83,7 @@ def main():
             return f.read(n)
         require(at(0x4b93488, 4) == bytes.fromhex('f5060014') and
                 at(0x4b9b5c0, 16) == bytes.fromhex('9f3b03d5002018d5df3f03d5c0035fd6'), 'VM transfer drift')
-        code, bodies = at(0x4b9505c, 1644), tuple(at(o, n) for o,n,_ in CHECKS)
+        code, bodies = at(0x4b9505c, 1644), tuple(at(o, n) for o,n,_ in (SPLIT_CHECKS if split else CHECKS))
     dst = Path(tempfile.mkdtemp(prefix='vm-live-', dir=ROOT/'build'))
     print(dst, flush=True)
     flags = dict(tables=True, mmu=True, rebase=bodies, vm_display=True)
@@ -78,8 +92,11 @@ def main():
     config = CONFIG.replace(b'DenaliShadow.efi', b'VmDisplay.efi').replace(b'inert-shadow.macho', b'vm.macho')
     config = config.replace(b'Denali memory projection - returns without XNU', b'XNU full VM - batch test')
     config = config.replace(b'Diagnostic only. No EBS or installed system. Confirm once?', b'XNU full VM batch. Manual power off required. Continue?')
+    if split:
+        config = config.replace(b'VmDisplay.efi', b'VmStages.efi').replace(b'vm.macho', b'vmsplit.macho')
+        config = config.replace(b'XNU full VM - batch test', b'XNU VM stages - batch test')
     (dst/'unixnu.toml').write_bytes(config)
-    (dst/'vm.macho.adt').write_bytes(tree)
+    (dst/('vmsplit.macho.adt' if split else 'vm.macho.adt')).write_bytes(tree)
 
 
 if __name__ == '__main__':

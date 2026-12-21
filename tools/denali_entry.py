@@ -118,7 +118,11 @@ def prevm_instrument(original, *, bounds=False):
     return original
 
 
-def vm_instrument(original, *, head=False, narrow=False, display=False):
+def vm_step(step):
+    return f'\n\tif (!denali_vm_mark(args, {step})) {{\n\t\tfor (;;) __asm__ volatile("wfe");\n\t}}\n'
+
+
+def vm_instrument(original, *, head=False, narrow=False, display=False, split=False):
     if display:
         anchor = '\n__startup_func\nvoid\narm_init(\n'
         require(original.count(anchor) == 1, 'VM display definition anchor')
@@ -163,10 +167,39 @@ def vm_instrument(original, *, head=False, narrow=False, display=False):
     if display:
         check = check.replace('avail_end <= args->physBase + args->memSize)',
                               'avail_end <= args->physBase + args->memSize && denali_vm_mark(args, true))')
+    if split:
+        original = '#define DENALI_VM_SPLIT 1\n'+original
+        check = vm_step(5)+check.replace('denali_vm_mark(args, true)', 'denali_vm_mark(args, 6)')
     return original.replace(before, check)
 
 
-def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False, display=False):
+def vm_object(out, entry, relocate, env):
+    obj = out/START.replace('start.o', 'arm_vm_init.o')
+    rec = obj.with_suffix('.o.json')
+    src = out/'tree/.cache/xnu-work/osfmk/arm64/arm_vm_init.c'
+    require(sha(src) == '7f1c23ba5bd634d138b9cc663da23f476340378978098983e9969802f0a0d765' and
+            sha(rec) == 'bc5194c37a28baa6d854eed74e9c5567bdda815744bbb5374fd435896a07e086', 'VM translation unit drift')
+    source = src.read_text()
+    declaration = '\narm_vm_init(uint64_t memory_size, boot_args * args)'
+    pos = source.rindex('\nvoid\n', 0, source.index(declaration)+1)
+    source = source[:pos]+'\nextern bool denali_vm_mark(const boot_args *, unsigned);\n'+source[pos:]
+    for step, line in enumerate(('arm_vm_excluded_init(args);', 'arm_vm_prot_init(args);', 'arm_vm_physmap_init(args);',
+                                 'kva_active = TRUE;'), 1):
+        line = '\t'+line
+        require(source.count(line) == 1, 'VM split checkpoint drift')
+        source = source.replace(line, line+vm_step(step))
+    r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
+    argv = r['arguments']
+    require(argv[2:5] == [str(src), '-o', 'arm_vm_init.o'], 'VM compile record')
+    target, derived = entry/'arm_vm_init.o', entry/'arm_vm_init.c'
+    derived.write_text(source)
+    cmd = [*argv[:2], str(derived), '-o', str(target), *argv[5:]]
+    (entry/'arm_vm_init.argv.json').write_text(json.dumps(cmd, indent=2))
+    subprocess.run(cmd, cwd=r['directory'], env=env, check=True, timeout=40)
+    return str(obj), str(target)
+
+
+def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False, display=False, split=False):
     obj = out/START.replace('start.o', 'arm_init.o')
     record = obj.with_suffix('.o.json')
     src = out/'tree/.cache/xnu-work/osfmk/arm/arm_init.c'
@@ -190,7 +223,7 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
 \t}
 \t/* Twelve bars, only after the unmodified collection routine returns. */''').replace('x < 304', 'x < 368')
     if vm:
-        source.write_text(vm_instrument(original, head=vm_head, narrow=narrow, display=display))
+        source.write_text(vm_instrument(original, head=vm_head, narrow=narrow, display=display, split=split))
     elif prevm:
         source.write_text(prevm_instrument(original, bounds=bounds))
     elif platform:
@@ -209,7 +242,8 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
     return str(obj), str(target)
 
 
-def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False, display=False):
+def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False, display=False, split=False):
+    display = display or split
     narrow = narrow or display
     vm_head = vm_head or narrow
     vm = vm or vm_head
@@ -219,7 +253,7 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     c_entry = c_entry or rebase
     mmu = mmu or c_entry
     tables = tables or mmu
-    profile = ('denali-vm-display-tcg' if display else 'denali-vm-narrow-tcg' if narrow else 'denali-vm-head-tcg' if vm_head else 'denali-vm-tcg' if vm else 'denali-prevm-bounds' if bounds else 'denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
+    profile = ('denali-vm-split-tcg' if split else 'denali-vm-display-tcg' if display else 'denali-vm-narrow-tcg' if narrow else 'denali-vm-head-tcg' if vm_head else 'denali-vm-tcg' if vm else 'denali-prevm-bounds' if bounds else 'denali-prevm' if prevm else 'denali-platform' if platform else 'denali-rebase' if rebase else 'denali-c-entry' if c_entry else
                'denali-mmu' if mmu else 'denali-tables' if tables else PROFILE)
     entry = run/profile
     entry.mkdir()
@@ -265,8 +299,12 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     if not vm or narrow:
         members[members.index(str(out/START))] = str(entry/'start.o')
     if c_entry or vm:
-        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm, vm_head=vm_head, narrow=narrow, display=display)
+        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm, vm_head=vm_head, narrow=narrow, display=display, split=split)
         require(members.count(old) == 1, 'ambiguous arm_init object')
+        members[members.index(old)] = new
+    if split:
+        old, new = vm_object(out, entry, relocate, env)
+        require(members.count(old) == 1, 'ambiguous VM link member')
         members[members.index(old)] = new
     (entry/'link.filelist').write_text('\n'.join(members)+'\n')
     kernel = entry/'mach.development.bcm2837'
@@ -302,11 +340,11 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg'], ['--vm-head-tcg'], ['--vm-narrow-tcg'], ['--vm-display-tcg']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg'], ['--vm-head-tcg'], ['--vm-narrow-tcg'], ['--vm-display-tcg'], ['--vm-split-tcg']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)
     build(Path(sys.argv[1]).resolve()/'out', dest, tables=sys.argv[2:] == ['--tables'], mmu=sys.argv[2:] == ['--mmu'],
           c_entry=sys.argv[2:] == ['--c-entry'], rebase=sys.argv[2:] == ['--rebase'], platform=sys.argv[2:] == ['--platform'],
           prevm=sys.argv[2:] == ['--prevm'], bounds=sys.argv[2:] == ['--prevm-bounds'], vm=sys.argv[2:] == ['--vm-tcg'], vm_head=sys.argv[2:] == ['--vm-head-tcg'], narrow=sys.argv[2:] == ['--vm-narrow-tcg'],
-          display=sys.argv[2:] == ['--vm-display-tcg'])
+          display=sys.argv[2:] == ['--vm-display-tcg'], split=sys.argv[2:] == ['--vm-split-tcg'])

@@ -12,11 +12,15 @@
 
 下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
 
-## 当前 U 盘：XNU full VM - batch test
+## 当前 U 盘：XNU VM stages - batch test
+
+[细分 VM 阶段](evidence/denali-vm-split-tcg.json) 两轮 TCG 通过。`VmStages.efi` `a8380ba0…`、`vmsplit.macho` `2dbd170f…`、ADT、TrustCache 及配置独立只读回验通过；上一配置 `VM01.BAK`。选择新菜单项，确认后见 `XNU ENTRY: M within 30s` 再按 M。记录从左到右连续白块数量（预期七白一绿）：①调用 VM 前、②排除表完成、③内核映射准备完成、④物理窗口准备完成、⑤正式页表切换且 TLB 已刷新、⑥VM 返回、⑦TTBR1 和分配边界通过。黑间隔不是标记。停驻后长按电源关机；内盘未改。
+
+## 前一版：XNU full VM - batch test
 
 [TCG 两次验证](evidence/denali-vm-display-tcg.json)。`tools/denali_entry.py "$W" --vm-display-tcg`、`tools/denali_vm_tcg.py "$W" BUILD --display`、`tools/denali_vm_live.py BUILD CAPTURE PREVIOUS_ADT`。`VmDisplay.efi` `24daf863…`、`vm.macho` `5fa20a21…`、ADT、TrustCache 和配置均已卸载后只读回验。旧配置保留为 `BOUND01.BAK`。
 
-选择 `XNU full VM - batch test`，菜单确认后看到 `XNU ENTRY: M within 30s` 再按 M。预期右下绿块和左上两个白方块。第一白块在启动翻译边界及前置初始化通过后、`arm_vm_init` 前出现；第二白块表示 `arm_vm_init` 返回、正式 TTBR1 和首批分配界限已核对，且暂时建立的显示映射能写。随后尝试恢复 TTBR0 并停驻；白块不能单独证明恢复已经发生。齐全报“两白一绿”，缺块时记录数量或拒绝信息。不访问内盘，不测试 IRQ 或用户态。停驻后长按电源关机。
+选择 `XNU full VM - batch test`，菜单确认后看到 `XNU ENTRY: M within 30s` 再按 M。预期右下绿块和左上两个白方块。第一白块在启动翻译边界及前置初始化通过后、`arm_vm_init` 前出现；第二白块表示 `arm_vm_init` 返回、正式 TTBR1 和首批分配界限已核对，且暂时建立的显示映射能写。随后尝试恢复 TTBR0 并停驻；白块不能单独证明恢复已经发生。[实机报告仅左白一绿](evidence/denali-vm-display-live.json)。黑区不是独立阶段码。尚不能区分 VM 内停驻、返回检查拒绝或屏幕标记失败，不用重跑本版。齐全报“两白一绿”，缺块时记录数量或拒绝信息。不访问内盘，不测试 IRQ 或用户态。停驻后长按电源关机。
 
 ## 前一版：XNU pre-VM bounds - batch test
 
