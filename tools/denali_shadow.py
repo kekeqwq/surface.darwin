@@ -171,7 +171,7 @@ def attr_overlay(src):
   if (gBS->Stall != NULL) {''')
 
 
-def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False):
+def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False, rehearse=False):
     pinned = check('DarwinBoot')/'DarwinBootPkg/Driver'
     require(sha(pinned/'DarwinBoot.c') == SOURCE_SHA and sha(MODULE/'OUTPUT/DarwinBoot.efi') == EFI_SHA,
             'original DarwinBoot source or release changed')
@@ -188,7 +188,15 @@ def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False):
         derivative = field_overlay(derivative)
     if field_tail:
         derivative = replace(derivative, 'SHADOW-FIELD line=', 'SHADOW-TAIL-COMPARE line=')
-    src.write_text(attr_overlay(derivative) if field_attrs else derivative)
+    if field_attrs:
+        derivative = attr_overlay(derivative)
+    extra = []
+    if rehearse:
+        import marker_rehearsal
+        require(field_attrs, 'rehearsal needs head protection observations')
+        derivative = marker_rehearsal.overlay(derivative, work, replace)
+        extra.append(ROOT/'probe/denali_marker_gate.c')
+    src.write_text(derivative)
     macros = ['-DDENALI_SHADOW_TCG=1'] if tcg else []
     if field:
         macros.append('-DDENALI_FIELD_HEAD=1')
@@ -197,9 +205,11 @@ def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False):
     cc = BASE/'toolchain/clang'
     env = {**os.environ, 'SOURCE_DATE_EPOCH': '1704067200', 'LC_ALL': 'C'}
     output = []
-    for path in (src, ROOT/'probe/denali_window.c', ROOT/'probe/denali_boot_window.c'):
+    for path in (src, ROOT/'probe/denali_window.c', ROOT/'probe/denali_boot_window.c', *extra):
         obj = work/(path.stem+'.obj')
-        subprocess.run([cc, *compile_flags, *macros, '-Wno-unused-function', *includes,
+        # Preserve the gate boundary and its two callbacks in the final link map.
+        audit_flags = ['-fno-lto'] if path in extra else []
+        subprocess.run([cc, *compile_flags, *audit_flags, *macros, '-Wno-unused-function', *includes,
                         '-c', path, '-o', obj], cwd=work, env=env, timeout=25, check=True)
         output.append(obj)
     flags = shlex.split(re.search(r'^DLINK_FLAGS = (.+)$', make, re.MULTILINE)[1].replace('$(IMAGE_ENTRY_POINT)', '_ModuleEntryPoint'))
@@ -211,6 +221,8 @@ def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False):
     # Do not link the original module archive or Entry.S. Reuse only its AutoGen and EDK II library objects.
     pe = work/('AttrShadow.dll' if field_attrs else 'TailShadow.dll' if field_tail else 'FieldShadow.dll' if field
                else 'TcgShadow.dll' if tcg else 'DenaliShadow.dll')
+    if rehearse:
+        pe = work/'MarkerDry.dll'
     link = BASE/'toolchain/lld-link'
     subprocess.run([link, *flags, '/timestamp:0', f'/OUT:{pe}', *output, MODULE/'OUTPUT/AutoGen.obj',
                     *library_list[1:]], cwd=work, env=env, timeout=25, check=True)
@@ -220,7 +232,10 @@ def build(work, *, tcg=False, field=False, field_tail=False, field_attrs=False):
     marker = 'TCG-SHADOW' if tcg else 'DENALI-SHADOW'
     require((marker+' projection accepted; no EBS').encode('utf-16-le') in raw and
             not re.search(r'\bDarwin(?:Enter|Flush)\b', layout), 'shadow marker or unloaded transfer code')
-    print(json.dumps({'source_sha256': sha(src), 'objects': {p.name: sha(p) for p in output},
+    if rehearse:
+        require('MARKER-DRY accepted='.encode('utf-16le') in raw and (work/'marker.macho').read_bytes() in raw and
+                'denali_marker_gate' in layout and 'SimulatedLeave' in layout, 'missing gate, marker or simulated exit')
+    print(json.dumps({'marker_rehearsal': rehearse, 'source_sha256': sha(src), 'objects': {p.name: sha(p) for p in output},
                       'firmware_executed': False, 'ebs_path': False, 'linked': True, 'genfw': False, 'tcg': tcg,
                       'field_tail_comparison': field_tail, 'raw_pe_sha256': sha(pe)}, sort_keys=True))
     require(sha(MODULE/'OUTPUT/DarwinBoot.efi') == EFI_SHA, 'original release changed during compile')
@@ -233,7 +248,10 @@ def main():
     parser.add_argument('--field', action='store_true', help='Denali failure location and bounded console hold')
     parser.add_argument('--field-tail', action='store_true', help='with --field: compare exact Denali conventional RAM capability mask; no EBS')
     parser.add_argument('--field-attrs', action='store_true', help='also query first and last allocated head page protections')
+    parser.add_argument('--rehearse-marker', action='store_true', help='Denali only: gate with simulated stale-key retry, no EBS')
     args = parser.parse_args()
+    if args.rehearse_marker:
+        args.field = args.field_tail = args.field_attrs = True
     if args.field_tail and not args.field or args.field and args.tcg or args.field_attrs and not args.field_tail:
         parser.error('--field-attrs requires --field-tail, which requires --field; --field cannot be used with --tcg')
     require(os.geteuid() != 0, 'build as non-root')
@@ -241,10 +259,10 @@ def main():
     if args.keep:
         work = Path(tempfile.mkdtemp(prefix='denali-shadow-', dir=ROOT/'build'))
         print('Independent derivative:', work, flush=True)
-        build(work, tcg=args.tcg, field=args.field, field_tail=args.field_tail, field_attrs=args.field_attrs)
+        build(work, tcg=args.tcg, field=args.field, field_tail=args.field_tail, field_attrs=args.field_attrs, rehearse=args.rehearse_marker)
     else:
         with tempfile.TemporaryDirectory(prefix='denali-shadow-') as tmp:
-            build(Path(tmp).resolve(), tcg=args.tcg, field=args.field, field_tail=args.field_tail, field_attrs=args.field_attrs)
+            build(Path(tmp).resolve(), tcg=args.tcg, field=args.field, field_tail=args.field_tail, field_attrs=args.field_attrs, rehearse=args.rehearse_marker)
 
 
 if __name__ == '__main__':
