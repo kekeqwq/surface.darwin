@@ -8,11 +8,13 @@
 
 本次为 `pci_visible.py` 生成的约 15 秒停留版，不是标准压缩包。`DONE` 在停留和返回之前打印。机主已确认随后回到 UEFI，手动调整 USB 启动顺序后进入 NixOS。无需重跑。
 
+[DenaliShadow 尾部对照版](evidence/denali-shadow-field-tail-compare.json) 已在实机报告 `projection accepted; no EBS`，投影窗口 6 GiB，含 1,548,280 个尾部页。`Aborted` 是刻意保留固件的返回状态，照片不包含停留结束后的菜单。旧严格版的 [stage=112 拒绝](evidence/denali-shadow-field-tail-counts.json) 仍保留。两者都未退出启动服务或运行 XNU。
+
 下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
 
 ## 尚不能执行的步骤
 
 - 旧 `pci_drain.c` 从 PCIe 配置空间读取链路字段，不是 NVMe BAR0 的 CSTS。不得把 `DRAINED` 当作控制器排空或固件退权。需重新设计并验证。
-- DenaliShadow 是独立的内存诊断，须另验固件可解析的路径与返回流程，不是系统引导器。
+- DenaliShadow 是独立的内存诊断，不是系统引导器。对照版接纳的是描述符能力组合，不证明活跃页属性、跨 EBS 之后的页归属或能执行内核。
 - `install_acceptance.py` 的离线计划通过不代表具备安装条件。`install_gpt_plan.py` 只读回本地稀疏镜像，不核验实盘（示例 1,953,525,168 扇区与 Surface Linux 实测 2,000,409,264 个 512 字节扇区不符）；`boot_default_plan.py` 不读写固件。ESP 计划缺少 DarwinBoot 驱动，合成 Data 常规文件为空，APFS 角色只是声明。原根认证仍为 `EAUTH=80`。
 - 在真实设备交接、合格系统根、持久 Data 及安装流程获验证之前，不执行内盘迁移。原厂默认内置冷启、独立登录和可操作桌面仍未验证。

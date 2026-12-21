@@ -1,0 +1,16 @@
+{
+  "source": "Owner-supplied Surface screen photograph, manually transcribed; image not published",
+  "build_revision": "b7763e3",
+  "prepared_driver_sha256": "94a3ebb91bf6ee626a01b94864aec1ca03d3de01e9e42a901852dd5c15c6a37a",
+  "console": [
+    "DARWINBOOT: inputs validated; projection only, no EBS",
+    "DENALI-SHADOW projection accepted; no EBS",
+    "DARWINBOOT: boot refused: Aborted; firmware retained",
+    "SHADOW-TAIL-COMPARE line=1469 stage=0 status=Aborted",
+    "TAIL pages WB=0 WP100F=1548280 otherAttr=0 otherType=0 usable=1548280"
+  ],
+  "window_pages": 1572864,
+  "head_pages": 24584,
+  "tail_projected_pages": 1548280,
+  "scope": "Successful return-only projection after matching the Denali firmware descriptor capability mask. The success marker is printed after cleanup and checked head release, before the console hold and return. The photo does not show the subsequent menu. No ExitBootServices, XNU execution, active page-attribute proof, or memory/DMA ownership transfer."
+}
