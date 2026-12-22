@@ -1,0 +1,16 @@
+{
+  "scope": "Fresh six-case XNU NativeRamBlock direct-store experiment; private QEMU media only",
+  "command": "python3 -Bu tools/data.py WORKSPACE --fresh",
+  "build": "build/data-fresh-qwv9e3in",
+  "previous_partial": "denali-data-cold-reopen-tcg.json",
+  "cases": {
+    "create": {"reads": 45, "writes": 6, "flushes": 4},
+    "reopen": {"reads": 46, "writes": 0, "flushes": 0},
+    "foreign": {"reads": 43, "writes": 0, "flushes": 0},
+    "bad-backup": {"reads": 2, "writes": 0, "flushes": 0},
+    "sync-error": {"reads": 46, "writes": 1, "flushes": 0, "commit_published": false},
+    "recover": {"reads": 49, "writes": 0, "flushes": 0}
+  },
+  "verification": "Six new runs passed all full-media byte-oracle, guard, GPT, NVMe traces, event sequence and quiesce checks. The fresh semantic result is byte-for-byte equal to evidence/data-tcg.json; prior traces were not replaced. The sync-error case deliberately writes a page before the injected failure; restart does not expose it as committed.",
+  "limits": "No APFS mount, real Surface transport or DMA proof, system root, installation or write to any physical disk. No diagnostic USB update."
+}
