@@ -1,0 +1,23 @@
+{
+  "scope": "Surface Pro 11 Denali OLED; manual photo transcription; previous 12-CPU USB diagnostic",
+  "payload_record": "denali-vm-seed-fix.json#usb_full_cpus",
+  "screen": [
+    "DARWINBOOT: boot refused: Unsupported; firmware retained",
+    "SHADOW-TAIL-COMPARE line=1104 stage=0 status=Unsupported",
+    "HEAD-PROT locate=Not Ready first=Not Ready/0x0 last=Not Ready/0x0"
+  ],
+  "source_match": "Ship build vm-live-1qs1t9m6/DarwinBoot.c line 1104 rejects the darwinboot-memory-outside property, present in the 15700-byte ADT.",
+  "exit_boot_services": false,
+  "kernel_entry": false,
+  "vm_or_smp_result": "not exercised",
+  "corrected_candidate": {
+    "build": "build/vm-live-0tynb14s",
+    "adt_bytes": 14592,
+    "trust_cache_offset_in_adt": 10296,
+    "trust_cache_displacement_from_adt": 16384,
+    "used_bytes": 143097856,
+    "head_bytes": 243761152,
+    "scope": "Host build and existing single-core TCG capture revalidated; corrected full-CPU EFI not converted or deployed."
+  },
+  "usb_rollback": "On Mac, backed up refused ADT locally, replaced only vmsplit.macho.adt with usb_step25, matched all five SHA-256 values on a read-only remount, then ejected."
+}

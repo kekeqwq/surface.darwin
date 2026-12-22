@@ -16,7 +16,7 @@ from r0 import require, sha
 from sources import ROOT
 
 
-def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False, prevm=False, bounds=False, vm_display=False):
+def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False, prevm=False, bounds=False, vm_display=False, full_cpus=False):
     require(hashlib.sha256(src.encode()).hexdigest() == 'e6b5937075d17812b4bbac0f3850ee22fba4ae93acf31c0031047358b5e60b5c',
             'not the observed C2Dry loader')
     expected = ((1160, '99bf49fdfec31f983dff1e521aada984233d11f512de6a335fb91e739e703d13') if tables else
@@ -126,13 +126,14 @@ STATIC BOOLEAN Unprotected (struct denali_head_attrs A) {
         from denali_rebase_live import bind_rebase
         if vm_display:
             from denali_vm_live import bind
-            src = bind(src, rebase, replace)
+            src = bind(src, rebase, replace, full_cpus=full_cpus)
         else:
             src = bind_rebase(src, rebase, replace, platform=platform, prevm=prevm, bounds=bounds)
     return src
 
 
-def build(work, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False, prevm=False, bounds=False, vm_display=False):
+def build(work, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False, prevm=False, bounds=False, vm_display=False, full_cpus=False):
+    require(not full_cpus or vm_display, 'full CPU diagnostics require VM display')
     require(not vm_display or (tables and mmu and rebase is not None and c_body is None), 'VM display prerequisites')
     require((not platform or rebase is not None) and (not prevm or platform) and (not bounds or prevm),
             'platform requires relocation layout')
@@ -140,7 +141,7 @@ def build(work, code, *, tables=False, mmu=False, c_body=None, rebase=None, plat
     src = shadow.field_overlay(shadow.overlay((pinned/'DarwinBoot.c').read_text()))
     src = shadow.attr_overlay(replace(src, 'SHADOW-FIELD line=', 'SHADOW-TAIL-COMPARE line='))
     source = work/'DarwinBoot.c'
-    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu, c_body=c_body, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm_display=vm_display))
+    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu, c_body=c_body, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm_display=vm_display, full_cpus=full_cpus))
     entry = shadow.MODULE/'OUTPUT/Entry.obj'
     require(sha(entry) == marker_live.ENTRY, 'entry object changed')
     pe = work/('VmDisplay.dll' if vm_display else 'PreVmBounds.dll' if bounds else 'PreVm.dll' if prevm else 'Platform.dll' if platform else 'Rebase.dll' if rebase is not None else 'CEntry.dll' if c_body is not None else

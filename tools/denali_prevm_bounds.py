@@ -57,27 +57,36 @@ def field_adt(blob, seed=None):
     return fixed
 
 
-def field_adt_full(blob, seed):
-    # 12-CPU variant of field_adt: the generator emits dram-size ==
-    # darwinboot-memory-size == SIZE (6 GiB) and an all-zero random-seed;
-    # widen dram-size by OFFSET and stage host entropy, in place.
-    old = adt.decode(blob)
-    require(len([k for k in old if k.startswith('/cpus/')]) == 12 and '/psci' in old,
-            'not the Denali 12-CPU ADT')
-    chosen = old['/chosen']
-    db, ds, ws = (struct.unpack('<Q', chosen[k])[0] for k in ('dram-base', 'dram-size', 'darwinboot-memory-size'))
-    require((db, ds, ws) == (BANK, SIZE, SIZE) and chosen['random-seed'] == bytes(256),
-            'unexpected full ADT window/seed')
-    pos = entry.span.property_offset(blob, 'dram-size', 8)
-    fixed = blob[:pos]+struct.pack('<Q', SIZE+OFFSET)+blob[pos+8:]
-    require(contains(db, SIZE+OFFSET, BANK+OFFSET, ws), 'bad corrected window')
-    chosen['dram-size'] = struct.pack('<Q', SIZE+OFFSET)
-    require(adt.decode(fixed) == old, 'unexpected full ADT delta')
-    require(len(seed) == 256 and seed != bytes(256), 'boot entropy seed')
-    pos = entry.span.property_offset(fixed, 'random-seed', 256)
-    fixed = fixed[:pos]+seed+fixed[pos+256:]
-    require(adt.decode(fixed)['/chosen']['random-seed'] == seed, 'seed not staged')
-    return fixed
+FULL_TREE_SIZE = 14592
+FULL_TREE_PAGES_BYTES = 16384
+
+
+def field_adt_full(single, full, seed):
+    from denali_shadow_stage import encode, OMIT
+    from denali_single import DROPPED, validate_full
+
+    # Project only CPU1..11 and PSCI from the pinned board generator. Do
+    # not inherit its loader inputs, outside slots or empty TrustCache map.
+    require(seed is not None, 'full ADT requires boot entropy')
+    nodes = adt.decode(field_adt(single, seed))
+    require(entry.span.digest(full) == '43d61e20176d5cd831fc665983b77d497c7bd70d2458278b5c298cc766f1a88b',
+            'not the observed normalized full board template')
+    board = adt.decode(full)
+    validate_full(board)
+    require(not (DROPPED & nodes.keys()) and
+            all(nodes[k] == board[k] for k in ('/cpus/cpu0', '/arm-io/intc')), 'CPU0/GIC projection drift')
+    nodes.update((k, v) for k, v in board.items() if k in DROPPED)
+    result = encode(nodes)
+    require(adt.decode(result) == nodes and len(result) == FULL_TREE_SIZE and
+            all(k.encode().ljust(32, b'\0') not in result for k in OMIT) and
+            nodes['/chosen/memory-map']['TrustCache'] == bytes(16), 'full field ADT contract')
+    for key, size, offset in (('dram-base', 8, 700), ('dram-size', 8, 744),
+                              ('darwinboot-memory-size', 8, 9136), ('TrustCache', 16, 10296)):
+        require(entry.span.property_offset(result, key, size) == offset, f'field ADT offset: {key}')
+    tc = 0x8805000 + FULL_TREE_PAGES_BYTES
+    require((len(result)+4095)&-4096 == FULL_TREE_PAGES_BYTES and
+            (tc+451264+16383)&-16384 == 0x8878000, 'full field ADT allocation drift')
+    return result
 
 
 def validate(pcs):

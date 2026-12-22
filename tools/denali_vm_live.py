@@ -31,8 +31,9 @@ SPLIT_CHECKS = (
 )
 
 
-def bind(src, blocks, replace):
+def bind(src, blocks, replace, *, full_cpus=False):
     split = len(blocks[0]) == 3208
+    require(not full_cpus or split, 'full CPU diagnostics require staged VM markers')
     checks = SPLIT_CHECKS if split else CHECKS
     require(len(bootstrap_model(BASE, VA, HEAD, BASE+0xdd7000)) == 6, 'invalid Denali VM geometry')
     for a, b in [('XNU MMU: terminal', 'XNU VM BATCH: terminal'), ('enable MMU and halt', 'run VM batch and halt'),
@@ -41,6 +42,10 @@ def bind(src, blocks, replace):
     src = replace(src, 'TreeSize != 11544 || TrustCacheOffset', '''TreeSize != 11544 ||
       U64 ((CONST UINT8 *)Tree+700) != 0x880000000ULL || U64 ((CONST UINT8 *)Tree+744) != 0x180004000ULL ||
       U64 ((CONST UINT8 *)Tree+9136) != 0x180000000ULL || TrustCacheOffset''')
+    if full_cpus:
+        src = replace(src, 'TreeSize != 11544 ||', f'TreeSize != {bounds.FULL_TREE_SIZE} ||')
+        src = replace(src, 'TrustCacheAddress != TreeAddress + 12288',
+                      f'TrustCacheAddress != TreeAddress + {bounds.FULL_TREE_PAGES_BYTES}')
     check = []
     for i, ((off, n, digest), block) in enumerate(zip(checks, blocks, strict=True)):
         require(len(block) == n and hashlib.sha256(block).hexdigest() == digest and off+n <= 0x8804000,
@@ -74,7 +79,7 @@ def main():
         # cannot exercise. The kernel still boots from the same fileset.
         with tempfile.TemporaryDirectory(prefix='denali-full-adt-') as tmp:
             _, full = denali_single.full_projection(Path(tmp))
-        tree = bounds.field_adt_full(full, seed)
+        tree = bounds.field_adt_full(Path(sys.argv[3]).read_bytes(), full, seed)
     else:
         tree = bounds.field_adt(Path(sys.argv[3]).read_bytes(), seed)
     (dst := Path(tempfile.mkdtemp(prefix='vm-live-', dir=ROOT/'build')))
@@ -97,7 +102,7 @@ def main():
         require(at(0x4b93488, 4) == bytes.fromhex('f5060014') and
                 at(0x4b9b5c8, 16) == bytes.fromhex('9f3f03d5202018d5df3f03d5c0035fd6'), 'VM transfer drift')
         code, bodies = at(0x4b9505c, 1644), tuple(at(o, n) for o,n,_ in (SPLIT_CHECKS if split else CHECKS))
-    flags = dict(tables=True, mmu=True, rebase=bodies, vm_display=True)
+    flags = dict(tables=True, mmu=True, rebase=bodies, vm_display=True, full_cpus=full_cpus)
     with tempfile.TemporaryDirectory() as tmp:
         require(build(dst, code, **flags) == build(Path(tmp).resolve(), code, **flags), 'non-reproducible VM driver')
     config = CONFIG.replace(b'DenaliShadow.efi', b'VmDisplay.efi').replace(b'inert-shadow.macho', b'vm.macho')
