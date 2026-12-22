@@ -77,6 +77,7 @@ def main():
     os.umask(0o077)
     split = len(sys.argv) >= 5
     full_cpus = len(sys.argv) == 6
+    require(not full_cpus, 'full-CPU field packaging disabled: no qualified 12-slot ArmCpu integrated in this fileset')
     profile = 'denali-vm-split-tcg' if split else 'denali-vm-display-tcg'
     image = Path(sys.argv[1]).resolve()/(profile+'-fileset/kernel.macho')
     run = Path(sys.argv[2]).resolve()

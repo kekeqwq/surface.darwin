@@ -1,0 +1,94 @@
+"""Compile an isolated 12-slot ArmCpu candidate from the pinned workspace, not a boot payload."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+from r0 import require, sha
+from sources import ROOT
+
+SOURCE_SHA = '8cc7acb1cbdc20017647cd62c265d209cc0dfa1793c0b1c060fbd1acd6d12030'
+RECORD_SHA = 'c1ad01a67fd4755944f09f4b42a892e41159ccd1b6f07f4f1ef9b3acbbf9d391'
+ARRAYS = ('armcpu_core_timer', 'armcpu_core_sgi', 'armcpu_smp_step',
+          'armcpu_smp_mpidr', 'armcpu_smp_seen_mpidr', 'armcpu_smp_fail', 'armcpu_smp_sys', 'armcpu_smp_psci_rc')
+
+
+def transform(src):
+    def replace(a, b, n=1):
+        nonlocal src
+        require(src.count(a) == n, 'ArmCpu source anchor drift: '+a)
+        src = src.replace(a, b)
+    replace('#define ARMCPU_SMP_SLOTS 8\n', '')
+    replace('volatile uint32_t armcpu_gic_boot[8];', '#define ARMCPU_SMP_SLOTS 12\nvolatile uint32_t armcpu_gic_boot[8];')
+    for name in ARRAYS:
+        replace(name+'[8]', name+'[ARMCPU_SMP_SLOTS]')
+    replace('  logicalId = static_cast<uint32_t> (ml_get_cpu_number (physical));', '''  const int denaliLogical = ml_get_cpu_number (physical);
+  if (denaliLogical < 0 || denaliLogical >= ARMCPU_SMP_SLOTS) { return false; }
+  logicalId = static_cast<uint32_t> (denaliLogical);''')
+    replace('static const uint32_t kIpiSpiBase', 'static const unsigned kIpiSpiSlots = 8;\nstatic const uint32_t kIpiSpiBase')
+    replace('core < ARMCPU_SMP_SLOTS) {', 'static_cast<unsigned> (core) < kIpiSpiSlots) {', 2)
+    replace('kIpiSpiBase + 8)', 'kIpiSpiBase + kIpiSpiSlots)')
+    replace('  gSpiIpi = spiIpi == 1;', '''  // SPI 1008..1015 is an eight-route legacy mode, not the architectural SGI route.
+  if (spiIpi == 1 && ml_get_topology_info ()->num_cpus > kIpiSpiSlots) { return false; }
+  gSpiIpi = spiIpi == 1;''')
+    replace('spiIpiSend (gDist, peer->logicalId & 7);', 'if (peer->logicalId < kIpiSpiSlots) { spiIpiSend (gDist, peer->logicalId); }')
+    src, changes = re.subn(r'(?<![A-Za-z_])logicalId & 7\b', 'logicalId', src)
+    require(changes == 14 and not re.search(r'logicalId\s*&\s*7\b', src), 'unexpected ArmCpu logical index masking')
+    return src
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('workspace', type=Path)
+    args = parser.parse_args()
+    require(os.geteuid() != 0, 'non-root host compiler only')
+    work = args.workspace.resolve(strict=True)
+    tree = work/'out/tree'
+    source = tree/'drivers/ArmCpu/ArmCpu.cpp'
+    record = tree/'build/armcpu/compile-command.json'
+    require(sha(source) == SOURCE_SHA and sha(record) == RECORD_SHA, 'ArmCpu inputs drifted')
+    cmd = json.loads(record.read_text())
+    original = str(Path(cmd[2]).parents[4])
+    require(original == '/private/tmp/denali-xsn4s0os' and cmd[3] == '-o' and
+            cmd[4].endswith('/build/armcpu/ArmCpu.o'), 'compile record coordinates')
+    build = Path(tempfile.mkdtemp(prefix='denali-armcpu12-', dir=ROOT/'build')).resolve()
+    print(build, flush=True)
+    changed = transform(source.read_text())
+    candidate = build/'ArmCpu.cpp'
+    candidate.write_text(changed)
+    obj = build/'ArmCpu.o'
+    cmd = [arg.replace(original, str(work)) for arg in cmd]
+    cmd[2], cmd[4] = str(candidate), str(obj)
+    cmd.extend(['-iquote', str(source.parent)])
+    provenance = tree/'build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/iokit/DEVELOPMENT/IOPlatformExpert.cpo.json'
+    cwd = Path(json.loads(provenance.read_text().strip().rstrip(','))['directory'].replace(original, str(work)))
+    require(cwd.is_relative_to(tree) and (cwd/'meta_features.h').is_file(), 'wrong kernel compiler working directory')
+    with (build/'compile.log').open('xb') as log:
+        rc = subprocess.run(cmd, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, timeout=90)
+    require(rc.returncode == 0, (build/'compile.log').read_text()[-3500:])
+    nm = subprocess.check_output(['/usr/bin/xcrun', 'llvm-nm', '-f', 'darwin', '-n', str(obj)], text=True, timeout=15)
+    symbols = [(int(addr, 16), name) for addr, name in re.findall(
+        r'^([0-9a-f]+) \(__DATA,__common\) (?:non-)?external _([A-Za-z_0-9]+)$', nm, re.M)]
+    found = {}
+    for name in ARRAYS:
+        index, = [i for i, (_, symbol) in enumerate(symbols) if symbol == name]
+        require(index+1 < len(symbols), 'missing next COMMON symbol')
+        found[name] = symbols[index+1][0]-symbols[index][0]
+        debug = subprocess.check_output(['/usr/bin/xcrun', 'dwarfdump', '--name', name, str(obj)], text=True, timeout=15)
+        base = 'int32_t' if name == 'armcpu_smp_psci_rc' else 'uint32_t'
+        extents = '[12][5]' if name == 'armcpu_smp_sys' else '[12]'
+        require(f'"volatile {base}{extents}"' in debug, 'wrong compiled array type: '+name)
+    expected = {name: 240 if name == 'armcpu_smp_sys' else 48 for name in ARRAYS}
+    require(found == expected, '12-slot Mach-O COMMON spans differ: '+repr(found))
+    result = {'scope': 'compiled isolated candidate only; not linked into XNU, not deployed or executed',
+              'arrays_bytes': found, 'object_sha256': sha(obj), 'source_sha256': sha(candidate),
+              'legacy_spi_route_count': 8, 'runtime_qualified': False}
+    (build/'verified.json').write_text(json.dumps(result, indent=2)+'\n')
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == '__main__':
+    main()

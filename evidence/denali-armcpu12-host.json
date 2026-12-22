@@ -1,0 +1,10 @@
+{
+  "scope": "Host compile only; isolated ArmCpu candidate not linked into boot kernel or deployed",
+  "build": "build/denali-armcpu12-7uk9sbfs",
+  "command": "python3 -Bu tools/denali_armcpu_capacity.py WORKSPACE",
+  "object_sha256": "62fc5eb83fa7e24f47a02df5454f02f24dc48c8f803db52dd208b078b5cf1c7e",
+  "inspection": "Seven 12-element per-CPU arrays are 48 bytes each; the 12 by 5 system-state array is 240 bytes. Verified via Mach-O adjacent COMMON symbols and DWARF types. The eight-element boot GIC register snapshot is not per-CPU and remains unchanged.",
+  "scope_of_changes": "Expand pending registrations and per-CPU stats; reject invalid logical IDs before indexing; stop 8-slot logical ID aliasing. Preserve the legacy eight-route SPI mode and refuse it for a topology larger than eight. Architectural SGI path has not been tested with the 12-core candidate.",
+  "control": "Existing field package command explicitly refuses --full-cpus before producing output until an integrated fileset is qualified. 305 host tests passed.",
+  "limits": "No integrated kernel, PSCI CPU_ON, IRQ delivery, timer, or hardware SMP qualification. USB and internal storage unchanged."
+}
