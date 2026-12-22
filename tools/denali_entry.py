@@ -307,6 +307,54 @@ denali_startup_mark(unsigned step)
     return str(obj), str(target)
 
 
+def kext_loader_object(out, entry, relocate, env):
+    obj = out/START.replace('osfmk/DEVELOPMENT/start.o', 'libkern/DEVELOPMENT/OSKext.cpo')
+    rec = obj.with_suffix('.cpo.json')
+    src = out/'tree/.cache/xnu-work/libkern/c++/OSKext.cpp'
+    require(sha(src) == 'f9b7b4c488e5399e7e6cf076855f214faeba81891e1eac9a1f25bd67a0c9a371' and
+            sha(rec) == '6bf2e72c199a8fdde9c48b6988c31e9ce9551fc83195063ff16763c15880f36e', 'kext loader TU drift')
+    source = src.read_text()
+    def instrument(source, anchor, stop, predicate, markers):
+        require(source.count(anchor) == 1, 'kext loader function anchor')
+        left, right = source.split(anchor)
+        end = right.index(stop)
+        body = right[:end]
+        for match, step, after in markers:
+            require(body.count(match) == 1, f'kext loader marker anchor {step}')
+            mark = f'\tif (denali_observed) denali_startup_mark({step});'
+            body = body.replace(match, match+'\n'+mark if after else mark+'\n'+match)
+        return left+anchor+'\n\tconst bool denali_observed = '+predicate+';'+body+right[end:]
+    predicate = 'strcmp(getIdentifierCString(), "com.apple.security.AppleImage4") == 0'
+    source = instrument(source, 'OSKext::loadKextWithIdentifier(\n\tOSString          * kextIdentifier,\n\tOSObject         ** kextRef,\n\tBoolean             allowDeferFlag,\n\tBoolean             delayAutounloadFlag,\n\tOSKextExcludeLevel  startOpt,\n\tOSKextExcludeLevel  startMatchingOpt,\n\tOSArray           * personalityNames)\n{',
+                        '\nfinish:', 'kextIdentifier && strcmp(kextIdentifier->getCStringNoCopy(), "com.apple.security.AppleImage4") == 0', (
+                            ('\tIORecursiveLockLock(sKextLock);', 88, False),
+                            ('\tIORecursiveLockLock(sKextLock);', 92, True),
+                        ))
+    source = instrument(source, 'OSKext::load(\n\tOSKextExcludeLevel   startOpt,\n\tOSKextExcludeLevel   startMatchingOpt,\n\tOSArray            * personalityNames)\n{',
+                        '\n\tpendingPgoHead.next', predicate, (
+                            ('\tif (!resolveDependencies()) {', 89, False),
+                            ('\tcount = getNumDependencies();', 93, False),
+                            ('\tfor (i = 0; i < count; i++) {', 90, False),
+                            ('\tresult = loadExecutable();', 94, False),
+                            ('\tresult = loadExecutable();', 91, False),
+                            ('\tresult = loadExecutable();', 95, True),
+                        ))
+    # Place declaration after local includes and before the first instrumented definition.
+    decl = 'OSReturn\nOSKext::loadKextWithIdentifier(\n\tOSString          * kextIdentifier,\n\tOSObject         ** kextRef,'
+    require(source.count(decl) == 1, 'kext loader diagnostic declaration anchor')
+    source = source.replace(decl, 'extern "C" void denali_startup_mark(unsigned);\n\n'+decl)
+    r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
+    argv = r['arguments']
+    require(argv[2:5] == [str(src), '-o', 'OSKext.cpo'], 'kext loader compile record')
+    target, derived = entry/'OSKext.cpo', entry/'OSKext.cpp'
+    derived.write_text(source)
+    with (entry/'OSKext.log').open('x') as log:
+        result = subprocess.run([*argv[:2], str(derived), '-o', str(target), *argv[5:]],
+                                cwd=r['directory'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    require(not result.returncode, (entry/'OSKext.log').read_text()[-1500:])
+    return str(obj), str(target)
+
+
 def policy_bootstrap_object(out, entry, relocate, env):
     obj = out/START.replace('osfmk/DEVELOPMENT/start.o', 'libsa/DEVELOPMENT/bootstrap.cpo')
     rec = obj.with_suffix('.cpo.json')
@@ -676,6 +724,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
         members[members.index(old)] = new
         old, new = policy_bootstrap_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous policy bootstrap link member')
+        members[members.index(old)] = new
+        old, new = kext_loader_object(out, entry, relocate, env)
+        require(members.count(old) == 1, 'ambiguous kext loader link member')
         members[members.index(old)] = new
         old, new = bsd_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous bsd_init link member')

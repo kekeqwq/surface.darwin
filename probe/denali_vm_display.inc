@@ -7,9 +7,10 @@ extern uint8_t bootstrap_pagetables[];
 __attribute__((noinline)) bool
 denali_vm_mark(const boot_args *args, unsigned step)
 {
-	if (step > 87 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
-	const bool extension_return = step >= 80;
-	if (extension_return) step -= 8; /* recolor the matching request slot */
+	if (step > 95 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
+	const bool extension_return = (step >= 80 && step <= 87) || step >= 92;
+	if (step >= 88) step = 80 + (step-88)%4; /* generic loader slots */
+	else if (extension_return) step -= 8; /* recolor the matching request slot */
 	if (step == 22) {
 		static unsigned exec_ok;
 		if (++exec_ok == 2) step = 25; /* second successful execve: launchd spawned a child */

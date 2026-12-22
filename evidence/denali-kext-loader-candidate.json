@@ -1,0 +1,13 @@
+{
+  "scope": "Single-CPU Denali; passive generic kext loading observations for com.apple.security.AppleImage4; no changed load decision or return code",
+  "previous_live": "denali-extension-identity-live.json",
+  "build": "build/vm-live-0mbcaqup",
+  "fileset": "build/denali-entry-1khj2ltj/denali-vm-split-tcg-fileset",
+  "VmStages.efi": "37a54b54ed4f825933c37df0faefe546186549bd6260bcba7b5558494d787fff",
+  "vmsplit.macho.adt": "5dbea26918aa8ad619ac410fc08a8593f58864e696d747223b09e8cedd7857dd",
+  "vmsplit.macho": "cfdbe26d91741685f0ca9b41f60d1b055440aeab23306368b132d43108575cee",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "second_row_new_slots_one_based": {"39": "before kext lock; recolored after lock acquired", "40": "before dependency resolution; recolored on successful fallthrough to dependency loop setup", "41": "before recursive dependency loop; recolored after successful fallthrough", "42": "before loadExecutable; recolored when call returns, regardless of status"},
+  "verification": "Pinned copy layout retained; independent TCG original seven tiles and expected stop; 294 host tests; repeated EFI conversion identical. New markers only await hardware execution."
+}
