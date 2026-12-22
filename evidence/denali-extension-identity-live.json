@@ -1,0 +1,9 @@
+{
+  "payload_record": "denali-extension-identity-usb.json",
+  "observation_source": "Manual inspection of the operator's full-screen photo",
+  "second_row_visible_slots_one_based": [1, 2, 3, 4, 19, 20, 21, 23, 24, 25, 26, 27, 28, 31],
+  "green_handoff": true,
+  "per_extension_observation": "Slot 31 is white; no other per-extension slot or return color visible. This identifies com.apple.security.AppleImage4 as the observed pre-call target. It does not establish that AppleImage4's own start routine ran, or that any policy or authentication check failed.",
+  "host_cross_check": "The fileset prelink metadata marks AppleImage4 as an eligible security extension and contains entries for every declared direct dependency. Metadata presence proves neither successful dependency initialization nor actual runtime resolution.",
+  "next_discrimination": "Keep original checks and record separately the generic loader entry and lookup, dependency resolution, recursive loads, executable preparation, and start/return. Distinguish AppleImage4's own startup from a dependency or common loader stall."
+}
