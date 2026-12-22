@@ -1,0 +1,19 @@
+{
+  "scope": "Surface Pro 11 Denali OLED, Step-25 single-CPU diagnostic; manual photo transcription",
+  "screen": [
+    "XNU ENTRY ARMED: expect seven white squares near top left.",
+    "DARWINBOOT: boot refused: Compromised Data; firmware retained",
+    "SHADOW-TAIL-COMPARE line=1530 stage=0 status=Compromised Data",
+    "HEAD-PROT locate=Success first=Success/0x0 last=Success/0x0"
+  ],
+  "source_match": "Original EFI guard at line 1530 checks page attributes and SetTtb bytes; file comparison independently shows deterministic offset and instruction mismatch (old 0x4b9b5c0, correct 0x4b9b5c8). Corrected generator shares the same offset and expected bytes between host verification and EFI guard, retaining page checks.",
+  "exit_boot_services": false,
+  "kernel_entry": false,
+  "replacement": {
+    "build": "build/vm-live-z8zdzpty",
+    "VmStages.efi": "bfe61d632f64497d5b6ed6bfe15ff3c0589992e732af3232dde5b3cb1dc4a8ba",
+    "other_four_files": "unchanged from usb_step25",
+    "readback": "Only EFI replaced on Mac; all five hashes matched after read-only remount and disk ejected.",
+    "genfw": "Built locally from pinned input archive; release control and repeated candidate matched byte-for-byte; .text and .reloc unchanged by conversion."
+  }
+}

@@ -31,14 +31,21 @@ SPLIT_CHECKS = (
 )
 
 
+VM_TTB_OFFSET = 0x4b9b5c8
+VM_TTB_BYTES = bytes.fromhex('9f3f03d5202018d5df3f03d5c0035fd6')
+
+
 def bind(src, blocks, replace, *, full_cpus=False):
     split = len(blocks[0]) == 3208
     require(not full_cpus or split, 'full CPU diagnostics require staged VM markers')
     checks = SPLIT_CHECKS if split else CHECKS
     require(len(bootstrap_model(BASE, VA, HEAD, BASE+0xdd7000)) == 6, 'invalid Denali VM geometry')
     for a, b in [('XNU MMU: terminal', 'XNU VM BATCH: terminal'), ('enable MMU and halt', 'run VM batch and halt'),
-                 ('expect square + eight white bars', 'expect seven white squares' if split else 'expect two white squares'), ('0x4b9b760', '0x4b9b5c0')]:
+                 ('expect square + eight white bars', 'expect seven white squares' if split else 'expect two white squares'),
+                 ('0x4b9b760', f'{VM_TTB_OFFSET:#x}')]:
         src = replace(src, a, b)
+    src = replace(src, '{0x9f,0x3b,3,0xd5,0,0x20,0x18,0xd5,0xdf,0x3f,3,0xd5,0xc0,3,0x5f,0xd6}',
+                  '{'+','.join(f'{b:#04x}' for b in VM_TTB_BYTES)+'}')
     src = replace(src, 'TreeSize != 11544 || TrustCacheOffset', '''TreeSize != 11544 ||
       U64 ((CONST UINT8 *)Tree+700) != 0x880000000ULL || U64 ((CONST UINT8 *)Tree+744) != 0x180004000ULL ||
       U64 ((CONST UINT8 *)Tree+9136) != 0x180000000ULL || TrustCacheOffset''')
@@ -100,7 +107,7 @@ def main():
             f.seek(p)
             return f.read(n)
         require(at(0x4b93488, 4) == bytes.fromhex('f5060014') and
-                at(0x4b9b5c8, 16) == bytes.fromhex('9f3f03d5202018d5df3f03d5c0035fd6'), 'VM transfer drift')
+                at(VM_TTB_OFFSET, len(VM_TTB_BYTES)) == VM_TTB_BYTES, 'VM transfer drift')
         code, bodies = at(0x4b9505c, 1644), tuple(at(o, n) for o,n,_ in (SPLIT_CHECKS if split else CHECKS))
     flags = dict(tables=True, mmu=True, rebase=bodies, vm_display=True, full_cpus=full_cpus)
     with tempfile.TemporaryDirectory() as tmp:
