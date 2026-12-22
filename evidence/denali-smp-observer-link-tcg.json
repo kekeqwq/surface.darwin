@@ -1,0 +1,9 @@
+{
+  "scope": "Passive per-core observer linked into isolated Denali fileset; TCG single-CPU early VM regression only",
+  "build": "build/denali-armcpu12-link-qpt4mj_v",
+  "tcg_capture": "build/armcpu12-observer-tcg-dm4d0e15",
+  "fileset_sha256": "a13e6d408f9116071e0372cead6a7d1ed717506b0976f39bd9ae17ed44642625",
+  "link": "Candidate archive contains exactly the pinned observer object. Linked map attributes the 48-byte denali_smp_observed array and eight existing per-CPU arrays to that object alone. Fileset verifies 80 entries, zero unresolved closure references and zero stubbed functions.",
+  "tcg": "Marker PC 0xfffffff00bb8b4cc; terminal PC 0xfffffff00c298794; same seven VM pixels and expected stop. The stop precedes driver registration, so the linked observer is not exercised.",
+  "limits": "No main-core display sampling, no hardware IRQ/PSCI/SMP result. Full CPU field packaging remains refused. No USB or internal disk change."
+}

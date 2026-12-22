@@ -13,6 +13,12 @@ class ArmCpuLink(unittest.TestCase):
         rows = [f'0x1234 0x{240 if name == "armcpu_smp_sys" else 48:x} [1] _{name}' for name in ARRAYS]
         linked = '\n'.join(rows)
         self.assertEqual(verify_map(header+linked, arc)['armcpu_smp_sys'], 240)
+        observed = header+linked+'\n0x1280 0x30 [1] _denali_smp_observed'
+        self.assertEqual(verify_map(observed, arc, observer=True)['denali_smp_observed'], 48)
+        with self.assertRaises(ValueError):
+            verify_map(observed, arc)
+        with self.assertRaises(ValueError):
+            verify_map(header+linked, arc, observer=True)
         for bad in (header+linked.replace('[1] _', '[2] _', 1),
                     header+linked.replace('0x30', '0x20', 1),
                     header+'[2] /fixture/old/libArmCpu.a(ArmCpu.o)\n'+linked,
