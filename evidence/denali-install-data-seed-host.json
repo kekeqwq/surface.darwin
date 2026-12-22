@@ -1,0 +1,10 @@
+{
+  "scope": "macOS host; full synthetic Data template namespace on a private paired APFS image",
+  "command": "python3 -Bu tools/install_data_host.py --grouped --seed",
+  "build": "build/install-data-host-5jyggqpn",
+  "group_evidence": "denali-install-data-group-host.json",
+  "readback": "Exact relative namespace, object types and symlink targets matched from initial template to written fixture and after whole-image detach, read-only attach and read-only Data mount. Distinct binary persistence witness still matched and group UUID and exact paired volume identities were unchanged. All disk images detached after completion.",
+  "seed": {"names": 9722, "directories": 2916, "empty_regular_files": 573, "symlinks": 6233, "namespace_sha256": "b1fbb96174297f7c143fe1068f6162f3f6efda2ba1f3007ecabaaa19e3ea9ff2"},
+  "limits": "Synthetic tree under a fixture subdirectory. Empty files are placeholders; this does not verify real payload contents, firmlinks, union mount, System seal, native Data or real-disk I/O. No USB or internal disk touched.",
+  "regression": "304 host tests passed, including dangling symlink, no-follow directory symlink and nonempty-file rejection controls"
+}

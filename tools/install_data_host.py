@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import plistlib
 import re
+import shutil
+import stat
 import subprocess
 import tempfile
 
@@ -96,10 +98,39 @@ def detach(image):
     run(H, 'detach', disk)
 
 
+def seed_inventory(root):
+    """Read exactly the synthetic seed namespace without following links."""
+    require(root.is_dir() and root.resolve(strict=True) == root, 'invalid seed tree root')
+    rows = []
+    for parent, dirs, files in os.walk(root, followlinks=False):
+        for name in dirs + files:
+            entry = Path(parent)/name
+            rel = entry.relative_to(root).as_posix()
+            meta = entry.lstat()
+            if stat.S_ISLNK(meta.st_mode):
+                kind, detail = 'link', os.readlink(entry)
+            elif stat.S_ISDIR(meta.st_mode):
+                kind, detail = 'dir', ''
+            else:
+                require(stat.S_ISREG(meta.st_mode) and meta.st_size == 0, 'not an empty synthetic seed file')
+                kind, detail = 'empty', ''
+            rows.append((rel, kind, detail))
+    return sorted(rows)
+
+
+def seed_summary(rows):
+    return {'names': len(rows), 'kinds': {k: sum(row[1] == k for row in rows) for k in ('dir', 'empty', 'link')},
+            'namespace_sha256': hashlib.sha256(json.dumps(rows, ensure_ascii=True, separators=(',', ':')).encode('ascii')).hexdigest()}
+
+
 def main():
-    require(os.geteuid() != 0 and os.sys.argv[1:] in ([], ['--grouped']),
-            'non-root; optional --grouped, no input device or path')
-    grouped = os.sys.argv[1:] == ['--grouped']
+    require(os.geteuid() != 0 and os.sys.argv[1:] in ([], ['--grouped'], ['--grouped', '--seed']),
+            'non-root; optional --grouped [--seed], no input device or path')
+    grouped = '--grouped' in os.sys.argv[1:]
+    seed = ROOT/'build/data-seed' if '--seed' in os.sys.argv[1:] else None
+    expected_seed = seed_inventory(seed) if seed is not None else None
+    if expected_seed is not None:
+        require(len(expected_seed) == 9722, 'synthetic seed name-count drift')
     os.umask(0o077)
     work = Path(tempfile.mkdtemp(prefix='install-data-host-', dir=ROOT/'build')).resolve()
     print(work, flush=True)
@@ -119,7 +150,13 @@ def main():
         base, = [v for v in c['Volumes'] if v['Name'] == 'DenaliFixtureBase' and v['Roles'] == []]
         run(D, 'apfs', 'deleteVolume', base['DeviceIdentifier'])
         first = inventory(image, grouped=grouped)
-        path = mount_data(image, readonly=False)/'denali-transaction.bin'
+        data_mount = mount_data(image, readonly=False)
+        path = data_mount/'denali-transaction.bin'
+        if seed is not None:
+            target = data_mount/'denali-seed-fixture'
+            require(not target.exists() and not target.is_symlink(), 'seed destination already exists')
+            shutil.copytree(seed, target, symlinks=True, copy_function=shutil.copyfile)
+            require(seed_inventory(seed) == expected_seed == seed_inventory(target), 'seed copy differs')
         with path.open('xb') as f:
             f.write(data)
             f.flush()
@@ -128,11 +165,16 @@ def main():
         detach(image)
         run(H, 'attach', '-plist', '-nomount', '-readonly', str(image))
         require(inventory(image, grouped=grouped) == first, 'APFS roles, UUIDs or volume group changed over detach')
-        path = mount_data(image, readonly=True)/path.name
+        data_mount = mount_data(image, readonly=True)
+        path = data_mount/path.name
         require(path.read_bytes() == data and path.stat().st_mode & 0o777 == 0o600, 'Data readback mismatch')
+        if seed is not None:
+            require(seed_inventory(data_mount/'denali-seed-fixture') == expected_seed, 'seed persisted namespace differs')
         report = {'scope': 'macOS host APFS on private synthetic image; no XNU port, seal, system root or union mount',
                   'role_labels': list(ROLES.values()), 'system_data_group_matched': grouped, 'detach_readonly_reattach': True,
                   'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'mode': '0600', 'install_ready': False}
+        if expected_seed is not None:
+            report['synthetic_seed_readback'] = seed_summary(expected_seed)
     finally:
         detach(image)
     (work/'verified.json').write_text(json.dumps(report, indent=2)+'\n')
