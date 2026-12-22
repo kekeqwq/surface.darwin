@@ -7,7 +7,9 @@ extern uint8_t bootstrap_pagetables[];
 __attribute__((noinline)) bool
 denali_vm_mark(const boot_args *args, unsigned step)
 {
-	if (step > 71 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
+	if (step > 87 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
+	const bool extension_return = step >= 80;
+	if (extension_return) step -= 8; /* recolor the matching request slot */
 	if (step == 22) {
 		static unsigned exec_ok;
 		if (++exec_ok == 2) step = 25; /* second successful execve: launchd spawned a child */
@@ -47,7 +49,12 @@ denali_vm_mark(const boot_args *args, bool finished)
 #else
 			volatile uint32_t *p = (volatile uint32_t *)(alias+y*row+(finished ? 192 : 128)*4);
 #endif
-			for (unsigned x = 0; x < 64; ++x) p[x] = x < 32 ? UINT32_MAX : 0;
+#ifdef DENALI_VM_SPLIT
+			const uint32_t color = extension_return ? 0xff00ffffU : UINT32_MAX;
+#else
+			const uint32_t color = UINT32_MAX;
+#endif
+			for (unsigned x = 0; x < 64; ++x) p[x] = x < 32 ? color : 0;
 		}
 	}
 	__asm__ volatile("dsb sy\n\tmsr TTBR0_EL1, %0\n\tisb\n\ttlbi vmalle1\n\tdsb sy\n\tisb"

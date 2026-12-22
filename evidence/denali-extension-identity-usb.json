@@ -1,0 +1,8 @@
+{
+  "scope": "Designated Denali diagnostic USB update via Mac; hardware run pending",
+  "candidate": "denali-extension-identity-candidate.json",
+  "previous_usb": "denali-policy-callback-usb.json",
+  "backup": "build/vm-live-052isgjw/previous-usb",
+  "readback": "Verified device identity and five old hashes; all five expected hashes matched after read-only remount; USB ejected.",
+  "internal_storage": "not modified"
+}

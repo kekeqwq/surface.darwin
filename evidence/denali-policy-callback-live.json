@@ -1,0 +1,7 @@
+{
+  "payload_record": "denali-policy-callback-usb.json",
+  "observation_source": "Manual photo inspection; touching upper/lower squares counted as two when both heights are visible",
+  "second_row_visible_slots_one_based": [1, 2, 3, 4, 19, 20, 21, 23, 24, 25, 26, 27, 28],
+  "green_handoff": true,
+  "interpretation": "The original security extension callback and loader entered, the kext dictionary copy and iterator allocation calls returned, and execution reached the pre-load marker for an eligible extension. No step 29 return or loader finish marker was seen; the exact extension and failure PC were not measured. Auth and IRQ outcomes remain unknown."
+}

@@ -1,0 +1,14 @@
+{
+  "scope": "Diagnostics around the unchanged security extension loader",
+  "previous_live": "denali-policy-callback-live.json",
+  "build": "build/vm-live-052isgjw",
+  "fileset": "build/denali-entry-moin36cb/denali-vm-split-tcg-fileset",
+  "VmStages.efi": "5df717b6492f11858f602715ff6d83bc786231e8f9cb9e5df070da4a561262ad",
+  "vmsplit.macho.adt": "0a76621685869ca4039ad1fc972ed7ac23839eb10369801bb5fd1dd5fb022e05",
+  "vmsplit.macho": "a516b64365948d2438cd50fb6fc610f8778219b8a16c2610f2843a8e272efd66",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "second_row_slots_31_to_38": ["AppleImage4", "AppleMobileFileIntegrity", "AppleSystemPolicy", "CoreTrust", "EndpointSecurity", "Image4", "quarantine", "sandbox"],
+  "colors": "White before invoking the original load call, recolored after return. Return does not certify a successful load.",
+  "verification": "294 host tests, original seven TCG tiles and expected stop, unchanged pinned Mach-O layout, and repeatable GenFw conversion. Per-extension marks require real hardware."
+}

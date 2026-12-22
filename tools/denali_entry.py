@@ -331,6 +331,22 @@ def policy_bootstrap_object(out, entry, relocate, env):
         require(body.count(anchor) == 1, f'security loader marker {step}')
         mark = f'\n\tdenali_startup_mark({step});'
         body = body.replace(anchor, anchor+mark if after else mark+anchor)
+    before = '\n\t\t\tOSKext::loadKextWithIdentifier(bundleID->getCStringNoCopy(),'
+    after = '\n\t\t\t    /* allowDefer */ false);'
+    require(body.count(before) == body.count(after) == 1, 'security extension identity marker anchors')
+    body = body.replace(before, '''
+			static const char * const observed_ids[] = {
+				"com.apple.security.AppleImage4", "com.apple.driver.AppleMobileFileIntegrity",
+				"com.apple.AppleSystemPolicy", "com.apple.kext.CoreTrust",
+				"com.apple.iokit.EndpointSecurity", "com.apple.security.Image4",
+				"com.apple.security.quarantine", "com.apple.security.sandbox",
+			};
+			unsigned observed_index = 0;
+			for (; observed_index < 8; ++observed_index) {
+				if (strcmp(bundle_id, observed_ids[observed_index]) == 0) break;
+			}
+			if (observed_index < 8) denali_startup_mark(72 + observed_index);'''+before)
+    body = body.replace(after, after+'\n\t\t\tif (observed_index < 8) denali_startup_mark(80 + observed_index);')
     source = prefix+'extern "C" void denali_startup_mark(unsigned);\n\n'+first+'\n\tdenali_startup_mark(65);'+body+suffix
     anchor = 'bootstrapLoadSecurityExtensions(void)\n{\n\tsBootstrapObject.loadSecurityExtensions();'
     require(source.count(anchor) == 1, 'security callback entry anchor')
