@@ -7,10 +7,12 @@ extern uint8_t bootstrap_pagetables[];
 __attribute__((noinline)) bool
 denali_vm_mark(const boot_args *args, unsigned step)
 {
-	if (step > 95 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
-	const bool extension_return = (step >= 80 && step <= 87) || step >= 92;
+	if (step > 103 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
+	uint32_t color = UINT32_MAX;
+	if (step >= 96) color = step >= 100 ? 0xff00ff00U : 0xffff00ffU;
+	else if ((step >= 80 && step <= 87) || step >= 92) color = 0xff00ffffU;
 	if (step >= 88) step = 80 + (step-88)%4; /* generic loader slots */
-	else if (extension_return) step -= 8; /* recolor the matching request slot */
+	else if (step >= 80) step -= 8; /* recolor the matching request slot */
 	if (step == 22) {
 		static unsigned exec_ok;
 		if (++exec_ok == 2) step = 25; /* second successful execve: launchd spawned a child */
@@ -50,9 +52,7 @@ denali_vm_mark(const boot_args *args, bool finished)
 #else
 			volatile uint32_t *p = (volatile uint32_t *)(alias+y*row+(finished ? 192 : 128)*4);
 #endif
-#ifdef DENALI_VM_SPLIT
-			const uint32_t color = extension_return ? 0xff00ffffU : UINT32_MAX;
-#else
+#ifndef DENALI_VM_SPLIT
 			const uint32_t color = UINT32_MAX;
 #endif
 			for (unsigned x = 0; x < 64; ++x) p[x] = x < 32 ? color : 0;

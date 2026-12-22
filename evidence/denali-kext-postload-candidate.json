@@ -1,0 +1,18 @@
+{
+  "scope": "Single-CPU passive OSKext instrumentation; not deployed or run on Denali",
+  "previous_live": "denali-kext-loader-live.json",
+  "build": "build/vm-live-btnmbux2",
+  "fileset": "build/denali-entry-3j7sc491/denali-vm-split-tcg-fileset",
+  "VmStages.efi": "3cd9f34bcf7ebf45f4de0ee1678bd14b57ad7701b049e5f37a6630dee68f5df3",
+  "vmsplit.macho.adt": "3a9f19f777c3fc378c3411a3b770d7549b38fd1a27e6426bb4e210707da59724",
+  "vmsplit.macho": "0947c6838da93ec6cefaf1bf63fec9330f44fb5061eacd53c16cd0b5e98c8a2f",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "postload_overlay": {
+    "39": "Magenta after successful loadExecutable result check; green before notifying observers, after bookkeeping",
+    "40": "Magenta before notifying observers; green after the notification returns",
+    "41": "Magenta before saving and publishing load state; green after that block, before the loaded label",
+    "42": "Magenta before start(); green after return, irrespective of status"
+  },
+  "verification": "Pinned Mach-O copy layout retained, 294 host tests passed, TCG original seven tiles and expected stop verified, repeated GenFw outputs matched. Overlay not exercised by TCG."
+}

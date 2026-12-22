@@ -322,7 +322,7 @@ def kext_loader_object(out, entry, relocate, env):
         for match, step, after in markers:
             require(body.count(match) == 1, f'kext loader marker anchor {step}')
             mark = f'\tif (denali_observed) denali_startup_mark({step});'
-            body = body.replace(match, match+'\n'+mark if after else mark+'\n'+match)
+            body = body.replace(match, match+'\n'+mark if after else ('\n' if match.startswith('\n') else '')+mark+'\n'+match)
         return left+anchor+'\n\tconst bool denali_observed = '+predicate+';'+body+right[end:]
     predicate = 'strcmp(getIdentifierCString(), "com.apple.security.AppleImage4") == 0'
     source = instrument(source, 'OSKext::loadKextWithIdentifier(\n\tOSString          * kextIdentifier,\n\tOSObject         ** kextRef,\n\tBoolean             allowDeferFlag,\n\tBoolean             delayAutounloadFlag,\n\tOSKextExcludeLevel  startOpt,\n\tOSKextExcludeLevel  startMatchingOpt,\n\tOSArray           * personalityNames)\n{',
@@ -331,13 +331,21 @@ def kext_loader_object(out, entry, relocate, env):
                             ('\tIORecursiveLockLock(sKextLock);', 92, True),
                         ))
     source = instrument(source, 'OSKext::load(\n\tOSKextExcludeLevel   startOpt,\n\tOSKextExcludeLevel   startMatchingOpt,\n\tOSArray            * personalityNames)\n{',
-                        '\n\tpendingPgoHead.next', predicate, (
+                        '\nfinish:', predicate, (
                             ('\tif (!resolveDependencies()) {', 89, False),
                             ('\tcount = getNumDependencies();', 93, False),
                             ('\tfor (i = 0; i < count; i++) {', 90, False),
                             ('\tresult = loadExecutable();', 94, False),
                             ('\tresult = loadExecutable();', 91, False),
                             ('\tresult = loadExecutable();', 95, True),
+                            ('\tpendingPgoHead.next = &pendingPgoHead;', 96, False),
+                            ('\tnotifyKextLoadObservers(this, kmod_info);', 100, False),
+                            ('\tnotifyKextLoadObservers(this, kmod_info);', 97, False),
+                            ('\tnotifyKextLoadObservers(this, kmod_info);', 101, True),
+                            ('\tOSKext::saveLoadedKextPanicList();', 98, False),
+                            ('\n\nloaded:', 102, False),
+                            ('\t\t\tresult = start();', 99, False),
+                            ('\t\t\tresult = start();', 103, True),
                         ))
     # Place declaration after local includes and before the first instrumented definition.
     decl = 'OSReturn\nOSKext::loadKextWithIdentifier(\n\tOSString          * kextIdentifier,\n\tOSObject         ** kextRef,'

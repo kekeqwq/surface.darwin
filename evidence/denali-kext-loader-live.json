@@ -1,0 +1,8 @@
+{
+  "payload_record": "denali-kext-loader-usb.json",
+  "observation_source": "Manual inspection of operator photo; colors read on the lower half of the four vertically joined tiles",
+  "second_row_slots_39_through_42": ["cyan", "cyan", "cyan", "cyan"],
+  "appleimage4_slot_31": "white",
+  "green_handoff": true,
+  "interpretation": "AppleImage4 load path acquired the kext lock, passed dependency resolution, passed the recursive dependency load loop, and returned from loadExecutable. The outer per-extension load call has no observed return. The loadExecutable marker precedes the result check and therefore does not establish success; the extension's own start routine is not yet proven to run."
+}
