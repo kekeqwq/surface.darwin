@@ -40,9 +40,33 @@ def transform(src):
     return src
 
 
+def add_observer(source):
+    def patch(old, new):
+        nonlocal source
+        require(source.count(old) == 1, 'ArmCpu observer anchor drift: '+old)
+        source = source.replace(old, new)
+    patch('#include "ArmCpuSleep.h"', '#include "ArmCpuSleep.h"\n#include "denali_smp_bits.h"')
+    patch('volatile uint32_t armcpu_gic_boot[8];',
+          'volatile uint32_t armcpu_gic_boot[8];\nunsigned denali_smp_observed[ARMCPU_SMP_SLOTS];')
+    patch('    if ((mpidr & 0xffff) != (affinity & 0xffff)) { armcpu_smp_fail[logicalId] = 1; parkCore (); }',
+          '    if (!denali_smp_affinity_matches(mpidr, affinity)) { armcpu_smp_fail[logicalId] = 1; parkCore (); }\n'
+          '    if (boot) { denali_smp_note(&denali_smp_observed[logicalId], DENALI_SECONDARY_AFFINITY_OK); }')
+    patch('      armcpu_core_timer[logicalId] = armcpu_core_timer[logicalId] + 1;',
+          '      armcpu_core_timer[logicalId] = armcpu_core_timer[logicalId] + 1;\n'
+          '      if (secondary) { denali_smp_note(&denali_smp_observed[logicalId], DENALI_SECONDARY_TIMER_IRQ); }')
+    patch('    } else if ((id & 0xffffff) == 0) {',
+          '    } else if ((id & 0xffffff) == 0) {\n'
+          '      if (secondary) { denali_smp_note(&denali_smp_observed[logicalId], DENALI_SECONDARY_SGI0); }')
+    patch('  armcpu_smp_psci_rc[logicalId] = static_cast<int32_t> (result);',
+          '  armcpu_smp_psci_rc[logicalId] = static_cast<int32_t> (result);\n'
+          '  if (result == 0) { denali_smp_note(&denali_smp_observed[logicalId], DENALI_CPU_ON_OK); }')
+    return source
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('workspace', type=Path)
+    parser.add_argument('--observe', action='store_true', help='include passive per-core observations; not a boot payload')
     args = parser.parse_args()
     require(os.geteuid() != 0, 'non-root host compiler only')
     work = args.workspace.resolve(strict=True)
@@ -57,6 +81,9 @@ def main():
     build = Path(tempfile.mkdtemp(prefix='denali-armcpu12-', dir=ROOT/'build')).resolve()
     print(build, flush=True)
     changed = transform(source.read_text())
+    if args.observe:
+        changed = add_observer(changed)
+        (build/'denali_smp_bits.h').write_bytes((ROOT/'probe/denali_smp_bits.h').read_bytes())
     candidate = build/'ArmCpu.cpp'
     candidate.write_text(changed)
     obj = build/'ArmCpu.o'
@@ -83,9 +110,13 @@ def main():
         require(f'"volatile {base}{extents}"' in debug, 'wrong compiled array type: '+name)
     expected = {name: 240 if name == 'armcpu_smp_sys' else 48 for name in ARRAYS}
     require(found == expected, '12-slot Mach-O COMMON spans differ: '+repr(found))
+    if args.observe:
+        debug = subprocess.check_output(['/usr/bin/xcrun', 'dwarfdump', '--name', 'denali_smp_observed', str(obj)],
+                                        text=True, timeout=15)
+        require('"unsigned int[12]"' in debug and ' _denali_smp_observed\n' in nm, 'missing compiled 12-slot observer')
     result = {'scope': 'compiled isolated candidate only; not linked into XNU, not deployed or executed',
               'arrays_bytes': found, 'object_sha256': sha(obj), 'source_sha256': sha(candidate),
-              'legacy_spi_route_count': 8, 'runtime_qualified': False}
+              'legacy_spi_route_count': 8, 'passive_observer': args.observe, 'runtime_qualified': False}
     (build/'verified.json').write_text(json.dumps(result, indent=2)+'\n')
     print(json.dumps(result, indent=2))
 

@@ -1,0 +1,11 @@
+{
+  "scope": "ArmCpu observer variant compiled separately; not linked, rendered, deployed or run in XNU",
+  "command": "python3 -Bu tools/denali_armcpu_capacity.py WORKSPACE --observe",
+  "build": "build/denali-armcpu12-w_99pab0",
+  "object_sha256": "cd146e16e33148fe79f532eea7a7829fd8125d234f942a0243ecf2cee9bf1762",
+  "source_sha256": "52aaadeda02751d419dd32fe9373f4d76a878a06cbd82e13574d967cdcd40891",
+  "observations": "One atomic word per logical CPU, with separate passive bits for CPU_ON success, secondary entry with matching MPIDR affinity, secondary timer IRQ and passive SGI0 receipt. No extra interrupt or timer request; no display or page-table change in IRQ/secondary context. A passive SGI bit is not evidence of round-trip IPI.",
+  "affinity": "The instrumented crossover check now includes Aff2 and Aff3, in addition to Aff1/Aff0. This prevents a same-Aff0/Aff1 core in another cluster from passing the old low-16-bit comparison.",
+  "verification": "DWARF and Mach-O symbol check for the 12-slot observer; native threaded test confirms independent slots and no lost bits under competing publishers. 310 host tests passed.",
+  "limits": "No on-screen sampler yet, no positive hardware result, and no field USB or internal disk change. Existing linked and field baselines retained."
+}
