@@ -7,12 +7,14 @@ extern uint8_t bootstrap_pagetables[];
 __attribute__((noinline)) bool
 denali_vm_mark(const boot_args *args, unsigned step)
 {
-	if (step > 111 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
+	if (step > 114 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
 	uint32_t color = UINT32_MAX;
-	if (step >= 104) color = step >= 108 ? 0xff4080ffU : 0xffffa000U;
+	if (step >= 112) color = 0xffff4040U;
+	else if (step >= 104) color = step >= 108 ? 0xff4080ffU : 0xffffa000U;
 	else if (step >= 96) color = step >= 100 ? 0xff00ff00U : 0xffff00ffU;
 	else if ((step >= 80 && step <= 87) || step >= 92) color = 0xff00ffffU;
-	if (step >= 88) step = 80 + (step-88)%4; /* generic loader slots */
+	if (step >= 112) step = 22 + (step-112); /* separate first-fault slots */
+	else if (step >= 88) step = 80 + (step-88)%4; /* generic loader slots */
 	else if (step >= 80) step -= 8; /* recolor the matching request slot */
 	if (step == 22) {
 		static unsigned exec_ok;

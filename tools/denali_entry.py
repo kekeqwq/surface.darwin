@@ -227,7 +227,8 @@ def startup_object(out, entry, relocate, env):
     source = src.read_text()
     body = 'void\nkernel_bootstrap(void)\n{'
     require(source.count(body) == 1, 'kernel_bootstrap anchor')
-    source = source.replace(body, '''extern bool denali_vm_mark(const boot_args *, unsigned);
+    source = source.replace(body, '''#include "denali_dispatch_fault.h"
+extern bool denali_vm_mark(const boot_args *, unsigned);
 
 /* Startup-thread only. Preserve the caller's interrupt mask; the shared
  * marker still requires the canonical invalid TTBR0 before it will draw. */
@@ -246,6 +247,35 @@ denali_startup_mark(unsigned step)
 		for (;;) __asm__ volatile("wfe");
 	}
 	__asm__ volatile("msr daif, %0\\n\\tisb" :: "r"(mask) : "memory");
+}
+
+static unsigned denali_dispatch_state;
+
+void
+denali_dispatch_arm(void)
+{
+	const boot_args *args = (const boot_args *)PE_state.bootArgs;
+	if (args && args->physBase == 0x880004000ULL) {
+		__atomic_store_n(&denali_dispatch_state, DENALI_DISPATCH_ARMED, __ATOMIC_RELAXED);
+	}
+}
+
+void
+denali_dispatch_disarm(void)
+{
+	__atomic_store_n(&denali_dispatch_state, DENALI_DISPATCH_IDLE, __ATOMIC_RELAXED);
+}
+
+void
+denali_dispatch_sync(unsigned long long esr)
+{
+	if (__atomic_load_n(&denali_dispatch_state, __ATOMIC_RELAXED) != DENALI_DISPATCH_ARMED) return;
+	const unsigned reason = denali_dispatch_sync_class(esr);
+	if (!denali_dispatch_note(&denali_dispatch_state, reason)) return;
+	uint64_t par;
+	__asm__ volatile("mrs %0, par_el1" : "=r"(par));
+	denali_startup_mark(112 + reason - DENALI_DISPATCH_INSN_ABORT);
+	__asm__ volatile("msr par_el1, %0\\n\\tisb" :: "r"(par) : "memory");
 }
 
 '''+body+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 9);')
@@ -294,6 +324,7 @@ denali_startup_mark(unsigned step)
     argv = r['arguments']
     require(argv[2:5] == [str(src), '-o', 'startup.o'], 'startup compile record')
     target, derived = entry/'startup.o', entry/'startup.c'
+    (entry/'denali_dispatch_fault.h').write_bytes((ROOT/'probe/denali_dispatch_fault.h').read_bytes())
     derived.write_text(source)
     cmd = [*argv[:2], str(derived), '-o', str(target), *argv[5:]]
     (entry/'startup.argv.json').write_text(json.dumps(cmd, indent=2))
@@ -304,6 +335,28 @@ denali_startup_mark(unsigned step)
     marker = dis.split('<_denali_startup_mark>:\n', 1)[1].split('\n\n', 1)[0].lower()
     require(marker.count('ttbr0_el1') == 2 and 'daifset' in marker and
             marker.count('\tisb') == 2, 'startup marker DAIF/TTBR0 instructions missing')
+    return str(obj), str(target)
+
+
+def sync_object(out, entry, relocate, env):
+    obj = out/START.replace('start.o', 'sleh.o')
+    rec = obj.with_suffix('.o.json')
+    src = out/'tree/.cache/xnu-work/osfmk/arm64/sleh.c'
+    require(sha(src) == 'a523b28f7ddaa0ecd3a2cb5a701af15b1d866afb7317b0ccc83a52f4cdf9c521' and
+            sha(rec) == '102761444a8a790a2d659467c72bda9698941e4edd3196f40764883e81f8133e', 'sleh TU drift')
+    source = src.read_text()
+    anchor = 'sleh_synchronous(arm_context_t *context, uint64_t esr, vm_offset_t far, __unused bool did_initiate_panic_lockdown)\n{'
+    require(source.count(anchor) == 1, 'synchronous handler anchor')
+    source = source.replace(anchor, anchor+'\n\textern void denali_dispatch_sync(unsigned long long);\n\tdenali_dispatch_sync(esr);')
+    r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
+    argv = r['arguments']
+    require(argv[2:5] == [str(src), '-o', 'sleh.o'], 'sleh compile record')
+    target, derived = entry/'sleh.o', entry/'sleh.c'
+    derived.write_text(source)
+    with (entry/'sleh.log').open('x') as log:
+        result = subprocess.run([*argv[:2], str(derived), '-o', str(target), *argv[5:]],
+                                cwd=r['directory'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    require(not result.returncode, (entry/'sleh.log').read_text()[-1500:])
     return str(obj), str(target)
 
 
@@ -361,7 +414,17 @@ def kext_loader_object(out, entry, relocate, env):
     # Place declaration after local includes and before the first instrumented definition.
     decl = 'OSReturn\nOSKext::loadKextWithIdentifier(\n\tOSString          * kextIdentifier,\n\tOSObject         ** kextRef,'
     require(source.count(decl) == 1, 'kext loader diagnostic declaration anchor')
-    source = source.replace(decl, 'extern "C" void denali_startup_mark(unsigned);\n\n'+decl)
+    source = source.replace(decl, 'extern "C" void denali_startup_mark(unsigned);\n'
+                            'extern "C" void denali_dispatch_arm(void);\n'
+                            'extern "C" void denali_dispatch_disarm(void);\n\n'+decl)
+    # Braces preserve the original corecrypto-specific if/else association.
+    anchor = '\t\tresult = startfunc(kmod_info, kmodStartData);'
+    require(source.count(anchor) == 1, 'module dispatch anchor')
+    source = source.replace(anchor, '''		{
+			if (denali_observed) denali_dispatch_arm();
+			result = startfunc(kmod_info, kmodStartData);
+			if (denali_observed) denali_dispatch_disarm();
+		}''')
     r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
     argv = r['arguments']
     require(argv[2:5] == [str(src), '-o', 'OSKext.cpo'], 'kext loader compile record')
@@ -746,6 +809,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
         members[members.index(old)] = new
         old, new = kext_loader_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous kext loader link member')
+        members[members.index(old)] = new
+        old, new = sync_object(out, entry, relocate, env)
+        require(members.count(old) == 1, 'ambiguous synchronous handler link member')
         members[members.index(old)] = new
         old, new = bsd_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous bsd_init link member')

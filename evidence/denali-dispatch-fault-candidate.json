@@ -1,0 +1,14 @@
+{
+  "scope": "Denali single-CPU first synchronous exception observer, armed only around the original AppleImage4 dispatch; does not change original handling or authentication",
+  "previous_live": "denali-kext-start-live.json",
+  "build": "build/vm-live-h8uomame",
+  "fileset": "build/denali-entry-0wrm6f01/denali-vm-split-tcg-fileset",
+  "VmStages.efi": "c41e132db6330a12723fa75396802e002e7c282e17af0e55baa6097482fbab19",
+  "vmsplit.macho.adt": "6c5988326fab2e0b5f02ea1485030b4a404f04271c73aa1ef11f94aadf9150a0",
+  "vmsplit.macho": "cff65d45a6f9baf3060717defd83ea0cc8b3d61166f3a7dfed3b600cd3813b64",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "first_row_red_slots_one_based": {"23": "instruction abort", "24": "data abort", "25": "other synchronous exception"},
+  "limits": "Only synthetic host recorder tests so far; TCG exercises the early VM stop, not the fault observer. A missing red tile cannot exclude a synchronous exception or a panic; the original renderer still has TTBR0 and framebuffer guards, and there is no live direct-panic hook in this build.",
+  "verification": "Host native test covers all 64 classes, unarmed/normal-return negative controls, and first-note preservation. 295 host tests, TCG original seven tiles and expected stop, pinned Mach-O layout, real object branch relocation to the observer, and repeatable GenFw conversion."
+}

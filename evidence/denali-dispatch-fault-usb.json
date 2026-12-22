@@ -1,0 +1,8 @@
+{
+  "scope": "Designated diagnostic USB deployment on Mac; hardware run pending",
+  "candidate": "denali-dispatch-fault-candidate.json",
+  "previous_usb": "denali-kext-start-usb.json",
+  "backup": "build/vm-live-h8uomame/previous-usb",
+  "readback": "Device and five previous hashes verified; all five expected hashes matched after read-only remount; USB ejected.",
+  "internal_storage": "not modified"
+}
