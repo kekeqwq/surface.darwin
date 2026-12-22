@@ -1,0 +1,11 @@
+{
+  "scope": "Diskless AArch64 test program in pinned QEMU 11.1.2 TCG; not XNU or Surface firmware",
+  "command": "python3 -Bu tools/denali_virt_psci.py",
+  "build": "build/smp-virt-psci-modgtqx9",
+  "runs": "Two fresh boots per conduit, identical ELF and UART per pair. Default virt PSCI HVC; virtualization=on for PSCI SMC. PSCI is QEMU's model, not Denali firmware.",
+  "hvc_elf_sha256": "f6df25eb1e4048b60794fe9a818eaa7be3c5d0716a788a299bb6aca9239daf62",
+  "smc_elf_sha256": "a016194063796997696309f7dfda7f95e621973eaa8170071f5302b519bee294",
+  "observed": "CPU_ON rejected 0x100 and 0x10000 with INVALID_PARAMS (-2); CPU_ON for 0x1 returned 0 and the secondary independently published matching MPIDR and its CPU_ON context 0x5678 before shutdown.",
+  "controls": "The validator rejects a missing secondary report, wrong MPIDR or context, omission of the invalid-affinity result, duplicates and out-of-order markers. 312 host tests passed.",
+  "limits": "No IRQ handlers exercised; no timer IRQ, SGI, ArmCpu registration, Denali cross-cluster start, or deployable payload. No USB or internal disk touched."
+}
