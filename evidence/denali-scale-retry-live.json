@@ -1,0 +1,8 @@
+{
+  "payload_record": "denali-scale-usb.json",
+  "observation_source": "Manual inspection of the operator's full-screen photo",
+  "white_step_indices_zero_based": [0, 1, 2, 3, 4, 5, 6, 7, 9, 31],
+  "green_handoff": true,
+  "interpretation": "This retry passed the M gate and reached the version printf return. None of steps 38–41 are visible.",
+  "instrumentation_defect": "Disassembly of the deployed startup.o shows that Darwin AArch64 assembly treated semicolons as comments. The marker emitted only the DAIF read before its drawing call; it did not initialize the saved TTBR0 register used in the ensuing comparison and possible WFE park. This is a concrete diagnostic fault, not proof of a scale_setup failure or of the exact live PC."
+}

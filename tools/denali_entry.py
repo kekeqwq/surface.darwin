@@ -237,14 +237,15 @@ denali_startup_mark(unsigned step)
 	const boot_args *args = (const boot_args *)PE_state.bootArgs;
 	if (args == NULL || args->physBase != 0x880004000ULL) return;
 	uint64_t mask, ttbr, restored;
-	__asm__ volatile("mrs %0, daif; msr daifset, #15; isb; mrs %1, ttbr0_el1"
+	/* Darwin AArch64 treats ';' as a comment, not an instruction separator. */
+	__asm__ volatile("mrs %0, daif\\n\\tmsr daifset, #15\\n\\tisb\\n\\tmrs %1, ttbr0_el1"
 	    : "=r"(mask), "=r"(ttbr) :: "memory");
 	denali_vm_mark(args, step);
 	__asm__ volatile("mrs %0, ttbr0_el1" : "=r"(restored) :: "memory");
 	if (restored != ttbr) {
 		for (;;) __asm__ volatile("wfe");
 	}
-	__asm__ volatile("msr daif, %0; isb" :: "r"(mask) : "memory");
+	__asm__ volatile("msr daif, %0\\n\\tisb" :: "r"(mask) : "memory");
 }
 
 '''+body+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 9);')
@@ -280,6 +281,10 @@ denali_startup_mark(unsigned step)
     with (entry/'startup.log').open('x') as log:
         result = subprocess.run(cmd, cwd=r['directory'], env=env, stdout=log, stderr=subprocess.STDOUT)
     require(not result.returncode, (entry/'startup.log').read_text()[-1500:])
+    dis = subprocess.check_output(['/usr/bin/xcrun', 'llvm-objdump', '-d', str(target)], env=env, text=True)
+    marker = dis.split('<_denali_startup_mark>:\n', 1)[1].split('\n\n', 1)[0].lower()
+    require(marker.count('ttbr0_el1') == 2 and 'daifset' in marker and
+            marker.count('\tisb') == 2, 'startup marker DAIF/TTBR0 instructions missing')
     return str(obj), str(target)
 
 

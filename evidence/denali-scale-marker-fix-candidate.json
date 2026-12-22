@@ -1,0 +1,10 @@
+{
+  "scope": "Fixed startup marker candidate; not deployed or tested on Surface",
+  "build": "build/vm-live-4wf7b048",
+  "fileset": "build/denali-entry-hs2fz7uv/denali-vm-split-tcg-fileset",
+  "previous": "denali-scale-retry-live.json",
+  "VmStages.efi": "a050fe2006fb52c397942a07346084e0595cd2aa470fc87112239cc680f18dd8",
+  "vmsplit.macho.adt": "b87b9dd724495d3db1971ced3bfeca12cba0ba33174f63d7a9cb6bbed59e41db",
+  "vmsplit.macho": "6a8becbbb65ae4201718ec3629f8554228ff1d10efdf61153620b34f1843bedb",
+  "verification": "Object disassembly confirms DAIF mask, TTBR0 reads before and after drawing, DAIF restore, and both ISBs; 294 host tests passed; seven original TCG pixels and terminal checkpoint verified; two GenFw conversions matched. TCG did not execute the fixed late marker."
+}
