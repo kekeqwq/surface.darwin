@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
-from denali_virt_psci import EXPECTED, check_output
+from denali_virt_psci import EXPECTED, IRQ_EXPECTED, NEGATIVE, TIMER, check_output
 
 
 class VirtPsciOutput(unittest.TestCase):
@@ -16,3 +16,9 @@ class VirtPsciOutput(unittest.TestCase):
                         EXPECTED+lines[2], b''.join(lines[::-1])):
             with self.assertRaises(ValueError):
                 check_output(control)
+
+    def test_timer_and_one_way_sgi_do_not_substitute_for_round_trip(self):
+        check_output(EXPECTED+IRQ_EXPECTED, irq=True)
+        for missing in (b'', TIMER, IRQ_EXPECTED[len(TIMER):], *NEGATIVE.values()):
+            with self.assertRaises(ValueError):
+                check_output(EXPECTED+missing, irq=True)

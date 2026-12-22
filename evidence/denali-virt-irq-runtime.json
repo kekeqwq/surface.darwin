@@ -1,0 +1,10 @@
+{
+  "scope": "Diskless QEMU virt, freestanding two-vCPU HVC/EL1 control with actual GICv3 handlers; not an XNU or Denali boot",
+  "command": "python3 -Bu tools/denali_virt_psci.py --irq",
+  "build": "build/smp-virt-psci-q6plu6hq",
+  "hvc_irq_elf_sha256": "a9c1e4ac11aa586a53a1754f7f9a6cbe709bb313e1dcf5254d9054f2811782fa",
+  "observed": "Two fresh runs produced identical UART: CPU_ON accepted; secondary at MPIDR 1 received and validated context 0x5678; its IRQ handler acknowledged PPI 27 with CNTV_CTL.ISTATUS asserted; SGI0 sent from CPU0 arrived at CPU1, whose handler sent the return SGI0 received by CPU0.",
+  "negative_controls": "Suppress virtual timer programming: CPU1 still executes but no timer or SGI pass. Suppress responder SGI: timer and incoming SGI on CPU1 still arrive; no CPU0 receipt and no round-trip pass.",
+  "regression": "The non-IRQ HVC/SMC variants were also cold-run twice each in build/smp-virt-psci-esq9ywuf. All 313 host tests passed.",
+  "limits": "Simulation proves no ArmCpu IRQ, Denali GIC routing, Surface PSCI, or physical SMP. No media, network, firmware changes or field deployment."
+}
