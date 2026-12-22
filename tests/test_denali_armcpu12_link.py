@@ -19,6 +19,11 @@ class ArmCpuLink(unittest.TestCase):
             verify_map(observed, arc)
         with self.assertRaises(ValueError):
             verify_map(header+linked, arc, observer=True)
+        sampled = observed+'\n0x1300 0x30 [1] _denali_smp_affinity\n0x1400 0x60 [1] _denali_smp_read_code'
+        self.assertEqual(verify_map(sampled, arc, observer=True, sampler=True)['denali_smp_affinity'], 48)
+        with self.assertRaises(ValueError):
+            verify_map(sampled.replace('[1] _denali_smp_read_code', '[2] _denali_smp_read_code'),
+                       arc, observer=True, sampler=True)
         for bad in (header+linked.replace('[1] _', '[2] _', 1),
                     header+linked.replace('0x30', '0x20', 1),
                     header+'[2] /fixture/old/libArmCpu.a(ArmCpu.o)\n'+linked,

@@ -37,6 +37,15 @@ int main(void) {
     assert(denali_smp_summary(&slots[11]) == 15);
     assert(denali_smp_summary(&slots[3]) == 4);
     assert(denali_smp_summary(&slots[0]) == 0);
+    unsigned affinities[12] = {0};
+    assert(denali_smp_sample(affinities, slots, 12, 0x10000) == 0);
+    affinities[11] = 0x10000;
+    affinities[5] = 0x100;
+    assert(denali_smp_sample(affinities, slots, 12, 0x10000) == 215);
+    assert(denali_smp_sample(affinities, slots, 12, 0x100) == 200);
+    assert(denali_smp_sample(affinities, slots, 8, 0x10000) == 0);
+    affinities[3] = 0x10000;
+    assert(denali_smp_sample(affinities, slots, 12, 0x10000) == 0);
     return 0;
 }
 ''', text=True, check=True, timeout=20)

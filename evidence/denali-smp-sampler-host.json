@@ -1,0 +1,9 @@
+{
+  "scope": "Host-compiled boot-CPU sampler integrated in isolated fileset; sampler not invoked from boot or display",
+  "build": "build/denali-armcpu12-link-2j7fayes",
+  "fileset_sha256": "d4458cedf09dcca1ee44858dab80024c330fa551cdf54dbc7f1368dbb741e43f",
+  "sampler": "Match a unique published physical affinity (0x100 or 0x10000), not the assumed logical slot. Non-boot CPU, missing or ambiguous affinity returns no sample. Codes 200..215 encode passive bits; 200 means registered but no milestone bits, not no secondary. SGI bit is not bidirectional delivery.",
+  "link": "80 fileset entries; zero unresolved closure references and zero stubbed functions. Link map verifies sampler code and both 12-word arrays come from the candidate ArmCpu archive.",
+  "controls": "Host test verifies cross-cluster record in logical slot 11, registered but idle, missing and duplicate affinity, wrong table size, and contention between publishers. Link test refuses a sampler belonging to a different object.",
+  "limits": "No screen or startup call wired, no run of this fileset in TCG or on Denali, no deployable dual/full CPU EFI, no USB or internal disk change."
+}

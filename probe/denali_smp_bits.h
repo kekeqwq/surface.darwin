@@ -24,4 +24,18 @@ static inline unsigned denali_smp_summary(const unsigned *slot)
 {
     return __atomic_load_n(slot, __ATOMIC_RELAXED) & 15U;
 }
+
+/* 0 means no unique matching registration. 200..215 encode only observed bits. */
+static inline unsigned denali_smp_sample(const unsigned *affinities, const unsigned *bits,
+    unsigned slots, unsigned target)
+{
+    if ((target != 0x100U && target != 0x10000U) || slots != 12U) return 0;
+    unsigned selected = slots;
+    for (unsigned i = 0; i < slots; ++i) {
+        if (__atomic_load_n(&affinities[i], __ATOMIC_ACQUIRE) != target) continue;
+        if (selected != slots) return 0;
+        selected = i;
+    }
+    return selected == slots ? 0U : 200U + denali_smp_summary(&bits[selected]);
+}
 #endif

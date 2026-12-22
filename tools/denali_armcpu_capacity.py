@@ -47,7 +47,21 @@ def add_observer(source):
         source = source.replace(old, new)
     patch('#include "ArmCpuSleep.h"', '#include "ArmCpuSleep.h"\n#include "denali_smp_bits.h"')
     patch('volatile uint32_t armcpu_gic_boot[8];',
-          'volatile uint32_t armcpu_gic_boot[8];\nunsigned denali_smp_observed[ARMCPU_SMP_SLOTS];')
+          'volatile uint32_t armcpu_gic_boot[8];\nunsigned denali_smp_observed[ARMCPU_SMP_SLOTS];\n'
+          'unsigned denali_smp_affinity[ARMCPU_SMP_SLOTS];')
+    patch('  logicalId = static_cast<uint32_t> (denaliLogical);',
+          '  logicalId = static_cast<uint32_t> (denaliLogical);\n'
+          '  __atomic_store_n(&denali_smp_affinity[logicalId], physical, __ATOMIC_RELEASE);')
+    patch('void ArmCpu::startSecondary (void)', '''extern "C" unsigned denali_smp_read_code(unsigned target)
+{
+  // Never draw here. The only reader is a later main-CPU diagnostic checkpoint.
+  uint64_t mpidr;
+  __asm__ volatile ("mrs %0, mpidr_el1" : "=r" (mpidr));
+  if (!denali_smp_affinity_matches(mpidr, 0)) { return 0; }
+  return denali_smp_sample(denali_smp_affinity, denali_smp_observed, ARMCPU_SMP_SLOTS, target);
+}
+
+void ArmCpu::startSecondary (void)''')
     patch('    if ((mpidr & 0xffff) != (affinity & 0xffff)) { armcpu_smp_fail[logicalId] = 1; parkCore (); }',
           '    if (!denali_smp_affinity_matches(mpidr, affinity)) { armcpu_smp_fail[logicalId] = 1; parkCore (); }\n'
           '    if (boot) { denali_smp_note(&denali_smp_observed[logicalId], DENALI_SECONDARY_AFFINITY_OK); }')
@@ -113,7 +127,8 @@ def main():
     if args.observe:
         debug = subprocess.check_output(['/usr/bin/xcrun', 'dwarfdump', '--name', 'denali_smp_observed', str(obj)],
                                         text=True, timeout=15)
-        require('"unsigned int[12]"' in debug and ' _denali_smp_observed\n' in nm, 'missing compiled 12-slot observer')
+        require('"unsigned int[12]"' in debug and ' _denali_smp_observed\n' in nm and
+                ' _denali_smp_affinity\n' in nm and ' _denali_smp_read_code\n' in nm, 'missing compiled 12-slot observer or sampler')
     result = {'scope': 'compiled isolated candidate only; not linked into XNU, not deployed or executed',
               'arrays_bytes': found, 'object_sha256': sha(obj), 'source_sha256': sha(candidate),
               'legacy_spi_route_count': 8, 'passive_observer': args.observe, 'runtime_qualified': False}

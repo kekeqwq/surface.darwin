@@ -23,18 +23,25 @@ OBJECT = ROOT/'build/denali-armcpu12-7uk9sbfs/ArmCpu.o'
 OBJECT_SHA = '62fc5eb83fa7e24f47a02df5454f02f24dc48c8f803db52dd208b078b5cf1c7e'
 OBS_OBJECT = ROOT/'build/denali-armcpu12-w_99pab0/ArmCpu.o'
 OBS_OBJECT_SHA = 'cd146e16e33148fe79f532eea7a7829fd8125d234f942a0243ecf2cee9bf1762'
+SAMPLE_OBJECT = ROOT/'build/denali-armcpu12-5tgz1lf1/ArmCpu.o'
+SAMPLE_OBJECT_SHA = 'fcea9f15b5342fc3084b1327c1c22ad596ac323a8838158938f9ae65fa7627a5'
 ARGV_SHA = 'c9ee997be224ef74efa5f9e6cd6635bc946e0ff49868fe5a8751eba059e24c9d'
 FILES_SHA = '02a5877616e185c27cdde7645f7b93bc153187bab5a04912897d40be566e8014'
 
 
-def verify_map(text, archive, *, observer=False):
+def verify_map(text, archive, *, observer=False, sampler=False):
     rows = re.findall(r'^\[(\d+)\] (.+)$', text, re.M)
     expected = str(archive)+'(ArmCpu.o)'
     ident, = [i for i, name in rows if name == expected]
     require([name for _, name in rows if 'libArmCpu.a(' in name] == [expected], 'old ArmCpu was also linked')
     symbols = re.findall(r'^0x[\dA-Fa-f]+\s+0x([\dA-Fa-f]+)\s+\[(\d+)\]\s+_(\w+)$', text, re.M)
     result = {}
+    require(not sampler or observer, 'sampler requires observer')
     checked = (*ARRAYS, 'denali_smp_observed') if observer else ARRAYS
+    if sampler:
+        checked = (*checked, 'denali_smp_affinity')
+        owner, = [i for _, i, name in symbols if name == 'denali_smp_read_code']
+        require(owner == ident, 'sampler entry not linked from candidate archive')
     require(observer == any(name == 'denali_smp_observed' for _, _, name in symbols),
             'observer presence differs from selected link variant')
     for name in checked:
@@ -49,10 +56,13 @@ def verify_map(text, archive, *, observer=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--observe', action='store_true', help='link the passive per-core observer variant')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--observe', action='store_true', help='link the original passive observer variant')
+    mode.add_argument('--sample', action='store_true', help='link the passive observer and boot-CPU sampler')
     args = parser.parse_args()
     require(os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, no disk input, 12 GiB free')
-    source, digest = (OBS_OBJECT, OBS_OBJECT_SHA) if args.observe else (OBJECT, OBJECT_SHA)
+    source, digest = ((SAMPLE_OBJECT, SAMPLE_OBJECT_SHA) if args.sample else
+                      (OBS_OBJECT, OBS_OBJECT_SHA) if args.observe else (OBJECT, OBJECT_SHA))
     require(stat.S_ISREG(source.lstat().st_mode) and sha(source) == digest and
             sha(BASE/'link.argv.json') == ARGV_SHA and sha(BASE/'link.filelist') == FILES_SHA,
             'pinned link or object inputs differ')
@@ -96,13 +106,15 @@ def main():
     with (entry/'link.log').open('xb') as log:
         rc = subprocess.run(argv, cwd=tree, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=150)
     require(rc.returncode == 0, (entry/'link.log').read_text()[-2500:])
-    sizes = verify_map(report_map.read_text(errors='replace'), candidate_archive, observer=args.observe)
+    sizes = verify_map(report_map.read_text(errors='replace'), candidate_archive,
+                       observer=args.observe or args.sample, sampler=args.sample)
     seal = tree/'scripts/seal-source-crypto-kernel.py'
     require(sha(seal) == sha(check('core')/'scripts'/seal.name), 'source sealer drift')
     subprocess.run([sys.executable, '-B', seal, kernel], cwd=tree, env=env, check=True, timeout=120)
     collection.build(work, PROFILE, *collection.inputs(False))
     result = {'scope': 'host relink and fileset verification; not a hardware or SMP test',
-              'armcpu_object': sha(obj), 'linked_array_bytes': sizes, 'passive_observer': args.observe,
+              'armcpu_object': sha(obj), 'linked_array_bytes': sizes, 'passive_observer': args.observe or args.sample,
+              'boot_cpu_sampler': args.sample,
               'fileset': sha(work/(PROFILE+'-fileset')/'kernel.macho'), 'field_packaging': False}
     (work/'verified-armcpu12.json').write_text(json.dumps(result, indent=2)+'\n')
     print(json.dumps(result, indent=2))
