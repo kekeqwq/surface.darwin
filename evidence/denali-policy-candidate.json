@@ -1,0 +1,13 @@
+{
+  "scope": "Single-CPU diagnostics only; no policy or authentication bypass; not deployed",
+  "build": "build/vm-live-fw0y3668",
+  "fileset": "build/denali-entry-bsid332k/denali-vm-split-tcg-fileset",
+  "previous_live": "denali-postcommpage-live.json",
+  "VmStages.efi": "322c8fa2f3a1387496accbdc0f14d7d82e8e24e4ab9d554fc40ebbecf9e20a34",
+  "vmsplit.macho.adt": "c23a2b2a4b973209cd6ecf613430c419ede78a5ccf9acbdf95aa256c0d64251b",
+  "vmsplit.macho": "17c0b18bed7ff8452eb5cd31cfb0b9f35f8eb9fdd26108b25907ab7c1dc3fed2",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "second_row_new_slots_one_based": {"19": "before mac_policy_initmach", "20": "inside mac_policy_initmach", "21": "before non-null security extension callback", "22": "callback returned"},
+  "verification": "294 host tests, original seven TCG tiles and expected stop, repeated GenFw conversion matched; new late marks not exercised by TCG"
+}

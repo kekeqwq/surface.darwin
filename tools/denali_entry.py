@@ -231,7 +231,7 @@ def startup_object(out, entry, relocate, env):
 
 /* Startup-thread only. Preserve the caller's interrupt mask; the shared
  * marker still requires the canonical invalid TTBR0 before it will draw. */
-static __attribute__((noinline)) void
+__attribute__((noinline)) void
 denali_startup_mark(unsigned step)
 {
 	const boot_args *args = (const boot_args *)PE_state.bootArgs;
@@ -278,6 +278,7 @@ denali_startup_mark(unsigned step)
         ('\tvm_set_restrictions(machine_info.max_cpus);', 51, True),
         ('\tbsd_init();', 52, False),
         ('\tbsd_init();', 53, True),
+        ('\tmac_policy_initmach();', 60, False),
         ('\tmac_policy_initmach();', 54, True),
         ('\tvnguard_policy_init();', 55, True),
         ('\tdtrace_early_init();', 56, True),
@@ -303,6 +304,35 @@ denali_startup_mark(unsigned step)
     marker = dis.split('<_denali_startup_mark>:\n', 1)[1].split('\n\n', 1)[0].lower()
     require(marker.count('ttbr0_el1') == 2 and 'daifset' in marker and
             marker.count('\tisb') == 2, 'startup marker DAIF/TTBR0 instructions missing')
+    return str(obj), str(target)
+
+
+def mac_base_object(out, entry, relocate, env):
+    obj = out/START.replace('osfmk/DEVELOPMENT/start.o', 'security/DEVELOPMENT/mac_base.o')
+    rec = obj.with_suffix('.o.json')
+    src = out/'tree/.cache/xnu-work/security/mac_base.c'
+    require(sha(src) == 'b50b830ede821960d7e6dbfaea851af6ebdbccbcd097f1f7a161a43f08ced37d' and
+            sha(rec) == '74a6535e72715975fb43b76ffce82c54fe60e9e4f6d649f7e5ab7bb00c3ae4e3', 'mac_base TU drift')
+    source = src.read_text()
+    anchor = '\tif (load_security_extensions_function) {\n\t\tload_security_extensions_function();\n\t}\n\tmac_late = 1;'
+    require(source.count(anchor) == 1, 'security extension callback anchor')
+    source = source.replace(anchor, '''	extern void denali_startup_mark(unsigned);
+	denali_startup_mark(61);
+	if (load_security_extensions_function) {
+		denali_startup_mark(62);
+		load_security_extensions_function();
+		denali_startup_mark(63);
+	}
+	mac_late = 1;''')
+    r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
+    argv = r['arguments']
+    require(argv[2:5] == [str(src), '-o', 'mac_base.o'], 'mac_base compile record')
+    target, derived = entry/'mac_base.o', entry/'mac_base.c'
+    derived.write_text(source)
+    with (entry/'mac_base.log').open('x') as log:
+        result = subprocess.run([*argv[:2], str(derived), '-o', str(target), *argv[5:]],
+                                cwd=r['directory'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    require(not result.returncode, (entry/'mac_base.log').read_text()[-1500:])
     return str(obj), str(target)
 
 
@@ -577,6 +607,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
         members[members.index(old)] = new
         old, new = startup_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous startup link member')
+        members[members.index(old)] = new
+        old, new = mac_base_object(out, entry, relocate, env)
+        require(members.count(old) == 1, 'ambiguous mac_base link member')
         members[members.index(old)] = new
         old, new = bsd_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous bsd_init link member')

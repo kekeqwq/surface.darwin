@@ -1,0 +1,8 @@
+{
+  "payload_record": "denali-postcommpage-usb.json",
+  "observation_source": "Manual inspection of the operator's full-screen photo",
+  "second_row_visible_slots_one_based": [1, 2, 3, 4],
+  "second_row_new_slots_13_through_18": "none visible",
+  "green_handoff": true,
+  "interpretation": "Commpage text init returned again. No marker confirming mac_policy_initmach return or subsequent policy, tracing, or TrustCache stages appears. The first new marker was after mac_policy_initmach, so the photo does not establish entry into it, or that it hung."
+}
