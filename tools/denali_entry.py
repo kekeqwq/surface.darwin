@@ -261,6 +261,10 @@ denali_startup_mark(unsigned step)
         ('\tconsole_init();', 35, True),
         ('\tkernel_startup_initialize_upto(STARTUP_SUB_MACH_IPC);', 36, True),
         ('\tmachine_init();', 37, True),
+        ('\tscale_setup();', 38, False),
+        ('\t    &pe_serverperfmode, sizeof(pe_serverperfmode));', 39, True),
+        ('\tbsd_scale_setup(scale);', 40, False),
+        ('\tbsd_scale_setup(scale);', 41, True),
     )
     for anchor, step, after in anchors:
         require(source.count(anchor) == 1, f'post-VM startup anchor {step}')

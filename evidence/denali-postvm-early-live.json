@@ -1,0 +1,10 @@
+{
+  "scope": "Single-CPU Denali early kernel_bootstrap field diagnostic",
+  "payload_record": "denali-postvm-early-usb.json",
+  "observation_source": "Manual inspection of the operator's full-screen photo",
+  "white_step_indices_zero_based": [0, 1, 2, 3, 4, 5, 6, 7, 9, 31],
+  "green_handoff": true,
+  "last_confirmed_checkpoint": "The kernel version printf returned (step 31, first early-bootstrap slot on the right).",
+  "next_unseen_checkpoint": "Return from scale_setup (step 32). Missing display does not prove scale_setup failed; the marker is conditional.",
+  "limits": "No confirmation of vm_mem_bootstrap, startup thread, scheduler, or IOKit. Menu text is the retained image beneath the XNU marks, not evidence of return to firmware."
+}
