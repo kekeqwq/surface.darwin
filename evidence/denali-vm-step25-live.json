@@ -4,5 +4,14 @@
   "observation_source": "operator report",
   "observation": "左上7白 右下1绿",
   "result": "The counted white tiles match the seven intended VM checkpoints, including arm_vm_init return and the TTBR1 and early-allocation checks; green is the handoff marker.",
-  "limits": "Tile positions were not individually reported. No post-VM checkpoint, IRQ, SMP, media, or userland is established by this run."
+  "limits": "Tile positions were not individually reported. The shipped arm_init intentionally parked after step 6 on all platforms. No post-VM checkpoint, IRQ, SMP, media, or userland is established by this run.",
+  "next_usb": {
+    "build": "build/vm-live-e7k5i507",
+    "VmStages.efi": "8a2ee7e0ad94f8db7451ecfe0eac25538cd4d77502815fb4386cb3b8a5b09fa3",
+    "vmsplit.macho": "165293689ce80dfeed2644a581360eeef0d0d2b25038b305c7f1e3418531fc79",
+    "vmsplit.macho.adt": "d0c68328928f0055da89b01ed13dd4a8b3d9e2f2016c67643092158f9e0308eb",
+    "trustcache_and_config": "unchanged from usb_step25",
+    "readback": "all five hashes matched after read-only Mac remount; USB ejected",
+    "scope": "single CPU; Denali continues after step 6; TCG revalidated seven tiles and expected stop, not post-VM execution"
+  }
 }
