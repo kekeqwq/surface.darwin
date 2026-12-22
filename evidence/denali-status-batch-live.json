@@ -1,0 +1,8 @@
+{
+  "payload_record": "denali-status-batch-usb.json",
+  "observation_source": "Manual transcription of operator photo",
+  "onscreen": ["S107", "E004"],
+  "green_handoff": true,
+  "interpretation": "The consolidated two-line readout is visible on Denali. S107 is the successful C++ initialization branch, immediately before the original module dispatch. E004 is ESR EC zero (uncategorized), and is not proof of any particular instruction, register, exception mechanism or authentication failure. The module dispatch return is not observed.",
+  "limits": "No root/boot/IRQ or installation outcome. No saved register values or addresses were displayed. No repeat of this payload required to read the same result."
+}
