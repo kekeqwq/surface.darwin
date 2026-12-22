@@ -1,0 +1,8 @@
+{
+  "scope": "Surface Pro 11 Denali OLED, Step-25 single-CPU diagnostic with corrected EFI transfer guard",
+  "payload_record": "denali-vm-step25-transfer-refusal-live.json#replacement",
+  "observation_source": "operator report",
+  "observation": "左上7白 右下1绿",
+  "result": "The counted white tiles match the seven intended VM checkpoints, including arm_vm_init return and the TTBR1 and early-allocation checks; green is the handoff marker.",
+  "limits": "Tile positions were not individually reported. No post-VM checkpoint, IRQ, SMP, media, or userland is established by this run."
+}

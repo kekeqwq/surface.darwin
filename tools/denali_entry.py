@@ -170,15 +170,18 @@ def vm_instrument(original, *, head=False, narrow=False, display=False, split=Fa
     if split:
         original = '#define DENALI_VM_SPLIT 1\n'+original
         check = vm_step(5)+check.replace('denali_vm_mark(args, true)', 'denali_vm_mark(args, 6)')
-        # Step 7 is marked inside machine_startup (machine_routines.c).
-        # TCG hangs between the step-6 check and machine_startup
-        # (PE_init_platform/cpu_init region), so the step-6 park is kept
-        # for the TCG gate; step 7 is exercised only on Denali.
-        # Step 8 marks a secondary CPU entering arm_init_cpu (PSCI wake).
-        # Non-blocking and via PE_state.bootArgs, set by the boot CPU in
-        # PE_init_platform before waking secondaries. Dead in TCG (single
-        # core) and after the step-7 park; live only once step 7 falls
-        # through into machine_startup on Denali.
+        # Keep the calibrated TCG stop and park on any failed check. Only
+        # the known Denali PA may continue after a successful step 6.
+        park = check[check.index('\t\t__asm__ volatile'):]
+        check = check.replace(park, '''		if (args->physBase != 0x880004000ULL) {
+			__asm__ volatile("dsb sy\\n1: wfe\\nb 1b" ::: "memory");
+			__builtin_unreachable();
+		}
+	} else {
+		for (;;) __asm__ volatile("wfe");
+	}''')
+        # Step 7 is inside machine_startup. Step 8 marks a secondary entry
+        # via PE_state.bootArgs, set before attempting to wake secondaries.
         cpu = 'arm_init_cpu(\n\tcpu_data_t      *cpu_data_ptr,\n\tuint64_t __unused hib_header_phys)\n{'
         require(original.count(cpu) == 1, 'arm_init_cpu anchor')
         original = original.replace(cpu, cpu+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 8);')
