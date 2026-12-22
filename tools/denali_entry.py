@@ -278,6 +278,12 @@ denali_startup_mark(unsigned step)
         ('\tvm_set_restrictions(machine_info.max_cpus);', 51, True),
         ('\tbsd_init();', 52, False),
         ('\tbsd_init();', 53, True),
+        ('\tmac_policy_initmach();', 54, True),
+        ('\tvnguard_policy_init();', 55, True),
+        ('\tdtrace_early_init();', 56, True),
+        ('\tsdt_early_init();', 57, True),
+        ('\ttrust_cache_runtime_init();', 58, False),
+        ('\ttrust_cache_runtime_init();', 59, True),
     )
     for anchor, step, after in anchors:
         require(source.count(anchor) == 1, f'post-VM startup anchor {step}')

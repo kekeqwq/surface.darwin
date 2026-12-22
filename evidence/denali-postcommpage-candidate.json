@@ -1,0 +1,20 @@
+{
+  "scope": "Single-CPU diagnostic candidate; not deployed or run on Denali",
+  "previous_live": "denali-prebsd-live.json",
+  "build": "build/vm-live-i854cq50",
+  "fileset": "build/denali-entry-ymg3wg0_/denali-vm-split-tcg-fileset",
+  "VmStages.efi": "404bfb71409f2e7e9e42b59e451ad7adf91107474325748e0d14107cb3f51535",
+  "vmsplit.macho.adt": "2312b187d3a6e09f50257585fbe1875f4d63e68aeeca3c0549a46ee63ce95d77",
+  "vmsplit.macho": "9538a051f03ec95ee5d3a4fbb0dd2abd56ff61d365db8c6feeca01fc5ee665da",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "second_row_new_slots_one_based": {
+    "13": "mac_policy_initmach returned",
+    "14": "vnguard_policy_init returned",
+    "15": "dtrace_early_init returned",
+    "16": "sdt_early_init returned",
+    "17": "before trust_cache_runtime_init",
+    "18": "trust_cache_runtime_init returned"
+  },
+  "verification": "294 host tests passed; original TCG seven tiles and expected stop; repeated GenFw outputs match. Late checkpoints not exercised by TCG."
+}

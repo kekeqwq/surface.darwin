@@ -1,0 +1,10 @@
+{
+  "payload_record": "denali-prebsd-usb.json",
+  "observation_source": "Manual inspection of the operator's full-screen photo",
+  "white_steps_first_row_zero_based": [0, 1, 2, 3, 4, 5, 6, 7, 9, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+  "white_steps_second_row_zero_based": [42, 43, 44, 45],
+  "green_handoff": true,
+  "last_visible_checkpoint": "vm_commpage_text_init returned; also observed spllo and initialize_screen returns.",
+  "next_unseen_checkpoint": "load_static_trust_cache return (step 46). Actual startup.o has calls to mac_policy_initmach, vnguard_policy_init, dtrace_early_init, sdt_early_init and trust_cache_runtime_init before it. Missing marks do not identify the exact stop.",
+  "limits": "No IRQ delivery, TrustCache load result, BSD entry or root authentication established."
+}
