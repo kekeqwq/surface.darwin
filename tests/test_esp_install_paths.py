@@ -30,6 +30,15 @@ class InstallPaths(unittest.TestCase):
             with self.assertRaises(ValueError):
                 esp.menu_observation(raw)
 
+    def test_nvme_menu_requires_an_actual_nvme_device_path(self):
+        menu = '\n'.join(esp.MENU_LINES).encode()
+        line = b'BdsDxe: starting Boot0001 "UEFI QEMU NVMe Ctrl DENALISYNTHETIC 1" from PciRoot(0)/NVMe(1,0)'
+        self.assertEqual(len(esp.nvme_menu_observation(line+b'\n'+menu)), 5)
+        for bad in (line.replace(b'/NVMe(', b'/USB(')+b'\n'+menu,
+                    menu+b'\n'+line, line+b'\n'+line+b'\n'+menu, menu):
+            with self.assertRaises(ValueError):
+                esp.nvme_menu_observation(bad)
+
     def test_fallback_requires_redundant_name_and_checksum(self):
         short = b'BOOTAA64EFI'
         checksum = 0

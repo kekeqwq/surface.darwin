@@ -120,20 +120,24 @@ def fallback_lookup(fat, directory, name):
     return found
 
 
-def audit_loader(image):
+def audit_loader_sectors(read, sectors):
     # Independent sector reader; only exact-redundant 8.3 companions are accepted.
+    fat = esp_fat.Fat(read, sectors)
+    entry = esp_fat.Object(fat.root, 0, True)
+    for name in (b'EFI        ', b'BOOT       ', b'BOOTAA64EFI'):
+        require(entry.directory and entry.length == 0, 'wrong removable boot path')
+        entry = fallback_lookup(fat, entry, name)
+    require(not entry.directory and 0 < entry.length <= esp_fat.MAX_BYTES,
+            'invalid removable loader size')
+    return digest(b''.join(fat.chain(entry))[:entry.length])
+
+
+def audit_loader(image):
     with image.open('rb') as f:
         def read(lba, count):
             f.seek(lba*512)
             return f.read(count*512)
-        fat = esp_fat.Fat(read, esp_install.SECTORS)
-        entry = esp_fat.Object(fat.root, 0, True)
-        for name in (b'EFI        ', b'BOOT       ', b'BOOTAA64EFI'):
-            require(entry.directory and entry.length == 0, 'wrong removable boot path')
-            entry = fallback_lookup(fat, entry, name)
-        require(not entry.directory and 0 < entry.length <= esp_fat.MAX_BYTES,
-                'invalid removable loader size')
-        return digest(b''.join(fat.chain(entry))[:entry.length])
+        return audit_loader_sectors(read, esp_install.SECTORS)
 
 
 def build(work, tools):
@@ -209,16 +213,23 @@ def menu_observation(data):
     return list(MENU_LINES)
 
 
-def tcg_menu(work):
+def nvme_menu_observation(data):
+    markers = menu_observation(data)
+    tag = b'"UEFI QEMU NVMe Ctrl DENALISYNTHETIC 1"'
+    boot = [line for line in data.splitlines() if b'BdsDxe: starting Boot' in line and tag in line]
+    require(len(boot) == 1 and b'/NVMe(' in boot[0] and data.find(boot[0]) < data.find(MENU_LINES[0].encode()),
+            'no unique emulated NVMe firmware boot selection before menu')
+    return ['EDK2 selected the synthetic NVMe namespace without input', *markers]
+
+
+def capture_menu(work, image, *, nvme=False):
     import lease
     import probe
     import span_image
 
-    image = work/'DenaliInstallPaths.img'
-    require(image.is_file() and not image.is_symlink() and image.stat().st_mode & 0o777 == 0o400 and
-            shutil.disk_usage(work).free > 11 << 30 and not (work/'vars.fd').exists(),
-            'pinned read-only local image, free space and fresh variables required')
-    original = file_sha(image)
+    require(image.parent == work and image.is_file() and not image.is_symlink() and
+            image.stat().st_mode & 0o777 == 0o400 and shutil.disk_usage(work).free > 11 << 30 and
+            not (work/'vars.fd').exists(), 'read-only local image, free space and fresh variables required')
     qemu, _ = lease.firmware()
     require(lease.digest(qemu) == span_image.QEMU, 'wrong fixed QEMU executable')
     args = probe.tcg_args(work, True, 1024)
@@ -227,6 +238,8 @@ def tcg_menu(work):
             lease.digest(work/'vars.fd') == lease.FIRMWARE['edk2-arm-vars.fd'] and
             args[args.index('-nic')+1] == 'none' and args[args.index('-smp')+1] == '1', 'unexpected TCG inputs')
     args[args.index(old)] = f'if=none,id=esp,format=raw,readonly=on,file={image}'
+    if nvme:
+        args[args.index('virtio-blk-pci,drive=esp')] = 'nvme,drive=esp,serial=DENALISYNTHETIC'
     serial = work/'menu-serial.log'
     with serial.open('xb') as log, subprocess.Popen(args, cwd=work, stdin=subprocess.DEVNULL,
                                                     stdout=log, stderr=subprocess.STDOUT) as guest:
@@ -241,10 +254,18 @@ def tcg_menu(work):
                 guest.wait(timeout=10)
         else:
             raise ValueError('guest exited instead of waiting at the manual menu')
-    require(file_sha(image) == original, 'read-only ESP changed during TCG')
     require(serial.stat().st_size < 1<<20, 'overlarge menu serial')
+    data = serial.read_bytes()
+    return nvme_menu_observation(data) if nvme else menu_observation(data)
+
+
+def tcg_menu(work):
+    image = work/'DenaliInstallPaths.img'
+    original = file_sha(image)
+    markers = capture_menu(work, image)
+    require(file_sha(image) == original, 'read-only ESP changed during TCG')
     return {'scope': 'TCG raw read-only FAT32; EDK2 to UniXNU to DarwinBoot driver and menu only; no key input',
-            'markers': menu_observation(serial.read_bytes()), 'image_sha256': original}
+            'markers': markers, 'image_sha256': original}
 
 
 def main():
