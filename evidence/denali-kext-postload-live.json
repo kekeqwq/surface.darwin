@@ -1,0 +1,7 @@
+{
+  "payload_record": "denali-kext-postload-usb.json",
+  "observation_source": "Manual inspection of operator photo",
+  "second_row_slots_39_through_42": ["green", "green", "green", "magenta"],
+  "green_handoff": true,
+  "interpretation": "AppleImage4 executable preparation passed the result check; load bookkeeping, observer notification and publication of load state reached their post markers. OSKext::start call site reached; no return marker. This does not establish execution of the module's own start routine or any security-check result."
+}

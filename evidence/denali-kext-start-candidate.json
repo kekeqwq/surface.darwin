@@ -1,0 +1,13 @@
+{
+  "scope": "Denali single-CPU passive OSKext start diagnostics; original mapping checks, dependency checks, constructors and module call kept",
+  "previous_live": "denali-kext-postload-live.json",
+  "build": "build/vm-live-qziswgih",
+  "fileset": "build/denali-entry-6v595_ve/denali-vm-split-tcg-fileset",
+  "VmStages.efi": "76e270ea26438cc7679d5a044a4a747db6ec1071277b1c0bba46b6ce99082fd4",
+  "vmsplit.macho.adt": "fda7e7d56e1ffdd8e39bc47aaf00f401a9c23e5d2701b2b182e7bb6ab8fc6853",
+  "vmsplit.macho": "49554cc02c2257a312d4354df3f4d987adb4f6cb537f8113a78038a00252f0bd",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "second_row_start_overlay": {"39": "orange before mapping validation, blue on successful fallthrough", "40": "orange before checking dependency start state, blue after successful fallthrough", "41": "orange before C++ initialization, blue on return regardless of status", "42": "orange in the successful C++ initialization branch before module dispatch, blue after module dispatch returns"},
+  "verification": "Pinned Mach-O layout, 294 host tests, independent TCG original seven tiles and stop, repeated identical GenFw conversion. New hardware observations pending."
+}

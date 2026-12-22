@@ -347,6 +347,17 @@ def kext_loader_object(out, entry, relocate, env):
                             ('\t\t\tresult = start();', 99, False),
                             ('\t\t\tresult = start();', 103, True),
                         ))
+    source = instrument(source, 'OSKext::start(bool startDependenciesFlag)\n{',
+                        '\n\t/* A boot collection component', predicate, (
+                            ('\tresult = validateKextMapping(/* start? */ true);', 104, False),
+                            ('\tstartfunc = kmod_info->start;', 108, False),
+                            ('\tcount = getNumDependencies();', 105, False),
+                            ('\tflags.starting = 1;', 109, False),
+                            ('\tresult = OSRuntimeInitializeCPP(this);', 106, False),
+                            ('\tresult = OSRuntimeInitializeCPP(this);', 110, True),
+                            ('\t\tresult = startfunc(kmod_info, kmodStartData);', 111, True),
+                            ('\tif (result == KERN_SUCCESS) {', 107, True),
+                        ))
     # Place declaration after local includes and before the first instrumented definition.
     decl = 'OSReturn\nOSKext::loadKextWithIdentifier(\n\tOSString          * kextIdentifier,\n\tOSObject         ** kextRef,'
     require(source.count(decl) == 1, 'kext loader diagnostic declaration anchor')
