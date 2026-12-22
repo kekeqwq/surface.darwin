@@ -1,0 +1,81 @@
+{
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "scope": "QEMU-generated FDT only; no guest executed",
+  "cases": {
+    "same-cluster": {
+      "cpu_map_clusters": [
+        "cluster0"
+      ],
+      "virt_fdt_affinities": [
+        "0x0",
+        "0x1"
+      ],
+      "virt_psci": "hvc",
+      "denali_target": "0x100",
+      "denali_affinity_match": false,
+      "denali_psci_match": false,
+      "virt_gicr": [
+        "0x80a0000",
+        "0xf60000"
+      ],
+      "virtual_timer_intid": 27,
+      "timer_intids": [
+        29,
+        30,
+        27,
+        26
+      ]
+    },
+    "cross-cluster": {
+      "cpu_map_clusters": [
+        "cluster0",
+        "cluster1"
+      ],
+      "virt_fdt_affinities": [
+        "0x0",
+        "0x1"
+      ],
+      "virt_psci": "hvc",
+      "denali_target": "0x10000",
+      "denali_affinity_match": false,
+      "denali_psci_match": false,
+      "virt_gicr": [
+        "0x80a0000",
+        "0xf60000"
+      ],
+      "virtual_timer_intid": 27,
+      "timer_intids": [
+        29,
+        30,
+        27,
+        26
+      ]
+    },
+    "cross-cluster-smc": {
+      "cpu_map_clusters": [
+        "cluster0",
+        "cluster1"
+      ],
+      "virt_fdt_affinities": [
+        "0x0",
+        "0x1"
+      ],
+      "virt_psci": "smc",
+      "denali_target": "0x10000",
+      "denali_affinity_match": false,
+      "denali_psci_match": true,
+      "virt_gicr": [
+        "0x80a0000",
+        "0xf60000"
+      ],
+      "virtual_timer_intid": 27,
+      "timer_intids": [
+        29,
+        30,
+        27,
+        26,
+        28
+      ]
+    }
+  }
+}

@@ -16,12 +16,14 @@ WCN7850。**同芯片 = 同驱动族**，板级参数（面板、触点、NVMe �
 
 | 项目 | 参考 | Denali 现状 | 下一步（模拟先行） |
 | --- | --- | --- | --- |
-| UEFI → UniXNU → DarwinBoot → XNU(EL1, Gunyah EL2) | ✅ | EBS 实机已证；VM 内部失败 | 定位 `arm_vm_init` 首段 |
-| 12 核 3 簇 SMP、GIC、PSCI、DVFS/TSENS | ✅ | BCM2837 `MAX_CPUS 12`/3 簇与 `HAS_CLUSTER` 补丁已在树中；12 核 ADT（`qcom,oryon`、PSCI `smc`、GIC `intc`）宿主校验并部署（`evidence/denali-full-adt.json`、`usb_full_cpus`）；次核唤醒链已静态核对：`ml_processor_register` → `processor_boot` → `processor_dostartup` → `cpu_start` → `PE_cpu_start_internal` → `ArmCpu::startCPU`（读 `/psci` `method=smc`，PSCI `CPU_ON` SMC64 `0xc4000003`）→ 复位向量 `start_cpu` → `arm_init_cpu`（step 8）；step 8/10 标记待实机 | 实机确认 step 8/10；之后 DVFS/TSENS |
-| 8 GiB 内存窗口、48-bit 页表 | ✅ | 6 GiB 窗口；窄表已 TCG 证 | `arm_vm_init` 排除表/映射首段：用 Denali 几何在 TCG 复现，逐行加标记 |
-| IRQ 交付、定时器 | ✅ | 未验证 | 定时器 IRQ 单独标记（不依赖 VM 完成） |
+| UEFI → UniXNU → DarwinBoot → XNU EL1 | ✅ | 单核实机通过 EBS、`arm_vm_init` 和调度器早期启动。最近 `S107 / E004` 未观察到 AppleImage4 模块调用返回；不据此定位指令或保护机制（[现场记录](evidence/denali-status-batch-live.json)） | 保留现有现场基线；需要能区分新结果的兼容性验证 |
+| 12 核 3 簇 SMP、GIC、PSCI、DVFS/TSENS | ✅ | 首版全核 ADT 在 EFI 被拒，后来 12 槽 ArmCpu 仅完成离线链接和早期 VM 回归。CPU0+CPU1、CPU0+CPU4 ADT 仅宿主验收 | 先证驱动注册，再按同簇、跨簇、全核验收；当前不可部署双核/全核 |
+| 8 GiB 内存窗口、48-bit 页表 | ✅ | 单核实机证实 6 GiB 窗口内 `arm_vm_init` 返回（[现场记录](evidence/denali-vm-step25-live.json)） | 保持原窗口和分配边界不变 |
+| IRQ 交付、定时器 | ✅ | 预 BSD 主核短码已接线，仅宿主验证；次核 timer IRQ、被动 SGI0 均无实机回执 | 定时器和双向 IPI 分开验收；单次 SGI 不能算往返 |
 
-**今晚实机结论**（[denali-vm-split-live.json](evidence/denali-vm-split-live.json)）：
+**模拟边界**：固定 QEMU `virt` 的两个双核模型即使在 `cpu-map` 中显示两个簇，FDT `reg` 仍是 `0x0/0x1`，并非 Denali `0x0/0x100` 或 `0x0/0x10000`。`virtualization=on` 可将模拟 PSCI 从 HVC 改成 SMC，但不改变 CPU 亲和性或 GICR 布局；`PPI 27` 数值一致也不证明送达。见 [QEMU 拓扑证据](evidence/denali-smp-virt-topology.json)。主核短码候选的 QEMU 回归在驱动注册前停止，未运行短码或次核（[证据](evidence/denali-smp-screen-tcg.json)）。
+
+**早期 VM 实机记录**（[denali-vm-split-live.json](evidence/denali-vm-split-live.json)）：
 左白一绿 = 只到 `arm_vm_init` 调用前。根因已定位并修复：Denali ADT
 `random-seed` 全零 → `early_random` panic（[denali-vm-seed-fix.json](evidence/denali-vm-seed-fix.json)）。
 
@@ -34,19 +36,7 @@ TTBR 切换与返回检查依赖 `invalid_ttep` 已写入。实机复测若只�
 若到第 5 白停住，查 TTBR 切换与 `invalid_ttep` 写入；
 若到第 6 白，查返回后的 TTBR1/分配边界检查。
 
-**VM 之后的下一批标记（待复测通过后）**：`arm_init` 尾部依次为
-`PE_init_platform(TRUE)` → `cpu_init()` → `cpu_timebase_init(FALSE)`
-→ `machine_startup(args)` → `begin_multiprocessor`（PSCI 唤核）。
-下一版应在 `machine_startup` 入口（单核、定时器已初始化）与
-`begin_multiprocessor` 入口各加一个屏幕标记，区分「单核启动」与
-「多核唤醒」；`cpu_config_correct` panic 与 `wfe_timeout_init` 段
-为 Denali 12 核/PSCI 的首个真实考验。
-
-**次核唤醒链（XNU 12377，无 `begin_multiprocessor`）**：`machine_startup`
-→ `processor_register` → `processor_boot`（`machine_routines.c:1828`，
-非 `USE_APPLEARMSMP` 时直接启动）→ 复位向量 `start_cpu`（`start.s`）→
-`arm_init_cpu`。step 8 标记 `arm_init_cpu` 入口即证明 PSCI 唤醒成功；
-若 step 7 到达但 step 8 不到，查 `processor_boot`/`start_cpu` 段。
+**次核唤醒链（XNU 12377，静态核对）**：`ml_processor_register` → `processor_boot` → `processor_dostartup` → `cpu_start` → `PE_cpu_start_internal` → `ArmCpu::startCPU` → PSCI `CPU_ON` → `start_cpu` → `arm_init_cpu`。固件返回、次核执行、timer IRQ 和 IPI 回执分别报告，不用任一事件代替另一个。
 
 **step 7 已就位（`machine_startup` 入口，`machine_routines.c` 独立 TU）**：
 同 TU 内插桩会被 IPA 折叠（step 6 已求值后 step 7 被推导为真/假），
