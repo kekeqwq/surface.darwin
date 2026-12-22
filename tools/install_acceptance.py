@@ -74,7 +74,27 @@ def rehearsals():
                 sum(observed['kinds'].values()) == observed['names'], 'unqualified host APFS seed rehearsal')
         return 'recorded paired macOS host APFS; no authenticated root or union mount'
 
-    return [check('synthetic_nvme_cold_menu', nvme), check('host_paired_apfs_seed_persistence', seed)]
+    def composite():
+        doc, report = result('denali-install-nvme-group-tcg.json', 'verified.json')
+        _, host = result('denali-install-data-seed-host.json', 'verified.json')
+        observed, data = report['readback'], report['host_apfs_readback']
+        layout = install_gpt_plan.plan(install_gpt_plan.DENALI_SECTORS)
+        require(report['erase_authorized'] is False and report['install_ready'] is False and
+                report['xnu_started'] is False and report['apfs_not_expanded'] is True and
+                report['tcg_menu'] == ['EDK2 selected the synthetic NVMe namespace without input',
+                                       *esp_install_paths.MENU_LINES] and
+                observed['disk_sectors'] == doc['geometry']['sectors'] == layout.disk_sectors and
+                observed['partition_extents'] == doc['geometry']['partitions'] ==
+                [[p.label, p.first, p.last] for p in layout.partitions] and
+                all(observed[k] == doc[k] for k in ('esp_sha256', 'apfs_fixture_sha256', 'apfs_fixture_bytes')) and
+                data['four_roles'] is True and data['exact_group_and_volume_uuids'] is True and
+                data['namespace'] == host['synthetic_seed_readback'] and data['transaction_bytes'] == host['bytes'] and
+                data['transaction_sha256'] == doc['transaction_sha256'] == host['sha256'],
+                'unqualified composite NVMe/host APFS rehearsal')
+        return 'one synthetic disk; QEMU cold menu and separate host APFS mount, no XNU transfer'
+
+    return [check('synthetic_nvme_cold_menu', nvme), check('host_paired_apfs_seed_persistence', seed),
+            check('synthetic_nvme_and_host_apfs_same_image', composite)]
 
 
 def audit():
