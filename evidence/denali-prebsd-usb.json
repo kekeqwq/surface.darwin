@@ -1,0 +1,10 @@
+{
+  "scope": "Designated Denali diagnostic USB updated on Mac; hardware execution pending",
+  "candidate": "denali-prebsd-candidate.json",
+  "previous_usb": "denali-scale-marker-fix-usb.json",
+  "replaced": ["VmStages.efi", "vmsplit.macho.adt", "vmsplit.macho"],
+  "unchanged": ["vmsplit.macho.trustcache", "unixnu.toml"],
+  "backup": "build/vm-live-i8sv3ol5/previous-usb",
+  "readback": "Identity and five old hashes verified before replacement; all five new hashes matched on read-only remount; disk ejected.",
+  "internal_storage": "not modified"
+}
