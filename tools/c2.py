@@ -329,7 +329,9 @@ def trace(tmp, symbols, graphics, prefix, cpu_model, *, nvme=False, data_medium=
         probe_symbols = set(symbols)-set(STAGES)
         require(composite in ('valid', 'foreign') and prefix.endswith('-'+composite) and set(STAGES) <= set(symbols) and
                 probe_symbols in ({'_denali_ro_start', '_denali_ro_scan', '_denali_ro_result'},
-                                  {'_denali_ro_start', '_denali_composite_open', '_denali_ro_result'}) and nvme and not graphics and
+                                  {'_denali_ro_start', '_denali_composite_open', '_denali_ro_result'},
+                                  {'_denali_ro_start', '_denali_composite_open', '_denali_composite_publish',
+                                   '_denali_composite_media', '_denali_ro_result'}) and nvme and not graphics and
                 data_medium is None and not screenshot and cpu_model == 'cortex-a710', 'isolated composite trace only')
         image = tmp/'mock.raw'
         ino = image.lstat()
