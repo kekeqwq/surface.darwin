@@ -1,0 +1,8 @@
+{
+  "scope": "Designated Denali diagnostic USB deployment via Mac; hardware run pending",
+  "candidate": "denali-kext-postload-candidate.json",
+  "previous_usb": "denali-kext-loader-usb.json",
+  "backup": "build/vm-live-btnmbux2/previous-usb",
+  "readback": "Device and five previous hashes verified; all five expected hashes matched on read-only remount; USB ejected.",
+  "internal_storage": "not modified"
+}
