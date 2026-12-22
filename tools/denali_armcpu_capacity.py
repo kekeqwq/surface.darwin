@@ -48,6 +48,23 @@ def publish_after_registration(source):
     return source.replace(guard, guard+'\n  __atomic_store_n(&denali_smp_affinity[logicalId], info.phys_id, __ATOMIC_RELEASE);')
 
 
+def order_secondary_start(source):
+    # Pinned XNU's ml_processor_register calls processor_boot, which can
+    # launch the secondary before it returns. Give initCPU the correct
+    # IOCPU number and preserve its Running state on that interleaving.
+    anchor = 'bool ArmCpu::finishSecondary (void)\n{'
+    require(source.count(anchor) == 1, 'ArmCpu secondary start anchor drift')
+    head, tail = source.split(anchor)
+    body, rest = tail.split('\n}\n', 1)
+    reg = '  kern_return_t status = ml_processor_register (&info, &machProcessor, &ipi_handler, &pmi);'
+    old_state = '  setCPUNumber (info.log_id);\n  armcpu_smp_step[logicalId] = 2;\n  setCPUState (kIOCPUStateUninitalized);'
+    require(body.count(reg) == 1 and body.count(old_state) == 1 and body.index(reg) < body.index(old_state),
+            'ArmCpu secondary initialization anchors drifted')
+    body = body.replace(old_state, '  denali_smp_advance(&armcpu_smp_step[logicalId], 2);')
+    body = body.replace(reg, '  setCPUNumber (info.log_id);\n  setCPUState (kIOCPUStateUninitalized);\n'+reg)
+    return head+anchor+body+'\n}\n'+rest
+
+
 def add_observer(source):
     def patch(old, new):
         nonlocal source
@@ -60,7 +77,21 @@ def add_observer(source):
     patch('  memcpy (&physical, reg->getBytesNoCopy (), sizeof (physical));',
           '  if (reg == nullptr || reg->getLength () != sizeof (physical)) { return false; }\n'
           '  memcpy (&physical, reg->getBytesNoCopy (), sizeof (physical));')
-    source = publish_after_registration(source)
+    source = order_secondary_start(publish_after_registration(source))
+    for phase in (1, 3, 4, 5, 6, 7):
+        slot = 'self->logicalId' if phase == 3 else 'logicalId'
+        patch(f'armcpu_smp_step[{slot}] = {phase};', f'denali_smp_advance(&armcpu_smp_step[{slot}], {phase});')
+    patch('if (boot) { armcpu_smp_running = armcpu_smp_running + 1; }',
+          'if (boot) { __atomic_fetch_add(&armcpu_smp_running, 1U, __ATOMIC_RELAXED); }')
+    patch('    __atomic_store_n (&gPending[logicalId], this, __ATOMIC_RELEASE);\n'
+          '    if (gBootRegistered != 0) { drainPending (); }',
+          '    // Order enqueue/ready and ready/drain as one rendezvous.\n'
+          '    __atomic_store_n (&gPending[logicalId], this, __ATOMIC_SEQ_CST);\n'
+          '    if (__atomic_load_n (&gBootRegistered, __ATOMIC_SEQ_CST) != 0) { drainPending (); }')
+    patch('__atomic_store_n (&gBootRegistered, 1U, __ATOMIC_RELEASE);',
+          '__atomic_store_n (&gBootRegistered, 1U, __ATOMIC_SEQ_CST);')
+    patch('__atomic_exchange_n (&gPending[id], static_cast<ArmCpu *> (nullptr), __ATOMIC_ACQ_REL);',
+          '__atomic_exchange_n (&gPending[id], static_cast<ArmCpu *> (nullptr), __ATOMIC_SEQ_CST);')
     patch('void ArmCpu::startSecondary (void)', '''extern "C" unsigned denali_smp_read_code(unsigned target)
 {
   // Never draw here. The only reader is a later main-CPU diagnostic checkpoint.

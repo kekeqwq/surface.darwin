@@ -1,0 +1,11 @@
+{
+  "scope": "Pinned XNU/ArmCpu source ordering audit, isolated ArmCpu compile and host scheduling controls; not linked or booted",
+  "build": "build/denali-armcpu12-ritwrmlj",
+  "command": "python3 -Bu tools/denali_armcpu_capacity.py WORKSPACE --observe",
+  "object_sha256": "68d10cd5e933f3c2dde3edfc25caa5df5ef1c8cd84068384aedd345d6fe3d789",
+  "source_sha256": "58b674d4ef576bbf790a5eefa442bb6d4fbdc5b2d00e6c4f69a9782063335bfb",
+  "reason": "Pinned XNU machine_routines.c calls processor_boot from ml_processor_register; processor.c explicitly does not wait for a secondary to start. IOCPU number and Uninitialized state are therefore set before registration, not after it. Successful affinity publication remains after registration. Monotone steps prevent the registering CPU or late helper from overwriting a higher secondary milestone, and the running counter is atomic.",
+  "pending_rendezvous": "Secondary enqueue/ready-check and primary ready-publish/drain use one sequentially consistent order; exhaustive host model verifies one pending secondary is taken exactly once in every legal ordering. This does not claim duplicate publishers for one slot or full-system scheduling are qualified.",
+  "controls": "Native C++ fixture runs the transformed function with a mock registration that enters Running (step 7) before returning. The post-registration path preserves Running and step 7 and publishes the right affinity; failed registration does not publish. All 317 host tests passed.",
+  "limits": "Latest ordering object is not part of the previously linked field/readout evidence. No field package, firmware, USB, or internal-disk change."
+}

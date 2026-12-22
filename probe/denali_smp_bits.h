@@ -20,6 +20,14 @@ static inline void denali_smp_note(unsigned *slot, unsigned bit)
     __atomic_fetch_or(slot, bit, __ATOMIC_RELAXED);
 }
 
+/* The registering CPU and secondary can report in either order. */
+static inline void denali_smp_advance(volatile unsigned *slot, unsigned milestone)
+{
+    unsigned seen = __atomic_load_n(slot, __ATOMIC_RELAXED);
+    while (seen < milestone && !__atomic_compare_exchange_n(slot, &seen, milestone,
+            0, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+}
+
 static inline unsigned denali_smp_summary(const unsigned *slot)
 {
     return __atomic_load_n(slot, __ATOMIC_RELAXED) & 15U;
