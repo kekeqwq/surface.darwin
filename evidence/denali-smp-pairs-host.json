@@ -1,0 +1,9 @@
+{
+  "scope": "Two deterministic normalized Denali topology controls. No kernel, firmware, or real PSCI operation executed.",
+  "command": "python3 -Bu tools/denali_smp_pairs.py",
+  "same_cluster": {"members": [0, 1], "secondary_mpidr_affinity": "0x100", "normalized_sha256": "85dbd5b5b9506163699fa65313280d9357a8d0e0d620b5b9faea4d3a020afee1"},
+  "cross_cluster": {"members": [0, 4], "secondary_mpidr_affinity": "0x10000", "normalized_sha256": "396889c4e75bdb8f81401094ece9e5244595fffca4cc1b9948251f8fa2512428"},
+  "readback": "Each 11952-byte tree stays within the same 12288-byte ADT allocation as the C2 control. DRAM base, DRAM size, loader window and TrustCache property offsets stayed fixed. CPU0, GIC, memory-map, and ownership properties are preserved exactly. Only the selected secondary and PSCI smc node were added. Byte-identical reports from two regenerations; no tree emitted for field use.",
+  "controls": "307 host tests passed; rejected changed secondary affinity, unexpected extra CPU, changed PSCI conduit, ownership property and TrustCache edit.",
+  "limits": "Logical CPU numbering, PSCI CPU_ON results, GIC/IPIs and timer delivery remain untested. Neither USB nor internal storage modified."
+}
