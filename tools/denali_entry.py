@@ -266,6 +266,18 @@ denali_startup_mark(unsigned step)
         ('\t    &pe_serverperfmode, sizeof(pe_serverperfmode));', 39, True),
         ('\tbsd_scale_setup(scale);', 40, False),
         ('\tbsd_scale_setup(scale);', 41, True),
+        ('\tkernel_startup_initialize_upto(STARTUP_SUB_EARLY_BOOT);', 42, True),
+        ('\t(void) spllo();         /* Allow interruptions */', 43, True),
+        ('\tinitialize_screen(NULL, kPEAcquireScreen);', 44, True),
+        ('\tvm_commpage_text_init();', 45, True),
+        ('\tload_static_trust_cache();', 46, True),
+        ('\tkernel_startup_initialize_upto(STARTUP_SUB_LOCKDOWN);', 47, True),
+        ('\tOSKextRemoveKextBootstrap();', 48, True),
+        ('\tmachine_lockdown();', 49, True),
+        ('\tPE_lockdown_iokit();', 50, True),
+        ('\tvm_set_restrictions(machine_info.max_cpus);', 51, True),
+        ('\tbsd_init();', 52, False),
+        ('\tbsd_init();', 53, True),
     )
     for anchor, step, after in anchors:
         require(source.count(anchor) == 1, f'post-VM startup anchor {step}')

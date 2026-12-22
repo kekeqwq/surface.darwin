@@ -1,0 +1,26 @@
+{
+  "scope": "Single-CPU Denali diagnostic candidate; not deployed or tested on hardware",
+  "previous_live": "denali-scale-marker-fix-live.json",
+  "build": "build/vm-live-i8sv3ol5",
+  "fileset": "build/denali-entry-8yvedcos/denali-vm-split-tcg-fileset",
+  "VmStages.efi": "07038c999a0d8a2185b50255e3579f9b4c8ddd4143722075b7dabb6b5d094100",
+  "vmsplit.macho.adt": "d854d8a2e8db7aa90c1ce7389dd1f4c3eb0d436400eb44a26589f6b8123bac30",
+  "vmsplit.macho": "046f3bf16275bb6918f4c2195218018a2046de7dc7810a518934ad3d4fe42501",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "second_row_steps_zero_based": {
+    "42": "EARLY_BOOT initialization returned",
+    "43": "spllo returned; not evidence of an interrupt arriving",
+    "44": "screen initialization returned",
+    "45": "commpage text initialization returned",
+    "46": "static TrustCache loader returned; not root authentication",
+    "47": "LOCKDOWN startup phase returned",
+    "48": "kext bootstrap removal returned",
+    "49": "machine_lockdown returned",
+    "50": "PE_lockdown_iokit returned",
+    "51": "VM restrictions initialized",
+    "52": "immediately before bsd_init call",
+    "53": "bsd_init returned"
+  },
+  "verification": "294 host tests passed; independent TCG original seven tiles and expected stop; two GenFw conversions matched. Neither Denali startup checkpoints nor the new second row were exercised in TCG."
+}

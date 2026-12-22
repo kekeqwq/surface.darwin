@@ -7,7 +7,7 @@ extern uint8_t bootstrap_pagetables[];
 __attribute__((noinline)) bool
 denali_vm_mark(const boot_args *args, unsigned step)
 {
-	if (step > 41 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
+	if (step > 53 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
 	if (step == 22) {
 		static unsigned exec_ok;
 		if (++exec_ok == 2) step = 25; /* second successful execve: launchd spawned a child */
@@ -23,7 +23,14 @@ denali_vm_mark(const boot_args *args, bool finished)
 	const uint64_t fb = args->Video.v_baseAddr;
 	if (!((pa == 0x48004000 && row == 3200 && fb == 0x7c7a0000) ||
 	    (pa == 0x880004000ULL && row == 11520 && fb == 0xe4800000))) return false;
-	const uint64_t alias = 0x3e800000;
+#ifdef DENALI_VM_SPLIT
+	/* Keep the first row stable; use the other 32 rows already mapped. */
+	const uint64_t bank = step >= 42 ? 32*row : 0;
+	const unsigned column = step >= 42 ? step-42 : step;
+#else
+	const uint64_t bank = 0;
+#endif
+	const uint64_t alias = 0x3e800000 + bank;
 	const uint64_t root = (uintptr_t)bootstrap_pagetables-args->virtBase+pa;
 	uint64_t daif, save, par, restored;
 	__asm__ volatile("mrs %0, DAIF\n\tmrs %1, TTBR0_EL1" : "=r"(daif), "=r"(save));
@@ -32,11 +39,11 @@ denali_vm_mark(const boot_args *args, bool finished)
 	__asm__ volatile("dsb sy\n\tmsr TTBR0_EL1, %0\n\tisb\n\ttlbi vmalle1\n\tdsb sy\n\tisb"
 	    :: "r"(root+6*4096) : "memory");
 	__asm__ volatile("at s1e1w, %1\n\tisb\n\tmrs %0, PAR_EL1" : "=r"(par) : "r"(alias) : "memory");
-	const bool ok = !(par & 1) && (par & 0x0000fffffffff000ULL) == fb+64*row;
+	const bool ok = !(par & 1) && (par & 0x0000fffffffff000ULL) == fb+64*row+bank;
 	if (ok) {
 		for (unsigned y = 0; y < 32; ++y) {
 #ifdef DENALI_VM_SPLIT
-			volatile uint32_t *p = (volatile uint32_t *)(alias+y*row+(128+64*step)*4);
+			volatile uint32_t *p = (volatile uint32_t *)(alias+y*row+(128+64*column)*4);
 #else
 			volatile uint32_t *p = (volatile uint32_t *)(alias+y*row+(finished ? 192 : 128)*4);
 #endif

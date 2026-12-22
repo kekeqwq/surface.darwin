@@ -1,0 +1,8 @@
+{
+  "payload_record": "denali-scale-marker-fix-usb.json",
+  "observation_source": "Manual inspection of operator full-screen photo",
+  "white_step_indices_zero_based": [0, 1, 2, 3, 4, 5, 6, 7, 9, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+  "green_handoff": true,
+  "interpretation": "All sixteen startup diagnostics lit. Confirmed scale_setup and early VM return, Mach IPC startup, startup-thread entry, sched_startup return, and PE_init_iokit return. Step 30 is latest in execution order; step 41 is highest by display index only.",
+  "limits": "No positive BSD entry marker. Earlier BSD marker uses the regular drawing path and may refuse after interrupts are enabled. No claim about IRQ delivery, SMP, IOKit lockdown, media, authenticated root, or userland."
+}
