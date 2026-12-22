@@ -227,7 +227,38 @@ def startup_object(out, entry, relocate, env):
     source = src.read_text()
     body = 'void\nkernel_bootstrap(void)\n{'
     require(source.count(body) == 1, 'kernel_bootstrap anchor')
-    source = source.replace(body, 'extern bool denali_vm_mark(const boot_args *, unsigned);\n\n'+body+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 9);')
+    source = source.replace(body, '''extern bool denali_vm_mark(const boot_args *, unsigned);
+
+/* Startup-thread only. Preserve the caller's interrupt mask; the shared
+ * marker still requires the canonical invalid TTBR0 before it will draw. */
+static __attribute__((noinline)) void
+denali_startup_mark(unsigned step)
+{
+	const boot_args *args = (const boot_args *)PE_state.bootArgs;
+	if (args == NULL || args->physBase != 0x880004000ULL) return;
+	uint64_t mask, ttbr, restored;
+	__asm__ volatile("mrs %0, daif; msr daifset, #15; isb; mrs %1, ttbr0_el1"
+	    : "=r"(mask), "=r"(ttbr) :: "memory");
+	denali_vm_mark(args, step);
+	__asm__ volatile("mrs %0, ttbr0_el1" : "=r"(restored) :: "memory");
+	if (restored != ttbr) {
+		for (;;) __asm__ volatile("wfe");
+	}
+	__asm__ volatile("msr daif, %0; isb" :: "r"(mask) : "memory");
+}
+
+'''+body+'\n\tdenali_vm_mark((boot_args *)PE_state.bootArgs, 9);')
+    anchors = (
+        ('\tkernel_bootstrap_log("load_context - done");\n\tload_context(thread);', 26, False),
+        ('static void\nkernel_bootstrap_thread(void)\n{', 27, True),
+        ('\tsched_startup();', 28, True),
+        ('\tkernel_bootstrap_log("PE_init_iokit");\n\tPE_init_iokit();', 29, False),
+        ('\tPE_init_iokit();', 30, True),
+    )
+    for anchor, step, after in anchors:
+        require(source.count(anchor) == 1, f'post-VM startup anchor {step}')
+        mark = f'\tdenali_startup_mark({step});'
+        source = source.replace(anchor, f'{anchor}\n{mark}' if after else f'{mark}\n{anchor}')
     r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
     argv = r['arguments']
     require(argv[2:5] == [str(src), '-o', 'startup.o'], 'startup compile record')

@@ -1,0 +1,19 @@
+{
+  "scope": "Denali single-CPU post-VM startup diagnostic; USB readback and TCG regression only, not hardware execution",
+  "build": "build/vm-live-672e4tzg",
+  "VmStages.efi": "ef5332edccb32b86298a03677a7ee80cd970e19d1f0a13ce10c9f62370bbcf97",
+  "vmsplit.macho.adt": "afa409153ac59f8bf256e2967862b934e6ae95f1797f9c2e81846930476187a3",
+  "vmsplit.macho": "61fd14eeff8b63968b62bd4b7de7718e3c875196a0ab75e356522b8ec3e9d50c",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "readback": "All five hashes matched on read-only remount of designated USB on Mac; ejected",
+  "steps_zero_based": {
+    "26": "immediately before load_context for the startup thread",
+    "27": "kernel_bootstrap_thread entry",
+    "28": "sched_startup returned",
+    "29": "before PE_init_iokit",
+    "30": "PE_init_iokit returned"
+  },
+  "tcg": "Seven original VM tiles and the expected TCG stop; no coverage of the five new markers.",
+  "host_tests": "294 passed"
+}
