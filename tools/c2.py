@@ -106,7 +106,7 @@ def stage(tmp, out, fileset, md=None, *, virt_ro=False, root_bundle=None, store_
         apfs_case = 'match'
     apfs = apfs_case is not None
     probes = sum([virt_ro, block, store, display, apfs, app, pair, hid, system, triad])
-    require(not probes or (fileset and not md and probes == 1), 'separate NVMe probe')
+    require(not probes or (fileset and (not md or composite_window) and probes == 1), 'separate NVMe probe')
     require(not display or type(gop_phase) is int and gop_phase in (1, 3, 4), 'unexpected TCG GOP phase')
     require(not apfs or apfs_case in ('match', 'foreign'), 'unexpected APFS case')
     if fileset:
@@ -331,7 +331,9 @@ def trace(tmp, symbols, graphics, prefix, cpu_model, *, nvme=False, data_medium=
                 probe_symbols in ({'_denali_ro_start', '_denali_ro_scan', '_denali_ro_result'},
                                   {'_denali_ro_start', '_denali_composite_open', '_denali_ro_result'},
                                   {'_denali_ro_start', '_denali_composite_open', '_denali_composite_publish',
-                                   '_denali_composite_media', '_denali_ro_result'}) and nvme and not graphics and
+                                   '_denali_composite_media', '_denali_ro_result'},
+                                  {'_denali_ro_start', '_denali_composite_open', '_denali_composite_publish',
+                                   '_denali_composite_media', '_denali_ro_result', '_denali_composite_mount'}) and nvme and not graphics and
                 data_medium is None and not screenshot and cpu_model == 'cortex-a710', 'isolated composite trace only')
         image = tmp/'mock.raw'
         ino = image.lstat()

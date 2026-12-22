@@ -2,6 +2,7 @@
 #include <IOKit/IOLib.h>
 #include <IOKit/IOLocks.h>
 #include <IOKit/storage/IOBlockStorageDevice.h>
+#include <IOKit/storage/IOBlockStorageDriver.h>
 #include <libkern/OSKextLib.h>
 #include <mach/kmod.h>
 struct vfstable {
@@ -21,13 +22,35 @@ extern "C" void mount_list_unlock(void);
 extern kmod_info_t g_kernel_kmod_info;
 extern "C" void base_init(void) __asm__("__GLOBAL__sub_I_IOBlockStorageDevice.cpp");
 extern "C" void disk_init(void) __asm__("__GLOBAL__sub_I_virt_composite_disk.cpp");
+extern "C" void bsd_client_init(void) __asm__("__GLOBAL__sub_I_IOMediaBSDClient.cpp");
+extern "C" void io_media_init(void) __asm__("__GLOBAL__sub_I_IOMedia.cpp");
+extern "C" void io_storage_init(void) __asm__("__GLOBAL__sub_I_IOStorage.cpp");
+extern "C" void io_block_driver_init(void) __asm__("__GLOBAL__sub_I_IOBlockStorageDriver.cpp");
+extern "C" void io_partition_scheme_init(void) __asm__("__GLOBAL__sub_I_IOPartitionScheme.cpp");
+extern "C" void io_filter_scheme_init(void) __asm__("__GLOBAL__sub_I_IOFilterScheme.cpp");
+extern "C" void io_guid_scheme_init(void) __asm__("__GLOBAL__sub_I_IOGUIDPartitionScheme.cpp");
+extern "C" void io_fdisk_scheme_init(void) __asm__("__GLOBAL__sub_I_IOFDiskPartitionScheme.cpp");
+extern "C" void io_apple_label_init(void) __asm__("__GLOBAL__sub_I_IOAppleLabelScheme.cpp");
+extern "C" void io_apple_partition_init(void) __asm__("__GLOBAL__sub_I_IOApplePartitionScheme.cpp");
 extern "C" unsigned denali_composite_guest_read(uint32_t, void *);
 static const OSMetaClass *parent;
 static IOLock *lock;
 static uint8_t snapshot[RO_PAGE];
 static constexpr UInt64 blocks = (UInt64)COMPOSITE_APFS_PAGES*8;
 
+extern "C" void denali_composite_media(unsigned stage, unsigned value, unsigned status);
+static bool resolving_parent;
 extern "C" const OSMetaClass *native_source_storage_parent(void) {
+    if (!parent && !resolving_parent) {
+        resolving_parent = true;
+        const OSSymbol *n = OSSymbol::withCString("IOService");
+        if (n) {
+            parent = OSMetaClass::getMetaClassWithName(n);
+            n->release();
+        }
+        denali_composite_media(21, parent ? 1 : 0, 0);
+        resolving_parent = false;
+    }
     if (!parent) panic("TCG composite: IOStorageFamily not loaded");
     return parent;
 }
@@ -85,22 +108,49 @@ public:
 };
 OSDefineMetaClassAndStructors(DenaliCompositeDisk, IOBlockStorageDevice)
 
+static IOService *g_media = nullptr;
+extern "C" const char *denali_composite_bsd_name(void) {
+    if (!g_media) return nullptr;
+    if (auto *bsd = OSDynamicCast(OSString, g_media->getProperty("BSD Name"))) {
+        static char name[32];
+        const char *text = bsd->getCStringNoCopy();
+        if (text) strlcpy(name, text, sizeof(name));
+        return name[0] ? name : nullptr;
+    }
+    return nullptr;
+}
 extern "C" unsigned denali_composite_publish(void) {
-    OSReturn rc = OSKextLoadKextWithIdentifier("com.apple.iokit.IOStorageFamily");
-    const OSSymbol *name = OSSymbol::withCString("IOBlockStorageDevice");
-    parent = name ? OSMetaClass::getMetaClassWithName(name) : nullptr;
-    if (name) name->release();
-    denali_composite_media(1, parent ? parent->getClassSize() : 0, (unsigned)rc);
-    if (rc != kOSReturnSuccess || !parent || parent->getClassSize() != sizeof(IOBlockStorageDevice)) return 1;
-    lock = IOLockAlloc();
-    if (!lock) return 2;
+    {
+        OSReturn rc0 = OSKextLoadKextWithIdentifier("com.apple.iokit.IOStorageFamily");
+        const OSSymbol *pre = OSSymbol::withCString("UniXNUBlockStorageDevice");
+        if (pre) {
+            if (!parent) parent = OSMetaClass::getMetaClassWithName(pre);
+            pre->release();
+        }
+        denali_composite_media(20, parent ? parent->getClassSize() : 0, (unsigned)rc0);
+    }
     void *handle = OSMetaClass::preModLoad(g_kernel_kmod_info.name);
-   
     if (!handle) return 3;
     base_init();
     disk_init();
-   
+    bsd_client_init();
+    io_media_init();
+    io_storage_init();
+    io_block_driver_init();
+    io_partition_scheme_init();
+    io_filter_scheme_init();
+    io_guid_scheme_init();
+    io_fdisk_scheme_init();
+    io_apple_label_init();
+    io_apple_partition_init();
     if (OSMetaClass::postModLoad(handle) != kOSReturnSuccess) return 4;
+    const OSSymbol *name = OSSymbol::withCString("UniXNUBlockStorageDevice");
+    parent = name ? OSMetaClass::getMetaClassWithName(name) : nullptr;
+    if (name) name->release();
+    denali_composite_media(1, parent ? parent->getClassSize() : 0, 0);
+    if (!parent || parent->getClassSize() != sizeof(IOBlockStorageDevice)) return 1;
+    lock = IOLockAlloc();
+    if (!lock) return 2;
     auto *match = IOService::serviceMatching("IOPlatformExpertDevice");
     auto *provider = match ? IOService::waitForMatchingService(match, 5000000000ULL) : nullptr;
    
@@ -109,15 +159,27 @@ extern "C" unsigned denali_composite_publish(void) {
     bool inited = disk && disk->init(static_cast<OSDictionary *>(nullptr));
     bool attached = inited && disk->attach(provider);
     bool started = attached && disk->start(provider);
+    denali_composite_media(30, started ? 1 : 0, attached ? 1 : 0);
     if (!started) { if (attached) disk->detach(provider); if (disk) disk->release(); provider->release(); return 6; }
     disk->registerService();
     denali_composite_media(1, 7, 0);
+    {
+        auto *driver = new IOBlockStorageDriver;
+        bool dinited = driver && driver->init(static_cast<OSDictionary *>(nullptr));
+        bool dattached = dinited && driver->attach(disk);
+        bool dstarted = dattached && driver->start(disk);
+        denali_composite_media(32, dstarted ? 1 : 0, dattached ? 1 : 0);
+        if (dstarted) driver->registerService();
+        if (!dstarted) { if (dattached) driver->detach(disk); if (driver) driver->release(); }
+    }
     IOService *media = nullptr;
     for (unsigned attempt = 0; attempt < 200 && !media; ++attempt) {
         auto *iter = disk->getChildIterator(gIOServicePlane);
+        unsigned children = 0;
         while (iter) {
             auto *driver = OSDynamicCast(IOService, iter->getNextObject());
             if (!driver) break;
+            ++children;
             auto *candidate = driver->getChildEntry(gIOServicePlane);
             if (!candidate || !candidate->metaCast("IOMedia")) continue;
             auto *size = OSDynamicCast(OSNumber, candidate->getProperty("Size"));
@@ -125,9 +187,15 @@ extern "C" unsigned denali_composite_publish(void) {
                 candidate->getProperty("Writable") == kOSBooleanFalse) {
                 denali_composite_media(2, COMPOSITE_APFS_PAGES, 0);
                 media = OSDynamicCast(IOService, candidate);
+                g_media = media;
+                if (auto *name = OSString::withCString("disk1")) {
+                    media->setProperty("BSD Name", name);
+                    name->release();
+                }
             }
         }
         if (iter) iter->release();
+        if (attempt == 0 || attempt == 199) denali_composite_media(31, children, attempt);
         if (!media) IODelay(100000);
     }
     if (!media) { if (disk) disk->release(); provider->release(); return 8; }
@@ -146,14 +214,35 @@ extern "C" unsigned denali_composite_publish(void) {
     }
     denali_composite_media(3, registered, scanned | (first << 8) | ((unsigned)apfs_rc << 16));
     bool probed = false;
-    for (unsigned attempt = 0; attempt < 200 && !probed; ++attempt) {
+    for (unsigned attempt = 0; attempt < 20 && !probed; ++attempt) {
+        unsigned mchildren = 0;
         auto *iter = media->getChildIterator(gIOServicePlane);
         while (iter) {
             auto *child = OSDynamicCast(IOService, iter->getNextObject());
-            if (child) { denali_composite_media(4, 1, 0); probed = true; break; }
+            if (!child) break;
+            ++mchildren;
+            denali_composite_media(4, 1, 0);
+            probed = true;
+            break;
         }
         if (iter) iter->release();
-        if (!probed) IODelay(100000);
+        if (!probed) {
+            unsigned dchildren = 0;
+            auto *diter = disk->getChildIterator(gIOServicePlane);
+            while (diter) {
+                auto *child = OSDynamicCast(IOService, diter->getNextObject());
+                if (!child) break;
+                ++dchildren;
+                if (child != media) {
+                    denali_composite_media(4, 2, 0);
+                    probed = true;
+                    break;
+                }
+            }
+            if (diter) diter->release();
+            if (attempt == 19) denali_composite_media(33, mchildren, dchildren);
+        }
+        if (!probed) IODelay(10000);
     }
     if (disk) disk->release();
     provider->release();

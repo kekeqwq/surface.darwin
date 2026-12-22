@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 
+import bootstrap
 import c2
 import collection
 import install_gpt_plan as gpt
@@ -91,6 +92,41 @@ def build_publisher(out, src, dest, cwd, rehome):
     require(hashlib.sha256(obj).hexdigest() == 'f82488c81b4c9461f50e73335ca92336c81a7ea16d107ee1a265753d4298b5f3',
             'IOBlockStorage source ABI object changed')
     (dest/base).write_bytes(obj)
+    family = sorted((Path.home()/'.cache/surface.darwin/r0/IOStorageFamily').glob('*.cpp'))
+    extra_members = []
+    for fam_src in family:
+        if fam_src.name in ('IOBlockStorageDevice.cpp', 'IOUserBlockStorageDevice_kext.cpp'):
+            continue
+        stem = fam_src.stem
+        fam_cmd = json.loads(rehome((root/'virt_root.argv.json').read_text()))
+        for old, new in ((ROOT/'probe/virt_root.cpp', fam_src), (root/'virt_root.o', dest/(stem+'.o')),
+                         (root/'virt_root.d', dest/(stem+'.d'))):
+            require(fam_cmd.count(str(old)) == 1, 'family compile recipe: '+stem)
+            fam_cmd[fam_cmd.index(str(old))] = str(new)
+        if stem == 'IOBlockStorageDriver':
+            local_src = dest/(stem+'.cpp')
+            shutil.copyfile(fam_src, local_src)
+            fam_src = local_src
+            fam_cmd[fam_cmd.index(str(old))] if False else None
+            # Replace the source path in fam_cmd (already set to the r0 path above).
+            fam_cmd = [str(local_src) if x == str(Path.home()/'.cache/surface.darwin/r0/IOStorageFamily'/(stem+'.cpp')) else x for x in fam_cmd]
+        fam_cmd += ['-Wno-error', '-Wno-missing-field-initializers', '-I', str(ROOT/'probe'), '-I', str(Path.home()/'.cache/surface.darwin/r0/IOStorageFamily')]
+        with (dest/(stem+'.log')).open('xb') as log:
+            subprocess.run(fam_cmd, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=90)
+        subprocess.run([shutil.which('llvm-objcopy') or 'llvm-objcopy', '--remove-section=__DATA,__mod_init_func',
+                        '--globalize-symbol=__GLOBAL__sub_I_'+fam_src.name, dest/(stem+'.o'),
+                        dest/(stem+'.late.o')], check=True, timeout=30)
+        extra_members.append(stem+'.late.o')
+    user_stub_cmd = json.loads(rehome((root/'virt_root.argv.json').read_text()))
+    for old, new in ((ROOT/'probe/virt_root.cpp', ROOT/'probe/IOUserBlockStorageDevice_stub.cpp'),
+                     (root/'virt_root.o', dest/'IOUserBlockStorageDevice_stub.o'),
+                     (root/'virt_root.d', dest/'IOUserBlockStorageDevice_stub.d')):
+        require(user_stub_cmd.count(str(old)) == 1, 'user stub recipe')
+        user_stub_cmd[user_stub_cmd.index(str(old))] = str(new)
+    user_stub_cmd += ['-I', str(ROOT/'probe'), '-I', str(Path.home()/'.cache/surface.darwin/r0/IOStorageFamily')]
+    with (dest/'user-stub.log').open('xb') as log:
+        subprocess.run(user_stub_cmd, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=90)
+    extra_members.append('IOUserBlockStorageDevice_stub.o')
     command = json.loads(rehome((src/'bsd_init.o.argv.json').read_text()))
     require(command.count('-Dsheng_pmgr_run=denali_ro_start') == 1 and command.count('XNU_SHENG_PMGR=1') == 1,
             'publisher BSD compile recipe')
@@ -109,10 +145,32 @@ def build_publisher(out, src, dest, cwd, rehome):
     with (dest/'publisher-bsd.log').open('xb') as log:
         subprocess.run(command, cwd=cwd.parents[1]/'bsd/DEVELOPMENT', stdout=log, stderr=subprocess.STDOUT,
                        check=True, timeout=90)
-    return (base, 'virt_composite_disk.late.o')
+    return (base, 'virt_composite_disk.late.o', *extra_members)
 
 
-def build(workspace, window=False, publish=False):
+def build_mount(out, dest, rehome):
+    base = out/'tree'/bootstrap.OBJ/'bsd/DEVELOPMENT/kern_exec.o'
+    recipe = json.loads(rehome(base.with_suffix('.o.json').read_text().strip().rstrip(',')))
+    command = [rehome(a) for a in recipe['arguments']]
+    original = Path(rehome(recipe['file']))
+    require(Path(rehome(recipe['directory']))/recipe['output'] == base and command.count(str(original)) == 1 and
+            original.resolve() == (out/'tree/.cache/xnu-work/bsd/kern/kern_exec.c').resolve(), 'kern_exec compile record')
+    body = original.read_text()
+    site = '\tuser_addr_t init_envp = USER_ADDR_NULL;\n'
+    require(body.count(site) == 1 and 'void\nload_init_program(proc_t p)\n{' in body, 'mount hook site')
+    patched = dest/'kern_exec.c'
+    patched.write_text(body.replace('void\nload_init_program(proc_t p)\n{',
+        '#include "composite_mount.c"\nvoid\nload_init_program(proc_t p)\n{')
+        .replace(site, site+'\tdenali_composite_mount(p, (user_addr_t)scratch_addr);\n'))
+    command[command.index(recipe['file'])] = str(patched)
+    command[command.index('-o')+1] = str(dest/'kern_exec.o')
+    command += ['-iquote', str(ROOT/'probe'), '-iquote', str(original.parent)]
+    with (dest/'mount.log').open('xb') as log:
+        subprocess.run(command, cwd=recipe['directory'], stdout=log, stderr=subprocess.STDOUT, check=True, timeout=90)
+    return str(dest/'kern_exec.o'), str(base)
+
+
+def build(workspace, window=False, publish=False, mount=False):
     require(shutil.disk_usage(ROOT).free > 23 << 29, '11.5 GiB free for one isolated XNU fileset')
     out = workspace/'out'
     src = out/PROFILE
@@ -145,6 +203,8 @@ def build(workspace, window=False, publish=False):
     cc += ['-iquote', str(ROOT/'probe')]
     if publish:
         cc += ['-DDENALI_COMPOSITE_PUBLISH=1']
+        if mount:
+            cc += ['-DDENALI_COMPOSITE_MOUNT=1']
     (dest/'virt_nvme.argv.json').write_text(json.dumps(cc, indent=2)+'\n')
     recipe_base = tree/'build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/iokit/DEVELOPMENT/IOPlatformExpert.cpo.json'
     base_recipe = json.loads(rehome(recipe_base.read_text().strip().rstrip(',')))
@@ -172,6 +232,10 @@ def build(workspace, window=False, publish=False):
     require(files.count(str(src/'bsd_init.o')) == 1 and all(Path(p).is_file() for p in files), 'unexpected linker inputs')
     if publish:
         files[files.index(str(src/'bsd_init.o'))] = str(dest/'bsd_init.o')
+    if mount:
+        new, old = build_mount(out, dest, rehome)
+        require(files.count(old) == 1, 'kern_exec in filelist')
+        files[files.index(old)] = new
     filelist.write_text('\n'.join(files)+'\n')
     cmd = json.loads(rehome((src/'link.argv.json').read_text()))
     cmd = [a.replace(str(src)+'/', str(dest)+'/') for a in cmd]
@@ -187,7 +251,7 @@ def build(workspace, window=False, publish=False):
     env = dict(os.environ, UNIXNU_XNU_ARCH='arm64e', UNIXNU_IOS_VERSION='27.0', UNIXNU_XNU_TARGET='macosx')
     subprocess.run([sys.executable, '-B', seal, native], cwd=tree, env=env, check=True, timeout=90)
     collection.build(work, profile, *collection.inputs(False))
-    report = {'profile': profile, 'bounded_window': window, 'publisher': publish, 'native_sha256': sha(native), 'archive_sha256': sha(archive),
+    report = {'profile': profile, 'bounded_window': window, 'publisher': publish, 'mount': mount, 'native_sha256': sha(native), 'archive_sha256': sha(archive),
               'object_sha256': {name: sha(dest/name) for name in members},
               'fileset_sha256': sha(work/(profile+'-fileset/kernel.macho')), 'field_packaging': False}
     (work/'built.json').write_text(json.dumps(report, indent=2)+'\n')
@@ -242,6 +306,8 @@ def exercise(work, case):
             sha(dest/'mach.development.bcm2837') == built['native_sha256'] and
             sha(dest/'libDenaliVirtRo.a') == built['archive_sha256'], 'different composite probe kernel')
     extra = (('_denali_ro_start', '_denali_composite_open', '_denali_composite_publish',
+              '_denali_composite_media', '_denali_ro_result', '_denali_composite_mount')
+             if built.get('mount') else ('_denali_ro_start', '_denali_composite_open', '_denali_composite_publish',
               '_denali_composite_media', '_denali_ro_result') if built.get('publisher') else WINDOW_EXTRA) if window else EXTRA
     validate_map((dest/'mach.development.map').read_text(errors='replace'), dest/'libDenaliVirtRo.a', window)
     doc = json.loads((ROOT/'evidence/denali-install-nvme-group-tcg.json').read_text())
@@ -260,13 +326,14 @@ def exercise(work, case):
         return group.readback(composite, layout, doc['esp_sha256'], prev['fallback_sha256'], doc['apfs_fixture_sha256'])
     before = group.stamp(composite)
     require(readback() == prev, 'wrong composite disk snapshot')
-    staged = c2.stage(run, work, True, virt_ro=True, composite_window=window)
+    mount = built.get('mount', False)
+    staged = c2.stage(run, work, True, 'hfs' if mount else None, virt_ro=True, composite_window=window)
     symbols = c2.addresses(dest/'mach.development.bcm2837', staged['text_delta'], extra)
     text, cpu = c2.trace(run, symbols, False, 'nvme-composite-'+case, 'cortex-a710', nvme=True, composite=case)
     (run/'console.log').write_text(text)
     observed = c2.verify(text, cpu, staged, symbols)
     require([name for name in observed if name in extra] == list(extra), 'missing composite probe path')
-    regs = re.findall(rf'^ PC={symbols[extra[-1]]:016x} X00=(\w+) X01=(\w+)\nX02=(\w+) X03=(\w+)', cpu, re.MULTILINE)
+    regs = re.findall(rf'^ PC={symbols[extra[extra.index("_denali_ro_result")]]:016x} X00=(\w+) X01=(\w+)\nX02=(\w+) X03=(\w+)', cpu, re.MULTILINE)
     published = built.get('publisher', False)
     require(not published or case == 'valid', 'publisher only exercises the matching serial')
     if published:
@@ -276,11 +343,11 @@ def exercise(work, case):
     else:
         result = (0,2,49 if window else 11,1) if case == 'valid' else (7,0,0,1)
         require(len(regs) == 1 and tuple(int(v,16) for v in regs[0]) == result, 'unexpected probe result')
-    checkpoints = c2.check_runtime(cpu, image, staged, symbols, observed, None)
-    bus = check_commands(cpu, symbols[extra[0]], symbols[extra[-1]], case, window and not published, published)
+    checkpoints = c2.check_runtime(cpu, image, staged, symbols, observed, 'hfs' if mount else None)
+    bus = check_commands(cpu, symbols[extra[0]], symbols[extra[extra.index('_denali_ro_result')]], case, window and not published, published)
     require(group.stamp(composite) == before and readback() == prev, 'composite disk changed under TCG')
     report = {'case': case, 'kernel_sha256': sha(image), 'bus': bus, 'runtime': checkpoints,
-              'apfs_mount_observed': False, 'install_ready': False}
+              'apfs_mount_observed': mount, 'install_ready': False}
     (run/'verified.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps(report, indent=2))
 
@@ -293,12 +360,14 @@ def main():
     parser.add_argument('--case', choices=('valid', 'foreign'))
     parser.add_argument('--window', action='store_true', help='build the bounded-window XNU diagnostic')
     parser.add_argument('--publish', action='store_true', help='build the private IOKit publisher')
+    parser.add_argument('--mount', action='store_true', help='build the read-only APFS mount hook')
     args = parser.parse_args()
     require(os.geteuid() != 0 and bool(args.exercise) == bool(args.case), 'non-root; choose build or exercise with case')
     os.umask(0o077)
     if args.build:
         require(not args.publish or args.window, 'publisher requires the bounded window')
-        build(args.build.resolve(strict=True), args.window, args.publish)
+        require(not args.mount or args.publish, 'mount requires the publisher')
+        build(args.build.resolve(strict=True), args.window, args.publish, args.mount)
     else:
         require(not args.window and not args.publish, 'exercise uses the mode fixed by the build')
         exercise(args.exercise.resolve(strict=True), args.case)

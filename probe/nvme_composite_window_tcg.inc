@@ -22,8 +22,10 @@ extern "C" void denali_ro_start(void) {
 #ifdef DENALI_COMPOSITE_PUBLISH
     if (status == RO_OK) status = denali_composite_publish();
     denali_ro_result(status, s.window.probe.parts, s.window.probe.reads, s.window.probe.quiesced);
+#ifndef DENALI_COMPOSITE_MOUNT
     if (s.window.online) denali_composite_close(&s.window);
     release(s, s.window.probe);
+#endif
 #else
     static uint8_t page[RO_PAGE];
     if (status == RO_OK) {
