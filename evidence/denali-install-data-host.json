@@ -1,0 +1,12 @@
+{
+  "scope": "macOS host APFS, 4 GiB private sparse disk image, not the Denali kernel or physical storage",
+  "command": "python3 -Bu tools/install_data_host.py",
+  "build": "build/install-data-host-inuokay3",
+  "roles_read_back": ["System", "Data", "Preboot", "Recovery"],
+  "system_data_group_matched": false,
+  "persistence": "65,537 deterministic binary bytes written and fsynced to Data; backing image detached, reattached read-only, Data remounted read-only, same byte contents and 0600 mode returned. Container and four volume UUIDs matched across reattach. Image detached at finish.",
+  "sha256": "019fe127321d526b7e223143e75db3fa62cba39a4c2d9eca6b86b270382c73db",
+  "negative_results": "The earlier 512 MiB fixture refused the role change and additional System role. The 4 GiB fixture accepted a System role, but adding the grouped Data sibling returned -69624. The final test explicitly requires an unpaired four-role fixture and does not claim a successful volume group.",
+  "limits": "No seal, boot snapshot, paired volume group, union mount, authenticated root, XNU-on-Surface persistence or NVMe safety established. No USB or physical disk changed. Installation readiness and erase authorization remain false.",
+  "regression": "302 host tests passed"
+}
