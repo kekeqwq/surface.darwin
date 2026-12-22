@@ -1,0 +1,10 @@
+{
+  "scope": "macOS host APFS on a new private 4 GiB sparse image, not the Denali kernel or physical storage",
+  "command": "python3 -Bu tools/install_data_host.py --grouped",
+  "build": "build/install-data-host-un_pjq0f",
+  "ordering_control": {"data_then_system_sibling": "PASS; volume group with exact Data and System volume UUIDs", "system_then_data_sibling": "FAIL -69624; zero groups"},
+  "readback": "System, Data, Preboot and Recovery present. Exact group members, group UUID, container UUID and all volume UUIDs equal before detach and after readonly reattach. Data readonly remount preserved 65537 bytes and 0600 mode.",
+  "data_sha256": "019fe127321d526b7e223143e75db3fa62cba39a4c2d9eca6b86b270382c73db",
+  "limits": "The System volume is empty. No seal, boot snapshot, authenticated system root, union mount, native persistence, safe NVMe takeover, or permission to erase. USB and internal disk were not modified.",
+  "regression": "303 host tests passed; all disk images detached at end"
+}

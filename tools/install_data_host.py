@@ -51,16 +51,23 @@ def volume(container, role):
     return result
 
 
-def inventory(image):
+def group_identity(group, ids):
+    members = group['Volumes']
+    require(len(members) == 2 and {v['Role']: v['DiskUUID'] for v in members} ==
+            {'System': ids['S'], 'Data': ids['D']}, 'wrong System/Data group members')
+    return group['APFSVolumeGroupUUID']
+
+
+def inventory(image, *, grouped):
     _, ref, c, _ = attached(image)
     group_container, = plist(D, 'apfs', 'listVolumeGroups', '-plist', ref)['Containers']
     ids = {role: volume(c, role)['APFSVolumeUUID'] for role in NAMES}
     require(len(c['Volumes']) == 4 and len(set(ids.values())) == 4 and
             group_container['ContainerReference'] == ref and
             group_container['APFSContainerUUID'] == c['APFSContainerUUID'] and
-            group_container['VolumeGroups'] == [],
-            'not the expected deliberately unpaired four-role APFS fixture')
-    return {'container': c['APFSContainerUUID'], 'volumes': ids}
+            len(group_container['VolumeGroups']) == int(grouped), 'wrong four-role APFS inventory')
+    group = group_identity(group_container['VolumeGroups'][0], ids) if grouped else None
+    return {'container': c['APFSContainerUUID'], 'volumes': ids, 'group': group}
 
 
 def mount_data(image, *, readonly):
@@ -90,7 +97,9 @@ def detach(image):
 
 
 def main():
-    require(os.geteuid() != 0 and len(os.sys.argv) == 1, 'non-root, no input device or path')
+    require(os.geteuid() != 0 and os.sys.argv[1:] in ([], ['--grouped']),
+            'non-root; optional --grouped, no input device or path')
+    grouped = os.sys.argv[1:] == ['--grouped']
     os.umask(0o077)
     work = Path(tempfile.mkdtemp(prefix='install-data-host-', dir=ROOT/'build')).resolve()
     print(work, flush=True)
@@ -101,14 +110,15 @@ def main():
     data = hashlib.shake_256(b'Denali synthetic Data persistence testcase').digest(65537)
     try:
         run(H, 'attach', '-plist', '-nomount', str(image))
-        for role in NAMES:
+        for role in ('D', 'S', 'B', 'R'):
             _, ref, c, writable = attached(image)
             require(writable, 'not a writable private fixture')
-            run(D, 'apfs', 'addVolume', ref, 'APFS', NAMES[role], '-role', role, '-nomount')
+            sibling = ['-sibling', volume(c, 'D')['DeviceIdentifier']] if grouped and role == 'S' else []
+            run(D, 'apfs', 'addVolume', ref, 'APFS', NAMES[role], '-role', role, *sibling, '-nomount')
         _, _, c, _ = attached(image)
         base, = [v for v in c['Volumes'] if v['Name'] == 'DenaliFixtureBase' and v['Roles'] == []]
         run(D, 'apfs', 'deleteVolume', base['DeviceIdentifier'])
-        first = inventory(image)
+        first = inventory(image, grouped=grouped)
         path = mount_data(image, readonly=False)/'denali-transaction.bin'
         with path.open('xb') as f:
             f.write(data)
@@ -117,11 +127,11 @@ def main():
         path.chmod(0o600)
         detach(image)
         run(H, 'attach', '-plist', '-nomount', '-readonly', str(image))
-        require(inventory(image) == first, 'APFS roles or UUIDs changed over detach')
+        require(inventory(image, grouped=grouped) == first, 'APFS roles, UUIDs or volume group changed over detach')
         path = mount_data(image, readonly=True)/path.name
         require(path.read_bytes() == data and path.stat().st_mode & 0o777 == 0o600, 'Data readback mismatch')
         report = {'scope': 'macOS host APFS on private synthetic image; no XNU port, seal, system root or union mount',
-                  'role_labels': list(ROLES.values()), 'system_data_group_matched': False, 'detach_readonly_reattach': True,
+                  'role_labels': list(ROLES.values()), 'system_data_group_matched': grouped, 'detach_readonly_reattach': True,
                   'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'mode': '0600', 'install_ready': False}
     finally:
         detach(image)
