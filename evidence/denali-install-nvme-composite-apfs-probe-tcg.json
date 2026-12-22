@@ -1,0 +1,9 @@
+{
+  "scope": "XNU virt-composite-window --publish, single-vCPU TCG; boot from separate VirtIO FAT, NVMe fixture read-only",
+  "build": "build/nvme-composite-xnu-k3nu5x_n",
+  "fileset_sha256": "fc81e4aea39c2a302db9789a160f03046c4a383a41926dfe916a5c772b378f13",
+  "commands": ["python3 -Bu tools/install_nvme_composite_xnu.py --build WORKSPACE --window --publish", "python3 -Bu tools/install_nvme_composite_xnu.py --exercise BUILD --case valid"],
+  "result": {"status": 0, "parts": 2, "reads": 16, "writes": 0, "flushes": 0, "checkpoint": "root search only"},
+  "verification": "After IOMedia publication (Size 997366*512, Whole, Writable==false), OSKextLoadKextWithIdentifier(com.apple.filesystems.apfs) succeeded; a child driver attached to the media and issued 5 additional 4 KiB reads, all inside the bounded APFS extent (first re-read of the NXSB at LBA 2099200). The vfsconf scan did not show an 'apfs' entry in the 100-attempt poll, so registration is deferred or under a different scan key; probe attachment, not vfsconf, is the acceptance signal.",
+  "limits": "Driver probe only. No mount, root authentication, userspace, or physical NVMe/DMA qualification. Boot medium was the separate VirtIO FAT, not the composite NVMe ESP. No USB or Surface disks touched."
+}

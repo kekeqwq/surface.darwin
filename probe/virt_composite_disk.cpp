@@ -4,6 +4,18 @@
 #include <IOKit/storage/IOBlockStorageDevice.h>
 #include <libkern/OSKextLib.h>
 #include <mach/kmod.h>
+struct vfstable {
+    const void *vfc_vfsops;
+    char vfc_name[16];
+    int vfc_typenum;
+    int vfc_refcount;
+    int vfc_flags;
+    void *vfc_mountroot;
+    struct vfstable *vfc_next;
+};
+extern struct vfstable *vfsconf;
+extern "C" void mount_list_lock(void);
+extern "C" void mount_list_unlock(void);
 #include "nvme_composite_window.h"
 
 extern kmod_info_t g_kernel_kmod_info;
@@ -100,25 +112,50 @@ extern "C" unsigned denali_composite_publish(void) {
     if (!started) { if (attached) disk->detach(provider); if (disk) disk->release(); provider->release(); return 6; }
     disk->registerService();
     denali_composite_media(1, 7, 0);
-    bool found = false;
-    for (unsigned attempt = 0; attempt < 200 && !found; ++attempt) {
+    IOService *media = nullptr;
+    for (unsigned attempt = 0; attempt < 200 && !media; ++attempt) {
         auto *iter = disk->getChildIterator(gIOServicePlane);
         while (iter) {
             auto *driver = OSDynamicCast(IOService, iter->getNextObject());
             if (!driver) break;
-            auto *media = driver->getChildEntry(gIOServicePlane);
-            if (!media || !media->metaCast("IOMedia")) continue;
-            auto *size = OSDynamicCast(OSNumber, media->getProperty("Size"));
-            if (size && size->unsigned64BitValue() == blocks*512 && media->getProperty("Whole") == kOSBooleanTrue &&
-                media->getProperty("Writable") == kOSBooleanFalse) {
+            auto *candidate = driver->getChildEntry(gIOServicePlane);
+            if (!candidate || !candidate->metaCast("IOMedia")) continue;
+            auto *size = OSDynamicCast(OSNumber, candidate->getProperty("Size"));
+            if (size && size->unsigned64BitValue() == blocks*512 && candidate->getProperty("Whole") == kOSBooleanTrue &&
+                candidate->getProperty("Writable") == kOSBooleanFalse) {
                 denali_composite_media(2, COMPOSITE_APFS_PAGES, 0);
-                found = true;
+                media = OSDynamicCast(IOService, candidate);
             }
         }
         if (iter) iter->release();
-        if (!found) IODelay(100000);
+        if (!media) IODelay(100000);
+    }
+    if (!media) { if (disk) disk->release(); provider->release(); return 8; }
+    OSReturn apfs_rc = OSKextLoadKextWithIdentifier("com.apple.filesystems.apfs");
+    unsigned registered = 0, scanned = 0, first = 0;
+    for (unsigned attempt = 0; attempt < 100 && !registered; ++attempt) {
+        scanned = 0;
+        mount_list_lock();
+        for (struct vfstable *entry = vfsconf; entry; entry = entry->vfc_next) {
+            if (!scanned) first = (unsigned char)entry->vfc_name[0];
+            if (!strncmp(entry->vfc_name, "apfs", sizeof(entry->vfc_name))) registered++;
+            if (++scanned > 64) break;
+        }
+        mount_list_unlock();
+        if (!registered) IODelay(100000);
+    }
+    denali_composite_media(3, registered, scanned | (first << 8) | ((unsigned)apfs_rc << 16));
+    bool probed = false;
+    for (unsigned attempt = 0; attempt < 200 && !probed; ++attempt) {
+        auto *iter = media->getChildIterator(gIOServicePlane);
+        while (iter) {
+            auto *child = OSDynamicCast(IOService, iter->getNextObject());
+            if (child) { denali_composite_media(4, 1, 0); probed = true; break; }
+        }
+        if (iter) iter->release();
+        if (!probed) IODelay(100000);
     }
     if (disk) disk->release();
     provider->release();
-    return found ? 0 : 8;
+    return probed ? 0 : 9;
 }

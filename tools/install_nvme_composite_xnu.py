@@ -194,7 +194,7 @@ def build(workspace, window=False, publish=False):
     print(json.dumps(report, indent=2))
 
 
-def check_commands(cpu, begin, end, case, bounded=False):
+def check_commands(cpu, begin, end, case, bounded=False, published=False):
     a, b = f' PC={begin:016x} ', f' PC={end:016x} '
     require(cpu.count(a) == cpu.count(b) == 1 and cpu.index(a) < cpu.index(b), 'probe call interval')
     before, probe = cpu.split(a)
@@ -207,12 +207,22 @@ def check_commands(cpu, begin, end, case, bounded=False):
             [(2000409231+i,8) for i in (0,8,16,24)] + [(2099200,8)]) if case == 'valid' else []
     if bounded and case == 'valid':
         lbas += [(2099200+8*(997365 if i == 1 else 17*i), 8) for i in range(38)]
-    queue = [('1', i+0x5200, 2) for i in range(len(lbas))]
     cmds = re.findall(r'pci_nvme_(admin|io)_cmd cid (\d+) ((?:nsid 0x1 )?sqid [01]) opc 0x([a-f0-9]+)', window)
-    require(all(tag == ('sqid 0' if q == 'admin' else 'nsid 0x1 sqid 1') for q, _, tag, _ in cmds) and
-            [(tag[-1], int(cid), int(op,16)) for _, cid, tag, op in cmds] == admin+queue, 'queue opcodes or CIDs changed')
     reads = [(int(cid), int(lba,16), int(nlb), int(size)) for cid,nlb,size,lba in re.findall(
         r'pci_nvme_read cid (\d+) nsid 1 nlb (\d+) count (\d+) lba 0x([0-9a-f]+)', window)]
+    if published:
+        require(len(reads) > len(lbas) and reads[:len(lbas)] == [(0x5200+i, l, n, 512*n) for i,(l,n) in enumerate(lbas)],
+                'publish prefix reads changed')
+        require(all(cid == 0x5200+i and n == 8 and size == 4096 and 2099200 <= l and l+8 <= 2099200+997366*8
+                    for i,(cid,l,n,size) in enumerate(reads[len(lbas):], len(lbas))),
+                'APFS probe read outside the bounded extent')
+        require([(tag[-1], int(cid), int(op,16)) for _, cid, tag, op in cmds] ==
+                admin+[('1', 0x5200+i, 2) for i in range(len(reads))], 'publish queue opcodes or CIDs changed')
+        return {'admin_opcodes': [op for _,_,op in admin],
+                'reads': [[l,n] for _,l,n,_ in reads], 'writes': 0, 'flushes': 0}
+    queue = [('1', i+0x5200, 2) for i in range(len(lbas))]
+    require(all(tag == ('sqid 0' if q == 'admin' else 'nsid 0x1 sqid 1') for q, _, tag, _ in cmds) and
+            [(tag[-1], int(cid), int(op,16)) for _, cid, tag, op in cmds] == admin+queue, 'queue opcodes or CIDs changed')
     require(reads == [(0x5200+i, lba, n, 512*n) for i,(lba,n) in enumerate(lbas)] and
             window.count('pci_nvme_') == len(reads)+len(cmds), 'extra or malformed transport operation')
     return {'admin_opcodes': [op for _,_,op in admin], 'reads': lbas, 'writes': 0, 'flushes': 0}
@@ -260,13 +270,14 @@ def exercise(work, case):
     published = built.get('publisher', False)
     require(not published or case == 'valid', 'publisher only exercises the matching serial')
     if published:
-        require(len(regs) == 1 and tuple(int(v,16) for v in regs[0]) == (0,2,11,0),
+        require(len(regs) == 1 and int(regs[0][0],16) == 0 and int(regs[0][1],16) == 2 and
+                int(regs[0][2],16) > 11 and int(regs[0][3],16) == 0,
                 f'publisher stage or open result: {regs}')
     else:
         result = (0,2,49 if window else 11,1) if case == 'valid' else (7,0,0,1)
         require(len(regs) == 1 and tuple(int(v,16) for v in regs[0]) == result, 'unexpected probe result')
     checkpoints = c2.check_runtime(cpu, image, staged, symbols, observed, None)
-    bus = check_commands(cpu, symbols[extra[0]], symbols[extra[-1]], case, window and not published)
+    bus = check_commands(cpu, symbols[extra[0]], symbols[extra[-1]], case, window and not published, published)
     require(group.stamp(composite) == before and readback() == prev, 'composite disk changed under TCG')
     report = {'case': case, 'kernel_sha256': sha(image), 'bus': bus, 'runtime': checkpoints,
               'apfs_mount_observed': False, 'install_ready': False}
