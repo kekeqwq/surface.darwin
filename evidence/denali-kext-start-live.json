@@ -1,0 +1,8 @@
+{
+  "payload_record": "denali-kext-start-usb.json",
+  "observation_source": "Manual inspection of the operator photo",
+  "second_row_slots_39_through_42": ["blue", "blue", "blue", "orange"],
+  "interpretation": "AppleImage4 passed the OSKext mapping check and dependency-start checks; C++ initialization returned and its success branch ran. The last marker is before module dispatch; the dispatch return marker is absent. The image alone does not distinguish a fault on dispatch, a stop inside the module, or an unrendered return marker.",
+  "host_fileset_cross_check": "The AppleImage4 fileset entry, prelink load address, and embedded __TEXT agree modulo 2^64; kmod_info is within __DATA; __TEXT_EXEC is read/execute; no separate _NativePrelinkEarlySecurityInit property. This is a static layout check, not runtime exception or policy evidence.",
+  "next_diagnostic": "Capture a coarse first synchronous exception or panic class only while the original dispatch is in flight, with a harmless synthetic positive and negative control; retain dispatch, pointer authentication, security checks, and original handler behavior. Do not infer a failure mechanism from the orange tile alone."
+}
