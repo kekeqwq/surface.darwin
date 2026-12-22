@@ -1,0 +1,12 @@
+{
+  "scope": "Rebuilt isolated Denali SMP readout with corrected secondary-registration publication; fresh single-CPU TCG early VM regression only",
+  "build": "build/denali-entry-wv5ztk2v",
+  "armcpu_archive_build": "build/denali-armcpu12-link-kwfdx4y_",
+  "armcpu_object_sha256": "fd3b9d57d1225c8025298f2850c153cec8405550c5f3d26c6fd07887cfc06e33",
+  "fileset_sha256": "8b717a91335d7eb9991dc99e5592e3b527c75efdaeedc4216f9c132e2b580298",
+  "change": "Missing or incorrectly sized /cpus reg is refused before lookup. In finishSecondary the affinity slot is no longer published when its provider is first seen; it is release-published only after ml_processor_register returns KERN_SUCCESS. CPU_ON and secondary IRQ bits retain independent monotone updates. A matching provider without successful registration cannot yield C200 or C300.",
+  "verification": "Pinned object linked in both isolated builds (80 fileset entries, no unresolved closure references or stubbed functions). Host test checks the exact registration-guard insertion and rejects rewritten or duplicate guards. All 314 host tests passed.",
+  "tcg_capture": "build/smp-registered-tcg-4_ux4da7",
+  "tcg": "Marker PC 0xfffffff00bb8b4cc; terminal PC 0xfffffff00c298ae8; seven early VM pixels and allocation boundaries match the control. This run stops before driver registration and does not exercise the sampler.",
+  "limits": "No real ArmCpu registration, secondary wake or IRQ demonstrated. No field packaging, no USB or disk changes on Surface. Prior evidence remains separate."
+}

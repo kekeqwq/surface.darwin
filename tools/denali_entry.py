@@ -845,14 +845,14 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     require(cmd[cmd.index('-o')+1] == str(kernel) and '-Wl,-map,'+str(entry/'mach.development.map') in cmd,
             'link output isolation')
     if smp_screen:
-        from denali_armcpu12_link import SAMPLE_OBJECT_SHA, verify_map
-        archive = ROOT/'build/denali-armcpu12-link-2j7fayes/denali-vm-split-tcg/libArmCpu.a'
+        from denali_armcpu12_link import REGISTERED_OBJECT_SHA, verify_map
+        archive = ROOT/'build/denali-armcpu12-link-kwfdx4y_/denali-vm-split-tcg/libArmCpu.a'
         ar = ['/usr/bin/xcrun', 'ar']
         require(subprocess.check_output([*ar, 't', archive], timeout=20).splitlines() in
                 ([b'ArmCpu.o'], [b'__.SYMDEF SORTED', b'ArmCpu.o']),
                 'SMP screen archive members changed')
         member = subprocess.check_output([*ar, 'p', archive, 'ArmCpu.o'], timeout=20)
-        require(hashlib.sha256(member).hexdigest() == SAMPLE_OBJECT_SHA, 'SMP screen archive input changed')
+        require(hashlib.sha256(member).hexdigest() == REGISTERED_OBJECT_SHA, 'SMP screen archive input changed')
         original, = [a for a in cmd if a.startswith('-Wl,-force_load,') and a.endswith('/armcpu/libArmCpu.a')]
         cmd[cmd.index(original)] = '-Wl,-force_load,'+str(archive)
     (entry/'link.argv.json').write_text(json.dumps(cmd, indent=2))

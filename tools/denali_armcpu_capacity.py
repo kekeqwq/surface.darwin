@@ -40,6 +40,14 @@ def transform(src):
     return src
 
 
+def publish_after_registration(source):
+    # A device-tree match is not a registration. Do not publish a slot before
+    # the successful branch, even if XNU starts its CPU during registration.
+    guard = '  if (status != KERN_SUCCESS) { armcpu_smp_fail[logicalId] = 4; return false; }'
+    require(source.count(guard) == 1, 'ArmCpu secondary registration guard drift')
+    return source.replace(guard, guard+'\n  __atomic_store_n(&denali_smp_affinity[logicalId], info.phys_id, __ATOMIC_RELEASE);')
+
+
 def add_observer(source):
     def patch(old, new):
         nonlocal source
@@ -49,9 +57,10 @@ def add_observer(source):
     patch('volatile uint32_t armcpu_gic_boot[8];',
           'volatile uint32_t armcpu_gic_boot[8];\nunsigned denali_smp_observed[ARMCPU_SMP_SLOTS];\n'
           'unsigned denali_smp_affinity[ARMCPU_SMP_SLOTS];')
-    patch('  logicalId = static_cast<uint32_t> (denaliLogical);',
-          '  logicalId = static_cast<uint32_t> (denaliLogical);\n'
-          '  __atomic_store_n(&denali_smp_affinity[logicalId], physical, __ATOMIC_RELEASE);')
+    patch('  memcpy (&physical, reg->getBytesNoCopy (), sizeof (physical));',
+          '  if (reg == nullptr || reg->getLength () != sizeof (physical)) { return false; }\n'
+          '  memcpy (&physical, reg->getBytesNoCopy (), sizeof (physical));')
+    source = publish_after_registration(source)
     patch('void ArmCpu::startSecondary (void)', '''extern "C" unsigned denali_smp_read_code(unsigned target)
 {
   // Never draw here. The only reader is a later main-CPU diagnostic checkpoint.
