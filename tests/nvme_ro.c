@@ -5,6 +5,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include "nvme_ro.h"
+#ifdef DENALI_TCG_COMPOSITE
+#include "nvme_composite.h"
+static uint8_t composite_page[RO_PAGE];
+#endif
 #ifdef DENALI_TCG_ROOT
 #include "nvme_window.h"
 #endif
@@ -65,7 +69,11 @@ static void mmio(void *ctx, uint32_t off, uint32_t v) {
         if (v == 1) {
             assert(op == 6 && get32(sq+40) == 1 && !get32(sq+4) && buffer == dma+4*RO_PAGE);
             memset(result+4, ' ', 60);
+#ifdef DENALI_TCG_COMPOSITE
+            memcpy(result+4, m->fault == BAD_SERIAL ? "DifferentID" : "C2Composite", 11);
+#else
             memcpy(result+4, m->fault == BAD_SERIAL ? "DifferentID" : "C2Synthetic", 11);
+#endif
             const char *model = m->fault == BAD_MODEL ? "FakeDevice" : expected.model;
             memcpy(result+24, model, strlen(model));
             put32(result+516, m->fault == NO_NS ? 0 : 256);
@@ -89,6 +97,9 @@ static void mmio(void *ctx, uint32_t off, uint32_t v) {
             assert(get32(sq+48) == 7 && lba >= ROOT_LBA && lba < ROOT_LBA + ROOT_PAGES*8u && !(lba%8));
             memset(result, (int)((lba-ROOT_LBA)/8), RO_PAGE);
             if (m->fault == STALE) return;
+#elif defined(DENALI_TCG_COMPOSITE)
+            assert(n == 10 && get32(sq+48) == 7 && lba == COMPOSITE_APFS_LBA);
+            memcpy(result, composite_page, RO_PAGE);
 #else
             assert(0);
 #endif
@@ -154,6 +165,21 @@ static void window_test(enum fault fault, enum ro_status wanted) {
     assert(denali_window_read(&w, 0, data) == RO_ARGUMENT && denali_window_open(&w, &bus) == RO_BUSY);
     assert(m.doors == doors);
 }
+#elif defined(DENALI_TCG_COMPOSITE)
+static void composite_test(enum ro_status wanted, unsigned reads) {
+    struct mock m = {.fault=wanted == RO_IDENTIFY ? BAD_SERIAL : NONE};
+    struct ro_bus bus = {&m, status, mmio, sync_dma, micros, delay, arena, dma, sizeof(arena)};
+    expected.model = "QEMU NVMe Ctrl";
+    struct ro_expect bad_capacity = expected;
+    bad_capacity.lbas--;
+    assert(denali_ro_scan(&probe, &bus, &bad_capacity) == RO_ARGUMENT && !m.doors);
+    enum ro_status rc = denali_ro_scan(&probe, &bus, &expected);
+    assert(rc == wanted && probe.parts == (rc == RO_OK ? 2u : 0u));
+    assert(probe.quiesced && !m.ready && m.reads == reads && probe.reads == reads);
+    unsigned prior = m.doors;
+    assert(denali_ro_scan(&probe, &bus, &expected) == RO_BUSY && m.doors == prior);
+    printf("status=%u reads=%u quiesced=1\n", rc, reads);
+}
 #else
 static void test(enum fault fault, enum ro_status wanted, unsigned count) {
     struct mock m = {.fault=fault};
@@ -178,7 +204,11 @@ int main(int argc, char **argv) {
     expected.lbas = strtoull(argv[2], NULL, 10);
     assert(expected.block == 512 || expected.block == 4096);
     size_t bytes = RO_TABLE + expected.block;
-    assert(fread(primary, 1, bytes, stdin) == bytes && fread(backup, 1, bytes, stdin) == bytes && getchar() == EOF);
+    assert(fread(primary, 1, bytes, stdin) == bytes && fread(backup, 1, bytes, stdin) == bytes);
+#ifdef DENALI_TCG_COMPOSITE
+    assert(fread(composite_page, 1, RO_PAGE, stdin) == RO_PAGE);
+#endif
+    assert(getchar() == EOF);
     enum ro_status wanted = (enum ro_status)atoi(argv[3]);
 #ifdef DENALI_TCG_ROOT
     expected.model = "QEMU NVMe Ctrl";
@@ -189,6 +219,8 @@ int main(int argc, char **argv) {
         window_test(STALE, RO_OK);
         window_test(LOST_RESET, RO_OK);
     }
+#elif defined(DENALI_TCG_COMPOSITE)
+    composite_test(wanted, (unsigned)atoi(argv[4]));
 #else
     test(NONE, wanted, (unsigned)atoi(argv[4]));
     if (wanted == RO_OK) {

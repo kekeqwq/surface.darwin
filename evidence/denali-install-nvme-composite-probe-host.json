@@ -1,0 +1,12 @@
+{
+  "scope": "The actual frozen composite GPT and first APFS page supplied to the C NVMe queue engine through a host memory-backed bus. No NVMe device, QEMU or XNU executed in this rehearsal.",
+  "command": "python3 -Bu tools/install_nvme_composite_probe.py",
+  "build": "build/nvme-composite-probe-eguidan1",
+  "source_image_evidence": "denali-install-nvme-group-tcg.json",
+  "nxsb_page_sha256": "310df00199f900e87ea8004334057d48cf3071b0c592bc69d10d7bbc5a113ec6",
+  "derived_probe_sha256": "27f171f5c03a2cb1ea73832a4ee869d47505dd7a1b6630e460352fe23da2ccc5",
+  "arm64e_objects": {"nvme_ro.o": "194664f62298baada30a80fc6a7e50046fb7c1a2b99f10cb18ee20099ca2e44a", "fixture.o": "1e289af6bba9ec920f5f94d5d28ebbc8b5e5bb3d3447151c2cc815ebb9a4d0df"},
+  "read_contract": "A synthetic-only 512-byte/LBA namespace of exactly 2000409264 LBAs, fixed controller model and serial, distinct exact first/last usable geometry, both GPT headers and entry arrays, exact disk GUID and two entries. Exactly one permitted non-GPT read: 8 sectors at LBA 2099200, comparing the complete 4096-byte NXSB witness. No general block API or write/flush opcodes. Stock read-only and root-window transport sources unchanged.",
+  "results": "Positive: 10 GPT reads plus one APFS page read. Foreign serial: 0 reads. Bad backup header: 6 reads. Consistent foreign disk GUID and moved APFS partition with valid CRCs: each refused after 10 GPT reads, before APFS read. Wrong APFS page: refused after 11 reads. All cases zero Write/Flush. ASan/UBSan run passed, then standalone ARM64e objects compiled with original stack checks and expected sole exported scan entry; 321 host tests passed.",
+  "limits": "Objects not linked into XNU. This does not prove NVMe controller quiescence on Denali, APFS mount, root authentication, or installation. No USB, mounted device, or internal disk changes."
+}
