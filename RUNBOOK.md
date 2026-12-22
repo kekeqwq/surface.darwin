@@ -96,7 +96,7 @@
 
 ## 尚不能执行的步骤
 
-- 旧 `pci_drain.c` 从 PCIe 配置空间读取链路字段，不是 NVMe BAR0 的 CSTS。不得把 `DRAINED` 当作控制器排空或固件退权。需重新设计并验证。
+- 旧 `pci_drain.c` 从 PCIe 配置空间读取链路字段，不是 NVMe BAR0 的 CSTS。不得把 `DRAINED` 当作控制器排空或固件退权。旧现场 EFI 导出和新 U 盘包生成已禁用；现有归档仅供历史验证，不可刷写。真实接管仍须独立证明旧队列停止、DMA 排空、旧映射失效与新域独占；任何单一状态或 TCG 对照都不能替代。
 - DenaliShadow 是独立的内存诊断，不是系统引导器。对照版接纳的是描述符能力组合，不证明活跃页属性、跨 EBS 之后的页归属或能执行内核。
 - `install_acceptance.py` 的离线计划通过不代表具备安装条件。`install_gpt_plan.py` 只读回本地稀疏镜像，不核验实盘（默认仍为历史示例；`--denali-geometry` 已按实测 2,000,409,264 个 512 字节扇区生成并验回稀疏镜像，不代表当前设备身份或清盘授权）；`boot_default_plan.py` 不读写固件。旧 ESP 计划缺 DarwinBoot，而且不能按真实长名取回侧件。[独立新 ESP 路径候选](evidence/denali-install-esp-paths-tcg.json) 已由 `tools/esp_install_paths.py --tcg-menu` 按实际六个路径回验，并在只读 FAT32 的固定 TCG 中启动原 DarwinBoot 驱动、停在手动菜单；它没有合格根，也不替换旧镜像。`python3 -Bu tools/install_nvme_rehearsal.py --tcg-menu` 再将回验过的 ESP 放入按实测几何生成的私有 GPT 稀疏镜像，[模拟 NVMe 冷启](evidence/denali-install-nvme-menu-tcg.json) 用全新 EDK2 变量、全盘只读，无按键找到 ESP 并停在手动菜单；未选择启动项，未初始化 APFS。合成 Data 常规文件为空，APFS 角色只是声明。原根认证仍为 `EAUTH=80`。
 - 在真实设备交接、合格系统根、持久 Data 及安装流程获验证之前，不执行内盘迁移。原厂默认内置冷启、独立登录和可操作桌面仍未验证。

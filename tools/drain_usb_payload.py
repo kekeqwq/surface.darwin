@@ -1,8 +1,4 @@
-"""Package only the pinned Denali drain EFI for a dedicated removable FAT32 volume.
-
-An archive of files, not a disk image or installer. Never touches any mounted ESP,
-block device, EFI variables or existing output. An operator must select the medium.
-"""
+"""Verify an existing archived drain EFI bundle; field packaging is retired."""
 import argparse
 import hashlib
 import io
@@ -46,18 +42,16 @@ def verify(data, denali):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--prepare', action='store_true', help='create the fixed local payload archive once')
+    parser.add_argument('--prepare', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.prepare:
+        parser.error('retired drain probe: new USB packages are disabled; the old status read is not NVMe BAR0 CSTS')
     require(os.geteuid() != 0 and INPUT.resolve() == INPUT and OUTPUT.resolve() == OUTPUT and
             json_build_sha() is not None, 'source identity or fixed local path rejected')
     os.umask(0o077)
     denali = lease.checked(INPUT, 6656)
-    data = archive(denali)
-    if args.prepare:
-        OUTPUT.parent.mkdir(mode=0o700)
-        lease.store(OUTPUT, data)
     verify(lease.checked(OUTPUT, 8192), denali)
-    print(f'{sha(OUTPUT)}  {OUTPUT.relative_to(ROOT)}')
+    print(f'{sha(OUTPUT)}  {OUTPUT.relative_to(ROOT)} (historical only; do not deploy)')
 
 
 def json_build_sha():

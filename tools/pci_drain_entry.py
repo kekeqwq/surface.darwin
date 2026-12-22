@@ -1,6 +1,5 @@
 """Build and inspect standalone ARM64 drain-entry EFI images (Denali + TCG)."""
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -89,38 +88,16 @@ def build(tmp):
             'scope': 'Linked PE/COFF and host mocks only; two isolated builds, neither booted or staged; no hardware qualification.'}
 
 
-EXPORT = ROOT/'build/drain-manual'
-EXPORT_NAME = 'DenaliDrain.efi'
-
-
-def export_manual(tmp, data):
-    require(EVIDENCE.read_bytes() == data, 'manual export requires the exact accepted build report')
-    denali = json.loads(data)['images']['denali']
-    image = (tmp/'denali0/denali.efi').read_bytes()
-    digest = hashlib.sha256(image).hexdigest()
-    require(denali['bytes'] == len(image) == 6656 and digest == denali['sha256'] and
-            (tmp/'denali1/denali.efi').read_bytes() == image, 'manual payload is not the twice-rebuilt Denali PE')
-    require(EXPORT.resolve() == EXPORT, 'manual export must stay in the local build tree')
-    EXPORT.mkdir(mode=0o700)
-    path = EXPORT/EXPORT_NAME
-    with path.open('xb') as file:
-        os.fchmod(file.fileno(), 0o400)
-        file.write(image)
-        file.flush()
-        os.fsync(file.fileno())
-    require(sha(path) == digest, 'manual export read-back differs')
-    return path
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     action = parser.add_mutually_exclusive_group()
     action.add_argument('--record', action='store_true')
-    action.add_argument('--export-denali-manual', action='store_true')
+    action.add_argument('--export-denali-manual', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.export_denali_manual:
+        parser.error('retired drain probe: field export disabled; the old status read is not NVMe BAR0 CSTS')
     require(os.geteuid() != 0 and EVIDENCE.resolve() == EVIDENCE and
-            not (args.record and os.path.lexists(EVIDENCE)) and
-            not (args.export_denali_manual and os.path.lexists(EXPORT)), 'non-root and exclusive output only')
+            not (args.record and os.path.lexists(EVIDENCE)), 'non-root and exclusive output only')
     os.umask(0o077)
     with tempfile.TemporaryDirectory(prefix='denali-drain-entry-') as path:
         tmp = Path(path).resolve()
@@ -132,9 +109,7 @@ def main():
                 file.flush()
                 os.fsync(file.fileno())
         require(EVIDENCE.read_bytes() == data, 'drain entry build evidence drift')
-        if args.export_denali_manual:
-            print('Exported non-fallback Denali drain probe:', export_manual(tmp, data))
-    print('PASS: two repeatable ARM64 drain EFI binaries and mock wrapper tests; neither EFI was executed')
+    print('PASS: historical drain build verification only; no export or EFI execution')
 
 
 if __name__ == '__main__':
