@@ -12,6 +12,7 @@ from pathlib import PurePosixPath
 
 import boot_default_plan
 import esp_install
+import esp_install_paths
 import install_apfs_plan
 import install_gpt
 import install_gpt_plan
@@ -33,6 +34,47 @@ def observed_geometry():
     return {'source': 'local sparse fixture; not live drive identity',
             'sectors': layout.disk_sectors,
             'partitions': [[p.label, p.first, p.last] for p in layout.partitions]}
+
+
+def rehearsals():
+    """Require recorded private artifacts as well as the public evidence summaries."""
+    def result(evidence, filename):
+        doc = json.loads((ROOT/'evidence'/evidence).read_text())
+        build = doc['build'] if 'build' in doc else doc['independent_runs'][-1]
+        directory = ROOT/build
+        require(directory.parent == ROOT/'build' and directory.resolve(strict=True) == directory,
+                'rehearsal path escaped private build directory')
+        path = directory/filename
+        require(path.is_file() and path.resolve(strict=True) == path, 'missing private rehearsal report')
+        return doc, json.loads(path.read_text())
+
+    def nvme():
+        doc, report = result('denali-install-nvme-menu-tcg.json', 'verified.json')
+        _, esp = result('denali-install-esp-paths-tcg.json', 'verified.json')
+        source = json.loads((ROOT/'evidence/denali-install-esp-paths-tcg.json').read_text())
+        readback = report['readback']
+        require(report['erase_authorized'] is False and report['install_ready'] is False and
+                readback['sectors'] == doc['geometry']['sectors'] == install_gpt_plan.DENALI_SECTORS and
+                readback['esp_sha256'] == source['image_sha256'] and
+                readback['fallback_loader_sha256'] == esp['paths'][esp_install.UNIXNU] and
+                esp['paths'].keys() == esp_install_paths.PATHS and report['tcg_menu'] ==
+                ['EDK2 selected the synthetic NVMe namespace without input', *esp_install_paths.MENU_LINES],
+                'unqualified synthetic GPT/ESP menu rehearsal')
+        return 'recorded QEMU NVMe cold-menu only; no kernel transfer'
+
+    def seed():
+        doc, report = result('denali-install-data-seed-host.json', 'verified.json')
+        observed = report['synthetic_seed_readback']
+        require(report['install_ready'] is False and report['system_data_group_matched'] is True and
+                report['detach_readonly_reattach'] is True and report['bytes'] == 65537 and
+                report['role_labels'] == ['System', 'Data', 'Preboot', 'Recovery'] and
+                observed == {'names': 9722, 'kinds': {'dir': doc['seed']['directories'],
+                             'empty': doc['seed']['empty_regular_files'], 'link': doc['seed']['symlinks']},
+                             'namespace_sha256': doc['seed']['namespace_sha256']} and
+                sum(observed['kinds'].values()) == observed['names'], 'unqualified host APFS seed rehearsal')
+        return 'recorded paired macOS host APFS; no authenticated root or union mount'
+
+    return [check('synthetic_nvme_cold_menu', nvme), check('host_paired_apfs_seed_persistence', seed)]
 
 
 def audit():
@@ -62,9 +104,10 @@ def audit():
     blockers = ['safe_native_nvme_takeover_not_verified', 'authenticated_system_root_not_verified',
                 'persistent_data_and_union_mount_not_verified', 'actual_installer_not_verified',
                 'default_internal_cold_boot_and_local_desktop_not_verified']
+    offline_rehearsals = rehearsals()
     if not has_driver:
-        blockers.insert(0, 'darwinboot_missing_from_esp_plan')
-    return {'offline_plans': rows, 'hardware': hardware,
+        blockers.insert(0, 'darwinboot_missing_from_legacy_esp_plan')
+    return {'offline_plans': rows, 'recorded_rehearsals': offline_rehearsals, 'hardware': hardware,
             'artifacts_presence_only': {name: {'detail': detail, 'present': present}
                                         for name, detail, present in artifacts},
             'all_offline_pass': all(r[2] == 'PASS' for r in rows),

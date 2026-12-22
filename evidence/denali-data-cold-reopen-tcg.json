@@ -1,0 +1,8 @@
+{
+  "scope": "Fresh synthetic NativeRamBlock direct-store experiment on QEMU only; distinct from the host APFS fixture and from real NVMe",
+  "command": "python3 -Bu tools/data.py WORKSPACE --fresh",
+  "build": "build/data-fresh-w5iwj3q5",
+  "fresh_completed": {"create": {"reads": 45, "flushes": 4, "writes": 6}, "reopen": {"reads": 46, "flushes": 0, "writes": 0}},
+  "readback": "Create and reopen ran in distinct QEMU processes over the same synthetic file, with full before/after byte oracle and expected command/extent checks. No APFS filesystem mounted.",
+  "limits": "The 180-second wrapper stopped the fresh batch during the third case. This is not a six-case fresh pass. Separate replay with the existing six-case evidence passed; no official artifacts replaced. No USB or physical disk written."
+}

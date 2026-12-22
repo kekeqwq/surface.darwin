@@ -252,13 +252,17 @@ def verify_trace(case, cpu, symbols, observed):
             'quiesced': True, 'root_search_only': True}
 
 
-def execute(out, case, medium, *, replay=False, single=False):
+def execute(out, case, medium, *, replay=False, single=False, capture_dir=None):
     stage = out / PROFILE
     report = json.loads((stage / 'verified.json').read_text())
     require(report['probe_archive'] == sha(stage/'libDenaliVirtData.a') and
             report['probe_sources'] == {'virt_data.cpp': sha(ROOT/'probe/virt_data.cpp')} and
             (stage/'data_fixture.h').read_text() == header_text(), 'Data build drift')
     prefix = ('data-single-' if single else 'data-') + case
+    if capture_dir is not None:
+        require(not replay and capture_dir.parent == ROOT/'build' and capture_dir.resolve() == capture_dir,
+                'fresh private capture directory required')
+        prefix = capture_dir.name+'/'+prefix
     before = fixture(bytes(SIZE) if case == 'create' else overlay(case == 'recover'), case == 'bad-backup')
     after = fixture(overlay(case in ('sync-error', 'recover')), case == 'bad-backup')
     with tempfile.TemporaryDirectory() as work:
@@ -299,9 +303,15 @@ def main():
     parser.add_argument('--case', choices=CASES)
     parser.add_argument('--replay', action='store_true', help='verify captured traces and digests only')
     parser.add_argument('--record', action='store_true')
+    parser.add_argument('--fresh', action='store_true', help='rerun all cases in a private directory, preserve baseline')
     args = parser.parse_args()
     require(not (args.replay and (args.build or args.record or args.case)) and not (args.case and args.record),
             'record requires a fresh full run; replay is read-only')
+    require(not args.fresh or not (args.replay or args.record or args.case or args.build),
+            '--fresh requires the existing build and all cases')
+    capture_dir = Path(tempfile.mkdtemp(prefix='data-fresh-', dir=ROOT/'build')).resolve() if args.fresh else None
+    if capture_dir is not None:
+        print(capture_dir, flush=True)
     out = args.workspace.resolve(strict=True) / 'out'
     if args.build:
         nvme.build(out, data_objects=data_objects)
@@ -317,7 +327,8 @@ def main():
     else:
         # Five fresh QEMU processes use the same inode. Python never modifies it between processes.
         with c2.DataMedium(fixture(bytes(SIZE))) as main_disk, c2.DataMedium(fixture(overlay(), True)) as other:
-            results = [execute(out, case, other if case == 'bad-backup' else main_disk) for case in CASES]
+            results = [execute(out, case, other if case == 'bad-backup' else main_disk,
+                               capture_dir=capture_dir) for case in CASES]
     path = ROOT / 'evidence/data-tcg.json'
     summary = {'profile': PROFILE, 'cases': results, 'driver': sha(ROOT/'probe/virt_data.cpp'),
                'same_file_boots': [s for s in CASES if s != 'bad-backup'], 'write_bytes_per_command': PAGE,
@@ -326,6 +337,8 @@ def main():
     content = json.dumps(summary, sort_keys=True, indent=2)+'\n'
     if args.record:
         path.write_text(content)
+    if capture_dir is not None:
+        (capture_dir/'result.json').write_text(content)
     require(path.read_text() == content, 'Data evidence drift')
     print('PASS: synthetic Data store only; no filesystem, physical device, or desktop')
 

@@ -15,7 +15,9 @@ class InstallAcceptanceTest(unittest.TestCase):
         observed, status = readbacks['gpt_observed_fixture_readback']
         self.assertEqual((observed['sectors'], status), (2_000_409_264, 'PASS'))
         self.assertEqual(observed['partitions'], [['EFI', 2048, 2099199], ['Darwin', 2099200, 2000408575]])
-        self.assertIn('darwinboot_missing_from_esp_plan', report['install_blockers'])
+        self.assertIn('darwinboot_missing_from_legacy_esp_plan', report['install_blockers'])
+        self.assertEqual({name: status for name, _, status in report['recorded_rehearsals']},
+                         {'synthetic_nvme_cold_menu': 'PASS', 'host_paired_apfs_seed_persistence': 'PASS'})
         self.assertFalse(report['install_ready'])
         self.assertFalse(report['erase_authorized'])
         self.assertIn('esp_install_image', report['artifacts_presence_only'])
