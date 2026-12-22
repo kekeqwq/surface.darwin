@@ -1,5 +1,4 @@
 """Build an isolated terminal XNU first-CPU diagnostic from the C2 compile records."""
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -845,14 +844,8 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     require(cmd[cmd.index('-o')+1] == str(kernel) and '-Wl,-map,'+str(entry/'mach.development.map') in cmd,
             'link output isolation')
     if smp_screen:
-        from denali_armcpu12_link import REGISTERED_OBJECT_SHA, verify_map
-        archive = ROOT/'build/denali-armcpu12-link-kwfdx4y_/denali-vm-split-tcg/libArmCpu.a'
-        ar = ['/usr/bin/xcrun', 'ar']
-        require(subprocess.check_output([*ar, 't', archive], timeout=20).splitlines() in
-                ([b'ArmCpu.o'], [b'__.SYMDEF SORTED', b'ArmCpu.o']),
-                'SMP screen archive members changed')
-        member = subprocess.check_output([*ar, 'p', archive, 'ArmCpu.o'], timeout=20)
-        require(hashlib.sha256(member).hexdigest() == REGISTERED_OBJECT_SHA, 'SMP screen archive input changed')
+        from denali_armcpu12_link import ORDERED_OBJECT, ORDERED_OBJECT_SHA, stage_archive, verify_map
+        archive = stage_archive(entry, ORDERED_OBJECT, ORDERED_OBJECT_SHA)
         original, = [a for a in cmd if a.startswith('-Wl,-force_load,') and a.endswith('/armcpu/libArmCpu.a')]
         cmd[cmd.index(original)] = '-Wl,-force_load,'+str(archive)
     (entry/'link.argv.json').write_text(json.dumps(cmd, indent=2))
@@ -887,7 +880,12 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
 
 if __name__ == '__main__':
     smp_screen = sys.argv[2:] == ['--smp-screen-tcg']
-    require(len(sys.argv) >= 2 and (smp_screen or sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg'], ['--vm-head-tcg'], ['--vm-narrow-tcg'], ['--vm-display-tcg'], ['--vm-split-tcg'])) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    # The screen lane stages a single pinned object in this link instead of
+    # materializing an extra standalone fileset. Keep its scratch margin above
+    # the 11 GiB regression floor; all other entry builds keep the 12 GiB gate.
+    free_floor = (23 << 29) if smp_screen else (12 << 30)
+    require(len(sys.argv) >= 2 and (smp_screen or sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg'], ['--vm-head-tcg'], ['--vm-narrow-tcg'], ['--vm-display-tcg'], ['--vm-split-tcg'])) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > free_floor,
+            'non-root, workspace, 11.5 GiB for the isolated SMP screen or 12 GiB for other builds')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)

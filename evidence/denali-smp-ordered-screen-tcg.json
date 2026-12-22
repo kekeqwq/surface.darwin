@@ -1,0 +1,13 @@
+{
+  "scope": "Isolated start-order ArmCpu object linked directly into SMP short-code XNU candidate; single-CPU TCG early VM regression only",
+  "build": "build/denali-entry-nyf1hrlv",
+  "tcg_capture": "build/smp-ordered-tcg-jm6wai02",
+  "build_command": "python3 -Bu tools/denali_entry.py WORKSPACE --smp-screen-tcg",
+  "capture_command": "python3 -Bu tools/denali_smp_vm_tcg.py WORKSPACE",
+  "armcpu_object_sha256": "68d10cd5e933f3c2dde3edfc25caa5df5ef1c8cd84068384aedd345d6fe3d789",
+  "fileset_sha256": "9bdded80063313660c2c7346518178f895046fa40a75af4741a2e309d66a38b8",
+  "link": "Single-member archive created in the screen build; pinned object and readback agree. Link map verifies the sampler and its 12-word tables come from that archive. 80 fileset entries, zero unresolved closure references and zero stubbed functions. No separate intermediate kernel fileset.",
+  "tcg": "Marker 0xfffffff00bb8b4cc; exact stop 0xfffffff00c298c44; seven early VM indicators and allocation boundaries match the single-CPU control. Stops on purpose before ArmCpu registration, so this run does not exercise the fixed registration ordering or the short-code readout.",
+  "controls": "318 host tests passed. Archive staging rejects hash drift, symlink source and preexisting output. Actual --split --full-cpus invocation rejected this build and capture before generating any field payload.",
+  "limits": "No real ArmCpu registration, wakeup or IRQ demonstrated; no new field package or change to USB/internal disk. The screen lane retains 11.5 GiB pre-build and 11 GiB pre-capture disk checks; other entry builds still require 12 GiB. Six prior Mac-only exact duplicates were reverified without changing bytes or metadata."
+}

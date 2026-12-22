@@ -27,6 +27,8 @@ SAMPLE_OBJECT = ROOT/'build/denali-armcpu12-5tgz1lf1/ArmCpu.o'
 SAMPLE_OBJECT_SHA = 'fcea9f15b5342fc3084b1327c1c22ad596ac323a8838158938f9ae65fa7627a5'
 REGISTERED_OBJECT = ROOT/'build/denali-armcpu12-pcyqb_rn/ArmCpu.o'
 REGISTERED_OBJECT_SHA = 'fd3b9d57d1225c8025298f2850c153cec8405550c5f3d26c6fd07887cfc06e33'
+ORDERED_OBJECT = ROOT/'build/denali-armcpu12-ritwrmlj/ArmCpu.o'
+ORDERED_OBJECT_SHA = '68d10cd5e933f3c2dde3edfc25caa5df5ef1c8cd84068384aedd345d6fe3d789'
 ARGV_SHA = 'c9ee997be224ef74efa5f9e6cd6635bc946e0ff49868fe5a8751eba059e24c9d'
 FILES_SHA = '02a5877616e185c27cdde7645f7b93bc153187bab5a04912897d40be566e8014'
 
@@ -54,6 +56,23 @@ def verify_map(text, archive, *, observer=False, sampler=False):
                 'wrong object or extent for '+name)
         result[name] = int(size, 16)
     return result
+
+
+def stage_archive(entry, source, digest):
+    require(stat.S_ISREG(source.lstat().st_mode) and sha(source) == digest, 'pinned ArmCpu object drift')
+    obj, candidate = entry/'ArmCpu.o', entry/'libArmCpu.a'
+    require(not os.path.lexists(obj) and not os.path.lexists(candidate), 'archive output already exists')
+    with obj.open('xb') as out, source.open('rb') as original:
+        shutil.copyfileobj(original, out)
+    require(sha(obj) == digest, 'candidate object copy differs')
+    ar = ['/usr/bin/xcrun', 'ar']
+    subprocess.run([*ar, 'rcs', str(candidate), str(obj)], env=dict(os.environ, ZERO_AR_DATE='1'),
+                   check=True, timeout=20)
+    members = subprocess.check_output([*ar, 't', str(candidate)], timeout=20).splitlines()
+    require(members in ([b'ArmCpu.o'], [b'__.SYMDEF SORTED', b'ArmCpu.o']) and
+            hashlib.sha256(subprocess.check_output([*ar, 'p', str(candidate), 'ArmCpu.o'], timeout=20)).hexdigest() == digest,
+            'candidate archive has unexpected member')
+    return candidate
 
 
 def main():
@@ -87,17 +106,7 @@ def main():
     # Original object paths stay pinned; the local copy keeps provenance in this result.
     filelist = entry/'link.filelist'
     filelist.write_bytes(expected.read_bytes())
-    obj = entry/'ArmCpu.o'
-    shutil.copyfile(source, obj)
-    require(sha(obj) == digest, 'candidate object copy differs')
-    candidate_archive = entry/'libArmCpu.a'
-    pack_env = dict(os.environ, ZERO_AR_DATE='1')
-    subprocess.run(['/usr/bin/xcrun', 'ar', 'rcs', str(candidate_archive), str(obj)], env=pack_env, check=True, timeout=20)
-    ar = ['/usr/bin/xcrun', 'ar']
-    members = subprocess.check_output([*ar, 't', str(candidate_archive)], timeout=20).splitlines()
-    require(members in ([b'ArmCpu.o'], [b'__.SYMDEF SORTED', b'ArmCpu.o']) and
-            hashlib.sha256(subprocess.check_output([*ar, 'p', str(candidate_archive), 'ArmCpu.o'], timeout=20)).hexdigest() == digest,
-            'candidate archive has unexpected member')
+    candidate_archive = stage_archive(entry, source, digest)
     argv = ['-Wl,-force_load,'+str(candidate_archive) if a == old else a for a in argv]
     argv[argv.index(str(expected))] = str(filelist)
     kernel = entry/'mach.development.bcm2837'
@@ -118,7 +127,7 @@ def main():
     subprocess.run([sys.executable, '-B', seal, kernel], cwd=tree, env=env, check=True, timeout=120)
     collection.build(work, PROFILE, *collection.inputs(False))
     result = {'scope': 'host relink and fileset verification; not a hardware or SMP test',
-              'armcpu_object': sha(obj), 'linked_array_bytes': sizes, 'passive_observer': args.observe or sampler,
+              'armcpu_object': sha(entry/'ArmCpu.o'), 'linked_array_bytes': sizes, 'passive_observer': args.observe or sampler,
               'boot_cpu_sampler': sampler, 'publish_requires_registration': args.registered_sample,
               'fileset': sha(work/(PROFILE+'-fileset')/'kernel.macho'), 'field_packaging': False}
     (work/'verified-armcpu12.json').write_text(json.dumps(result, indent=2)+'\n')

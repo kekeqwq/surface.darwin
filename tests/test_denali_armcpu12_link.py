@@ -1,12 +1,34 @@
+import hashlib
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
-from denali_armcpu12_link import verify_map, ARRAYS
+from denali_armcpu12_link import stage_archive, verify_map, ARRAYS
 
 
 class ArmCpuLink(unittest.TestCase):
+    def test_rejects_wrong_object_and_nonempty_stage_before_invoking_tools(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, stage = root/'input.o', root/'stage'
+            stage.mkdir()
+            source.write_bytes(b'fixture')
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            symlink = root/'alias.o'
+            symlink.symlink_to(source)
+            for path, key in ((source, '0'*64), (symlink, digest)):
+                with self.assertRaises(ValueError):
+                    stage_archive(stage, path, key)
+                self.assertEqual(list(stage.iterdir()), [])
+            archive = stage/'libArmCpu.a'
+            archive.symlink_to(root/'missing.a')
+            with self.assertRaises(ValueError):
+                stage_archive(stage, source, digest)
+            self.assertTrue(archive.is_symlink())
+            self.assertFalse((stage/'ArmCpu.o').exists())
+
     def test_requires_new_archive_and_exact_array_sizes(self):
         arc = Path('/fixture/new/libArmCpu.a')
         header = f'[1] {arc}(ArmCpu.o)\n'
