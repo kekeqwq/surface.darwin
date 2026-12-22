@@ -1,0 +1,9 @@
+{
+  "payload_record": "denali-dispatch-fault-usb.json",
+  "observation_source": "Manual inspection of operator full-screen photo; red sits above the lower-row loader-method marker in visual column 25",
+  "first_row_red_slots_one_based": [25],
+  "second_row_slots_39_through_42": ["blue", "blue", "blue", "orange"],
+  "green_handoff": true,
+  "interpretation": "The first observed synchronous event while the AppleImage4 dispatch observer was armed fell into the 'other synchronous exception' bucket, neither of the observer's instruction- nor data-abort classes. The call return marker was not seen.",
+  "limits": "The aggregate class does not identify the exception subtype, faulting instruction, or whether the callback was entered. It is not a diagnosis of pointer authentication, a cryptographic check, or any specific failure mechanism. No addresses or register values were captured."
+}
