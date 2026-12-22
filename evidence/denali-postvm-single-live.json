@@ -1,0 +1,10 @@
+{
+  "scope": "Surface Pro 11 Denali OLED; post-VM single-CPU continuation diagnostic on designated USB",
+  "payload_record": "denali-vm-step25-live.json#next_usb",
+  "observation_source": "operator report and manual photo inspection",
+  "observation": "Nine white blocks: eight contiguous slots, one empty slot, then one white block; operator confirms one green block at lower right.",
+  "white_step_indices_zero_based": [0, 1, 2, 3, 4, 5, 6, 7, 9],
+  "last_confirmed_checkpoint": "kernel_bootstrap entry (step 9, tenth slot), after machine_startup (step 7, eighth slot)",
+  "expected_gap": "Step 8 is arm_init_cpu on a secondary; this single-CPU ADT has no secondary.",
+  "limits": "No step 10 or later visible. The drawing helper can refuse based on DAIF and TTBR0, so absence alone does not locate the stop or establish that IOKit, IRQ, or BSD code was not reached. No SMP, media, authenticated root, or userland proven."
+}
