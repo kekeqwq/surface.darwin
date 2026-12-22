@@ -1,0 +1,7 @@
+{
+  "payload_record": "denali-postvm-startup-usb.json",
+  "scope": "Single-CPU Denali, operator report",
+  "observation": "Operator reported unchanged display: nine white blocks with slot 9 empty, one green handoff block, no new right-side block.",
+  "last_visible_checkpoint": "kernel_bootstrap entry (zero-based step 9)",
+  "limits": "No new checkpoint confirmed. The first extra marker was only immediately before load_context and its display is conditional; absence does not identify the failed function."
+}

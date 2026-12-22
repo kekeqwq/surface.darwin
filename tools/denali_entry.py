@@ -254,6 +254,13 @@ denali_startup_mark(unsigned step)
         ('\tsched_startup();', 28, True),
         ('\tkernel_bootstrap_log("PE_init_iokit");\n\tPE_init_iokit();', 29, False),
         ('\tPE_init_iokit();', 30, True),
+        ('\tprintf("%s\\n", version); /* log kernel version */', 31, True),
+        ('\tscale_setup();', 32, True),
+        ('\tvm_mem_bootstrap();', 33, True),
+        ('\tkernel_startup_initialize_upto(STARTUP_SUB_OSLOG);', 34, True),
+        ('\tconsole_init();', 35, True),
+        ('\tkernel_startup_initialize_upto(STARTUP_SUB_MACH_IPC);', 36, True),
+        ('\tmachine_init();', 37, True),
     )
     for anchor, step, after in anchors:
         require(source.count(anchor) == 1, f'post-VM startup anchor {step}')

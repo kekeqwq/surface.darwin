@@ -1,0 +1,20 @@
+{
+  "scope": "Single-CPU Denali early kernel_bootstrap diagnostics, not yet executed on hardware",
+  "build": "build/vm-live-wve7sxqe",
+  "previous": "denali-postvm-startup-live.json",
+  "VmStages.efi": "2a7e7e2c32e7e7dbda06dacca84159a40400d83ad655986b429a5cdc8b13c522",
+  "vmsplit.macho.adt": "06994665f1bf0b8278a893283481018db153599a215ed8cdec15917f48ca05bd",
+  "vmsplit.macho": "841bd819bce4ea3cb6fffcec3e8cac8e0d6186dcedf71630c8095804c2f0dfbc",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "steps_zero_based": {
+    "31": "kernel version printf returned",
+    "32": "scale_setup returned",
+    "33": "vm_mem_bootstrap returned",
+    "34": "startup through OSLOG returned",
+    "35": "console_init returned",
+    "36": "startup through MACH_IPC returned",
+    "37": "machine_init returned"
+  },
+  "verification": "294 host tests passed; TCG original seven tiles and expected stop; five SHA-256 matched on read-only remount of designated USB; ejected"
+}
