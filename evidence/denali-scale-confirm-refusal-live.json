@@ -1,0 +1,13 @@
+{
+  "scope": "Denali scale diagnostic; pre-exit firmware refusal, no XNU execution in this attempt",
+  "payload_record": "denali-scale-usb.json",
+  "observation_source": "Manual transcription of operator photo",
+  "screen": [
+    "XNU ENTRY: M within 30s = exit UEFI, run VM batch and halt; other key cancels.",
+    "DARWINBOOT: boot refused: Aborted; firmware retained",
+    "SHADOW-TAIL-COMPARE line=1444 stage=0 status=Aborted",
+    "HEAD-PROT locate=Not Ready first=Not Ready/0x0 last=Not Ready/0x0"
+  ],
+  "source_match": "build/vm-live-55086g85/DarwinBoot.c:1444 is the prompt/MarkerConfirmed gate, before XNU ENTRY ARMED, the final GetMemoryMap, and ExitBootServices.",
+  "limits": "Photo does not distinguish queued input, timeout, another key, or console failure. No outcome for scale_setup; retain gate and retry the same USB with a fresh M."
+}
