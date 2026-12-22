@@ -1,0 +1,11 @@
+{
+  "scope": "Isolated XNU SMP readout wiring and fresh single-CPU early-VM regression; no hardware or SMP runtime qualification",
+  "build": "build/denali-smp-screen-qguhv7h1",
+  "tcg_capture": "build/smp-screen-tcg-hdr3w0km",
+  "fileset_sha256": "7040b9f2db9e38ec8b87dfa43a47e137f91100667207f190dce63ceddcccb3df",
+  "compiled_checkpoint": "startup.o relocation order: PE_lockdown_iokit -> two denali_smp_read_code calls -> bsd_init. Samples do not wait. Framebuffer alias and per-CPU readout both reject non-boot affinity; the display path restores PAR and TTBR0. start.o is byte-identical to split baseline (no new mapping).",
+  "layout": "Two 48x16 labels at x=2832 in existing 32-row bank: C200..C215 above for 0x100 and C300..C315 below for 0x10000. No overlap with S/E labels or tile grid. Add 1 for PSCI success, 2 for secondary execution with matching affinity, 4 for timer IRQ, 8 for passive SGI0. Blank is inconclusive, not a negative result; passive SGI is not an IPI round trip.",
+  "controls": "80 fileset entries; zero unresolved closure references and zero stubbed functions. Native renderer bounds checks cover rejected geometry/codes, independent rows, legacy labels and untouched guards. 310 host tests passed.",
+  "tcg": "Marker 0xfffffff00bb8b4cc, stop 0xfffffff00c298a78, seven VM indicators match baseline; stops before IOKit, does not render SMP labels.",
+  "limits": "No field packaging, no observation of the new checkpoint on real hardware, and no USB or internal disk change."
+}

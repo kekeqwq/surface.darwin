@@ -13,6 +13,7 @@ denali_status_glyph(unsigned index, unsigned row)
         {14,16,16,30,17,17,14}, {31,1,2,4,8,8,8},
         {14,17,17,14,17,17,14}, {14,17,17,15,1,1,14},
         {15,16,16,14,1,1,30}, {31,16,16,30,16,16,31},
+        {14,17,16,16,16,17,14},
     };
     return glyphs[index][row];
 }
@@ -36,3 +37,24 @@ denali_status_draw(volatile unsigned *base, unsigned pitch, unsigned error,
         }
     }
 }
+
+#if defined(DENALI_SMP_SCREEN)
+/* Two 48x16 labels in the right edge of the existing 32-row bank. */
+static inline void
+denali_smp_status_draw(volatile unsigned *base, unsigned pitch, unsigned code)
+{
+    if (pitch != 2880U || !((code >= 200U && code <= 215U) ||
+        (code >= 300U && code <= 315U))) return;
+    base += 2832U + (code >= 300U ? 16U*pitch : 0U);
+    const unsigned indices[4] = {12U, code/100U, code/10U%10U, code%10U};
+    for (unsigned y = 0; y < 16U; ++y) {
+        for (unsigned i = 0; i < 4U; ++i) {
+            const unsigned bits = y >= 1U && y < 15U ? denali_status_glyph(indices[i], (y-1U)/2U) : 0U;
+            for (unsigned x = 0; x < 12U; ++x) {
+                base[y*pitch+i*12U+x] = x < 10U && (bits & (16U >> (x/2U))) ?
+                    0xffffffffU : 0xff000000U;
+            }
+        }
+    }
+}
+#endif

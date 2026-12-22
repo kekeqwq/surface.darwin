@@ -1,4 +1,5 @@
 """Build an isolated terminal XNU first-CPU diagnostic from the C2 compile records."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -219,7 +220,7 @@ def machine_object(out, entry, relocate, env):  # step 7 falls through into kern
     return str(obj), str(target)
 
 
-def startup_object(out, entry, relocate, env):
+def startup_object(out, entry, relocate, env, *, smp_screen=False):
     obj = out/START.replace('start.o', 'startup.o')
     rec = obj.with_suffix('.o.json')
     src = out/'tree/.cache/xnu-work/osfmk/kern/startup.c'
@@ -321,6 +322,16 @@ denali_dispatch_sync(unsigned long long esr)
         require(source.count(anchor) == 1, f'post-VM startup anchor {step}')
         mark = f'\tdenali_startup_mark({step});'
         source = source.replace(anchor, f'{anchor}\n{mark}' if after else f'{mark}\n{anchor}')
+    if smp_screen:
+        anchor = '\tdenali_startup_mark(50);'
+        require(source.count(anchor) == 1, 'boot CPU SMP sample checkpoint')
+        source = source.replace(anchor, anchor+'''
+	/* Single, non-waiting main-CPU sample. The sampler rejects other CPUs. */
+	extern unsigned denali_smp_read_code(unsigned);
+	unsigned same = denali_smp_read_code(0x100);
+	unsigned cross = denali_smp_read_code(0x10000);
+	if (same >= 200 && same <= 215) denali_startup_mark(same);
+	if (cross >= 200 && cross <= 215) denali_startup_mark(cross + 100);''')
     r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
     argv = r['arguments']
     require(argv[2:5] == [str(src), '-o', 'startup.o'], 'startup compile record')
@@ -689,7 +700,7 @@ def vm_object(out, entry, relocate, env):
     return str(obj), str(target)
 
 
-def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False, display=False, split=False):
+def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False, display=False, split=False, smp_screen=False):
     obj = out/START.replace('start.o', 'arm_init.o')
     record = obj.with_suffix('.o.json')
     src = out/'tree/.cache/xnu-work/osfmk/arm/arm_init.c'
@@ -713,7 +724,8 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
 \t}
 \t/* Twelve bars, only after the unmodified collection routine returns. */''').replace('x < 304', 'x < 368')
     if vm:
-        source.write_text(vm_instrument(original, head=vm_head, narrow=narrow, display=display, split=split))
+        source.write_text(('#define DENALI_SMP_SCREEN 1\n' if smp_screen else '')+
+                          vm_instrument(original, head=vm_head, narrow=narrow, display=display, split=split))
     elif prevm:
         source.write_text(prevm_instrument(original, bounds=bounds))
     elif platform:
@@ -732,7 +744,8 @@ def c_object(out, entry, relocate, env, *, rebase=False, platform=False, prevm=F
     return str(obj), str(target)
 
 
-def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False, display=False, split=False):
+def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, platform=False, prevm=False, bounds=False, vm=False, vm_head=False, narrow=False, display=False, split=False, smp_screen=False):
+    require(not smp_screen or split, 'SMP screen is an isolated split VM variant')
     display = display or split
     narrow = narrow or display
     vm_head = vm_head or narrow
@@ -789,7 +802,7 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     if not vm or narrow:
         members[members.index(str(out/START))] = str(entry/'start.o')
     if c_entry or vm:
-        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm, vm_head=vm_head, narrow=narrow, display=display, split=split)
+        old, new = c_object(out, entry, relocate, env, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm=vm, vm_head=vm_head, narrow=narrow, display=display, split=split, smp_screen=smp_screen)
         require(members.count(old) == 1, 'ambiguous arm_init object')
         members[members.index(old)] = new
     if split:
@@ -799,7 +812,7 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
         old, new = machine_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous machine_routines link member')
         members[members.index(old)] = new
-        old, new = startup_object(out, entry, relocate, env)
+        old, new = startup_object(out, entry, relocate, env, smp_screen=smp_screen)
         require(members.count(old) == 1, 'ambiguous startup link member')
         members[members.index(old)] = new
         old, new = mac_base_object(out, entry, relocate, env)
@@ -831,10 +844,23 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
     cmd = json.loads(relocate(link.read_text()).replace(str(out/'c2')+'/', str(entry)+'/'))
     require(cmd[cmd.index('-o')+1] == str(kernel) and '-Wl,-map,'+str(entry/'mach.development.map') in cmd,
             'link output isolation')
+    if smp_screen:
+        from denali_armcpu12_link import SAMPLE_OBJECT_SHA, verify_map
+        archive = ROOT/'build/denali-armcpu12-link-2j7fayes/denali-vm-split-tcg/libArmCpu.a'
+        ar = ['/usr/bin/xcrun', 'ar']
+        require(subprocess.check_output([*ar, 't', archive], timeout=20).splitlines() in
+                ([b'ArmCpu.o'], [b'__.SYMDEF SORTED', b'ArmCpu.o']),
+                'SMP screen archive members changed')
+        member = subprocess.check_output([*ar, 'p', archive, 'ArmCpu.o'], timeout=20)
+        require(hashlib.sha256(member).hexdigest() == SAMPLE_OBJECT_SHA, 'SMP screen archive input changed')
+        original, = [a for a in cmd if a.startswith('-Wl,-force_load,') and a.endswith('/armcpu/libArmCpu.a')]
+        cmd[cmd.index(original)] = '-Wl,-force_load,'+str(archive)
     (entry/'link.argv.json').write_text(json.dumps(cmd, indent=2))
     with (entry/'link.log').open('x') as log:
         result = subprocess.run(cmd, cwd=tree, env=env, timeout=180, stdout=log, stderr=subprocess.STDOUT)
     require(not result.returncode, (entry/'link.log').read_text()[-1500:])
+    if smp_screen:
+        verify_map((entry/'mach.development.map').read_text(errors='replace'), archive, observer=True, sampler=True)
     seal = tree/'scripts/seal-source-crypto-kernel.py'
     require(sha(seal) == sha(check('core')/'scripts'/seal.name), 'kernel sealer drift')
     subprocess.run([sys.executable, '-B', seal, kernel], cwd=tree, env=env, check=True, timeout=120)
@@ -860,11 +886,13 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
 
 
 if __name__ == '__main__':
-    require(len(sys.argv) >= 2 and sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg'], ['--vm-head-tcg'], ['--vm-narrow-tcg'], ['--vm-display-tcg'], ['--vm-split-tcg']) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
+    smp_screen = sys.argv[2:] == ['--smp-screen-tcg']
+    require(len(sys.argv) >= 2 and (smp_screen or sys.argv[2:] in ([], ['--tables'], ['--mmu'], ['--c-entry'], ['--rebase'], ['--platform'], ['--prevm'], ['--prevm-bounds'], ['--vm-tcg'], ['--vm-head-tcg'], ['--vm-narrow-tcg'], ['--vm-display-tcg'], ['--vm-split-tcg'])) and os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 12 << 30, 'non-root, workspace, 12 GiB')
     os.umask(0o077)
     dest = Path(tempfile.mkdtemp(prefix='denali-entry-', dir=ROOT/'build'))
     print(dest, flush=True)
     build(Path(sys.argv[1]).resolve()/'out', dest, tables=sys.argv[2:] == ['--tables'], mmu=sys.argv[2:] == ['--mmu'],
           c_entry=sys.argv[2:] == ['--c-entry'], rebase=sys.argv[2:] == ['--rebase'], platform=sys.argv[2:] == ['--platform'],
           prevm=sys.argv[2:] == ['--prevm'], bounds=sys.argv[2:] == ['--prevm-bounds'], vm=sys.argv[2:] == ['--vm-tcg'], vm_head=sys.argv[2:] == ['--vm-head-tcg'], narrow=sys.argv[2:] == ['--vm-narrow-tcg'],
-          display=sys.argv[2:] == ['--vm-display-tcg'], split=sys.argv[2:] == ['--vm-split-tcg'])
+          display=sys.argv[2:] == ['--vm-display-tcg'], split=smp_screen or sys.argv[2:] == ['--vm-split-tcg'],
+          smp_screen=smp_screen)

@@ -7,7 +7,12 @@ extern uint8_t bootstrap_pagetables[];
 __attribute__((noinline)) bool
 denali_vm_mark(const boot_args *args, unsigned step)
 {
-	if (step > 117 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
+#ifdef DENALI_SMP_SCREEN
+	const bool sample = (step >= 200 && step <= 215) || (step >= 300 && step <= 315);
+#else
+	const bool sample = false;
+#endif
+	if ((!sample && step > 117) || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
 	const unsigned requested = step;
 	uint32_t color = UINT32_MAX;
 	if (step >= 112) color = 0xffff4040U;
@@ -34,7 +39,7 @@ denali_vm_mark(const boot_args *args, bool finished)
 	    (pa == 0x880004000ULL && row == 11520 && fb == 0xe4800000))) return false;
 #ifdef DENALI_VM_SPLIT
 	/* Keep the first row stable; use the other 32 rows already mapped. */
-	const uint64_t bank = step >= 42 ? 32*row : 0;
+	const uint64_t bank = sample || step >= 42 ? 32*row : 0;
 	const unsigned column = step >= 42 ? step-42 : step;
 #else
 	const uint64_t bank = 0;
@@ -45,11 +50,28 @@ denali_vm_mark(const boot_args *args, bool finished)
 	__asm__ volatile("mrs %0, DAIF\n\tmrs %1, TTBR0_EL1" : "=r"(daif), "=r"(save));
 	if ((daif & 0x3c0) != 0x3c0 || (root & 4095) != 0 || root < pa || root-pa > 0x8804000-65536 ||
 	    (save & 0x0000fffffffff000ULL) != (finished ? invalid_ttep : root)) return false;
+#ifdef DENALI_SMP_SCREEN
+	uint64_t old_par = 0;
+	if (sample) {
+		uint64_t mpidr;
+		__asm__ volatile("mrs %0, MPIDR_EL1\n\tmrs %1, PAR_EL1" : "=r"(mpidr), "=r"(old_par));
+		if ((mpidr & 0xff00ffffffULL) != 0) return false;
+	}
+#endif
 	__asm__ volatile("dsb sy\n\tmsr TTBR0_EL1, %0\n\tisb\n\ttlbi vmalle1\n\tdsb sy\n\tisb"
 	    :: "r"(root+6*4096) : "memory");
 	__asm__ volatile("at s1e1w, %1\n\tisb\n\tmrs %0, PAR_EL1" : "=r"(par) : "r"(alias) : "memory");
 	const bool ok = !(par & 1) && (par & 0x0000fffffffff000ULL) == fb+64*row+bank;
-	if (ok) {
+#ifdef DENALI_SMP_SCREEN
+	if (ok && sample) {
+		denali_smp_status_draw((volatile unsigned *)(uintptr_t)alias, (unsigned)(row/4), requested);
+	}
+#endif
+	if (ok
+#ifdef DENALI_VM_SPLIT
+	    && !sample
+#endif
+	    ) {
 		for (unsigned y = 0; y < 32; ++y) {
 #ifdef DENALI_VM_SPLIT
 			volatile uint32_t *p = (volatile uint32_t *)(alias+y*row+(128+64*column)*4);
@@ -63,7 +85,7 @@ denali_vm_mark(const boot_args *args, bool finished)
 		}
 	}
 #ifdef DENALI_VM_SPLIT
-	if (ok && pa == 0x880004000ULL && requested >= 9) {
+	if (ok && !sample && pa == 0x880004000ULL && requested >= 9) {
 		/* Verify the readout alias independently when it is in the other bank.
 		 * A failed optional readout must never change the original marker result. */
 		const bool error = requested >= 112;
@@ -82,5 +104,8 @@ denali_vm_mark(const boot_args *args, bool finished)
 	__asm__ volatile("dsb sy\n\tmsr TTBR0_EL1, %0\n\tisb\n\ttlbi vmalle1\n\tdsb sy\n\tisb"
 	    :: "r"(save) : "memory");
 	__asm__ volatile("mrs %0, TTBR0_EL1" : "=r"(restored));
+#ifdef DENALI_SMP_SCREEN
+	if (sample) __asm__ volatile("msr PAR_EL1, %0\n\tisb" :: "r"(old_par) : "memory");
+#endif
 	return ok && restored == save;
 }
