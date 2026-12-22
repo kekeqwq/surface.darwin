@@ -1,0 +1,10 @@
+{
+  "scope": "Mac deployment to the designated Denali USB diagnostic only; not hardware execution",
+  "candidate": "denali-scale-candidate.json",
+  "previous_usb": "denali-postvm-early-usb.json",
+  "replaced": ["VmStages.efi", "vmsplit.macho.adt", "vmsplit.macho"],
+  "unchanged": ["vmsplit.macho.trustcache", "unixnu.toml"],
+  "readback": "Verified device identity and all five previous hashes before replacement; all five resulting SHA-256 matched on read-only remount; USB ejected",
+  "backup": "build/vm-live-55086g85/previous-usb",
+  "internal_storage": "not modified"
+}
