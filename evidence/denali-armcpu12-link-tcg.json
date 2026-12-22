@@ -1,0 +1,9 @@
+{
+  "scope": "Isolated 12-slot linked fileset with a single-CPU TCG early-VM regression; no SMP or field qualification",
+  "build": "build/denali-armcpu12-link-e__i_08r",
+  "tcg_capture": "build/armcpu12-vm-tcg-iw1y4a25",
+  "fileset_sha256": "f9974a81af4b17891cdf1d894c7849bef28cec32c51cd952a2622b456622b5a2",
+  "link": "The sole libArmCpu.a member was byte-matched to the pinned 12-slot object. Map attributes all eight expected expanded symbols to the replacement archive and checks 48/240-byte lengths. Eighty fileset entries, zero unresolved closure references, zero stubbed functions reported.",
+  "tcg": "Original marker address 0xfffffff00bb8b4cc; relocated terminal PC 0xfffffff00c2986d8; same seven-tile pixel digest as the single-CPU baseline. arm_vm_init returned and TTBR1/early allocations passed. TCG stops intentionally before driver registration and does not exercise the new object at runtime.",
+  "limits": "Full-CPU field packaging remains refused. No PSCI, IPI, IRQ, timer, SMP or Denali execution; no USB or internal storage modified. Earlier direct-object link attempt retained and rejected by unchanged archive contract."
+}

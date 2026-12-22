@@ -1,0 +1,103 @@
+"""Isolated XNU link rehearsal with the 12-slot ArmCpu object; no field packaging."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+
+import collection
+import runtime
+from denali_armcpu_capacity import ARRAYS
+from r0 import require, sha
+from sources import ROOT, check
+
+PROFILE = 'denali-vm-split-tcg'
+BASE = ROOT/'build/denali-entry-ci3j_xwh'/PROFILE
+OBJECT = ROOT/'build/denali-armcpu12-7uk9sbfs/ArmCpu.o'
+OBJECT_SHA = '62fc5eb83fa7e24f47a02df5454f02f24dc48c8f803db52dd208b078b5cf1c7e'
+ARGV_SHA = 'c9ee997be224ef74efa5f9e6cd6635bc946e0ff49868fe5a8751eba059e24c9d'
+FILES_SHA = '02a5877616e185c27cdde7645f7b93bc153187bab5a04912897d40be566e8014'
+
+
+def verify_map(text, archive):
+    rows = re.findall(r'^\[(\d+)\] (.+)$', text, re.M)
+    expected = str(archive)+'(ArmCpu.o)'
+    ident, = [i for i, name in rows if name == expected]
+    require([name for _, name in rows if 'libArmCpu.a(' in name] == [expected], 'old ArmCpu was also linked')
+    symbols = re.findall(r'^0x[\dA-Fa-f]+\s+0x([\dA-Fa-f]+)\s+\[(\d+)\]\s+_(\w+)$', text, re.M)
+    result = {}
+    for name in ARRAYS:
+        rows = [(n, i) for n, i, k in symbols if k == name]
+        require(len(rows) == 1, 'missing or duplicate map symbol: '+name)
+        size, owner = rows[0]
+        require(owner == ident and int(size, 16) == (240 if name == 'armcpu_smp_sys' else 48),
+                'wrong object or extent for '+name)
+        result[name] = int(size, 16)
+    return result
+
+
+def main():
+    require(os.geteuid() != 0 and len(sys.argv) == 1 and shutil.disk_usage(ROOT).free > 12 << 30,
+            'non-root, no disk input, 12 GiB free')
+    require(stat.S_ISREG(OBJECT.lstat().st_mode) and sha(OBJECT) == OBJECT_SHA and
+            sha(BASE/'link.argv.json') == ARGV_SHA and sha(BASE/'link.filelist') == FILES_SHA,
+            'pinned link or object inputs differ')
+    argv = json.loads((BASE/'link.argv.json').read_text())
+    options = [a for a in argv if a.startswith('-Wl,-force_load,') and a.endswith('/armcpu/libArmCpu.a')]
+    old, = options
+    archive = Path(old.rsplit(',', 1)[1])
+    tree = archive.parents[2]
+    require(tree == (BASE.parent/'tree').resolve(strict=True), 'wrong source tree')
+    work = Path(tempfile.mkdtemp(prefix='denali-armcpu12-link-', dir=ROOT/'build')).resolve()
+    print(work, flush=True)
+    entry = work/PROFILE
+    entry.mkdir(mode=0o700)
+    (work/'tree').symlink_to(tree, target_is_directory=True)
+    expected = BASE/'link.filelist'
+    require(argv.count(str(expected)) == 1, 'ambiguous input list')
+    # Original object paths stay pinned; the local copy keeps provenance in this result.
+    filelist = entry/'link.filelist'
+    filelist.write_bytes(expected.read_bytes())
+    obj = entry/'ArmCpu.o'
+    shutil.copyfile(OBJECT, obj)
+    require(sha(obj) == OBJECT_SHA, 'candidate object copy differs')
+    candidate_archive = entry/'libArmCpu.a'
+    pack_env = dict(os.environ, ZERO_AR_DATE='1')
+    subprocess.run(['/usr/bin/xcrun', 'ar', 'rcs', str(candidate_archive), str(obj)], env=pack_env, check=True, timeout=20)
+    ar = ['/usr/bin/xcrun', 'ar']
+    members = subprocess.check_output([*ar, 't', str(candidate_archive)], timeout=20).splitlines()
+    require(members in ([b'ArmCpu.o'], [b'__.SYMDEF SORTED', b'ArmCpu.o']) and
+            hashlib.sha256(subprocess.check_output([*ar, 'p', str(candidate_archive), 'ArmCpu.o'], timeout=20)).hexdigest() == OBJECT_SHA,
+            'candidate archive has unexpected member')
+    argv = ['-Wl,-force_load,'+str(candidate_archive) if a == old else a for a in argv]
+    argv[argv.index(str(expected))] = str(filelist)
+    kernel = entry/'mach.development.bcm2837'
+    argv[argv.index('-o')+1] = str(kernel)
+    oldmap = '-Wl,-map,'+str(BASE/'mach.development.map')
+    report_map = entry/'mach.development.map'
+    argv[argv.index(oldmap)] = '-Wl,-map,'+str(report_map)
+    require(not any(a.startswith('-Wl,-map,') and a != '-Wl,-map,'+str(report_map) for a in argv), 'extra map output')
+    env = dict(runtime.environment(), ZERO_AR_DATE='1')
+    (entry/'link.argv.json').write_text(json.dumps(argv, indent=2))
+    with (entry/'link.log').open('xb') as log:
+        rc = subprocess.run(argv, cwd=tree, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=150)
+    require(rc.returncode == 0, (entry/'link.log').read_text()[-2500:])
+    sizes = verify_map(report_map.read_text(errors='replace'), candidate_archive)
+    seal = tree/'scripts/seal-source-crypto-kernel.py'
+    require(sha(seal) == sha(check('core')/'scripts'/seal.name), 'source sealer drift')
+    subprocess.run([sys.executable, '-B', seal, kernel], cwd=tree, env=env, check=True, timeout=120)
+    collection.build(work, PROFILE, *collection.inputs(False))
+    result = {'scope': 'host relink and fileset verification; not a hardware or SMP test',
+              'armcpu_object': sha(obj), 'linked_array_bytes': sizes,
+              'fileset': sha(work/(PROFILE+'-fileset')/'kernel.macho'), 'field_packaging': False}
+    (work/'verified-armcpu12.json').write_text(json.dumps(result, indent=2)+'\n')
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == '__main__':
+    main()
