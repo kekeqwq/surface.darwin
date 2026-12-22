@@ -1,0 +1,213 @@
+"""Link and execute the composite read-only probe on the fixed single-vCPU C2 fixture."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import c2
+import collection
+import install_gpt_plan as gpt
+import install_nvme_group_rehearsal as group
+from lease import firmware
+from nvme import EXTRA
+from r0 import require, sha
+from sources import ROOT, check
+
+PROFILE = 'virt-ro'
+OLD = '/private/tmp/denali-xsn4s0os/out/'
+HOST_RECORD = ROOT/'evidence/denali-install-nvme-composite-probe-host.json'
+BASE = {
+    'link.argv.json': '6c91938146e43428b854c52c7bfd635a92316f0568995ce48f1d38160f4304ea',
+    'link.filelist': '79bafdbca5c1c31910b5ff06f6c62779a8c26ceb4725ebf2683266d7661afc7c',
+    'virt_nvme.o.argv.json': '91ccb6edc536eca5b25a193fa29c146ef29e2cfef1ae6eef850cc1179768f8c2',
+    'bsd_init.o': '26e5eda62eed17975847c9779001d3f180052d5b74a37504d04372bcd7e46124',
+}
+GLUE = 'fb913b49d7fe7e5465660d65ceca09434851609891cb239842f87981f43c37cc'
+
+
+def private(path):
+    s = path.stat()
+    require(path.resolve(strict=True) == path and path.parent == ROOT/'build' and
+            s.st_uid == os.getuid() and s.st_mode & 0o077 == 0, 'private direct child under build required')
+
+
+def validate_map(text, archive):
+    owners = {}
+    for name in ('nvme_ro.o', 'fixture.o', 'virt_nvme.o'):
+        match = re.findall(r'^\[\s*(\d+)\]\s+'+re.escape(f'{archive}({name})')+r'$', text, re.M)
+        require(len(match) == 1, 'expected one linked member: '+name)
+        owners[name] = match[0]
+    for symbol, member, size in (
+        ('denali_ro_scan', 'nvme_ro.o', None), ('denali_ro_start', 'virt_nvme.o', None),
+        ('denali_composite_guid', 'fixture.o', 16), ('denali_composite_entries', 'fixture.o', 256),
+        ('denali_composite_nxsb', 'fixture.o', 4096),
+    ):
+        rows = re.findall(r'^0x[0-9a-fA-F]+\s+0x([0-9a-fA-F]+)\s+\[\s*(\d+)\]\s+_'+symbol+r'$', text, re.M)
+        require(len(rows) == 1 and rows[0][1] == owners[member] and
+                (size is None or int(rows[0][0], 16) == size), 'wrong linked definition: '+symbol)
+
+
+def build(workspace):
+    require(shutil.disk_usage(ROOT).free > 23 << 29, '11.5 GiB free for one isolated XNU fileset')
+    out = workspace/'out'
+    src = out/PROFILE
+    require(all(sha(src/k) == h for k, h in BASE.items()) and sha(ROOT/'probe/virt_nvme.cpp') == GLUE,
+            'C2 probe inputs changed')
+    h = json.loads(HOST_RECORD.read_text())
+    inp = ROOT/h['build']
+    private(inp)
+    require(all(sha(inp/k) == digest for k, digest in h['arm64e_objects'].items()) and
+            set(h['arm64e_objects']) == {'nvme_ro.o', 'fixture.o'}, 'unlinked probe object bytes changed')
+    work = Path(tempfile.mkdtemp(prefix='nvme-composite-xnu-', dir=ROOT/'build'))
+    print(work, flush=True)
+    tree = out/'tree'
+    (work/'tree').symlink_to(tree, target_is_directory=True)
+    dest = work/PROFILE
+    dest.mkdir()
+    def rehome(s):
+        return s.replace(OLD, str(out)+'/')
+    source = (ROOT/'probe/virt_nvme.cpp').read_text()
+    anchor = 'const ro_expect expected = {"QEMU NVMe Ctrl", 131072, 512};'
+    require(source.count(anchor) == 1, 'wrong NVMe glue signature')
+    glue = dest/'virt_nvme.cpp'
+    glue.write_text(source.replace(anchor, 'const ro_expect expected = {"QEMU NVMe Ctrl", 2000409264ULL, 512};'))
+    cc = json.loads(rehome((src/'virt_nvme.o.argv.json').read_text()))
+    require(cc[2:4] == [str(ROOT/'probe/virt_nvme.cpp'), '-o'] and Path(cc[4]) == src/'virt_nvme.o',
+            'unexpected compile recipe')
+    cc[2], cc[4] = str(glue), str(dest/'virt_nvme.o')
+    cc += ['-iquote', str(ROOT/'probe')]
+    (dest/'virt_nvme.argv.json').write_text(json.dumps(cc, indent=2)+'\n')
+    recipe_base = tree/'build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/iokit/DEVELOPMENT/IOPlatformExpert.cpo.json'
+    base_recipe = json.loads(rehome(recipe_base.read_text().strip().rstrip(',')))
+    cwd = Path(base_recipe['directory'])
+    require(cwd.resolve().is_relative_to(tree.resolve()) and (cwd/'meta_features.h').is_file(), 'wrong compiler context')
+    with (dest/'virt_nvme.log').open('xb') as log:
+        rc = subprocess.run(cc, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, timeout=60)
+    require(rc.returncode == 0, (dest/'virt_nvme.log').read_text()[-3000:])
+    archive = dest/'libDenaliVirtRo.a'
+    ar = ['/usr/bin/xcrun', 'ar']
+    members = ('nvme_ro.o', 'fixture.o', 'virt_nvme.o')
+    for name in members[:2]:
+        shutil.copyfile(inp/name, dest/name)
+        require(sha(dest/name) == h['arm64e_objects'][name], 'copied probe object changed')
+    subprocess.run([*ar, 'rcs', archive, *(dest/n for n in members)], check=True, timeout=20)
+    require([n for n in subprocess.check_output([*ar, 't', archive], text=True, timeout=10).splitlines()
+             if n.endswith('.o')] == list(members), 'archive member selection')
+    for n in members:
+        require(hashlib.sha256(subprocess.check_output([*ar, 'p', archive, n], timeout=15)).hexdigest() == sha(dest/n),
+                'archive member readback differs')
+    filelist = dest/'link.filelist'
+    files = rehome((src/'link.filelist').read_text()).splitlines()
+    require(files.count(str(src/'bsd_init.o')) == 1 and all(Path(p).is_file() for p in files), 'unexpected linker inputs')
+    filelist.write_text('\n'.join(files)+'\n')
+    cmd = json.loads(rehome((src/'link.argv.json').read_text()))
+    cmd = [a.replace(str(src)+'/', str(dest)+'/') for a in cmd]
+    require(str(filelist) in cmd and '-Wl,-force_load,'+str(archive) in cmd, 'wrong staged linker inputs')
+    (dest/'link.argv.json').write_text(json.dumps(cmd, indent=2)+'\n')
+    with (dest/'link.log').open('xb') as log:
+        rc = subprocess.run(cmd, cwd=tree, stdout=log, stderr=subprocess.STDOUT, timeout=120)
+    require(rc.returncode == 0, (dest/'link.log').read_text()[-3000:])
+    validate_map((dest/'mach.development.map').read_text(errors='replace'), archive)
+    native = dest/'mach.development.bcm2837'
+    seal = tree/'scripts/seal-source-crypto-kernel.py'
+    require(sha(seal) == sha(check('core')/'scripts'/seal.name), 'source sealer drift')
+    env = dict(os.environ, UNIXNU_XNU_ARCH='arm64e', UNIXNU_IOS_VERSION='27.0', UNIXNU_XNU_TARGET='macosx')
+    subprocess.run([sys.executable, '-B', seal, native], cwd=tree, env=env, check=True, timeout=90)
+    collection.build(work, PROFILE, *collection.inputs(False))
+    report = {'profile': PROFILE, 'native_sha256': sha(native), 'archive_sha256': sha(archive),
+              'object_sha256': {name: sha(dest/name) for name in members},
+              'fileset_sha256': sha(work/(PROFILE+'-fileset/kernel.macho')), 'field_packaging': False}
+    (work/'built.json').write_text(json.dumps(report, indent=2)+'\n')
+    print(json.dumps(report, indent=2))
+
+
+def check_commands(cpu, begin, end, case):
+    a, b = f' PC={begin:016x} ', f' PC={end:016x} '
+    require(cpu.count(a) == cpu.count(b) == 1 and cpu.index(a) < cpu.index(b), 'probe call interval')
+    before, probe = cpu.split(a)
+    window, after = probe.split(b)
+    require('pci_nvme_' not in after and 'pci_nvme_write ' not in cpu and 'pci_nvme_flush_ns ' not in cpu,
+            'unexpected media writes or late commands')
+    require('pci_nvme_' in before, 'missing firmware-side controller discovery')
+    admin = [('0', i+0x4100, op) for i, op in enumerate((6, 6, 5, 1) if case == 'valid' else (6,))]
+    lbas = ([(1,1), (2,8), (10,8), (18,8), (26,8), (2000409263,1)] +
+            [(2000409231+i,8) for i in (0,8,16,24)] + [(2099200,8)]) if case == 'valid' else []
+    queue = [('1', i+0x5200, 2) for i in range(len(lbas))]
+    cmds = re.findall(r'pci_nvme_(admin|io)_cmd cid (\d+) ((?:nsid 0x1 )?sqid [01]) opc 0x([a-f0-9]+)', window)
+    require(all(tag == ('sqid 0' if q == 'admin' else 'nsid 0x1 sqid 1') for q, _, tag, _ in cmds) and
+            [(tag[-1], int(cid), int(op,16)) for _, cid, tag, op in cmds] == admin+queue, 'queue opcodes or CIDs changed')
+    reads = [(int(cid), int(lba,16), int(nlb), int(size)) for cid,nlb,size,lba in re.findall(
+        r'pci_nvme_read cid (\d+) nsid 1 nlb (\d+) count (\d+) lba 0x([0-9a-f]+)', window)]
+    require(reads == [(0x5200+i, lba, n, 512*n) for i,(lba,n) in enumerate(lbas)] and
+            window.count('pci_nvme_') == len(reads)+len(cmds), 'extra or malformed transport operation')
+    return {'admin_opcodes': [op for _,_,op in admin], 'reads': lbas, 'writes': 0, 'flushes': 0}
+
+
+def exercise(work, case):
+    require(shutil.disk_usage(ROOT).free > 11 << 30, '11 GiB free for isolated TCG capture')
+    private(work)
+    firmware()
+    built = json.loads((work/'built.json').read_text())
+    dest = work/PROFILE
+    image = work/(PROFILE+'-fileset/kernel.macho')
+    require(built['field_packaging'] is False and sha(image) == built['fileset_sha256'] and
+            sha(dest/'mach.development.bcm2837') == built['native_sha256'] and
+            sha(dest/'libDenaliVirtRo.a') == built['archive_sha256'], 'different composite probe kernel')
+    validate_map((dest/'mach.development.map').read_text(errors='replace'), dest/'libDenaliVirtRo.a')
+    doc = json.loads((ROOT/'evidence/denali-install-nvme-group-tcg.json').read_text())
+    fixture = ROOT/doc['build']/'DenaliSyntheticGroup.img'
+    private(fixture.parent)
+    group.stamp(fixture)
+    run = Path(tempfile.mkdtemp(prefix='nvme-composite-guest-', dir=work))
+    print(run, flush=True)
+    composite = run/'mock.raw'
+    subprocess.run(['/bin/cp', '-c', '-p', fixture, composite], check=True, timeout=20)
+    require(composite.stat().st_ino != fixture.stat().st_ino and composite.stat().st_mode & 0o777 == 0o400,
+            'expected private immutable COW disk')
+    layout = gpt.plan(gpt.DENALI_SECTORS)
+    prev = json.loads((fixture.parent/'verified.json').read_text())['readback']
+    def readback():
+        return group.readback(composite, layout, doc['esp_sha256'], prev['fallback_sha256'], doc['apfs_fixture_sha256'])
+    before = group.stamp(composite)
+    require(readback() == prev, 'wrong composite disk snapshot')
+    staged = c2.stage(run, work, True, virt_ro=True)
+    symbols = c2.addresses(dest/'mach.development.bcm2837', staged['text_delta'], EXTRA)
+    text, cpu = c2.trace(run, symbols, False, 'nvme-composite-'+case, 'cortex-a710', nvme=True, composite=case)
+    (run/'console.log').write_text(text)
+    observed = c2.verify(text, cpu, staged, symbols)
+    checkpoints = c2.check_runtime(cpu, image, staged, symbols, observed, None)
+    require([name for name in observed if name in EXTRA] == list(EXTRA), 'missing composite probe path')
+    regs = re.findall(rf'^ PC={symbols[EXTRA[2]]:016x} X00=(\w+) X01=(\w+)\nX02=(\w+) X03=(\w+)', cpu, re.MULTILINE)
+    require(len(regs) == 1 and tuple(int(v,16) for v in regs[0]) ==
+            ((0,2,11,1) if case == 'valid' else (7,0,0,1)), 'unexpected probe result')
+    bus = check_commands(cpu, symbols[EXTRA[0]], symbols[EXTRA[2]], case)
+    require(group.stamp(composite) == before and readback() == prev, 'composite disk changed under TCG')
+    report = {'case': case, 'kernel_sha256': sha(image), 'bus': bus, 'runtime': checkpoints,
+              'apfs_mount_observed': False, 'install_ready': False}
+    (run/'verified.json').write_text(json.dumps(report, indent=2)+'\n')
+    print(json.dumps(report, indent=2))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument('--build', type=Path)
+    action.add_argument('--exercise', type=Path)
+    parser.add_argument('--case', choices=('valid', 'foreign'))
+    args = parser.parse_args()
+    require(os.geteuid() != 0 and bool(args.exercise) == bool(args.case), 'non-root; choose build or exercise with case')
+    os.umask(0o077)
+    if args.build:
+        build(args.build.resolve(strict=True))
+    else:
+        exercise(args.exercise.resolve(strict=True), args.case)
+
+
+if __name__ == '__main__':
+    main()

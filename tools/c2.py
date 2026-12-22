@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import struct
 import subprocess
 import sys
@@ -319,7 +320,17 @@ class DataMedium:
         return self.checked_path().read_bytes()
 
 
-def trace(tmp, symbols, graphics, prefix, cpu_model, *, nvme=False, data_medium=None, screenshot=False):
+def trace(tmp, symbols, graphics, prefix, cpu_model, *, nvme=False, data_medium=None, screenshot=False,
+          composite=None):
+    require((composite is not None) == prefix.startswith('nvme-composite-'), 'composite trace tag')
+    if composite is not None:
+        require(composite in ('valid', 'foreign') and prefix.endswith('-'+composite) and set(symbols) ==
+                set(STAGES) | {'_denali_ro_start', '_denali_ro_scan', '_denali_ro_result'} and nvme and not graphics and
+                data_medium is None and not screenshot and cpu_model == 'cortex-a710', 'isolated composite trace only')
+        image = tmp/'mock.raw'
+        ino = image.lstat()
+        require(image.resolve(strict=True) == image and stat.S_ISREG(ino.st_mode) and ino.st_nlink == 1 and
+                ino.st_mode & 0o777 == 0o400 and ino.st_size == 2000409264*512, 'frozen composite disk only')
     commit = '_denali_commit_begin' in symbols
     app = '_denali_app_start' in symbols
     pair = '_denali_pair_event' in symbols
@@ -383,9 +394,14 @@ def trace(tmp, symbols, graphics, prefix, cpu_model, *, nvme=False, data_medium=
             cmd.extend(['-trace', 'enable=pci_nvme_'+event])
     elif nvme:
         require((tmp / 'mock.raw').is_file() and not (tmp / 'mock.raw').is_symlink(), 'no mock disk')
-        serial = 'C2PairOnly' if pair else 'C2Synthetic'
+        serial = ('C2Composite' if composite == 'valid' else 'C2Foreign') if composite else (
+            'C2PairOnly' if pair else 'C2Synthetic')
         cmd.extend(['-drive', 'if=none,id=scratch,format=raw,readonly=on,file=mock.raw',
                     '-device', f'nvme,addr=0x3,serial={serial},drive=scratch'])
+        if composite:
+            fat = 'virtio-blk-pci,drive=esp'
+            cmd[cmd.index(fat)] = fat+',bootindex=1'
+            cmd.extend(['-boot', 'strict=on'])
     if nvme or data_medium is not None:
         cmd[cmd.index('-machine') + 1] += ',highmem=off'
         for event in ('io_cmd', 'admin_cmd', 'read', 'write', 'flush_ns'):

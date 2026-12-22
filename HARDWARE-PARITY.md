@@ -57,7 +57,7 @@ TTBR 切换与返回检查依赖 `invalid_ttep` 已写入。实机复测若只�
 
 | 项目 | 参考 | Denali 现状 | 下一步 |
 | --- | --- | --- | --- |
-| NVMe + APFS 读写、写白名单 | ✅ | 只读实机证据；`EAUTH=80` 根认证未过 | 合格根 + 白名单模拟 → 实机只读 → 写入门槛 |
+| NVMe + APFS 读写、写白名单 | ✅ | 实机只证 PCI 枚举，未证 NVMe 安全接管。XNU 在只读模拟 NVMe 上读完复合盘主备 GPT 和 APFS 首块（[证据](evidence/denali-install-nvme-composite-xnu-tcg.json)），未挂载；独立原根实验仍为 `EAUTH=80` | 验证只读卷发布与挂载，另证合格根及实机 DMA 所有权后再谈写入 |
 | 键盘/触控板/触屏 | ✅ | Type Cover 静态布局已证；SAM 未实机 | SAM 解码模拟 → 实机按键标记 |
 | USB xHCI | ✅ | 未做 | xHCI 枚举模拟 → 实机外设 |
 

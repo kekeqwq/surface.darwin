@@ -1,0 +1,13 @@
+{
+  "scope": "Pinned single-vCPU QEMU/EDK2, independent read-only VirtIO boot FAT and read-only emulated NVMe carrying the composite GPT/ESP/APFS fixture",
+  "build": "build/nvme-composite-xnu-4dgdpuw7",
+  "build_command": "python3 -Bu tools/install_nvme_composite_xnu.py --build WORKSPACE",
+  "capture_command": "python3 -Bu tools/install_nvme_composite_xnu.py --exercise BUILD --case valid|foreign",
+  "fileset_sha256": "14dba197147a746ffcc9ac741163d02c167b4ba757d906734a1858bf82daacef",
+  "source_image_evidence": "denali-install-nvme-group-tcg.json",
+  "valid": {"capture": "nvme-composite-guest-q5zxazx6", "probe_result": [0, 2, 11, 1], "gpt_reads": 10, "apfs_read_lba": 2099200, "apfs_read_sectors": 8, "writes": 0, "flushes": 0},
+  "foreign": {"capture": "nvme-composite-guest-f6bq35x9", "probe_result": [7, 0, 0, 1], "admin_identify_controller_only": true, "reads": 0, "writes": 0, "flushes": 0},
+  "verification": "Both runs reached actual BSD/IOKit and _IOFindBSDRoot without root mount. Valid namespace: XNU identified controller/namespace, created the polling queues, read both GPT copies followed only by the 4096-byte APFS NXSB witness, and returned success. Foreign serial used the same image and fileset; XNU refused after the first Identify Controller command, before namespace Identify or media reads. Explicit trace sees no late commands after the probe, no writes or flushes in either run, and the GPT, full ESP and original APFS fixture range were byte-identical before/after. Link map binds the scan and fixture identities to the new reviewed archive. The existing C2 source sealer was left intact.",
+  "regression": "323 host tests passed. An earlier isolated link without the pinned sealer environment failed before forming a runnable fileset and is retained separately.",
+  "limits": "This XNU boot came from the separate VirtIO FAT, not the composite NVMe ESP. It did not publish a root device, mount APFS, authenticate a root, launch userspace, or prove physical NVMe/DMA ownership. No USB, physical disk or Surface firmware touched."
+}
