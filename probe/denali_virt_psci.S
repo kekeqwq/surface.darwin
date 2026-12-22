@@ -73,7 +73,11 @@ _start:
     bl wait_irq
     adr x0, timer_ok
     bl puts
-    /* Publish the timer-validated transaction before sending to Aff0=1. */
+    adr x5, self_seen
+    bl wait_irq
+    adr x0, self_ok
+    bl puts
+    /* Do not send cross-core SGI until the earlier self-SGI is consumed. */
     mov x0, #2
     dsb ishst
     msr ICC_SGI1R_EL1, x0
@@ -191,13 +195,18 @@ wait_irq:
     mrs x7, cntpct_el0
     cmp x7, x6
     b.lo 1b
-irq_fail:
+    adr x1, self_seen
+    cmp x1, x5
+    adr x0, self_failed
+    b.eq finish
     adr x0, peer_seen
     ldar x1, [x0]
     cmp x1, #1
-    adr x0, irq_failed
-    b.ne finish
+    b.ne irq_fail
     adr x0, reply_failed
+    b finish
+irq_fail:
+    adr x0, irq_failed
     b finish
 2:  ret
 
@@ -233,6 +242,13 @@ irq_handler:
     adr x14, timer_seen
     mov x15, #1
     stlr x15, [x14]
+#ifndef SKIP_VIRT_SELF_IPI
+    /* The requester has not sent anything; first SGI0 on CPU1 is its own. */
+    mov x16, #2
+    dsb ishst
+    msr ICC_SGI1R_EL1, x16
+    isb
+#endif
     eret
 2:  cbnz x12, park
     msr ICC_EOIR1_EL1, x12
@@ -243,7 +259,12 @@ irq_handler:
     adr x14, timer_seen
     ldar x16, [x14]
     cbz x16, park
-    adr x14, peer_seen
+    adr x14, self_seen
+    ldar x16, [x14]
+    cbnz x16, 4f
+    stlr x15, [x14]
+    eret
+4:  adr x14, peer_seen
     stlr x15, [x14]
 #ifndef SKIP_VIRT_REPLY
     dsb ishst
@@ -256,6 +277,8 @@ irq_handler:
     eret
 
 timer_ok:   .asciz "VIRT IRQ CPU=1 PPI=27\n"
+self_ok:    .asciz "VIRT IRQ CPU=1 SELF SGI=0\n"
+self_failed: .asciz "VIRT FAIL SELF SGI\n"
 ipi_ok:     .asciz "VIRT IRQ CPU=1 SGI=0; CPU=0 SGI=0\n"
 irq_failed: .asciz "VIRT FAIL IRQ\n"
 reply_failed: .asciz "VIRT FAIL RETURN SGI; CPU=1 RECEIVED SGI=0\n"
@@ -275,6 +298,7 @@ bad_on:        .asciz "VIRT FAIL CPU_ON\n"
 observed: .quad 0
 #ifdef PSCI_IRQ
 timer_seen: .quad 0
+self_seen:  .quad 0
 peer_seen:  .quad 0
 reply_seen: .quad 0
 #endif

@@ -1,0 +1,10 @@
+{
+  "scope": "Reviewed offline boot-argument contract and fresh QEMU virt HVC/EL1 control; not an XNU or Surface runtime result",
+  "boot_args_contract": "tools/denali_smp_pairs.py reads the existing single-core args without modifying them. Both prospective pairs require window-auto=0 armcpu-self-ipi=1 armcpu-spi-ipi=0 smp-gic=0; exact two-core ADT membership selects CPUs with no cpus/cpumask override. Two identical reports; no field config emitted.",
+  "reason": "ArmCpu initial secondary init sends its self-IPI only when armcpu-self-ipi=1. In pinned XNU osfmk/arm/cpu_common.c the real first IPI handler clears SIGPdisabled after InitState/StartedState checks; normal signaling to that CPU may fail before this, so CPU_ON or a timer interrupt alone is insufficient. No scheduler or signal-state patch.",
+  "tcg_build": "build/smp-virt-psci-g1wxilsw",
+  "tcg_command": "python3 -Bu tools/denali_virt_psci.py --irq",
+  "hvc_irq_elf_sha256": "1d631abdcd3ade61fbecc2611dedfb879efb1177e843732b1e31b53ae3c73eea",
+  "tcg": "Two fresh identical runs. Actual handler receives timer PPI 27 and then CPU1's self-SGI0 before CPU0 sends any SGI; CPU0-to-CPU1 SGI0 and CPU1-to-CPU0 reply are observed separately. Disabling timer, self-SGI, or reply each fails at its corresponding milestone. QEMU does not exercise XNU's signal state or Denali GIC.",
+  "limits": "315 host tests; neither disk nor USB changed. All field packaging gates unchanged. Passive SGI0 from the field observer is not evidence of round-trip IPI."
+}

@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import struct
 import tempfile
+import tomllib
 
 import adt
 import denali_prevm_bounds as bounds
@@ -15,6 +16,21 @@ from sources import ROOT
 from span_image import property_offset
 
 PAIRS = {1: 'same-cluster', 4: 'cross-cluster'}
+FIELD_BASE = ROOT/'build/vm-live-_6ig91j0/unixnu.toml'
+
+
+def boot_args(config):
+    """Describe the reviewed pair profile; never modify or generate a loader config."""
+    entries = config.get('entry')
+    require(isinstance(entries, list) and len(entries) == 1 and entries[0].get('type') == 'xnu' and
+            entries[0].get('args') == 'window-auto=0', 'reviewed single-core boot args changed')
+    # The exact two CPUs are selected by the ADT. A cpus/cpumask override
+    # activates XNU's topology-modified path and is not part of this test.
+    # Initial self-IPI lets XNU's real handler clear SIGPdisabled; don't
+    # replace it with a software flag or count it as cross-core delivery.
+    return {'baseline': entries[0]['args'],
+            'required_pair_args': 'window-auto=0 armcpu-self-ipi=1 armcpu-spi-ipi=0 smp-gic=0',
+            'cpu_selection': 'exact ADT members; no cpus/cpumask override', 'emit_field_config': False}
 
 
 def validate(single, full, projected, secondary):
@@ -57,6 +73,7 @@ def main():
                    tree_allocation_bytes=(len(blob)+4095)&-4096, property_offsets=offsets)
         result.append(row)
     print(json.dumps({'scope': 'Host-only, normalized zero-entropy templates; no usable field payload emitted',
+                      'boot_args_contract': boot_args(tomllib.loads(FIELD_BASE.read_text())),
                       'controls': result}, indent=2))
 
 

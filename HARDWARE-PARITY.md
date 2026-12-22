@@ -36,7 +36,7 @@ TTBR 切换与返回检查依赖 `invalid_ttep` 已写入。实机复测若只�
 若到第 5 白停住，查 TTBR 切换与 `invalid_ttep` 写入；
 若到第 6 白，查返回后的 TTBR1/分配边界检查。
 
-**次核唤醒链（XNU 12377，静态核对）**：`ml_processor_register` → `processor_boot` → `processor_dostartup` → `cpu_start` → `PE_cpu_start_internal` → `ArmCpu::startCPU` → PSCI `CPU_ON` → `start_cpu` → `arm_init_cpu`。固件返回、次核执行、timer IRQ 和 IPI 回执分别报告，不用任一事件代替另一个。
+**次核唤醒链（XNU 12377，静态核对）**：`ml_processor_register` → `processor_boot` → `processor_dostartup` → `cpu_start` → `PE_cpu_start_internal` → `ArmCpu::startCPU` → PSCI `CPU_ON` → `start_cpu` → `arm_init_cpu`。固件返回、次核执行、timer IRQ 和 IPI 回执分别报告，不用任一事件代替另一个。离线双核合同要求启动自 IPI（`armcpu-self-ipi=1`），由 XNU 原 handler 清除 `SIGPdisabled`；自 IPI 不算跨核往返。QEMU 正负对照见 [自 IPI 证据](evidence/denali-smp-self-ipi.json)。
 
 **step 7 已就位（`machine_startup` 入口，`machine_routines.c` 独立 TU）**：
 同 TU 内插桩会被 IPA 折叠（step 6 已求值后 step 7 被推导为真/假），
