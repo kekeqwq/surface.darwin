@@ -7,6 +7,9 @@
 #include "nvme_ro.h"
 #ifdef DENALI_TCG_COMPOSITE
 #include "nvme_composite.h"
+#ifdef DENALI_TCG_COMPOSITE_WINDOW
+#include "nvme_composite_window.h"
+#endif
 static uint8_t composite_page[RO_PAGE];
 #endif
 #ifdef DENALI_TCG_ROOT
@@ -15,7 +18,7 @@ static uint8_t composite_page[RO_PAGE];
 
 static uint8_t arena[RO_ARENA], primary[RO_TABLE+RO_PAGE], backup[RO_TABLE+RO_PAGE];
 static const uint64_t dma = UINT64_C(0xa00000000);
-#ifndef DENALI_TCG_ROOT
+#if !defined(DENALI_TCG_ROOT) && !defined(DENALI_TCG_COMPOSITE_WINDOW)
 static struct ro_probe probe;
 #endif
 static struct ro_expect expected = {"TestDevice", 0, 0};
@@ -27,6 +30,11 @@ static void put32(uint8_t *d, uint32_t x) { memcpy(d, &x, 4); }
 static void put64(uint8_t *d, uint64_t x) { memcpy(d, &x, 8); }
 static uint32_t get32(const uint8_t *p) { uint32_t x; memcpy(&x, p, 4); return x; }
 static uint64_t get64(const uint8_t *p) { uint64_t x; memcpy(&x, p, 8); return x; }
+#ifdef DENALI_TCG_COMPOSITE_WINDOW
+static uint32_t composite_expected_page(unsigned index) {
+    return index == 1 ? COMPOSITE_APFS_PAGES-1 : 17*index;
+}
+#endif
 static uint32_t status(void *ctx, uint32_t off) {
     struct mock *m = ctx;
     if (off == 0) return m->fault == BAD_CAP ? 0 : 0x010003ff;
@@ -98,8 +106,22 @@ static void mmio(void *ctx, uint32_t off, uint32_t v) {
             memset(result, (int)((lba-ROOT_LBA)/8), RO_PAGE);
             if (m->fault == STALE) return;
 #elif defined(DENALI_TCG_COMPOSITE)
-            assert(n == 10 && get32(sq+48) == 7 && lba == COMPOSITE_APFS_LBA);
-            memcpy(result, composite_page, RO_PAGE);
+            assert(get32(sq+48) == 7);
+#ifndef DENALI_TCG_COMPOSITE_WINDOW
+            assert(n == 10);
+#endif
+            if (n == 10) {
+                assert(lba == COMPOSITE_APFS_LBA);
+                memcpy(result, composite_page, RO_PAGE);
+#ifdef DENALI_TCG_COMPOSITE_WINDOW
+            } else {
+                uint32_t pos = composite_expected_page(n-11);
+                assert(lba == COMPOSITE_APFS_LBA + (uint64_t)pos*8 && pos < COMPOSITE_APFS_PAGES);
+                if (m->fault == STALE) return;
+                if (!pos) memcpy(result, composite_page, RO_PAGE);
+                else memset(result, (int)(pos & 255), RO_PAGE);
+#endif
+            }
 #else
             assert(0);
 #endif
@@ -165,6 +187,55 @@ static void window_test(enum fault fault, enum ro_status wanted) {
     assert(denali_window_read(&w, 0, data) == RO_ARGUMENT && denali_window_open(&w, &bus) == RO_BUSY);
     assert(m.doors == doors);
 }
+#elif defined(DENALI_TCG_COMPOSITE_WINDOW)
+static void window_composite_test(enum ro_status wanted, unsigned initial, enum fault late) {
+    struct mock m = {.fault=wanted == RO_IDENTIFY ? BAD_SERIAL : NONE};
+    struct ro_bus bus = {&m, status, mmio, sync_dma, micros, delay, arena, dma, sizeof(arena)};
+    static struct ro_composite_window w;
+    memset(&w, 0, sizeof(w));
+    expected.model = "QEMU NVMe Ctrl";
+    uint8_t tmp[RO_PAGE];
+    assert(denali_composite_read(&w, 0, tmp) == RO_ARGUMENT && !m.doors);
+    enum ro_status rc = denali_composite_open(&w, &bus);
+    assert(rc == wanted && m.reads == initial && w.probe.reads == initial);
+    if (rc != RO_OK) {
+        assert(!w.online && !m.ready && w.probe.quiesced && w.probe.parts == 0);
+        return;
+    }
+    assert(w.online && m.ready && !w.probe.quiesced && w.probe.parts == 2);
+    unsigned previous = m.doors;
+    assert(denali_composite_open(&w, &bus) == RO_BUSY);
+    assert(denali_composite_read(&w, COMPOSITE_APFS_PAGES, tmp) == RO_ARGUMENT);
+    assert(denali_composite_read(&w, UINT32_MAX, tmp) == RO_ARGUMENT);
+    assert(denali_composite_read(&w, 0, NULL) == RO_ARGUMENT);
+    assert(denali_composite_read(&w, 0, arena) == RO_ARGUMENT);
+    assert(denali_composite_read(&w, 0, &w) == RO_ARGUMENT && previous == m.doors);
+    for (unsigned i = 0; i < 38; ++i) {
+        uint32_t page = composite_expected_page(i);
+        assert(denali_composite_read(&w, page, tmp) == RO_OK);
+        if (!page) assert(!memcmp(tmp, composite_page, RO_PAGE));
+        else for (unsigned j = 0; j < RO_PAGE; ++j) assert(tmp[j] == (uint8_t)page);
+    }
+    assert(m.reads == 49);
+    m.fault = late;
+    if (late == STALE) {
+        memset(tmp, 0x7b, sizeof(tmp));
+        assert(denali_composite_read(&w, composite_expected_page(38), tmp) == RO_TIMEOUT);
+        assert(m.reads == 50 && w.probe.reads == 49);
+        for (unsigned i = 0; i < RO_PAGE; ++i) assert(tmp[i] == 0x7b);
+    } else {
+        if (late == NONE) {
+            w.probe.tail[1] = 0xae00u; /* artificial exhausted-CID negative control */
+            assert(denali_composite_read(&w, 0, tmp) == RO_ARGUMENT && m.reads == 49);
+        }
+        assert(denali_composite_close(&w) == (late == LOST_RESET ? RO_QUARANTINE : RO_OK));
+    }
+    assert(!w.online && w.probe.quiesced == (late != LOST_RESET));
+    previous = m.doors;
+    assert(denali_composite_read(&w, 0, tmp) == RO_ARGUMENT);
+    assert(denali_composite_close(&w) == RO_ARGUMENT);
+    assert(denali_composite_open(&w, &bus) == RO_BUSY && m.doors == previous);
+}
 #elif defined(DENALI_TCG_COMPOSITE)
 static void composite_test(enum ro_status wanted, unsigned reads) {
     struct mock m = {.fault=wanted == RO_IDENTIFY ? BAD_SERIAL : NONE};
@@ -219,6 +290,14 @@ int main(int argc, char **argv) {
         window_test(STALE, RO_OK);
         window_test(LOST_RESET, RO_OK);
     }
+#elif defined(DENALI_TCG_COMPOSITE_WINDOW)
+    unsigned reads = (unsigned)atoi(argv[4]);
+    window_composite_test(wanted, reads, NONE);
+    if (wanted == RO_OK) {
+        window_composite_test(wanted, reads, STALE);
+        window_composite_test(wanted, reads, LOST_RESET);
+    }
+    printf("status=%u reads=%u quiesced=1\n", wanted, reads);
 #elif defined(DENALI_TCG_COMPOSITE)
     composite_test(wanted, (unsigned)atoi(argv[4]));
 #else

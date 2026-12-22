@@ -3,6 +3,7 @@
 The queue engine is the stock C transport, but its bus is a memory-backed mock.
 The original source files are not changed; no kernel/EFI image or device opened.
 """
+import argparse
 from dataclasses import replace
 import hashlib
 import json
@@ -81,10 +82,23 @@ def definitions(layout, page):
             literal('denali_composite_entries', raw_table[:256])+literal('denali_composite_nxsb', page))
 
 
-def prepare(work, layout, page):
+def window_source(source):
+    plain = derive(source)
+    signature = 'enum ro_status denali_ro_scan(struct ro_probe *s, const struct ro_bus *b, const struct ro_expect *e) {'
+    end = '    return stop(s, b, result);\n}\n#else'
+    require(plain.count(signature) == plain.count(end) == 1, 'keep-open transport anchors drift')
+    return (plain.replace(signature, signature.replace('enum ro_status denali_ro_scan', 'static enum ro_status open_checked'))
+            .replace(end, '    return result == RO_OK ? RO_OK : stop(s, b, result);\n}\n#else')+
+            '\n#include "nvme_composite_window.inc"\n')
+
+
+def prepare(work, layout, page, *, window=False):
     probe = ROOT/'probe'
     source = probe/'nvme_ro.c'
-    (work/'nvme_ro.c').write_text(derive(source.read_text()))
+    (work/'nvme_ro.c').write_text((window_source if window else derive)(source.read_text()))
+    if window:
+        for name in ('nvme_composite_window.h', 'nvme_composite_window.inc'):
+            (work/name).write_bytes((probe/name).read_bytes())
     header = (probe/'nvme_ro.h').read_text()
     require(header.count('RO_ENTRY, RO_QUARANTINE') == 1, 'stock probe status drift')
     (work/'nvme_ro.h').write_text(header.replace('RO_ENTRY, RO_QUARANTINE', 'RO_ENTRY, RO_QUARANTINE, RO_LABEL'))
@@ -92,7 +106,7 @@ def prepare(work, layout, page):
     (work/'fixture.c').write_text(definitions(layout, page))
 
 
-def compile_arm64e(work):
+def compile_arm64e(work, *, window=False):
     commands = ['/usr/bin/xcrun', '--sdk', 'iphoneos', 'clang', '--target=arm64e-apple-ios27.0.0', '-mkernel',
                 '-ffreestanding', '-fno-builtin', '-std=c11', '-Wall', '-Wextra', '-Werror', '-O2', '-c']
     outputs = []
@@ -104,22 +118,27 @@ def compile_arm64e(work):
     def names(flag, obj):
         return set(subprocess.check_output(['/usr/bin/xcrun', 'nm', flag, obj], text=True, timeout=10).splitlines())
     bindings = {'_denali_composite_guid', '_denali_composite_entries', '_denali_composite_nxsb'}
-    require(names('-gjU', code) == {'_denali_ro_scan'} and names('-gjU', data) == bindings and
+    api = {'_denali_composite_'+fn for fn in ('open', 'close', 'read')} if window else {'_denali_ro_scan'}
+    require(names('-gjU', code) == api and names('-gjU', data) == bindings and
             names('-uj', code) == bindings | {'___stack_chk_fail', '___stack_chk_guard'} and
             not names('-uj', data), 'unexpected standalone ARM64e probe ABI')
     return {p.name: sha(p) for p in outputs}
 
 
 def main():
-    require(os.geteuid() != 0 and len(os.sys.argv) == 1, 'non-root host probe, no input devices or paths')
+    cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    cli.add_argument('--window', action='store_true', help='test the bounded partition window instead of one-shot scan')
+    args = cli.parse_args()
+    require(os.geteuid() != 0, 'non-root host probe, no input devices or paths')
     os.umask(0o077)
     layout, cap, page = fixture()
     work = Path(tempfile.mkdtemp(prefix='nvme-composite-probe-', dir=ROOT/'build'))
     print(work, flush=True)
-    prepare(work, layout, page)
+    prepare(work, layout, page, window=args.window)
     exe = work/'probe'
     subprocess.run(['/usr/bin/xcrun', 'clang', '-std=c11', '-Wall', '-Wextra', '-Werror',
                     '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-DDENALI_TCG_COMPOSITE=1',
+                    *(['-DDENALI_TCG_COMPOSITE_WINDOW=1'] if args.window else []),
                     '-I', work, ROOT/'tests/nvme_ro.c', work/'nvme_ro.c', work/'fixture.c', '-o', exe],
                    check=True, timeout=25)
     baseline = cap.primary_header+cap.primary_table+cap.backup_table+cap.backup_header
@@ -147,7 +166,7 @@ def main():
         rows[kind] = {'status': status, 'reads': reads, 'write_flush_commands': 0}
     report = {'scope': 'Host only, real composite GPT and first APFS page served by a mocked NVMe bus',
               'nxsb_page_sha256': NXSB_SHA, 'derived_probe_sha256': sha(work/'nvme_ro.c'), 'cases': rows,
-              'unlinked_arm64e_objects': compile_arm64e(work),
+              'bounded_partition_window': args.window, 'unlinked_arm64e_objects': compile_arm64e(work, window=args.window),
               'xnu_started': False, 'install_ready': False, 'erase_authorized': False}
     (work/'verified.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps(report, indent=2))

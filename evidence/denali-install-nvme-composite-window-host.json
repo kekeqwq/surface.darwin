@@ -1,0 +1,11 @@
+{
+  "scope": "Isolated composite NVMe read-only APFS partition window; host mock and unlinked ARM64e only",
+  "build": "build/nvme-composite-probe-__m3t1m5",
+  "command": "python3 -Bu tools/install_nvme_composite_probe.py --window",
+  "open": "Fixed controller model and serial, namespace geometry, both GPT copies and exact NXSB page required before any window reads",
+  "apfs_start_lba": 2099200,
+  "window_4k_pages": 997366,
+  "tests": "Six original open cases; valid open adds 38 successful reads, including page zero and the last in-range page, crossing three CQ phase wraps. Out-of-range, null output, aliasing DMA/state, repeat open, command-budget exhaustion and reads after close are rejected before new commands. Missing completion closes without changing destination; lost reset reports quarantine and leaves DMA non-quiesced. ASan/UBSan passed.",
+  "arm64e_probe_sha256": "037c33702eaf412982b675934a08e97d93606d5bd3d41b51ff37747ce2b0e755",
+  "limits": "Only initial GPT and NXSB use actual image bytes. Later mock reads use markers to check addressing and completion, not APFS parsing. No IOMedia publication, XNU linkage or mount claimed. No physical devices or erase authorization."
+}
