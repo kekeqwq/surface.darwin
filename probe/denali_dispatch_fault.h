@@ -8,6 +8,9 @@ enum denali_dispatch_state {
     DENALI_DISPATCH_INSN_ABORT,
     DENALI_DISPATCH_DATA_ABORT,
     DENALI_DISPATCH_OTHER_SYNC,
+    DENALI_DISPATCH_UNDEFINED,
+    DENALI_DISPATCH_SYSTEM_TRAP,
+    DENALI_DISPATCH_BREAKPOINT,
     DENALI_DISPATCH_PANIC,
 };
 
@@ -15,6 +18,12 @@ static inline unsigned
 denali_dispatch_sync_class(unsigned long long esr)
 {
     switch ((esr >> 26) & 63) {
+    case 0x00:
+        return DENALI_DISPATCH_UNDEFINED;
+    case 0x18:
+        return DENALI_DISPATCH_SYSTEM_TRAP;
+    case 0x3c:
+        return DENALI_DISPATCH_BREAKPOINT;
     case 0x20: case 0x21:
         return DENALI_DISPATCH_INSN_ABORT;
     case 0x24: case 0x25:

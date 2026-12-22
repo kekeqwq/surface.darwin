@@ -14,7 +14,7 @@
 
 ## 当前 U 盘：XNU VM stages - batch test
 
-[细分 VM 阶段](evidence/denali-vm-split-tcg.json) 两轮 TCG 通过。`VmStages.efi` `a8380ba0…`、`vmsplit.macho` `2dbd170f…`、ADT、TrustCache 及配置独立只读回验通过；上一配置 `VM01.BAK`。选择新菜单项，确认后见 `XNU ENTRY: M within 30s` 再按 M。记录从左到右连续白块数量（预期七白一绿）：①调用 VM 前、②排除表完成、③内核映射准备完成、④物理窗口准备完成、⑤正式页表切换且 TLB 已刷新、⑥VM 返回、⑦TTBR1 和分配边界通过。黑间隔不是标记。停驻后长按电源关机；内盘未改。
+[批量短码版](evidence/denali-status-batch-usb.json) 已在 Mac 更新并只读回验，未改内盘。选择该菜单项，确认后见 `XNU ENTRY: M within 30s` 再短按 M。画面稳定后只拍一张全屏照，不数格：左上短码 `Snnn` 是最后成功画出的阶段（按执行时序），`Ennn` 是独立保留的首次同步异常分类。短码不亮也拍全屏，旧方格仅供回验。当前七格 TCG 回归不是短码的实机验收。停驻后长按电源关机。
 
 ## 前一版：XNU full VM - batch test
 

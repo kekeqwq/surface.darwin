@@ -7,18 +7,19 @@ extern uint8_t bootstrap_pagetables[];
 __attribute__((noinline)) bool
 denali_vm_mark(const boot_args *args, unsigned step)
 {
-	if (step > 114 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
+	if (step > 117 || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
+	const unsigned requested = step;
 	uint32_t color = UINT32_MAX;
 	if (step >= 112) color = 0xffff4040U;
 	else if (step >= 104) color = step >= 108 ? 0xff4080ffU : 0xffffa000U;
 	else if (step >= 96) color = step >= 100 ? 0xff00ff00U : 0xffff00ffU;
 	else if ((step >= 80 && step <= 87) || step >= 92) color = 0xff00ffffU;
-	if (step >= 112) step = 22 + (step-112); /* separate first-fault slots */
+	if (step >= 112) step = step >= 114 ? 24 : 22 + (step-112); /* legacy fault tiles */
 	else if (step >= 88) step = 80 + (step-88)%4; /* generic loader slots */
 	else if (step >= 80) step -= 8; /* recolor the matching request slot */
-	if (step == 22) {
+	if (requested == 22) {
 		static unsigned exec_ok;
-		if (++exec_ok == 2) step = 25; /* second successful execve: launchd spawned a child */
+		if (++exec_ok == 2) step = 25; /* second success; PID and path are not identified */
 	}
 	const bool finished = step >= 4;
 #else
@@ -61,6 +62,23 @@ denali_vm_mark(const boot_args *args, bool finished)
 			for (unsigned x = 0; x < 64; ++x) p[x] = x < 32 ? color : 0;
 		}
 	}
+#ifdef DENALI_VM_SPLIT
+	if (ok && pa == 0x880004000ULL && requested >= 9) {
+		/* Verify the readout alias independently when it is in the other bank.
+		 * A failed optional readout must never change the original marker result. */
+		const bool error = requested >= 112;
+		const uint64_t label_bank = error ? 32*row : 0;
+		const uint64_t label = 0x3e800000 + label_bank;
+		if (label != alias) {
+			__asm__ volatile("at s1e1w, %1\n\tisb\n\tmrs %0, PAR_EL1" : "=r"(par) : "r"(label) : "memory");
+		}
+		if (!(par & 1) && (par & 0x0000fffffffff000ULL) == fb+64*row+label_bank) {
+			denali_status_draw((volatile unsigned *)(uintptr_t)label, (unsigned)(row/4),
+			    error, error ? requested-111 : (requested == 22 ? step : requested),
+			    error ? 0xffff4040U : UINT32_MAX);
+		}
+	}
+#endif
 	__asm__ volatile("dsb sy\n\tmsr TTBR0_EL1, %0\n\tisb\n\ttlbi vmalle1\n\tdsb sy\n\tisb"
 	    :: "r"(save) : "memory");
 	__asm__ volatile("mrs %0, TTBR0_EL1" : "=r"(restored));

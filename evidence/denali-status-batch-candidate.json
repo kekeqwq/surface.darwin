@@ -1,0 +1,13 @@
+{
+  "scope": "Consolidated diagnostic readout; one unchanged original boot path, no policy changes",
+  "previous_live": "denali-dispatch-fault-live.json",
+  "build": "build/vm-live-_6ig91j0",
+  "fileset": "build/denali-entry-ci3j_xwh/denali-vm-split-tcg-fileset",
+  "VmStages.efi": "48eac7865ad10ae7a87f36df03d35ea555c21b2492874021ed32ff58a5e742e9",
+  "vmsplit.macho.adt": "7755e732134b21a3c4f816941764651004c2c35e772ad211087a5b99be7fa3ff",
+  "vmsplit.macho": "fa9fbbb5b81e5638800050906a7430aa4de19a57e26712f1303340e83fcc6b11",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "readout": "Upper left Snnn is the last stage drawn in execution order, not the highest index. Red Ennn independently retains the first observed dispatch exception: 001 instruction abort, 002 data abort, 003 other, 004 undefined instruction, 005 system instruction trap, 006 breakpoint. No addresses, operands or saved registers displayed. Existing tiles retained as fallback for investigator review, not manual counting by the operator.",
+  "verification": "296 host tests include pixel bounds on the actual C renderer and exception-state controls; 22 install contract tests independently rerun; original seven-tile TCG boot and stop unchanged; repeated GenFw outputs matched. Neither Denali-only readout nor any actual installation was tested in TCG."
+}

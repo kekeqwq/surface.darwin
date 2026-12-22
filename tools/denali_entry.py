@@ -126,7 +126,8 @@ def vm_instrument(original, *, head=False, narrow=False, display=False, split=Fa
     if display:
         anchor = '\n__startup_func\nvoid\narm_init(\n'
         require(original.count(anchor) == 1, 'VM display definition anchor')
-        original = original.replace(anchor, '\n'+(ROOT/'probe/denali_vm_display.inc').read_text()+anchor)
+        status = (ROOT/'probe/denali_status_text.h').read_text() if split else ''
+        original = original.replace(anchor, '\n'+status+(ROOT/'probe/denali_vm_display.inc').read_text()+anchor)
         enter = '\tboot_progress_stage("arm_vm_init enter");'
         require(original.count(enter) == 1, 'VM display pre-switch anchor')
         original = original.replace(enter, '''\tif (!denali_vm_mark(args, false)) {

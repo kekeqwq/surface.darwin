@@ -1,0 +1,8 @@
+{
+  "scope": "Designated Denali diagnostic USB deployment on Mac only; consolidated text not yet verified on hardware",
+  "candidate": "denali-status-batch-candidate.json",
+  "previous_usb": "denali-dispatch-fault-usb.json",
+  "backup": "build/vm-live-_6ig91j0/previous-usb",
+  "readback": "USB identity and all five previous hashes verified; all five expected hashes matched after read-only remount; USB ejected.",
+  "internal_storage": "not modified"
+}
