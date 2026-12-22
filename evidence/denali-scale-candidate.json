@@ -1,0 +1,10 @@
+{
+  "scope": "Built Denali single-CPU candidate; not deployed to USB or tested on hardware",
+  "build": "build/vm-live-55086g85",
+  "previous": "denali-postvm-early-live.json",
+  "VmStages.efi": "653e94fee4c701c7cff5dd30ea9f1d8db68effdfd236a15f3004c3ea7477cef3",
+  "vmsplit.macho.adt": "ee39bfc55ae80ac044f11dd2070c8247124f7f7ef6d441e856b6bcd603d341f8",
+  "vmsplit.macho": "446829ff7157acfa75146570c0cdfc84a1ccf920572bfa76ec0efdbf71ee00c9",
+  "steps_zero_based": {"38": "before scale_setup", "39": "after PE_get_default", "40": "before bsd_scale_setup", "41": "after bsd_scale_setup"},
+  "verification": "294 host tests passed; TCG original seven tiles and expected stop; two GenFw outputs matched byte-for-byte"
+}
