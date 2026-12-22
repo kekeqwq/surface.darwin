@@ -72,7 +72,8 @@ def fixture(tmp, mode):
 
 def stage(tmp, out, fileset, md=None, *, virt_ro=False, root_bundle=None, store_case=None, gop_phase=None,
           apfs_case=None, commit=None, app_case=None, pair_case=None, recovery_guard=False, hid_case=None, system_case=None,
-          triad_case=None):
+          triad_case=None, composite_window=False):
+    require(not composite_window or virt_ro is True, 'window is isolated to the read-only fixture')
     triad = triad_case is not None
     if triad:
         import triad_fixture
@@ -109,7 +110,8 @@ def stage(tmp, out, fileset, md=None, *, virt_ro=False, root_bundle=None, store_
     require(not display or type(gop_phase) is int and gop_phase in (1, 3, 4), 'unexpected TCG GOP phase')
     require(not apfs or apfs_case in ('match', 'foreign'), 'unexpected APFS case')
     if fileset:
-        profile = 'virt-data' if store else 'virt-ro' if virt_ro else 'virt-root' if block else 'c2'
+        profile = ('virt-composite-window' if composite_window else 'virt-data' if store else
+                   'virt-ro' if virt_ro else 'virt-root' if block else 'c2')
         if display:
             profile = 'virt-gop'
         if hid:
@@ -324,8 +326,10 @@ def trace(tmp, symbols, graphics, prefix, cpu_model, *, nvme=False, data_medium=
           composite=None):
     require((composite is not None) == prefix.startswith('nvme-composite-'), 'composite trace tag')
     if composite is not None:
-        require(composite in ('valid', 'foreign') and prefix.endswith('-'+composite) and set(symbols) ==
-                set(STAGES) | {'_denali_ro_start', '_denali_ro_scan', '_denali_ro_result'} and nvme and not graphics and
+        probe_symbols = set(symbols)-set(STAGES)
+        require(composite in ('valid', 'foreign') and prefix.endswith('-'+composite) and set(STAGES) <= set(symbols) and
+                probe_symbols in ({'_denali_ro_start', '_denali_ro_scan', '_denali_ro_result'},
+                                  {'_denali_ro_start', '_denali_composite_open', '_denali_ro_result'}) and nvme and not graphics and
                 data_medium is None and not screenshot and cpu_model == 'cortex-a710', 'isolated composite trace only')
         image = tmp/'mock.raw'
         ino = image.lstat()

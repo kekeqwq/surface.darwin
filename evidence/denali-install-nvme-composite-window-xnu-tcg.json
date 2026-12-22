@@ -1,0 +1,12 @@
+{
+  "scope": "XNU virt-composite-window, isolated single-vCPU TCG; boot from a separate VirtIO FAT, NVMe fixture attached read-only",
+  "build": "build/nvme-composite-xnu-lmwn_rsn",
+  "fileset_sha256": "3e281e460aa08d48b1c2295caeaf5877f30bb40e37982cc24c285c76fbbb8493",
+  "fileset_members": 80,
+  "unresolved_or_stubbed": 0,
+  "commands": ["python3 -Bu tools/install_nvme_composite_xnu.py --build WORKSPACE --window", "python3 -Bu tools/install_nvme_composite_xnu.py --exercise BUILD --case valid|foreign"],
+  "valid": {"run": "nvme-composite-guest-rx06frej", "result": [0, 2, 49, 1], "gpt_reads": 10, "nxsb_witness_reads": 1, "bounded_window_reads": 38, "last_apfs_page_lba": 10078120, "writes": 0, "flushes": 0},
+  "foreign": {"run": "nvme-composite-guest-ebwd_6y7", "result": [7, 0, 0, 1], "admin_identify_controller_only": true, "reads": 0, "writes": 0, "flushes": 0},
+  "verification": "Exact QEMU opcodes, CIDs, LBAs and lengths verified. Valid run includes repeated first APFS page verification, the last page of the original APFS extent, three completion queue phase wraps and out-of-bounds/post-close requests that issued no extra command. GPT, ESP and APFS fixture range unchanged. Both runs reached BSD root search. Early first link rejected use of the one-shot profile; new profile asserts a distinct link contract.",
+  "limits": "No IOMedia publisher or APFS mount, no root authentication, userspace or physical NVMe/DMA qualification. No USB or Surface disks touched."
+}

@@ -29,6 +29,24 @@ BASE = {
     'bsd_init.o': '26e5eda62eed17975847c9779001d3f180052d5b74a37504d04372bcd7e46124',
 }
 GLUE = 'fb913b49d7fe7e5465660d65ceca09434851609891cb239842f87981f43c37cc'
+WINDOW_RECORD = ROOT/'evidence/denali-install-nvme-composite-window-host.json'
+WINDOW_EXTRA = ('_denali_ro_start', '_denali_composite_open', '_denali_ro_result')
+
+
+def glue_source(source, window):
+    anchor = 'const ro_expect expected = {"QEMU NVMe Ctrl", 131072, 512};'
+    require(source.count(anchor) == 1, 'wrong NVMe glue signature')
+    if not window:
+        return source.replace(anchor, 'const ro_expect expected = {"QEMU NVMe Ctrl", 2000409264ULL, 512};')
+    require(source.count('    ro_probe probe;') == source.count('return denali_ro_scan(&s.probe, &bus, &expected);') == 1,
+            'window glue anchors drifted')
+    source = (source.replace('#include "nvme_ro.h"', '#include "nvme_composite_window.h"')
+              .replace('    ro_probe probe;', '    ro_composite_window window;')
+              .replace(anchor+'\n    return denali_ro_scan(&s.probe, &bus, &expected);',
+                       'return denali_composite_open(&s.window, &bus);'))
+    anchor = '#else\nextern "C" __attribute__((noinline, used)) void denali_ro_result'
+    require(source.count(anchor) == 1, 'window result hook anchor drifted')
+    return source.split(anchor)[0]+'#else\n#include "nvme_composite_window_tcg.inc"\n#endif\n'
 
 
 def private(path):
@@ -37,14 +55,16 @@ def private(path):
             s.st_uid == os.getuid() and s.st_mode & 0o077 == 0, 'private direct child under build required')
 
 
-def validate_map(text, archive):
+def validate_map(text, archive, window=False):
     owners = {}
     for name in ('nvme_ro.o', 'fixture.o', 'virt_nvme.o'):
         match = re.findall(r'^\[\s*(\d+)\]\s+'+re.escape(f'{archive}({name})')+r'$', text, re.M)
         require(len(match) == 1, 'expected one linked member: '+name)
         owners[name] = match[0]
-    for symbol, member, size in (
-        ('denali_ro_scan', 'nvme_ro.o', None), ('denali_ro_start', 'virt_nvme.o', None),
+    scan = [('denali_composite_'+fn, 'nvme_ro.o', None) for fn in ('open', 'read', 'close')] if window else [
+        ('denali_ro_scan', 'nvme_ro.o', None)]
+    for symbol, member, size in (*scan,
+        ('denali_ro_start', 'virt_nvme.o', None),
         ('denali_composite_guid', 'fixture.o', 16), ('denali_composite_entries', 'fixture.o', 256),
         ('denali_composite_nxsb', 'fixture.o', 4096),
     ):
@@ -53,13 +73,16 @@ def validate_map(text, archive):
                 (size is None or int(rows[0][0], 16) == size), 'wrong linked definition: '+symbol)
 
 
-def build(workspace):
+def build(workspace, window=False):
     require(shutil.disk_usage(ROOT).free > 23 << 29, '11.5 GiB free for one isolated XNU fileset')
     out = workspace/'out'
     src = out/PROFILE
     require(all(sha(src/k) == h for k, h in BASE.items()) and sha(ROOT/'probe/virt_nvme.cpp') == GLUE,
             'C2 probe inputs changed')
-    h = json.loads(HOST_RECORD.read_text())
+    h = json.loads((WINDOW_RECORD if window else HOST_RECORD).read_text())
+    if window:
+        h['arm64e_objects'] = {'nvme_ro.o': h['arm64e_probe_sha256'],
+                              'fixture.o': '1e289af6bba9ec920f5f94d5d28ebbc8b5e5bb3d3447151c2cc815ebb9a4d0df'}
     inp = ROOT/h['build']
     private(inp)
     require(all(sha(inp/k) == digest for k, digest in h['arm64e_objects'].items()) and
@@ -68,15 +91,14 @@ def build(workspace):
     print(work, flush=True)
     tree = out/'tree'
     (work/'tree').symlink_to(tree, target_is_directory=True)
-    dest = work/PROFILE
+    profile = 'virt-composite-window' if window else PROFILE
+    dest = work/profile
     dest.mkdir()
     def rehome(s):
         return s.replace(OLD, str(out)+'/')
     source = (ROOT/'probe/virt_nvme.cpp').read_text()
-    anchor = 'const ro_expect expected = {"QEMU NVMe Ctrl", 131072, 512};'
-    require(source.count(anchor) == 1, 'wrong NVMe glue signature')
     glue = dest/'virt_nvme.cpp'
-    glue.write_text(source.replace(anchor, 'const ro_expect expected = {"QEMU NVMe Ctrl", 2000409264ULL, 512};'))
+    glue.write_text(glue_source(source, window))
     cc = json.loads(rehome((src/'virt_nvme.o.argv.json').read_text()))
     require(cc[2:4] == [str(ROOT/'probe/virt_nvme.cpp'), '-o'] and Path(cc[4]) == src/'virt_nvme.o',
             'unexpected compile recipe')
@@ -113,21 +135,21 @@ def build(workspace):
     with (dest/'link.log').open('xb') as log:
         rc = subprocess.run(cmd, cwd=tree, stdout=log, stderr=subprocess.STDOUT, timeout=120)
     require(rc.returncode == 0, (dest/'link.log').read_text()[-3000:])
-    validate_map((dest/'mach.development.map').read_text(errors='replace'), archive)
+    validate_map((dest/'mach.development.map').read_text(errors='replace'), archive, window)
     native = dest/'mach.development.bcm2837'
     seal = tree/'scripts/seal-source-crypto-kernel.py'
     require(sha(seal) == sha(check('core')/'scripts'/seal.name), 'source sealer drift')
     env = dict(os.environ, UNIXNU_XNU_ARCH='arm64e', UNIXNU_IOS_VERSION='27.0', UNIXNU_XNU_TARGET='macosx')
     subprocess.run([sys.executable, '-B', seal, native], cwd=tree, env=env, check=True, timeout=90)
-    collection.build(work, PROFILE, *collection.inputs(False))
-    report = {'profile': PROFILE, 'native_sha256': sha(native), 'archive_sha256': sha(archive),
+    collection.build(work, profile, *collection.inputs(False))
+    report = {'profile': profile, 'bounded_window': window, 'native_sha256': sha(native), 'archive_sha256': sha(archive),
               'object_sha256': {name: sha(dest/name) for name in members},
-              'fileset_sha256': sha(work/(PROFILE+'-fileset/kernel.macho')), 'field_packaging': False}
+              'fileset_sha256': sha(work/(profile+'-fileset/kernel.macho')), 'field_packaging': False}
     (work/'built.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps(report, indent=2))
 
 
-def check_commands(cpu, begin, end, case):
+def check_commands(cpu, begin, end, case, bounded=False):
     a, b = f' PC={begin:016x} ', f' PC={end:016x} '
     require(cpu.count(a) == cpu.count(b) == 1 and cpu.index(a) < cpu.index(b), 'probe call interval')
     before, probe = cpu.split(a)
@@ -138,6 +160,8 @@ def check_commands(cpu, begin, end, case):
     admin = [('0', i+0x4100, op) for i, op in enumerate((6, 6, 5, 1) if case == 'valid' else (6,))]
     lbas = ([(1,1), (2,8), (10,8), (18,8), (26,8), (2000409263,1)] +
             [(2000409231+i,8) for i in (0,8,16,24)] + [(2099200,8)]) if case == 'valid' else []
+    if bounded and case == 'valid':
+        lbas += [(2099200+8*(997365 if i == 1 else 17*i), 8) for i in range(38)]
     queue = [('1', i+0x5200, 2) for i in range(len(lbas))]
     cmds = re.findall(r'pci_nvme_(admin|io)_cmd cid (\d+) ((?:nsid 0x1 )?sqid [01]) opc 0x([a-f0-9]+)', window)
     require(all(tag == ('sqid 0' if q == 'admin' else 'nsid 0x1 sqid 1') for q, _, tag, _ in cmds) and
@@ -154,12 +178,16 @@ def exercise(work, case):
     private(work)
     firmware()
     built = json.loads((work/'built.json').read_text())
-    dest = work/PROFILE
-    image = work/(PROFILE+'-fileset/kernel.macho')
+    window = built.get('bounded_window', False)
+    profile = 'virt-composite-window' if window else PROFILE
+    require(built['profile'] == profile, 'wrong composite profile')
+    dest = work/profile
+    image = work/(profile+'-fileset/kernel.macho')
     require(built['field_packaging'] is False and sha(image) == built['fileset_sha256'] and
             sha(dest/'mach.development.bcm2837') == built['native_sha256'] and
             sha(dest/'libDenaliVirtRo.a') == built['archive_sha256'], 'different composite probe kernel')
-    validate_map((dest/'mach.development.map').read_text(errors='replace'), dest/'libDenaliVirtRo.a')
+    extra = WINDOW_EXTRA if window else EXTRA
+    validate_map((dest/'mach.development.map').read_text(errors='replace'), dest/'libDenaliVirtRo.a', window)
     doc = json.loads((ROOT/'evidence/denali-install-nvme-group-tcg.json').read_text())
     fixture = ROOT/doc['build']/'DenaliSyntheticGroup.img'
     private(fixture.parent)
@@ -176,17 +204,17 @@ def exercise(work, case):
         return group.readback(composite, layout, doc['esp_sha256'], prev['fallback_sha256'], doc['apfs_fixture_sha256'])
     before = group.stamp(composite)
     require(readback() == prev, 'wrong composite disk snapshot')
-    staged = c2.stage(run, work, True, virt_ro=True)
-    symbols = c2.addresses(dest/'mach.development.bcm2837', staged['text_delta'], EXTRA)
+    staged = c2.stage(run, work, True, virt_ro=True, composite_window=window)
+    symbols = c2.addresses(dest/'mach.development.bcm2837', staged['text_delta'], extra)
     text, cpu = c2.trace(run, symbols, False, 'nvme-composite-'+case, 'cortex-a710', nvme=True, composite=case)
     (run/'console.log').write_text(text)
     observed = c2.verify(text, cpu, staged, symbols)
     checkpoints = c2.check_runtime(cpu, image, staged, symbols, observed, None)
-    require([name for name in observed if name in EXTRA] == list(EXTRA), 'missing composite probe path')
-    regs = re.findall(rf'^ PC={symbols[EXTRA[2]]:016x} X00=(\w+) X01=(\w+)\nX02=(\w+) X03=(\w+)', cpu, re.MULTILINE)
-    require(len(regs) == 1 and tuple(int(v,16) for v in regs[0]) ==
-            ((0,2,11,1) if case == 'valid' else (7,0,0,1)), 'unexpected probe result')
-    bus = check_commands(cpu, symbols[EXTRA[0]], symbols[EXTRA[2]], case)
+    require([name for name in observed if name in extra] == list(extra), 'missing composite probe path')
+    regs = re.findall(rf'^ PC={symbols[extra[2]]:016x} X00=(\w+) X01=(\w+)\nX02=(\w+) X03=(\w+)', cpu, re.MULTILINE)
+    result = (0,2,49 if window else 11,1) if case == 'valid' else (7,0,0,1)
+    require(len(regs) == 1 and tuple(int(v,16) for v in regs[0]) == result, 'unexpected probe result')
+    bus = check_commands(cpu, symbols[extra[0]], symbols[extra[2]], case, window)
     require(group.stamp(composite) == before and readback() == prev, 'composite disk changed under TCG')
     report = {'case': case, 'kernel_sha256': sha(image), 'bus': bus, 'runtime': checkpoints,
               'apfs_mount_observed': False, 'install_ready': False}
@@ -200,12 +228,14 @@ def main():
     action.add_argument('--build', type=Path)
     action.add_argument('--exercise', type=Path)
     parser.add_argument('--case', choices=('valid', 'foreign'))
+    parser.add_argument('--window', action='store_true', help='build the bounded-window XNU diagnostic')
     args = parser.parse_args()
     require(os.geteuid() != 0 and bool(args.exercise) == bool(args.case), 'non-root; choose build or exercise with case')
     os.umask(0o077)
     if args.build:
-        build(args.build.resolve(strict=True))
+        build(args.build.resolve(strict=True), args.window)
     else:
+        require(not args.window, 'exercise uses the mode fixed by the build')
         exercise(args.exercise.resolve(strict=True), args.case)
 
 

@@ -78,7 +78,7 @@ def layout(data):
 
 def verify_kernel(path, profile):
     board = profile in ('collection-abi', 'gui-abi')
-    require(board or profile in ('c2', 'denali-entry', 'denali-tables', 'denali-mmu', 'denali-c-entry', 'denali-rebase', 'denali-platform', 'denali-prevm', 'denali-prevm-bounds', 'denali-vm-tcg', 'denali-vm-head-tcg', 'denali-vm-narrow-tcg', 'denali-vm-display-tcg', 'denali-vm-split-tcg', 'virt-ro', 'virt-root', 'virt-data', 'virt-gop', 'virt-apfs', 'virt-commit',
+    require(board or profile in ('c2', 'denali-entry', 'denali-tables', 'denali-mmu', 'denali-c-entry', 'denali-rebase', 'denali-platform', 'denali-prevm', 'denali-prevm-bounds', 'denali-vm-tcg', 'denali-vm-head-tcg', 'denali-vm-narrow-tcg', 'denali-vm-display-tcg', 'denali-vm-split-tcg', 'virt-ro', 'virt-composite-window', 'virt-root', 'virt-data', 'virt-gop', 'virt-apfs', 'virt-commit',
                                   'virt-app', 'virt-pair', 'virt-guard', 'virt-hid', 'virt-system', 'virt-triad'),
             'unknown kernel profile')
     report = layout(path.read_bytes())
@@ -126,8 +126,12 @@ def verify_kernel(path, profile):
     if board:
         expected.update(('_sheng_pmgr_run', '_sp11_usb_service_attach', '_sp11_nvme_service_attach',
                          '_sp11_sam_service_attach', '_sp11_usb_setup_coherent_smmu'))
-    if profile == 'virt-ro':
-        expected.update(('_denali_ro_start', '_denali_ro_scan', '_denali_ro_result'))
+    composite_api = {'_denali_composite_'+s for s in ('open', 'read', 'close')}
+    require(({s for s in symbols if s in composite_api}) ==
+            (composite_api if profile == 'virt-composite-window' else set()), 'composite window profile identity')
+    if profile in ('virt-ro', 'virt-composite-window'):
+        expected.update(('_denali_ro_start', '_denali_ro_result'))
+        expected.update(composite_api if profile == 'virt-composite-window' else {'_denali_ro_scan'})
         require({s for s in symbols if s.startswith('_denali_ro_')} == {s for s in expected if s.startswith('_denali_ro_')}
                 and not any(s.startswith('_sp11_nvme_') or 'sp11NvmeRoot' in s for s in symbols), 'unexpected NVMe API')
     if profile == 'virt-root':
@@ -200,7 +204,7 @@ def verify_kernel(path, profile):
         require(not any(s.startswith(('_denali_root_', '_denali_window_', '_denali_ro_', '_sp11NvmeRoot',
                         '_native_ufs_source_', '_native_source_storage_start')) or 'NativeUfs' in s for s in symbols),
                 'unexpected board or read-only service in synthetic Data profile')
-    if profile in ('virt-ro', 'virt-root'):
+    if profile in ('virt-ro', 'virt-root', 'virt-composite-window'):
         require(not any(s.startswith(('_sp11_nvme_', '_native_ufs_')) or 'sp11NvmeRoot' in s or
                         'NativeRamBlock' in s for s in symbols) and
                 ('_denali_window_read' in symbols) == (profile == 'virt-root') and
@@ -222,7 +226,7 @@ def verify_kernel(path, profile):
             ('libDenaliVirtApp.a' in archives) == (profile == 'virt-app') and
             ('libDenaliVirtCommit.a' in archives) == (profile == 'virt-commit') and
             ('libDenaliVirtApfs.a' in archives) == (profile == 'virt-apfs') and
-            ('libDenaliVirtRo.a' in archives) == (profile == 'virt-ro') and
+            ('libDenaliVirtRo.a' in archives) == (profile in ('virt-ro', 'virt-composite-window')) and
             ('libDenaliVirtRoot.a' in archives) == (profile == 'virt-root') and
             ('libDenaliVirtData.a' in archives) == (profile == 'virt-data'), 'wrong NVMe probe selection')
     require(('libDenaliVirtHid.a' in archives) == (profile == 'virt-hid') and
