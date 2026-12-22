@@ -307,6 +307,53 @@ denali_startup_mark(unsigned step)
     return str(obj), str(target)
 
 
+def policy_bootstrap_object(out, entry, relocate, env):
+    obj = out/START.replace('osfmk/DEVELOPMENT/start.o', 'libsa/DEVELOPMENT/bootstrap.cpo')
+    rec = obj.with_suffix('.cpo.json')
+    src = out/'tree/.cache/xnu-work/libsa/bootstrap.cpp'
+    require(sha(src) == '12b0df9a60ce3381989fda1454aec3860763a3f6bf5fb230b1289569f80ba0a7' and
+            sha(rec) == '8294d9c325a437e1393b4f0c2e67c876c512760f16c279026d39211ee2d1ad49', 'policy bootstrap TU drift')
+    source = src.read_text()
+    first = 'void\nKLDBootstrap::loadSecurityExtensions(void)\n{'
+    last = '\nfinish:\n\treturn;\n}'
+    require(source.count(first) == 1, 'security loader anchor')
+    prefix, tail = source.split(first)
+    end = tail.index(last)+len(last)
+    body, suffix = tail[:end], tail[end:]
+    for anchor, step, after in (
+        ('\n\textensionsDict = OSKext::copyKexts();', 66, False),
+        ('\n\textensionsDict = OSKext::copyKexts();', 67, True),
+        ('\n\tkeyIterator = OSCollectionIterator::withCollection(extensionsDict.get());', 68, True),
+        ('\n\t\t\tOSKext::loadKextWithIdentifier(bundleID->getCStringNoCopy(),', 69, False),
+        ('\n\t\t\t    /* allowDefer */ false);', 70, True),
+        ('\nfinish:', 71, True),
+    ):
+        require(body.count(anchor) == 1, f'security loader marker {step}')
+        mark = f'\n\tdenali_startup_mark({step});'
+        body = body.replace(anchor, anchor+mark if after else mark+anchor)
+    source = prefix+'extern "C" void denali_startup_mark(unsigned);\n\n'+first+'\n\tdenali_startup_mark(65);'+body+suffix
+    anchor = 'bootstrapLoadSecurityExtensions(void)\n{\n\tsBootstrapObject.loadSecurityExtensions();'
+    require(source.count(anchor) == 1, 'security callback entry anchor')
+    source = source.replace(anchor, anchor.replace('\n\tsBootstrapObject', '\n\tdenali_startup_mark(64);\n\tsBootstrapObject'))
+    r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
+    argv = r['arguments']
+    require(argv[2:5] == [str(src), '-o', 'bootstrap.cpo'], 'policy bootstrap compile record')
+    target, derived = entry/'bootstrap.cpo', entry/'bootstrap.cpp'
+    derived.write_text(source)
+    with (entry/'bootstrap.log').open('x') as log:
+        result = subprocess.run([*argv[:2], str(derived), '-o', str(target), *argv[5:]],
+                                cwd=r['directory'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    require(not result.returncode, (entry/'bootstrap.log').read_text()[-1500:])
+    # Match libsa's component-filelist recipe; keep KLD code/data lifetimes.
+    seg_hack = obj.parents[3]/'SETUP/setsegname/setsegname'
+    remapped = target.with_suffix('.remapped')
+    subprocess.run([str(seg_hack), '-s', '__TEXT', '-n', '__KLD', '-o', str(remapped), str(target)],
+                   env=env, check=True)
+    subprocess.run([str(seg_hack), '-i', '__KLD', '-n', '__KLDDATA', '-o', str(target), str(remapped)],
+                   env=env, check=True)
+    return str(obj), str(target)
+
+
 def mac_base_object(out, entry, relocate, env):
     obj = out/START.replace('osfmk/DEVELOPMENT/start.o', 'security/DEVELOPMENT/mac_base.o')
     rec = obj.with_suffix('.o.json')
@@ -610,6 +657,9 @@ def build(out, run, *, tables=False, mmu=False, c_entry=False, rebase=False, pla
         members[members.index(old)] = new
         old, new = mac_base_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous mac_base link member')
+        members[members.index(old)] = new
+        old, new = policy_bootstrap_object(out, entry, relocate, env)
+        require(members.count(old) == 1, 'ambiguous policy bootstrap link member')
         members[members.index(old)] = new
         old, new = bsd_object(out, entry, relocate, env)
         require(members.count(old) == 1, 'ambiguous bsd_init link member')

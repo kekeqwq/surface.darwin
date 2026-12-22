@@ -1,0 +1,7 @@
+{
+  "payload_record": "denali-policy-usb.json",
+  "observation_source": "Manual inspection of operator photo",
+  "second_row_visible_slots_one_based": [1, 2, 3, 4, 19, 20, 21],
+  "green_handoff": true,
+  "interpretation": "mac_policy_initmach entered and the non-null security extension callback branch reached its pre-call marker. No callback return marker or later policy/tracing/TrustCache mark visible. Exact failure PC and execution of the indirect target are not established."
+}

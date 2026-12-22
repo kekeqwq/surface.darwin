@@ -1,0 +1,13 @@
+{
+  "scope": "Single-CPU read-only observations of the original security extension load path",
+  "previous_live": "denali-policy-live.json",
+  "build": "build/vm-live-edrhv6c8",
+  "fileset": "build/denali-entry-skayhc30/denali-vm-split-tcg-fileset",
+  "VmStages.efi": "259e2ec7f35cfccd2ec09b9b045ec3e976bf0c569520092cef3fc239d3eaa842",
+  "vmsplit.macho.adt": "856d8d49ed816b6f0b8f2a3a7ae5c37d367345df16657056273a2b34cff17ab2",
+  "vmsplit.macho": "c82dd4d99ec6b69228289462474d0a22852d2e8628559ef2694cf423f190cb3c",
+  "trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67",
+  "second_row_new_slots_one_based": {"23": "callback entered", "24": "loader method entered", "25": "before copying kext dictionary", "26": "copy returned", "27": "iterator allocation returned", "28": "before requesting a security extension load", "29": "at least one such load call returned, not necessarily success", "30": "reached the finish label"},
+  "verification": "Preserved libsa's two section remaps and the pinned copy layout. Preliminary unremapped attempt was rejected by the host layout check and not deployed. Matched repeated GenFw outputs; 294 host tests and independent early-seven TCG gate passed; no new live marks tested by TCG."
+}

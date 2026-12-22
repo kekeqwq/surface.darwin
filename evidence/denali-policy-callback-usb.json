@@ -1,0 +1,8 @@
+{
+  "scope": "Designated Denali diagnostic USB deployment on Mac; hardware execution pending",
+  "candidate": "denali-policy-callback-candidate.json",
+  "previous_usb": "denali-policy-usb.json",
+  "backup": "build/vm-live-edrhv6c8/previous-usb",
+  "readback": "Device identity and all five old hashes verified; all five new hashes verified after read-only remount; USB ejected.",
+  "internal_storage": "not modified"
+}
