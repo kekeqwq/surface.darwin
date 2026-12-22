@@ -1,0 +1,10 @@
+{
+  "scope": "Designated Denali diagnostic USB updated on Mac; hardware execution pending",
+  "candidate": "denali-postcommpage-candidate.json",
+  "previous_usb": "denali-prebsd-usb.json",
+  "replaced": ["VmStages.efi", "vmsplit.macho.adt", "vmsplit.macho"],
+  "unchanged": ["vmsplit.macho.trustcache", "unixnu.toml"],
+  "backup": "build/vm-live-i854cq50/previous-usb",
+  "readback": "Verified device identity and all five old hashes; verified all five expected hashes after read-only remount; disk ejected.",
+  "internal_storage": "not modified"
+}
