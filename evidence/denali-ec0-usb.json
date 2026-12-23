@@ -1,0 +1,16 @@
+{
+  "scope": "EC0 word-class diagnostic staged on DENALIP2; hardware run pending",
+  "build": "build/denali-entry-5ntyz9uo",
+  "capture": "build/vm-tcg-53ph841w (split TCG, tile_rgb_sha256 da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084)",
+  "live_build": "build/vm-live-yffv2uzh",
+  "previous_usb_backup": "build/vm-live-yffv2uzh/previous-usb",
+  "files": {
+    "VmStages.efi": "0f234331c16582621d638320dd2ac197aab5abe3d67132e0cb1249a62eda7565",
+    "vmsplit.macho": "8df73a2831ce946ddfbf74c512f6a932ecae812d4b622e53e6db7dee56f3465a",
+    "vmsplit.macho.adt": "adf0468db42d7f5064d0af762676cd2a4477dc770354b2346b5f4faecafa0dbd",
+    "vmsplit.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "unixnu.toml": "f058eed664757fa5ca87435d3ca9ce5dce95152c1400431df72160f032079f67"
+  },
+  "readback": "read-only remount: all five hashes match; USB ejected; internal storage not modified",
+  "expected": "XNU VM stages - batch test -> XNU ENTRY: M within 30s -> M. Then S107 + E007..E014 + one tile 25..32 (EC0 word class). Photograph full screen once; power off manually"
+}
