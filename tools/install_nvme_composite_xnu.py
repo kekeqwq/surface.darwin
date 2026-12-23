@@ -92,55 +92,17 @@ def build_publisher(out, src, dest, cwd, rehome):
     require(hashlib.sha256(obj).hexdigest() == 'f82488c81b4c9461f50e73335ca92336c81a7ea16d107ee1a265753d4298b5f3',
             'IOBlockStorage source ABI object changed')
     (dest/base).write_bytes(obj)
-    family = sorted((Path.home()/'.cache/surface.darwin/r0/IOStorageFamily').glob('*.cpp'))
-    extra_members = []
-    for fam_src in family:
-        if fam_src.name in ('IOBlockStorageDevice.cpp', 'IOUserBlockStorageDevice_kext.cpp'):
-            continue
-        stem = fam_src.stem
-        fam_cmd = json.loads(rehome((root/'virt_root.argv.json').read_text()))
-        for old, new in ((ROOT/'probe/virt_root.cpp', fam_src), (root/'virt_root.o', dest/(stem+'.o')),
-                         (root/'virt_root.d', dest/(stem+'.d'))):
-            require(fam_cmd.count(str(old)) == 1, 'family compile recipe: '+stem)
-            fam_cmd[fam_cmd.index(str(old))] = str(new)
-        if stem == 'IOBlockStorageDriver':
-            local_src = dest/(stem+'.cpp')
-            shutil.copyfile(fam_src, local_src)
-            fam_src = local_src
-            fam_cmd[fam_cmd.index(str(old))] if False else None
-            # Replace the source path in fam_cmd (already set to the r0 path above).
-            fam_cmd = [str(local_src) if x == str(Path.home()/'.cache/surface.darwin/r0/IOStorageFamily'/(stem+'.cpp')) else x for x in fam_cmd]
-        fam_cmd += ['-Wno-error', '-Wno-missing-field-initializers', '-I', str(ROOT/'probe'), '-I', str(Path.home()/'.cache/surface.darwin/r0/IOStorageFamily')]
-        with (dest/(stem+'.log')).open('xb') as log:
-            subprocess.run(fam_cmd, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=90)
-        # IOMediaBSDClient's static gIOMediaBSDClientGlobals constructor lives in its own
-        # __mod_init_func entry; keep that section so InitIOKit's OSRuntimeInitializeCPP
-        # runs it once. Other family files register metaclasses via explicit *_init()
-        # calls in denali_composite_publish(), so their __mod_init_func is dropped.
-        sections = '--remove-section=__DATA' if stem == 'IOMediaBSDClient' else '--remove-section=__DATA,__mod_init_func'
-        subprocess.run([shutil.which('llvm-objcopy') or 'llvm-objcopy', sections,
-                        '--globalize-symbol=__GLOBAL__sub_I_'+fam_src.name, dest/(stem+'.o'),
-                        dest/(stem+'.late.o')], check=True, timeout=30)
-        extra_members.append(stem+'.late.o')
-    user_stub_cmd = json.loads(rehome((root/'virt_root.argv.json').read_text()))
-    for old, new in ((ROOT/'probe/virt_root.cpp', ROOT/'probe/IOUserBlockStorageDevice_stub.cpp'),
-                     (root/'virt_root.o', dest/'IOUserBlockStorageDevice_stub.o'),
-                     (root/'virt_root.d', dest/'IOUserBlockStorageDevice_stub.d')):
-        require(user_stub_cmd.count(str(old)) == 1, 'user stub recipe')
-        user_stub_cmd[user_stub_cmd.index(str(old))] = str(new)
-    user_stub_cmd += ['-I', str(ROOT/'probe'), '-I', str(Path.home()/'.cache/surface.darwin/r0/IOStorageFamily')]
-    with (dest/'user-stub.log').open('xb') as log:
-        subprocess.run(user_stub_cmd, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=90)
-    extra_members.append('IOUserBlockStorageDevice_stub.o')
+    # The loaded IOStorageFamily owns the driver, IOMedia and BSD client.
     command = json.loads(rehome((src/'bsd_init.o.argv.json').read_text()))
     require(command.count('-Dsheng_pmgr_run=denali_ro_start') == 1 and command.count('XNU_SHENG_PMGR=1') == 1,
             'publisher BSD compile recipe')
     p = command.index('-o')
     command[p+1] = str(dest/'bsd_init.o')
     original = next(Path(s) for s in command if s.endswith('/bsd_init.c'))
-    site = '\tvfsinit();\n'
+    site = '\tnative_apfs_load_probe();\n'
     body = original.read_text()
-    require(body.count(site) == 1 and body.index(site) < body.index('bsd_autoconf();'), 'need post-VFS hook')
+    require(body.count(site) == 1 and body.index('\tvfsinit();') < body.index(site) < body.index('bsd_autoconf();'),
+            'need post-APFS-probe hook')
     patched = dest/'bsd_init.c'
     patched.write_text(body.replace(site, site+'\textern void denali_ro_start(void);\n\tdenali_ro_start();\n'))
     command[command.index(str(original))] = str(patched)
@@ -150,29 +112,54 @@ def build_publisher(out, src, dest, cwd, rehome):
     with (dest/'publisher-bsd.log').open('xb') as log:
         subprocess.run(command, cwd=cwd.parents[1]/'bsd/DEVELOPMENT', stdout=log, stderr=subprocess.STDOUT,
                        check=True, timeout=90)
-    return (base, 'virt_composite_disk.late.o', *extra_members)
+    return (base, 'virt_composite_disk.late.o')
 
 
-def build_mount(out, dest, rehome):
-    base = out/'tree'/bootstrap.OBJ/'bsd/DEVELOPMENT/kern_exec.o'
+def build_mount_object(out, dest, rehome, source, transform):
+    stem = Path(source).stem
+    base = out/'tree'/bootstrap.OBJ/'bsd/DEVELOPMENT'/(stem+'.o')
     recipe = json.loads(rehome(base.with_suffix('.o.json').read_text().strip().rstrip(',')))
     command = [rehome(a) for a in recipe['arguments']]
     original = Path(rehome(recipe['file']))
     require(Path(rehome(recipe['directory']))/recipe['output'] == base and command.count(str(original)) == 1 and
-            original.resolve() == (out/'tree/.cache/xnu-work/bsd/kern/kern_exec.c').resolve(), 'kern_exec compile record')
-    body = original.read_text()
+            original.resolve() == (out/'tree/.cache/xnu-work/bsd'/source).resolve(), f'{stem} compile record')
+    patched = dest/original.name
+    patched.write_text(transform(original.read_text()))
+    command[command.index(recipe['file'])] = str(patched)
+    obj = dest/(stem+'.o')
+    command[command.index('-o')+1] = str(obj)
+    command += ['-iquote', str(ROOT/'probe'), '-iquote', str(original.parent)]
+    with (dest/(stem+'-mount.log')).open('xb') as log:
+        subprocess.run(command, cwd=recipe['directory'], stdout=log, stderr=subprocess.STDOUT, check=True, timeout=90)
+    return str(obj), str(base)
+
+
+def mount_caller(body):
     site = '\tuser_addr_t init_envp = USER_ADDR_NULL;\n'
     require(body.count(site) == 1 and 'void\nload_init_program(proc_t p)\n{' in body, 'mount hook site')
-    patched = dest/'kern_exec.c'
-    patched.write_text(body.replace('void\nload_init_program(proc_t p)\n{',
-        '#include "composite_mount.c"\nvoid\nload_init_program(proc_t p)\n{')
-        .replace(site, site+'\tdenali_composite_mount(p, (user_addr_t)scratch_addr);\n'))
-    command[command.index(recipe['file'])] = str(patched)
-    command[command.index('-o')+1] = str(dest/'kern_exec.o')
-    command += ['-iquote', str(ROOT/'probe'), '-iquote', str(original.parent)]
-    with (dest/'mount.log').open('xb') as log:
-        subprocess.run(command, cwd=recipe['directory'], stdout=log, stderr=subprocess.STDOUT, check=True, timeout=90)
-    return str(dest/'kern_exec.o'), str(base)
+    return body.replace('void\nload_init_program(proc_t p)\n{',
+        '#include "composite_mount.c"\nvoid\nload_init_program(proc_t p)\n{') \
+        .replace(site, site+'\tdenali_composite_mount(p, (user_addr_t)scratch_addr);\n')
+
+
+def mount_boundary(body):
+    site = '\t\terror = VFS_MOUNT(mp, device_vnode, fsmountargs, ctx);'
+    require(body.count(site) == 1, 'VFS mount dispatch site')
+    missing = '\tif (vfsp == NULL) {\n\t\terror = ENODEV;\n\t\tgoto out1;\n\t}'
+    require(body.count(missing) == 1, 'VFS type lookup failure site')
+    body = body.replace(missing, '''	if (vfsp == NULL) {
+		extern void denali_composite_media(unsigned, unsigned, unsigned);
+		if ((flags & MNT_RDONLY) && !strcmp(fstypename, "apfs")) {
+			denali_composite_media(42, ENODEV, 0);
+		}
+		error = ENODEV;
+		goto out1;
+	}''')
+    return body.replace(site, '''		extern void denali_composite_media(unsigned, unsigned, unsigned);
+		const bool observed = (flags & MNT_RDONLY) && !strcmp(mp->mnt_vtable->vfc_name, "apfs");
+		if (observed) denali_composite_media(40, device_vnode != NULLVP, 0);
+'''+site+'''
+		if (observed) denali_composite_media(41, (unsigned)error, 0);''')
 
 
 def build(workspace, window=False, publish=False, mount=False):
@@ -238,9 +225,10 @@ def build(workspace, window=False, publish=False, mount=False):
     if publish:
         files[files.index(str(src/'bsd_init.o'))] = str(dest/'bsd_init.o')
     if mount:
-        new, old = build_mount(out, dest, rehome)
-        require(files.count(old) == 1, 'kern_exec in filelist')
-        files[files.index(old)] = new
+        for path, transform in (('kern/kern_exec.c', mount_caller), ('vfs/vfs_syscalls.c', mount_boundary)):
+            new, old = build_mount_object(out, dest, rehome, path, transform)
+            require(files.count(old) == 1, f'{path} in filelist')
+            files[files.index(old)] = new
     filelist.write_text('\n'.join(files)+'\n')
     cmd = json.loads(rehome((src/'link.argv.json').read_text()))
     cmd = [a.replace(str(src)+'/', str(dest)+'/') for a in cmd]
@@ -268,9 +256,15 @@ def check_commands(cpu, begin, end, case, bounded=False, published=False):
     require(cpu.count(a) == cpu.count(b) == 1 and cpu.index(a) < cpu.index(b), 'probe call interval')
     before, probe = cpu.split(a)
     window, after = probe.split(b)
-    require('pci_nvme_' not in after and 'pci_nvme_write ' not in cpu and 'pci_nvme_flush_ns ' not in cpu,
-            'unexpected media writes or late commands')
+    require('pci_nvme_write ' not in cpu and 'pci_nvme_flush_ns ' not in cpu,
+            'unexpected media writes or flushes')
     require('pci_nvme_' in before, 'missing firmware-side controller discovery')
+    if published:
+        # Native IOKit matching runs asynchronously. Audit every command through
+        # the end of capture, not just commands before the publisher returns.
+        window += after
+    else:
+        require('pci_nvme_' not in after, 'unexpected late commands')
     admin = [('0', i+0x4100, op) for i, op in enumerate((6, 6, 5, 1) if case == 'valid' else (6,))]
     lbas = ([(1,1), (2,8), (10,8), (18,8), (26,8), (2000409263,1)] +
             [(2000409231+i,8) for i in (0,8,16,24)] + [(2099200,8)]) if case == 'valid' else []
@@ -285,8 +279,11 @@ def check_commands(cpu, begin, end, case, bounded=False, published=False):
         require(all(cid == 0x5200+i and n == 8 and size == 4096 and 2099200 <= l and l+8 <= 2099200+997366*8
                     for i,(cid,l,n,size) in enumerate(reads[len(lbas):], len(lbas))),
                 'APFS probe read outside the bounded extent')
-        require([(tag[-1], int(cid), int(op,16)) for _, cid, tag, op in cmds] ==
-                admin+[('1', 0x5200+i, 2) for i in range(len(reads))], 'publish queue opcodes or CIDs changed')
+        require(all(tag == ('sqid 0' if q == 'admin' else 'nsid 0x1 sqid 1') for q, _, tag, _ in cmds) and
+                [(tag[-1], int(cid), int(op,16)) for _, cid, tag, op in cmds] ==
+                admin+[('1', 0x5200+i, 2) for i in range(len(reads))] and
+                window.count('pci_nvme_') == len(reads)+len(cmds),
+                'publish queue opcodes, CIDs, or transport operations changed')
         return {'admin_opcodes': [op for _,_,op in admin],
                 'reads': [[l,n] for _,l,n,_ in reads], 'writes': 0, 'flushes': 0}
     queue = [('1', i+0x5200, 2) for i in range(len(lbas))]
@@ -295,6 +292,23 @@ def check_commands(cpu, begin, end, case, bounded=False, published=False):
     require(reads == [(0x5200+i, lba, n, 512*n) for i,(lba,n) in enumerate(lbas)] and
             window.count('pci_nvme_') == len(reads)+len(cmds), 'extra or malformed transport operation')
     return {'admin_opcodes': [op for _,_,op in admin], 'reads': lbas, 'writes': 0, 'flushes': 0}
+
+
+def mount_observation(cpu, pc):
+    rows = [tuple(int(v, 16) for v in m) for m in re.findall(
+        rf'^ PC={pc:016x} X00=(\w+) X01=(\w+)\nX02=(\w+)', cpu, re.MULTILINE)]
+    selected = [(stage, value, status) for stage, value, status in rows if stage in (40, 41, 42, 5, 6)]
+    if selected == [(42, 19, 0), (5, 19, 0)]:
+        return {'result': 'ENODEV', 'errno': 19, 'boundary': 'VFS type lookup, before filesystem dispatch',
+                'filesystem_callback': False, 'mounted_readonly': False}
+    require(len(selected) >= 3 and [stage for stage, _, _ in selected[:3]] == [40, 41, 5],
+            f'missing or ambiguous mount boundary: {selected}')
+    error = selected[2][1]
+    require(selected[0][1] == 1 and selected[1][1] == error and
+            (len(selected) == 3 if error else selected[3:] == [(6, 1, 1)]),
+            f'wrong device, callback result or mount flags: {selected}')
+    return {'result': 'error' if error else 'success', 'errno': error, 'boundary': 'filesystem callback',
+            'filesystem_callback': True, 'mounted_readonly': not error}
 
 
 def exercise(work, case):
@@ -332,7 +346,8 @@ def exercise(work, case):
     before = group.stamp(composite)
     require(readback() == prev, 'wrong composite disk snapshot')
     mount = built.get('mount', False)
-    staged = c2.stage(run, work, True, 'hfs' if mount else None, virt_ro=True, composite_window=window)
+    staged = c2.stage(run, work, True, 'hfs' if mount else None, virt_ro=True, composite_window=window,
+                      composite_publish=built.get('publisher', False))
     symbols = c2.addresses(dest/'mach.development.bcm2837', staged['text_delta'], extra)
     text, cpu = c2.trace(run, symbols, False, 'nvme-composite-'+case, 'cortex-a710', nvme=True, composite=case)
     (run/'console.log').write_text(text)
@@ -343,7 +358,7 @@ def exercise(work, case):
     require(not published or case == 'valid', 'publisher only exercises the matching serial')
     if published:
         require(len(regs) == 1 and int(regs[0][0],16) == 0 and int(regs[0][1],16) == 2 and
-                int(regs[0][2],16) > 11 and int(regs[0][3],16) == 0,
+                int(regs[0][2],16) >= 11 and int(regs[0][3],16) == 0,
                 f'publisher stage or open result: {regs}')
     else:
         result = (0,2,49 if window else 11,1) if case == 'valid' else (7,0,0,1)
@@ -352,7 +367,9 @@ def exercise(work, case):
     bus = check_commands(cpu, symbols[extra[0]], symbols[extra[extra.index('_denali_ro_result')]], case, window and not published, published)
     require(group.stamp(composite) == before and readback() == prev, 'composite disk changed under TCG')
     report = {'case': case, 'kernel_sha256': sha(image), 'bus': bus, 'runtime': checkpoints,
-              'apfs_mount_observed': mount, 'install_ready': False}
+              'apfs_mount_attempted': mount, 'install_ready': False}
+    if mount:
+        report['mount'] = mount_observation(cpu, symbols['_denali_composite_media'])
     (run/'verified.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps(report, indent=2))
 

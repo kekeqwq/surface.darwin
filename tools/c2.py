@@ -74,8 +74,9 @@ def fixture(tmp, mode):
 
 def stage(tmp, out, fileset, md=None, *, virt_ro=False, root_bundle=None, store_case=None, gop_phase=None,
           apfs_case=None, commit=None, app_case=None, pair_case=None, recovery_guard=False, hid_case=None, system_case=None,
-          triad_case=None, composite_window=False):
+          triad_case=None, composite_window=False, composite_publish=False):
     require(not composite_window or virt_ro is True, 'window is isolated to the read-only fixture')
+    require(not composite_publish or composite_window, 'publisher requires the composite window')
     triad = triad_case is not None
     if triad:
         import triad_fixture
@@ -206,6 +207,8 @@ def stage(tmp, out, fileset, md=None, *, virt_ro=False, root_bundle=None, store_
         path.write_bytes(data)
         report['efi'][name] = sha(path)
     report['args'] = ARGS + (' rd=md0' if md else '') + (' denali-tcg-ro=1' if virt_ro else '')
+    if composite_publish:
+        report['args'] += ' offline-apfs-load=1'
     if pair or triad:
         (payload/'kernel.macho.vroot').write_bytes(policies)
         report['policies_sha256'] = sha(payload/'kernel.macho.vroot')

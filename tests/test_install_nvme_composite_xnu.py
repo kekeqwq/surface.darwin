@@ -39,6 +39,35 @@ class CompositeXnu(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_commands(trace.replace(f'lba 0x{10078120:x}', f'lba 0x{10078128:x}'), 0x100, 0x200, 'valid', True)
 
+    def test_published_async_reads_after_result_are_audited(self):
+        # Native matching jobs run after _denali_ro_result returns, so the
+        # published audit must span the whole capture, not stop at the
+        # publisher marker.
+        enter, leave = 0x100, 0x200
+        lbas = [(1, 1), (2, 8), (10, 8), (18, 8), (26, 8), (2000409263, 1),
+                (2000409231, 8), (2000409239, 8), (2000409247, 8),
+                (2000409255, 8), (2099200, 8)]
+        admin = ''.join(f'pci_nvme_admin_cmd cid {16640+i} sqid 0 opc 0x{op:x}\n'
+                        for i, op in enumerate((6, 6, 5, 1)))
+        reads = ''.join(f'pci_nvme_io_cmd cid {20992+i} nsid 0x1 sqid 1 opc 0x2\n'
+                        f'pci_nvme_read cid {20992+i} nsid 1 nlb {n} count {512*n} lba 0x{lba:x}\n'
+                        for i, (lba, n) in enumerate(lbas))
+        late = ''.join(f'pci_nvme_io_cmd cid {20992+len(lbas)+i} nsid 0x1 sqid 1 opc 0x2\n'
+                       f'pci_nvme_read cid {20992+len(lbas)+i} nsid 1 nlb 8 count 4096 '
+                       f'lba 0x{2099200+8*i:x}\n' for i in range(2))
+        raw = ('pci_nvme_admin_cmd firmware\n PC=0000000000000100 X00=0\n' + admin + reads +
+               ' PC=0000000000000200 X00=0\n' + late)
+        result = check_commands(raw, enter, leave, 'valid', published=True)
+        self.assertEqual([tuple(r) for r in result['reads']],
+                         lbas + [(2099200 + 8 * i, 8) for i in range(2)])
+        self.assertEqual((result['writes'], result['flushes']), (0, 0))
+        with self.assertRaises(ValueError):
+            check_commands(raw + 'pci_nvme_write late\n', enter, leave, 'valid', published=True)
+        with self.assertRaises(ValueError):
+            # A late read outside the bounded APFS extent is not a matching read.
+            check_commands(raw.replace(f'lba 0x{2099200+8:x}', f'lba 0x{2099200+997366*8:x}'),
+                           enter, leave, 'valid', published=True)
+
     def test_link_owner_and_fixed_readback_sizes(self):
         arc = '/fixture/libDenaliVirtRo.a'
         text = ''.join(f'[{i}] {arc}({obj}.o)\n'

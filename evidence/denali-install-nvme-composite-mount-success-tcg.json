@@ -1,0 +1,15 @@
+{
+  "scope": "Fresh single-core TCG replay, read-only composite NVMe and HFS+ md0 bootstrap; no hardware media or system authentication changes",
+  "build": "build/nvme-composite-xnu-nlmea_v7",
+  "captures": [
+    "build/nvme-composite-xnu-nlmea_v7/nvme-composite-guest-hqqowqh9",
+    "build/nvme-composite-xnu-nlmea_v7/nvme-composite-guest-pflelwe8"
+  ],
+  "fileset_sha256": "8aace00f0894539fc74c9aa7fed9d922966cd6970d425c151bd204d95d456412",
+  "finding": "Two independent exercises of the same build both mounted the synthetic APFS store read-only through the native IOStorageFamily: stages 40/41 bracket VFS_MOUNT with errno 0, stage 5 reports 0, and the post-mount readback confirms MNT_RDONLY. The Data volume was selected by its pinned UUID (AC324734-2ADC-48E5-BCB1-180829A0C903) via waitForMatchingService; the whole-store BSD node alone was not sufficient. Native IOKit matching runs asynchronously after _denali_ro_result, so the bus audit spans the whole capture: 153 reads, 0 writes, 0 flushes.",
+  "writes": 0,
+  "flushes": 0,
+  "mounted_readonly": true,
+  "install_ready": false,
+  "erase_authorized": false
+}
