@@ -1,0 +1,13 @@
+{
+  "scope": "Offline next payload only; not built for TCG, not staged on USB, no Denali run",
+  "previous_live": "denali-status-batch-live.json (S107 + E004)",
+  "correction": "S107 is inside OSKext::start after OSRuntimeInitializeCPP returns KERN_SUCCESS, before startfunc. E004 = step 115 = EC 0x00 (DENALI_DISPATCH_UNDEFINED) inside AppleImage4 startfunc; step 111 (after startfunc) was not seen",
+  "why": "EC 0x00 ISS is RES0, so ISS cannot distinguish unallocated, illegal, extension, or FP/SIMD-disabled encodings. The faulting word at ELR is the discriminator, matching handle_uncategorized's COPYIN of the same word",
+  "change": [
+    "probe/denali_dispatch_fault.h: denali_dispatch_ec0_word_class(word) = 0 if word==0 else bits 31:29",
+    "tools/denali_entry.py: denali_dispatch_sync(esr, pc) via get_saved_state_pc(state); on UNDEFINED read word at pc and denali_startup_mark(118+class)",
+    "probe/denali_vm_display.inc: steps 118..125 -> tiles 25..32; status text E007..E014 (overwrites E004 in the error bank, range 7..14 only from this path)"
+  ],
+  "expected": "S107 + E007..E014 + one tile 25..32. Tile/text alone do not identify the instruction; combine with the word's top bits (0x0/0x1 data-processing incl. FP/SIMD, 0x4 branches, 0x5 loads/stores, 0xD system) and CPACR_EL1 FPEN / ID_AA64PFR0_EL1 if a second payload is needed",
+  "verification": "324 host tests pass, including EC0 word-class positive/negative cases"
+}

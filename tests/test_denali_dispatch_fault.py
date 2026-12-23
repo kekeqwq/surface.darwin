@@ -18,6 +18,11 @@ class DenaliDispatchFault(unittest.TestCase):
 int main(void) {
     unsigned state = DENALI_DISPATCH_IDLE;
     assert(denali_dispatch_sync_class(0ULL) == DENALI_DISPATCH_UNDEFINED);
+    assert(denali_dispatch_ec0_word_class(0ULL) == 0);
+    for (unsigned top = 0; top < 8; ++top) {
+        assert(denali_dispatch_ec0_word_class(((unsigned long long)top << 29) | 1ULL) == top);
+        assert(denali_dispatch_ec0_word_class(((unsigned long long)top << 29) | 0x1fffffffULL) == top);
+    }
     for (unsigned ec = 0; ec < 64; ++ec) {
         unsigned expect = ec == 0x20 || ec == 0x21 ? DENALI_DISPATCH_INSN_ABORT :
                           ec == 0x24 || ec == 0x25 ? DENALI_DISPATCH_DATA_ABORT :

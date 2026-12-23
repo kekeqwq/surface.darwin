@@ -268,7 +268,7 @@ denali_dispatch_disarm(void)
 }
 
 void
-denali_dispatch_sync(unsigned long long esr)
+denali_dispatch_sync(unsigned long long esr, unsigned long long pc)
 {
 	if (__atomic_load_n(&denali_dispatch_state, __ATOMIC_RELAXED) != DENALI_DISPATCH_ARMED) return;
 	const unsigned reason = denali_dispatch_sync_class(esr);
@@ -276,6 +276,12 @@ denali_dispatch_sync(unsigned long long esr)
 	uint64_t par;
 	__asm__ volatile("mrs %0, par_el1" : "=r"(par));
 	denali_startup_mark(112 + reason - DENALI_DISPATCH_INSN_ABORT);
+	if (reason == DENALI_DISPATCH_UNDEFINED) {
+		/* EC 0x00: ISS is RES0. Classify the word at ELR; a nested fault
+		 * here re-enters with the note already taken and returns early. */
+		const uint32_t word = *(volatile const uint32_t *)(uintptr_t)pc;
+		denali_startup_mark(118 + denali_dispatch_ec0_word_class(word));
+	}
 	__asm__ volatile("msr par_el1, %0\\n\\tisb" :: "r"(par) : "memory");
 }
 
@@ -358,7 +364,10 @@ def sync_object(out, entry, relocate, env):
     source = src.read_text()
     anchor = 'sleh_synchronous(arm_context_t *context, uint64_t esr, vm_offset_t far, __unused bool did_initiate_panic_lockdown)\n{'
     require(source.count(anchor) == 1, 'synchronous handler anchor')
-    source = source.replace(anchor, anchor+'\n\textern void denali_dispatch_sync(unsigned long long);\n\tdenali_dispatch_sync(esr);')
+    source = source.replace(anchor, anchor+'\n\textern void denali_dispatch_sync(unsigned long long, unsigned long long);')
+    state_line = '\tarm_saved_state_t    * state   = &context->ss;'
+    require(source.count(state_line) == 1, 'sleh state anchor')
+    source = source.replace(state_line, state_line+'\n\tdenali_dispatch_sync(esr, get_saved_state_pc(state));')
     r = json.loads(relocate(rec.read_text()).strip().rstrip(','))
     argv = r['arguments']
     require(argv[2:5] == [str(src), '-o', 'sleh.o'], 'sleh compile record')

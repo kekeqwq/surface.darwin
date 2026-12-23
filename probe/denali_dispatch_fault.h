@@ -33,6 +33,15 @@ denali_dispatch_sync_class(unsigned long long esr)
     }
 }
 
+/* EC 0x00 has RES0 ISS, so classify the faulting word by its top three
+ * bits (primary opcode group) instead. 0 = 0x00000000 (UDF #0 / zero fill),
+ * otherwise bits 31:29. Read-only observation; never a handler. */
+static inline unsigned
+denali_dispatch_ec0_word_class(unsigned long long word)
+{
+    return word == 0 ? 0 : (unsigned)((word >> 29) & 7U);
+}
+
 static inline int
 denali_dispatch_note(unsigned *state, unsigned outcome)
 {

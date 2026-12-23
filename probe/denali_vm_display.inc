@@ -12,14 +12,15 @@ denali_vm_mark(const boot_args *args, unsigned step)
 #else
 	const bool sample = false;
 #endif
-	if ((!sample && step > 117) || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
+	if ((!sample && step > 125) || (step >= 26 && args->physBase != 0x880004000ULL)) return false;
 	const unsigned requested = step;
 	uint32_t color = UINT32_MAX;
 	if (step >= 112) color = 0xffff4040U;
 	else if (step >= 104) color = step >= 108 ? 0xff4080ffU : 0xffffa000U;
 	else if (step >= 96) color = step >= 100 ? 0xff00ff00U : 0xffff00ffU;
 	else if ((step >= 80 && step <= 87) || step >= 92) color = 0xff00ffffU;
-	if (step >= 112) step = step >= 114 ? 24 : 22 + (step-112); /* legacy fault tiles */
+	if (step >= 118) step = 25 + (step-118); /* EC0 word-class tiles 25..32 */
+	else if (step >= 112) step = step >= 114 ? 24 : 22 + (step-112); /* legacy fault tiles */
 	else if (step >= 88) step = 80 + (step-88)%4; /* generic loader slots */
 	else if (step >= 80) step -= 8; /* recolor the matching request slot */
 	if (requested == 22) {
