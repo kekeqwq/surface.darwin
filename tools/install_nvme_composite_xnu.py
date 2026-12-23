@@ -113,7 +113,12 @@ def build_publisher(out, src, dest, cwd, rehome):
         fam_cmd += ['-Wno-error', '-Wno-missing-field-initializers', '-I', str(ROOT/'probe'), '-I', str(Path.home()/'.cache/surface.darwin/r0/IOStorageFamily')]
         with (dest/(stem+'.log')).open('xb') as log:
             subprocess.run(fam_cmd, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=90)
-        subprocess.run([shutil.which('llvm-objcopy') or 'llvm-objcopy', '--remove-section=__DATA,__mod_init_func',
+        # IOMediaBSDClient's static gIOMediaBSDClientGlobals constructor lives in its own
+        # __mod_init_func entry; keep that section so InitIOKit's OSRuntimeInitializeCPP
+        # runs it once. Other family files register metaclasses via explicit *_init()
+        # calls in denali_composite_publish(), so their __mod_init_func is dropped.
+        sections = '--remove-section=__DATA' if stem == 'IOMediaBSDClient' else '--remove-section=__DATA,__mod_init_func'
+        subprocess.run([shutil.which('llvm-objcopy') or 'llvm-objcopy', sections,
                         '--globalize-symbol=__GLOBAL__sub_I_'+fam_src.name, dest/(stem+'.o'),
                         dest/(stem+'.late.o')], check=True, timeout=30)
         extra_members.append(stem+'.late.o')

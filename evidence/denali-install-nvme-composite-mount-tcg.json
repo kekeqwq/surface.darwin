@@ -1,0 +1,31 @@
+{
+ "scope": "Composite NVMe read-only publish + BSDClient + APFS mount attempt (TCG, single vCPU)",
+ "build": "build/nvme-composite-xnu-finf4u84",
+ "kernel_sha256": "fabfe1fc6ae13b61f58b40b606a05c548cc1f767af3cf3a44affc9ee1515ba33",
+ "stages": {
+  "20": "OSKextLoadKextWithIdentifier rc 0xdc008017 (kOSKextReturnStartStopError)",
+  "1": "UniXNUBlockStorageDevice classSize 144",
+  "30": "disk start/attach 1/1",
+  "32": "IOBlockStorageDriver start/attach 1/1",
+  "2": "IOMedia found, 997366 pages",
+  "31": "1 child",
+  "35": "IOLockGroup non-null",
+  "34": "IOMediaBSDClient::init 1/1",
+  "33": "IOMediaBSDClient start/attach 1/1",
+  "3": "APFS vfsconf scan",
+  "4": "APFS probed",
+  "8": "devname len 10",
+  "16": "device probe OK",
+  "13": "mount point v_mountedhere=0",
+  "10": "mountlist before=2",
+  "18": "device vtype VBLK",
+  "5": "mount() -> ENOTEMPTY (19)",
+  "17": "mountlist hfs, devfs only"
+ },
+ "finding": "IOMediaBSDClient static gIOMediaBSDClientGlobals constructor lives in its own __mod_init_func entry; keeping only IOMediaBSDClient.late.o __mod_init_func (others removed) lets InitIOKit run it once and publish no longer calls bsd_client_init(). Device node exists and is VBLK; APFS vfs_mount itself returns ENOTEMPTY for both /mnt and /private/preboot, mount_mode 0 and 1.",
+ "install_ready": false,
+ "erase_authorized": false,
+ "writes": 0,
+ "flushes": 0,
+ "note": "build dir removed after exercise; fileset fabfe1fc6ae13b61f58b40b606a05c548cc1f767af3cf3a44affc9ee1515ba33 retained in history"
+}

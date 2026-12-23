@@ -1,13 +1,27 @@
 {
-  "scope": "A single private synthetic GPT disk used first as a read-only QEMU NVMe and then as a read-only macOS disk image",
-  "command": "python3 -Bu tools/install_nvme_group_rehearsal.py",
-  "build": "build/install-nvme-group-ozuljrqh",
-  "prior_run": "build/install-nvme-group-8i6vymxo",
-  "geometry": {"sectors": 2000409264, "partitions": [["EFI", 2048, 2099199], ["Darwin", 2099200, 2000408575]]},
-  "esp_sha256": "c06e1652388cbfc39c801eb08032abe388c09e95efbdb09c69b303828daee578",
-  "apfs_fixture_bytes": 4085211136,
-  "apfs_fixture_sha256": "2fa181eab80a4077913c374407e247b9d5888518a9b3218e7eeba724b546cb43",
-  "transaction_sha256": "019fe127321d526b7e223143e75db3fa62cba39a4c2d9eca6b86b270382c73db",
-  "readback": "Both GPT copies, complete ESP, and every byte of the original 4,085,211,136-byte APFS store matched before and after two independent read-only consumers. Three sparse tail witnesses were zero. QEMU EDK2 selected the emulated NVMe without input and reached UniXNU's manual menu after starting DarwinBoot. Subsequent host mount on the same image matched all four roles, exact group/volume UUIDs and the 9,722-entry Data namespace plus a 65,537-byte 0600 witness. The original APFS store was not expanded into the remainder of the GPT partition.",
-  "limits": "No XNU entry selected; no authenticated system or APFS union mount. The APFS System is synthetic, and cold boot covers an emulated NVMe and fresh EDK2 variables only. No install or erase authorization; no USB or physical disk touched."
+ "scope": "A single private synthetic GPT disk used first as a read-only QEMU NVMe and then as a read-only macOS disk image",
+ "command": "python3 -Bu tools/install_nvme_group_rehearsal.py",
+ "build": "build/install-nvme-group-qbti_yi5",
+ "prior_run": "build/install-nvme-group-ozuljrqh",
+ "geometry": {
+  "sectors": 2000409264,
+  "partitions": [
+   [
+    "EFI",
+    2048,
+    2099199
+   ],
+   [
+    "Darwin",
+    2099200,
+    2000408575
+   ]
+  ]
+ },
+ "esp_sha256": "4237affb46224c022809705007a9338b9f5304e4a04437e1fcfd2d9f9c017b4c",
+ "apfs_fixture_bytes": 4085211136,
+ "apfs_fixture_sha256": "2fa181eab80a4077913c374407e247b9d5888518a9b3218e7eeba724b546cb43",
+ "transaction_sha256": "019fe127321d526b7e223143e75db3fa62cba39a4c2d9eca6b86b270382c73db",
+ "readback": "Both GPT copies, complete ESP, and every byte of the original 4,085,211,136-byte APFS store matched before and after two independent read-only consumers. Three sparse tail witnesses were zero. QEMU EDK2 selected the emulated NVMe without input and reached UniXNU's manual menu after starting DarwinBoot. Subsequent host mount on the same image matched all four roles, exact group/volume UUIDs and the 9,722-entry Data namespace plus a 65,537-byte 0600 witness. The original APFS store was not expanded into the remainder of the GPT partition.",
+ "limits": "No XNU entry selected; no authenticated system or APFS union mount. The APFS System is synthetic, and cold boot covers an emulated NVMe and fresh EDK2 variables only. No install or erase authorization; no USB or physical disk touched."
 }

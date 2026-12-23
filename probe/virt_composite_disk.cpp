@@ -3,6 +3,7 @@
 #include <IOKit/IOLocks.h>
 #include <IOKit/storage/IOBlockStorageDevice.h>
 #include <IOKit/storage/IOBlockStorageDriver.h>
+#include <IOKit/storage/IOMediaBSDClient.h>
 #include <libkern/OSKextLib.h>
 #include <mach/kmod.h>
 struct vfstable {
@@ -133,7 +134,11 @@ extern "C" unsigned denali_composite_publish(void) {
     if (!handle) return 3;
     base_init();
     disk_init();
-    bsd_client_init();
+    extern void IOLibInit(void);
+    IOLibInit();
+    // IOMediaBSDClient's __mod_init_func (incl. gIOMediaBSDClientGlobals) already ran
+    // via InitIOKit's OSRuntimeInitializeCPP; calling bsd_client_init() again would
+    // double-register its metaclass.
     io_media_init();
     io_storage_init();
     io_block_driver_init();
@@ -199,6 +204,18 @@ extern "C" unsigned denali_composite_publish(void) {
         if (!media) IODelay(100000);
     }
     if (!media) { if (disk) disk->release(); provider->release(); return 8; }
+    {
+        auto *client = new IOMediaBSDClient;
+        denali_composite_media(35, (unsigned)(uintptr_t)IOLockGroup, 0);
+        bool cinited = client && client->init(static_cast<OSDictionary *>(nullptr));
+        denali_composite_media(34, cinited ? 1 : 0, client ? 1 : 0);
+        if (!cinited) denali_composite_media(36, (unsigned)(uintptr_t)client, 0);
+        bool cattached = cinited && client->attach(media);
+        bool cstarted = cattached && client->start(media);
+        denali_composite_media(33, cstarted ? 1 : 0, cattached ? 1 : 0);
+        if (cstarted) client->registerService();
+        if (!cstarted) { if (cattached) client->detach(media); if (client) client->release(); }
+    }
     OSReturn apfs_rc = OSKextLoadKextWithIdentifier("com.apple.filesystems.apfs");
     unsigned registered = 0, scanned = 0, first = 0;
     for (unsigned attempt = 0; attempt < 100 && !registered; ++attempt) {

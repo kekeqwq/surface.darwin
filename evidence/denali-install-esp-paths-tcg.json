@@ -1,12 +1,19 @@
 {
-  "scope": "First install ESP path rehearsal on local 1 GiB FAT32 image, not a disk write, root qualification or hardware boot",
-  "build": "build/install-esp-paths-omjzlgur",
-  "tool": "tools/esp_install_paths.py --tcg-menu (mtools 4.0.50)",
-  "image": "DenaliInstallPaths.img",
-  "image_sha256": "c06e1652388cbfc39c801eb08032abe388c09e95efbdb09c69b303828daee578",
-  "six_paths_verified": ["EFI/BOOT/BOOTAA64.EFI", "EFI/UniXNU/unixnu.toml", "EFI/UniXNU/Payloads/DarwinBoot.efi", "EFI/UniXNU/Payloads/kernel.macho", "EFI/UniXNU/Payloads/kernel.macho.adt", "EFI/UniXNU/Payloads/kernel.macho.trustcache"],
-  "readback": "mtools enumerated the intended long names and independently extracted and hashed all six files. A separate mirrored FAT chain reader verified the fallback loader, accepting only exactly redundant single-slot VFAT companions on fallback ancestors.",
-  "tcg": "Pinned EDK2/QEMU, private variables, one vCPU, no networking, raw image read-only. EDK2 defaulted to BOOTAA64.EFI; UniXNU opened config, original pinned release DarwinBoot started and registered (EL1), the single denali menu entry appeared with timeout -1. No key input, no kernel transfer observed. Image SHA-256 unchanged across the repeated qualified run.",
-  "limits": "The historical ESP image remains unchanged and lacks the payload contract. This candidate is deliberately manual and has no system root. Does not establish default Denali cold boot, compatibility of the release driver with real Denali, safe NVMe takeover, root authentication, Data, installation or authority to erase. No USB or internal device touched.",
-  "tests": "299 host tests passed including wrong suffix, truncated alias, duplicate names, malformed redundant LFN and missing/extra menu markers"
+ "scope": "First install ESP path rehearsal on local 1 GiB FAT32 image, not a disk write, root qualification or hardware boot",
+ "build": "build/install-esp-paths-fihky1z2",
+ "tool": "tools/esp_install_paths.py --tcg-menu (mtools 4.0.50)",
+ "image": "DenaliInstallPaths.img",
+ "image_sha256": "4237affb46224c022809705007a9338b9f5304e4a04437e1fcfd2d9f9c017b4c",
+ "six_paths_verified": [
+  "EFI/BOOT/BOOTAA64.EFI",
+  "EFI/UniXNU/unixnu.toml",
+  "EFI/UniXNU/Payloads/DarwinBoot.efi",
+  "EFI/UniXNU/Payloads/kernel.macho",
+  "EFI/UniXNU/Payloads/kernel.macho.adt",
+  "EFI/UniXNU/Payloads/kernel.macho.trustcache"
+ ],
+ "readback": "mtools enumerated the intended long names and independently extracted and hashed all six files. A separate mirrored FAT chain reader verified the fallback loader, accepting only exactly redundant single-slot VFAT companions on fallback ancestors.",
+ "tcg": "Pinned EDK2/QEMU, private variables, one vCPU, no networking, raw image read-only. EDK2 defaulted to BOOTAA64.EFI; UniXNU opened config, original pinned release DarwinBoot started and registered (EL1), the single denali menu entry appeared with timeout -1. No key input, no kernel transfer observed. Image SHA-256 unchanged across the repeated qualified run.",
+ "limits": "The historical ESP image remains unchanged and lacks the payload contract. This candidate is deliberately manual and has no system root. Does not establish default Denali cold boot, compatibility of the release driver with real Denali, safe NVMe takeover, root authentication, Data, installation or authority to erase. No USB or internal device touched.",
+ "tests": "299 host tests passed including wrong suffix, truncated alias, duplicate names, malformed redundant LFN and missing/extra menu markers"
 }

@@ -1,11 +1,26 @@
 {
-  "scope": "Denali-sized synthetic GPT disk on QEMU emulated NVMe; not hardware, not an installer",
-  "tool": "python3 -Bu tools/install_nvme_rehearsal.py --tcg-menu",
-  "source_esp": "denali-install-esp-paths-tcg.json",
-  "independent_runs": ["build/install-nvme-rehearsal-12x9n4xq", "build/install-nvme-rehearsal-6mdqz7y7"],
-  "geometry": {"sectors": 2000409264, "sector_bytes": 512, "esp_lbas": [2048, 2099199], "uninitialized_apfs_lbas": [2099200, 2000408575]},
-  "readback": "Protective MBR, CRCs, both GPT tables and full partition extents match the pinned geometry. Every ESP sector was hashed at its partition offset before and after TCG and matched the standalone ESP SHA-256 c06e1652388cbfc39c801eb08032abe388c09e95efbdb09c69b303828daee578. Independently resolved fallback loader, and checked blank witnesses at APFS start/middle/end. Construction wrote only GPT and ESP; neither mounted nor created an APFS container.",
-  "cold_menu": "Pinned QEMU/EDK2, single vCPU, no network, private fresh variables and readonly raw emulated NVMe. EDK2 BDS selected the synthetic NVMe device path without keys, UniXNU read its config, original release DarwinBoot registered, then the manual denali menu appeared. No selection and no kernel transfer.",
-  "tests": "302 host tests passed. New negative controls reject wrong ESP length, partition-boundary escapes, and misleading menu logs without unambiguous NVMe selection. Strict install-ready audit still rejects.",
-  "limits": "No Surface disk or diagnostic USB was modified. No proof of real Denali NVMe/DMA, hardware cold boot, root auth, Data persistence, installer, local login or permission to erase."
+ "scope": "Denali-sized synthetic GPT disk on QEMU emulated NVMe; not hardware, not an installer",
+ "tool": "python3 -Bu tools/install_nvme_rehearsal.py --tcg-menu",
+ "source_esp": "denali-install-esp-paths-tcg.json",
+ "independent_runs": [
+  "build/install-nvme-rehearsal-12x9n4xq",
+  "build/install-nvme-rehearsal-6mdqz7y7",
+  "build/install-nvme-rehearsal-0ewluvmt"
+ ],
+ "geometry": {
+  "sectors": 2000409264,
+  "sector_bytes": 512,
+  "esp_lbas": [
+   2048,
+   2099199
+  ],
+  "uninitialized_apfs_lbas": [
+   2099200,
+   2000408575
+  ]
+ },
+ "readback": "Protective MBR, CRCs, both GPT tables and full partition extents match the pinned geometry. Every ESP sector was hashed at its partition offset before and after TCG and matched the standalone ESP SHA-256 c06e1652388cbfc39c801eb08032abe388c09e95efbdb09c69b303828daee578. Independently resolved fallback loader, and checked blank witnesses at APFS start/middle/end. Construction wrote only GPT and ESP; neither mounted nor created an APFS container.",
+ "cold_menu": "Pinned QEMU/EDK2, single vCPU, no network, private fresh variables and readonly raw emulated NVMe. EDK2 BDS selected the synthetic NVMe device path without keys, UniXNU read its config, original release DarwinBoot registered, then the manual denali menu appeared. No selection and no kernel transfer.",
+ "tests": "302 host tests passed. New negative controls reject wrong ESP length, partition-boundary escapes, and misleading menu logs without unambiguous NVMe selection. Strict install-ready audit still rejects.",
+ "limits": "No Surface disk or diagnostic USB was modified. No proof of real Denali NVMe/DMA, hardware cold boot, root auth, Data persistence, installer, local login or permission to erase."
 }

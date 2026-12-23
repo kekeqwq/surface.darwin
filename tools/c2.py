@@ -61,6 +61,8 @@ def fixture(tmp, mode):
         return bytes(MD_SIZE)
     require(mode == 'hfs', 'unknown memory disk fixture')
     (tmp / 'root/dev').mkdir(parents=True)
+    (tmp / 'root/mnt').mkdir(parents=True)
+    (tmp / 'root/private/preboot').mkdir(parents=True)
     (tmp / 'root/.probe').write_bytes(b'diskless C2 fixture only\n')
     subprocess.run(['/usr/bin/hdiutil', 'create', '-fs', 'HFS+', '-volname', 'C2Scratch', '-srcfolder', 'root',
                     '-size', '16m', '-layout', 'NONE', '-format', 'UDTO', 'fixture.cdr'], cwd=tmp, check=True, timeout=45)
