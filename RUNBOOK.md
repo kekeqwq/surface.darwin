@@ -4,7 +4,7 @@
 
 [Z20 实机](evidence/denali-26c91-z20-live.json)显示 `MAP VA 0000007AD2000000 PMAP FFFFFFF771C52B78 U MAX 0000004000000000 HIGH`：pmap 是真实的用户 pmap，上限 256 GiB（38 位用户 VA），非法 VA 远超上限。栈范围修正生效，第 3 行回退打印 `CHAIN FP FFFFFFF2865AC710 NEXT FFFFFFF2865AC730 LR 0000E6F00C28A664`：FP 与 NEXT 都是有效的内核栈地址，但保存的 LR 只按 48 位掩码，arm64e 的 `pacibsp` 把 PAC 位留在第 47–40 位，真实返回地址 `0xfffffff00c28a664`（`_panic+0x3c`，即调用 `panic_trap_to_debugger` 的位置）被读成 `0x0000E6F00C28A664`，未通过内核文本范围检查，CHAIN 仍为空。
 
-Z21 只改显示钩子：对首帧和每个遍历帧的保存 LR 先用 `__builtin_ptrauth_strip(ptr, 0)`（XPACI，XNU 同款写法）去签名，再与完整内核文本基址 `0xfffffff007004000` 比较并记录 32 位偏移。驱动、I/O、策略与启动行为不变；信任缓存、ADT、启动参数与 Z20 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z21-build.json)。
+Z21 只改显示钩子：对首帧和每个遍历帧的保存 LR 先用 `__builtin_ptrauth_strip(ptr, 0)`（XPACI，XNU 同款写法）去签名，再与完整内核文本基址 `0xfffffff007004000` 比较并记录 32 位偏移。驱动、I/O、策略与启动行为不变；信任缓存、ADT、启动参数与 Z20 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z21-build.json)与[介质回执](evidence/denali-26c91-z21-usb.json)。
 
 | 面板字段 | Z21 预期 | 含义 |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ Z21 只改显示钩子：对首帧和每个遍历帧的保存 LR 先用 `__built
 | AES / DEFAULTS / EXEC | 1/1/1/1；1/2/2/4；20010000 / 0x164 / 1 / 0 | 软件 AES 与用户态阶段同前 |
 | IRQ / I BLOCK | 000018D1 / 0000000F | 计数器变化 |
 
-Z20 证实非法映射的目标是 256 GiB 上限的用户 pmap，栈范围修正让第一帧可读；剩下只差 PAC 去签名。Z21 已构建并打包（[构建回执](evidence/denali-26c91-z21-build.json)），待写入 SanDisk 并上机实测。
+Z20 证实非法映射的目标是 256 GiB 上限的用户 pmap，栈范围修正让第一帧可读；剩下只差 PAC 去签名。Z21 已写入 SanDisk 并弹出（[构建回执](evidence/denali-26c91-z21-build.json)、[介质回执](evidence/denali-26c91-z21-usb.json)），等待实机测试。
 
 ## 已实测 · Z19 · 显示 pmap 非法地址参数，调用链为空
 
