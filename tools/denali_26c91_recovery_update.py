@@ -432,6 +432,9 @@ VERSIONS = {
     'Z18': ('Z18', ROOT/'evidence/denali-26c91-z17-usb.json', media.WORK/'boot-mvobd76w/usb-readback.json',
             '38f4a970789e85c6aeb1e8cd9c9602407b27c6d3293f262bf480148bd35d182d',
             'boot-8w4fl8ou', '091e189415de4d621b111fafa15a1968b4089d3f664ff4c23a3c12724cd50e43'),
+    'Z19': ('Z19', ROOT/'evidence/denali-26c91-z18-usb.json', media.WORK/'boot-8w4fl8ou/usb-readback.json',
+            '90c7eb887ffeba790be5d6eb6d767dd68b0ac65fa48384c2be3b5e97bc43f0f3',
+            'boot-u0h2pgst', 'b4fbfc7f4d32d0412863f8a01fe8664681f6a4178f00d4dd8c7c2caf912eaee6'),
 }
 
 

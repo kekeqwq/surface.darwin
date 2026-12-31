@@ -1,20 +1,33 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z18 · 修正接口自检后重新写入 U 盘
+## 待实测 · Z19 · 显示 pmap 非法地址的参数与调用链
 
-[Z17 实机](evidence/denali-26c91-z17-live.json)显示新驱动自检未通过：块模式 KAT 通过，接口自检返回失败，`NativeAES::start` 返回 false，软件 AES 服务没有注册。原因是接口自检的 nonce selector ECB 往返测试直接解密源缓冲区里的明文，没有先把密文写回源缓冲区，比对必然失败；已在主机用桩 IOKit 复现并修正。Z18 只改这一行测试，驱动策略、内核其余部分、信任缓存、ADT、启动参数和只读内盘与 Z17 相同。见[构建回执](evidence/denali-26c91-z18-build.json)与[介质回执](evidence/denali-26c91-z18-usb.json)。
+[Z18 实机](evidence/denali-26c91-z18-live.json)显示软件 AES 服务已注册成功（AES / KAT / INTERFACE / REGISTER = 1/1/1/1），AppleImage4 与 Image4 推进到第 2 阶段，PID 1 进入用户态并完成 0x164 次 launch 调用与 0x1A3 次系统调用（最后一次 sysctl 查询为 `kern.dyld_flags`），随后出现 PANIC：`CALL 04B7BE5C FORMAT 0022D6F6`。该格式串位于 `_pmap_enter_options_internal+0xa58`，内容为 `"%s: attempt to map illegal VA 0x%llx in pmap %p @%s:%d"`（`pmap.c:6300`），对应 `v < pmap->min || v >= pmap->max || v < 0x1000` 检查失败；Z18 面板不显示参数。
 
-| 面板字段 | Z18 预期 | 含义 |
+Z19 只增加显示钩子：按内容匹配该格式串，从原始 `va_list` 的副本读取 VA 与 pmap，判断失败的区间检查类别，并沿帧指针链记录内核返回地址，覆盖第 2–4 行（原 APFS / LOG / LOG）。驱动、I/O、策略与启动行为不变；信任缓存、ADT、启动参数与 Z18 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z19-build.json)。
+
+| 面板字段 | Z19 预期 | 含义 |
 | --- | --- | --- |
-| AES / KAT / INTERFACE / REGISTER | 1 / 1 / 1 / 1 | 探针成功，块模式 KAT 与接口自检通过，服务已注册 |
-| AES DONE / DENIED | 5 / 1 | 自检完成 5 次（CBC 描述符 1、nonce ECB 加解密 2、原始指针 CBC 2），故意发出的 1 次 nonce CTR 被拒 |
-| NON SW / NEW DENY | 0 / 0 | 自检后已清零；Image4 的 nonce 请求被接受时两项保持 0 |
-| REASON / UNSUP | 不是 4 / 0 | AppleImage4 不再报告加密失败 |
-| PID1 / FRAMES | 继续增长 | 进入用户态，出现恢复界面 |
+| 第 1 行 PANIC | CALL 04B7BE5C FORMAT 0022D6F6 | 同一个 panic 点 |
+| 第 2 行 MAP | VA 十六进制 / PMAP 十六进制 / K 或 U / ZERO 或 LOW 或 HIGH 或 OTHER | 非法 VA、pmap 指针、是否内核 pmap、失败的检查类别（ZERO=低于 0x1000，LOW=低于 min，HIGH=不低于 max） |
+| 第 3 行 CHAIN | 8 个 8 位十六进制偏移 | 帧指针链上最早的 8 个内核返回地址（相对 0xfffffff007004000） |
+| 第 4 行 CHAIN2 | 8 个 8 位十六进制偏移 | 后续 8 个返回地址 |
 
-若 Image4 的请求仍被拒绝，DENIED 会大于 1、NON SW 为 1、NEW DENY 等于 DENIED 减 1、UNSUP 为 1，与 Z16 相同。若再次出现 AES 行前四项不是 1/1/1/1，记录整行原样数值即可。
+选 Z19，短按电源确认，下一次提示按 M。若出现 PANIC，立即拍顶部彩条和完整 19 行，重点是第 1–4 行。若无红字停在文字上，等约 15 秒再拍，保留 AES、DEFAULTS 与 EXEC 行。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
 
-选 Z18，短按电源确认，下一次提示按 M。若出现 PANIC，立即拍顶部彩条和完整 19 行，尤其第 2 行右端的 UNSUP 与 AES 行。若无红字停在文字上，等约 15 秒再拍，重点保留 AES 行和 DEFAULTS 行。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+## 已实测 · Z18 · 软件 AES 注册成功，进入用户态后 pmap 非法地址 PANIC
+
+[IMG_0339](evidence/denali-26c91-z18-live.json) 显示 S240 INIT EXEC RETURNED，并在第 1 行出现 PANIC。照片由操作者以 JPEG 提供，顶部彩条未解码，19 行由照片转录，并与[构建回执](evidence/denali-26c91-z18-build.json)、[介质回执](evidence/denali-26c91-z18-usb.json)核对。
+
+| 实机字段 | 读数 | 含义 |
+| --- | --- | --- |
+| AES / KAT / INTERFACE / REGISTER | 00000001 / 00000001 / 00000001 / 00000001 | 探针成功，块模式 KAT 与接口自检通过，软件 AES 服务已注册 |
+| DEFAULTS / APPLE4 / IMAGE4 / AES WAIT | 1 / 2 / 2 / 4 | AppleImage4 与 Image4 进入第 2 阶段，AES 等待计数 4 |
+| EXEC / CALLS / ROLES / FRAMES | 20010000 / 00000164 / 1 / 0 | 用户态阶段 INIT EXEC RETURNED，launch 调用 0x164 次、1 个角色，无图形帧 |
+| SVC / QUERIES / PATH | 000001A3 / 0x10 / KERN.DYLD_FLAGS | PID 1 已发起 0x1A3 次系统调用与 0x10 次 sysctl 查询，最后查询 kern.dyld_flags |
+| PANIC | CALL 04B7BE5C FORMAT 0022D6F6 | `_pmap_enter_options_internal+0xa58` 的非法 VA 检查失败 |
+
+Z17 的接口自检修正生效：软件 AES 服务注册成功，AppleImage4 不再因加密失败阻塞，系统进入用户态并运行到 sysctl 查询之后，才在 pmap 映射非法地址时 panic。尚未进入恢复界面或磁盘工具。Z19 已构建并打包（[构建回执](evidence/denali-26c91-z19-build.json)），待 SanDisk 接入后写入并弹出，再上 Surface 实测。
 
 ## 已实测 · Z17 · 接口自检失败，软件服务未注册
 
