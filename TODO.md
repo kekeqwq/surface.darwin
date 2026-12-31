@@ -23,7 +23,8 @@
 - [x] [Z17](evidence/denali-26c91-z17-live.json) 实机停在 S240：驱动接口自检失败（KAT 通过、INTERFACE 失败），软件 AES 服务未注册，AppleImage4 无限等待；主机复现确认自检解密了明文而非密文。
 - [x] [Z18](evidence/denali-26c91-z18-live.json) 实机确认软件 AES 服务注册成功（AES 1/1/1/1），Image4 推进到第 2 阶段，PID 1 进入用户态后于 `_pmap_enter_options_internal+0xa58` 非法 VA 映射 panic（CALL 04B7BE5C / FORMAT 0022D6F6）。
 - [x] [Z19](evidence/denali-26c91-z19-live.json) 实机显示 `MAP VA 00000073FA000000 PMAP FFFFFFF4D7AC06A0 U HIGH`：非法 VA 页对齐、用户 pmap、VA ≥ pmap->max；CHAIN/CHAIN2 为空，原因是栈范围阈值高于 kernel_map 起始地址。
-- [ ] Z20 已写入 U 盘并弹出（[构建回执](evidence/denali-26c91-z20-build.json)、[介质回执](evidence/denali-26c91-z20-usb.json)），等待实机：修正栈范围后记录帧指针调用链，并显示 pmap->max，据此定位非法映射的调用方。
+- [x] [Z20](evidence/denali-26c91-z20-live.json) 实机显示 `MAP VA 0000007AD2000000 PMAP FFFFFFF771C52B78 U MAX 0000004000000000 HIGH`：用户 pmap 上限 256 GiB，VA 远超上限；栈范围修正生效（FP/NEXT 为内核栈地址），但 LR 的 arm64e PAC 位未去除，CHAIN 仍为空。
+- [ ] Z21 已构建并打包（[构建回执](evidence/denali-26c91-z21-build.json)），待写入 SanDisk 并实测：对 LR 做 XPACI 去签名后记录帧指针调用链，据此定位非法映射的调用方。
 - [ ] 观察磁盘仲裁、WindowServer 和恢复工具窗口，验证指针及键盘可操作。
 - [x] 已[单独编译](evidence/denali-26c91-diskutility-objects.json)供后续磁盘工具使用的三星 NS1 读、写及刷盘接口，并核对调用方和提供方符号。[编译工具](tools/denali_26c91_diskutility.py)不生成启动包。这套接口尚未与恢复内核链接或在实机上验证。
 - [ ] 在“磁盘工具”中显示所有设备并识别三星 1 TB 内盘。验证脱离原分区和测试文件的驱动，在界面内执行清盘。

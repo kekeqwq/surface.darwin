@@ -1,19 +1,34 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z20 · 修正调用链栈范围并显示 pmap->max
+## 待实测 · Z21 · 去除 arm64e PAC 后记录帧指针调用链
 
-[Z19 实机](evidence/denali-26c91-z19-live.json)确认显示钩子生效：第 1 行 `PANIC CALL 04B7BF68 FORMAT 0022D714`（Z19 内核中 `_pmap_enter_options_internal+0xa58`，同一 pmap 非法 VA 检查），第 2 行 `MAP VA 00000073FA000000 PMAP FFFFFFF4D7AC06A0 U HIGH`：非法 VA 页对齐，pmap 是用户 pmap（非 kernel_pmap），失败的是 HIGH 检查（VA ≥ pmap->max）。但 CHAIN 与 CHAIN2 为空：Z19 要求帧指针地址不低于 `0xfffffff000000000`，而 arm64 内核栈从 kernel_map 分配、起始为 `0xffffffe000000000`（`VM_MIN_KERNEL_ADDRESS`），第一帧就被拒绝。
+[Z20 实机](evidence/denali-26c91-z20-live.json)显示 `MAP VA 0000007AD2000000 PMAP FFFFFFF771C52B78 U MAX 0000004000000000 HIGH`：pmap 是真实的用户 pmap，上限 256 GiB（38 位用户 VA），非法 VA 远超上限。栈范围修正生效，第 3 行回退打印 `CHAIN FP FFFFFFF2865AC710 NEXT FFFFFFF2865AC730 LR 0000E6F00C28A664`：FP 与 NEXT 都是有效的内核栈地址，但保存的 LR 只按 48 位掩码，arm64e 的 `pacibsp` 把 PAC 位留在第 47–40 位，真实返回地址 `0xfffffff00c28a664`（`_panic+0x3c`，即调用 `panic_trap_to_debugger` 的位置）被读成 `0x0000E6F00C28A664`，未通过内核文本范围检查，CHAIN 仍为空。
 
-Z20 只改显示钩子：栈范围放宽到 `[0xffffff8000000000, 0xfffffffc00000000)`，第 2 行增加 `MAX <pmap->max>`，若调用链仍为空则在第 3 行打印 `FP <x29> NEXT <fp[0]> LR <fp[1]>` 原始值。驱动、I/O、策略与启动行为不变；信任缓存、ADT、启动参数与 Z19 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z20-build.json)与[介质回执](evidence/denali-26c91-z20-usb.json)。
+Z21 只改显示钩子：对首帧和每个遍历帧的保存 LR 先用 `__builtin_ptrauth_strip(ptr, 0)`（XPACI，XNU 同款写法）去签名，再与完整内核文本基址 `0xfffffff007004000` 比较并记录 32 位偏移。驱动、I/O、策略与启动行为不变；信任缓存、ADT、启动参数与 Z20 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z21-build.json)。
 
-| 面板字段 | Z20 预期 | 含义 |
+| 面板字段 | Z21 预期 | 含义 |
 | --- | --- | --- |
-| 第 1 行 PANIC | CALL 04B7BF68 FORMAT 0022D714 | 同一个 panic 点 |
-| 第 2 行 MAP | VA / PMAP / K 或 U / MAX 十六进制 / ZERO 或 LOW 或 HIGH 或 OTHER | 非法 VA、pmap 指针、是否内核 pmap、pmap->max、失败的检查类别 |
-| 第 3 行 CHAIN | 8 个 8 位十六进制偏移；若仍为空则为 FP / NEXT / LR 原始值 | 帧指针链上最早的 8 个内核返回地址（相对 0xfffffff007004000） |
+| 第 1 行 PANIC | CALL 与 FORMAT 随内核偏移变化 | 同一 pmap 非法 VA 检查 |
+| 第 2 行 MAP | VA / PMAP / K 或 U / MAX 十六进制 / ZERO 或 LOW 或 HIGH 或 OTHER | 与 Z20 相同 |
+| 第 3 行 CHAIN | 8 个 8 位十六进制偏移；若仍为空则为 FP / NEXT / LR（已去签名） | 帧指针链最早的 8 个内核返回地址（相对 0xfffffff007004000） |
 | 第 4 行 CHAIN2 | 8 个 8 位十六进制偏移 | 后续 8 个返回地址 |
 
-选 Z20，短按电源确认，下一次提示按 M。若出现 PANIC，立即拍顶部彩条和完整 19 行，重点是第 1–4 行。若无红字停在文字上，等约 15 秒再拍，保留 AES、DEFAULTS 与 EXEC 行。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+选 Z21，短按电源确认，下一次提示按 M。若出现 PANIC，立即拍顶部彩条和完整 19 行，重点是第 1–4 行。若无红字停在文字上，等约 15 秒再拍。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+
+## 已实测 · Z20 · 显示 pmap->max，调用链因 PAC 未去除仍为空
+
+[IMG_0341](evidence/denali-26c91-z20-live.json) 显示 Z20 的 `pmap->max` 与原始帧诊断。照片由操作者以 JPEG 提供，顶部彩条未解码，19 行由照片转录并与[构建回执](evidence/denali-26c91-z20-build.json)、[介质回执](evidence/denali-26c91-z20-usb.json)核对。
+
+| 实机字段 | 读数 | 含义 |
+| --- | --- | --- |
+| PANIC | CALL 04B7BFB0 FORMAT 0022D714 | Z20 内核 `_pmap_enter_options_internal+0xa58` 的非法 VA 检查 |
+| MAP | VA 0000007AD2000000 / PMAP FFFFFFF771C52B78 / U / MAX 0000004000000000 / HIGH | 用户 pmap 上限 256 GiB（38 位），VA 远超上限 |
+| CHAIN（回退） | FP FFFFFFF2865AC710 / NEXT FFFFFFF2865AC730 / LR 0000E6F00C28A664 | 栈范围修正生效；LR 仅按 48 位掩码，PAC 位未去除（真实返回地址 0xfffffff00c28a664 = _panic+0x3c） |
+| CHAIN2 | 空 | 无更多条目 |
+| AES / DEFAULTS / EXEC | 1/1/1/1；1/2/2/4；20010000 / 0x164 / 1 / 0 | 软件 AES 与用户态阶段同前 |
+| IRQ / I BLOCK | 000018D1 / 0000000F | 计数器变化 |
+
+Z20 证实非法映射的目标是 256 GiB 上限的用户 pmap，栈范围修正让第一帧可读；剩下只差 PAC 去签名。Z21 已构建并打包（[构建回执](evidence/denali-26c91-z21-build.json)），待写入 SanDisk 并上机实测。
 
 ## 已实测 · Z19 · 显示 pmap 非法地址参数，调用链为空
 
