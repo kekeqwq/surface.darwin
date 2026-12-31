@@ -245,6 +245,7 @@ static bool interfaceTest(NativeAES *provider)
     !provider->performAES(source, destination, 16, nullptr, static_cast<IOAESOperation>(2), &nonce, 0, 0,
                           callback, &completion) &&
     destination->readBytes(0, block, 16) == 16 && completion.count == 2 && completion.status == 0 &&
+    source->writeBytes(0, block, 16) == 16 &&
     !provider->performAES(source, destination, 16, nullptr, static_cast<IOAESOperation>(3), &nonce, 0, 0,
                           callback, &completion) &&
     destination->readBytes(0, block, 16) == 16 && !memcmp(block, input, 16) &&

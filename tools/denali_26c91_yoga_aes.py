@@ -1,4 +1,8 @@
-"""Z17: serve AppleImage4's nonce selector with the Yoga Slim 7x software AES baseline.
+"""Z18: serve AppleImage4's nonce selector with the Yoga Slim 7x software AES baseline.
+
+Z17 stopped in NativeAES::start: the interface self-test decrypted the source
+plaintext instead of the ECB ciphertext, so the service never registered.
+Z18 writes the ciphertext back into the source descriptor before decrypting.
 
 The Z16 Surface run stopped at AppleImage4 "encryption failed": the
 software-only provider rejected one non-software key request with
@@ -25,7 +29,7 @@ from denali_26c91_accelerator import (
 from sources import ROOT
 
 PROVIDER = ROOT/'probe/DenaliYogaAES.cpp'
-PIN = '03a1c27848560b85430e3eaceec7636063f674380f455a62c99b8e5eb408327f'
+PIN = 'a1bceec52d26727ef074e106566ce8286b739a81ad5d5d77a8ebf9cae8397693'
 
 
 def yoga_source():
@@ -103,7 +107,10 @@ def verify(work, *, generate=sources):
             code.index('native_aes_registered = 1;') < code.index('registerService();'),
             'self-test must finish before registration')
     require(code.count('provider->performAES(') == 7 and code.count('!provider->performAES(') == 5 and
-            code.count('== kIOReturnUnsupported') == 1 and code.count('== kIOReturnBadArgument') == 1,
+            code.count('== kIOReturnUnsupported') == 1 and code.count('== kIOReturnBadArgument') == 1 and
+            code.index('completion.count == 2 && completion.status == 0 &&') <
+            code.index('source->writeBytes(0, block, 16) == 16 &&') <
+            code.index('static_cast<IOAESOperation>(3), &nonce'),
             'unexpected interface self-test')
     syms = set(subprocess.check_output(['xcrun', 'nm', '-gUj', d/'mach.development.bcm2837'],
                                        text=True, timeout=30).splitlines())
@@ -119,8 +126,8 @@ def verify(work, *, generate=sources):
 
 if __name__ == '__main__':
     os.umask(0o077)
-    require(sys.argv[1:] == ['--build'], 'only build Z17')
+    require(sys.argv[1:] == ['--build'], 'only build Z18')
     import denali_26c91_yoga_aes as driver
-    work = rk.build(INITIAL, generate=driver.sources, extra_units=EXTRA, tag='z17', storage_inputs=members,
+    work = rk.build(INITIAL, generate=driver.sources, extra_units=EXTRA, tag='z18', storage_inputs=members,
                     denali_gop=True, denali_cover=True, denali_aes=True, image4_pair=True)
-    loader.package(work, driver.sources, 'Z17')
+    loader.package(work, driver.sources, 'Z18')

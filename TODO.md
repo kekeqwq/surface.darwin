@@ -20,7 +20,8 @@
 - [x] [Apple 安装器](evidence/denali-26c91-apple.json) 已制备 26C91 系统盘源镜像。[系统快照](evidence/denali-26c91-system-snapshot.json)与 [BaseSystem](evidence/denali-26c91-recovery.json) 已核对。
 - [x] [Z05](evidence/denali-26c91-z05-live.json) 在 Surface 实机完成双重根认证和恢复卷切换。[Z06](evidence/denali-26c91-z06-live.json) 启动显示驱动与键盘总线。[Z07](evidence/denali-26c91-z07-live.json) 观察到 PID 1 进入用户态。
 - [x] [Z16](evidence/denali-26c91-z16-live.json) 实机确认阻塞原因：AppleImage4 加密失败，旧软件 AES 驱动拒绝了 nonce selector `0x8a4`。
-- [ ] Z17 已写入 U 盘并弹出，等待实机：按 Yoga Slim 7x 基线接受非软件密钥，观察 Image4 是否不再报 `kIOReturnUnsupported` 并进入用户态。
+- [x] [Z17](evidence/denali-26c91-z17-live.json) 实机停在 S240：驱动接口自检失败（KAT 通过、INTERFACE 失败），软件 AES 服务未注册，AppleImage4 无限等待；主机复现确认自检解密了明文而非密文。
+- [ ] Z18 已写入 U 盘并弹出，等待实机：修正接口自检后观察服务是否注册、Image4 是否完成并进入用户态。
 - [ ] 观察磁盘仲裁、WindowServer 和恢复工具窗口，验证指针及键盘可操作。
 - [x] 已[单独编译](evidence/denali-26c91-diskutility-objects.json)供后续磁盘工具使用的三星 NS1 读、写及刷盘接口，并核对调用方和提供方符号。[编译工具](tools/denali_26c91_diskutility.py)不生成启动包。这套接口尚未与恢复内核链接或在实机上验证。
 - [ ] 在“磁盘工具”中显示所有设备并识别三星 1 TB 内盘。验证脱离原分区和测试文件的驱动，在界面内执行清盘。

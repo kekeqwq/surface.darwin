@@ -1,22 +1,35 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z17 · 按 Yoga Slim 7x 基线接受非软件密钥
+## 待实测 · Z18 · 修正接口自检后重新写入 U 盘
 
-Z16 的拒绝来自旧软件 AES 驱动：它只接受 selector 0，AppleImage4 的 nonce selector `0x8a4` 被以 `kIOReturnUnsupported` 退回。Z17 将驱动换为 [Yoga Slim 7x 基线](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/tools/stage1-kc/native-aes/X1ESoftwareAES.cpp)的 Surface 移植 [DenaliYogaAES.cpp](probe/DenaliYogaAES.cpp)：任意 selector 均视为支持，CBC/ECB 对任意 selector 可用（ECB 可空 IV），CTR 仅限 selector 0；非零 selector 的密钥只由 selector 值派生，不读取芯片或主板编号。内核、信任缓存、ADT、启动参数和只读内盘与 Z16 相同。见[构建回执](evidence/denali-26c91-z17-build.json)与[介质回执](evidence/denali-26c91-z17-usb.json)。
+[Z17 实机](evidence/denali-26c91-z17-live.json)显示新驱动自检未通过：块模式 KAT 通过，接口自检返回失败，`NativeAES::start` 返回 false，软件 AES 服务没有注册。原因是接口自检的 nonce selector ECB 往返测试直接解密源缓冲区里的明文，没有先把密文写回源缓冲区，比对必然失败；已在主机用桩 IOKit 复现并修正。Z18 只改这一行测试，驱动策略、内核其余部分、信任缓存、ADT、启动参数和只读内盘与 Z17 相同。见[构建回执](evidence/denali-26c91-z18-build.json)与[介质回执](evidence/denali-26c91-z18-usb.json)。
 
-| 面板字段 | Z17 预期 | 含义 |
+| 面板字段 | Z18 预期 | 含义 |
 | --- | --- | --- |
-| AES DONE | 5 | 自检完成 5 次：CBC 描述符 1 次、nonce selector ECB 加解密 2 次、原始指针 CBC 2 次 |
-| DENIED | 1 | 自检故意发出的 1 次非软件密钥 CTR 请求被拒绝，属基线 |
-| NON SW / NEW DENY | 0 / 0 | 自检结束已清零；Image4 的 nonce 请求被接受时两项保持 0 |
+| AES / KAT / INTERFACE / REGISTER | 1 / 1 / 1 / 1 | 探针成功，块模式 KAT 与接口自检通过，服务已注册 |
+| AES DONE / DENIED | 5 / 1 | 自检完成 5 次（CBC 描述符 1、nonce ECB 加解密 2、原始指针 CBC 2），故意发出的 1 次 nonce CTR 被拒 |
+| NON SW / NEW DENY | 0 / 0 | 自检后已清零；Image4 的 nonce 请求被接受时两项保持 0 |
 | REASON / UNSUP | 不是 4 / 0 | AppleImage4 不再报告加密失败 |
-| PID1 / FRAMES | 大于 0 | 进入用户态，出现恢复界面 |
+| PID1 / FRAMES | 继续增长 | 进入用户态，出现恢复界面 |
 
-若 Image4 的请求仍被拒绝，DENIED 会大于 1、NON SW 为 1、NEW DENY 等于 DENIED 减 1，UNSUP 为 1，即与 Z16 相同。
+若 Image4 的请求仍被拒绝，DENIED 会大于 1、NON SW 为 1、NEW DENY 等于 DENIED 减 1、UNSUP 为 1，与 Z16 相同。若再次出现 AES 行前四项不是 1/1/1/1，记录整行原样数值即可。
 
-选 Z17，短按电源确认，下一次提示时按 M。若出现 PANIC，立即拍顶部彩条和完整 19 行，尤其保留第 2 行右端的 UNSUP 以及 AES 行的 DONE、DENIED、NON SW、NEW DENY。若停在文字上且没有红字，等约 15 秒再拍。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+选 Z18，短按电源确认，下一次提示按 M。若出现 PANIC，立即拍顶部彩条和完整 19 行，尤其第 2 行右端的 UNSUP 与 AES 行。若无红字停在文字上，等约 15 秒再拍，重点保留 AES 行和 DEFAULTS 行。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+
+## 已实测 · Z17 · 接口自检失败，软件服务未注册
+
+[IMG_0338](evidence/denali-26c91-z17-live.json) 在 S240 USER STARTUP SAMPLE 停止，没有 PANIC。照片由操作者以 JPEG 提供，顶部彩条未解码，各行由照片转录并与[构建回执](evidence/denali-26c91-z17-build.json)、[介质回执](evidence/denali-26c91-z17-usb.json)核对。
+
+| 实机字段 | 读数 | 含义 |
+| --- | --- | --- |
+| AES / KAT / INTERFACE / REGISTER | FFFFFFFA / 2 / 2 / 0 | 探针在第 6 步失败（start 返回 false）；块模式 KAT 通过，接口自检执行后失败；服务未注册 |
+| DEFAULTS / APPLE4 / IMAGE4 / AES WAIT | 1 / 1 / 0 / 3 | AppleImage4 进入 start 后无限等待 IOAESAccelerator，Image4 未开始 |
+| PID1 / CALLS / FRAMES | 5 / 00000028 / 0 | 有少量 BSD 调用，无图形帧，未见恢复界面或磁盘工具 |
+
+Z17 的驱动已把 nonce selector `0x8a4` 视为支持，但服务因自检失败没有注册，所以这次没有出现 Z16 的加密失败 PANIC，AppleImage4 停在等待 AES 服务。Z18 已写入 SanDisk 并弹出。
 
 ## 已实测 · Z16 · AppleImage4 返回不支持，恢复界面启动受阻
+
 
 [IMG_0337](evidence/denali-26c91-z16-live.json) 在 S237 出现 PANIC。顶部彩条 CRC16 为 0699，19 行文字均完整。[同版核对工具](tools/denali_26c91_z16_live.py)将照片与[介质回执](evidence/denali-26c91-z16-usb.json)、内核及驱动对象对应起来。
 
