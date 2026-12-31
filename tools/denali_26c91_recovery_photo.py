@@ -15,7 +15,13 @@ from r0 import require
 from sources import ROOT
 
 
-def isolated_band(sample, width, height, *, cropped_phase=False):
+def tile(diff, green, glare):
+    # A bright reflection lowers red/blue contrast but also raises green.
+    # Accept these pale tiles only in explicitly requested full-width photos.
+    return (abs(diff)>80 and green>100) or (glare and abs(diff)>50 and green>180)
+
+
+def isolated_band(sample, width, height, *, cropped_phase=False, glare=False):
     # A cyan status glyph may touch the last tile of an octet. Restrict only
     # the geometric edge search to the upper row. All subsequent measurements,
     # including colors, tags and the CRC, use the original bitmap.
@@ -31,7 +37,7 @@ def isolated_band(sample, width, height, *, cropped_phase=False):
                 if abs((y-y0)*(x1-x0)-(y1-y0)*(x-x0))*220 > (x1-x0)**2:
                     return (0, 0, 0)
                 r, g, b = sample(x, y)
-                if g > 100 and abs(r-b) > 80 and g-max(r, b) < 45:
+                if tile(r-b, g, glare) and g-max(r, b) < 45:
                     return (255, 160, 35) if r > b else (0, 200, 255)
                 return r, g, b
             band = wire.strip(edge, width, height, start, end, cropped_phase=cropped_phase)
@@ -41,7 +47,7 @@ def isolated_band(sample, width, height, *, cropped_phase=False):
     return matches[0]
 
 
-def by_word(sample, band, radius):
+def by_word(sample, band, radius, *, glare=False):
     """Allow camera distortion across the full row. Use the four measured
     octets of each word as a group, independently of the byte-level check.
     """
@@ -56,7 +62,7 @@ def by_word(sample, band, radius):
             t = (n+n//8)/34
             pix = wire.photo.window(sample, round(x+(u-x)*t), round(y+(v-y)*t), radius)
             diff = median(b-r for r, _, b in pix)
-            require(abs(diff) > 80 and median(g for _, g, _ in pix) > 100, 'weak word color')
+            require(tile(diff, median(g for _, g, _ in pix), glare), 'weak word color')
             value |= int(diff > 0) << n
         decoded.append(value)
     require(all(g > 140 and g-max(r, b) > 55 for t in band.tags
@@ -64,14 +70,15 @@ def by_word(sample, band, radius):
     return decoded, 15 if len(band.tags) == 4 else None
 
 
-def read(raw, *, isolate=False, local=False, cropped_phase=False):
+def read(raw, *, isolate=False, local=False, cropped_phase=False, glare=False):
+    require(not glare or (isolate and local and not cropped_phase), 'glare needs full local row')
     width, height = struct.unpack_from('<ii', raw, 18)
     sample = wire.bmp(raw)
     require(not cropped_phase or (isolate and local), 'crop requires local upper-row decoding')
-    band = (isolated_band(sample, width, abs(height), cropped_phase=cropped_phase) if isolate
+    band = (isolated_band(sample, width, abs(height), cropped_phase=cropped_phase, glare=glare) if isolate
             else band_for(sample, width, abs(height)))
     def project(radius):
-        return by_word(sample, band, radius) if local else wire.row(sample, band.anchors, radius)
+        return by_word(sample, band, radius, glare=glare) if local else wire.row(sample, band.anchors, radius)
     words, phase = project(0)
     require((phase == 15 or (cropped_phase and phase is None)) and
             all(project(n) == (words, phase) for n in (2, 4)),
@@ -84,7 +91,7 @@ def read(raw, *, isolate=False, local=False, cropped_phase=False):
             for bit in range(8):
                 pix = wire.photo.window(sample, round(x+(u-x)*bit/7), round(y+(v-y)*bit/7), radius)
                 diff = median(b-r for r, _, b in pix)
-                require(abs(diff) > 80 and median(g for _, g, _ in pix) > 100, 'weak bit color')
+                require(tile(diff, median(g for _, g, _ in pix), glare), 'weak bit color')
                 value |= int(diff > 0) << bit
             data.append(value)
         require(tuple(words) == struct.unpack('<III', data) and
@@ -98,6 +105,8 @@ def read(raw, *, isolate=False, local=False, cropped_phase=False):
     result = {'bitmap_sha256': hashlib.sha256(raw).hexdigest(), 'pixels': [width, abs(height)],
               'anchors': band.anchors, 'words': [f'{n:08x}' for n in words],
               'phase': phase, 'crc16': f'{trailer&65535:04x}', 'step': step}
+    if glare:
+        result['glare'] = 'Allow absolute red-blue contrast >50 only if green >180'
     if phase is None:
         result.update(visible_green_phase_tiles=len(band.tags), cropped_phase=True)
     if step >= 204:

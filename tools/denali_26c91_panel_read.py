@@ -198,9 +198,9 @@ def lines(grid, rows):
         yield ''.join(line).rstrip()
 
 
-def read(path,rows,local=False,cropped_phase=False):
+def read(path,rows,local=False,cropped_phase=False,glare=False):
     raw, digest = packet.bitmap(path)
-    status = packet.read(raw,isolate=True,local=local,cropped_phase=cropped_phase)
+    status = packet.read(raw,isolate=True,local=local,cropped_phase=cropped_phase,glare=glare)
     grid = Grid(raw,status['anchors'])
     return {'source_sha256':digest,'packet':status,'text':list(lines(grid,rows))}
 
@@ -211,5 +211,6 @@ if __name__=='__main__':
     parser.add_argument('--rows',type=int,choices=range(6,20),default=17)
     parser.add_argument('--local',action='store_true')
     parser.add_argument('--cropped-phase',action='store_true')
+    parser.add_argument('--glare',action='store_true')
     args = parser.parse_args()
-    print(json.dumps(read(args.photo,args.rows,args.local,args.cropped_phase),indent=2))
+    print(json.dumps(read(args.photo,args.rows,args.local,args.cropped_phase,args.glare),indent=2))

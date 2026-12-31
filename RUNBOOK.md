@@ -1,6 +1,14 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z14 · 补充安装盘的 Preboot 位置
+## 待实测 · Z15 · 读取启动报错类别
+
+[Z15 介质](evidence/denali-26c91-z15-usb.json)保留安装盘的 Preboot 信息和原有服务处理。选 Z15，短按电源确认，下一次提示时按 M。若出现 PANIC，可以立即拍摄顶部彩条和 19 行文字，尤其是第 2、13、14 行。若无红字也未进界面，等约 15 秒再拍。进入恢复界面后，打开磁盘工具并选择“显示所有设备”。内盘仍只读。
+
+[报错显示](tools/denali_26c91_start_status.py)在打包时核对两个固定格式和所在组件。REASON 是十六进制的短语编号，从 1 开始对应 LABELS，0 表示未能匹配。STATUS 仅用于 Z13 对应的无符号错误号。启动早期的 AES DONE 和 DENIED 分别统计已完成与因不支持的操作或密钥类型而拒绝的请求。计数包括服务本身的活动，不能单凭计数确认调用方。若有 ILOG，只记录两个组件的日志格式偏移。不打印运行时消息、密钥或输入缓冲区。
+
+## 已实测 · Z14 · Preboot 信息可读，出现另一处启动报错
+
+[IMG_0334](evidence/denali-26c91-z14-live.json) 顶部彩条的 CRC16 为 0699，S237。FOUND 从 9F 变为 FF，说明查询已找到新增的两个字段，不能据此确认系统接受其内容。I WAIT 为 04000019，表示启动线程已取得 AES 服务。CALL 025A9204 和 FORMAT 004EA169 位于 `com.apple.security.AppleImage4`，格式只有 `%s`，照片无法给出动态报错内容。未观察到缓存缺页，也尚未到达用户态。照片中部有反光，[读取脚本](tools/denali_26c91_z14_live.py)使用完整色带、分组测量和校验码。未识别的字符保留问号。
 
 [Z14 U 盘](evidence/denali-26c91-z14-usb.json)保留 Z13 的内核和信任缓存。[启动元数据](tools/denali_26c91_preboot.py)从 Mac 上用 Apple 安装器制作的项目磁盘镜像读取，按 [26C91 分块清单](evidence/denali-26c91-yoga-source.json)逐块核对来源。所选系统卷组下的启动对象目录与 4,057 字节 IM4M 文件的 SHA-384 [一致](evidence/denali-26c91-preboot.json)。仅传入卷组、对象路径和清单摘要。该核对能确定源文件属于哪一个目录，不能证明 Surface 通过硬件认证。没有复制身份、密钥、策略或 NVRAM。当前只读缓存未包含该路径下的全部文件，需留意 LBA MISS。
 
