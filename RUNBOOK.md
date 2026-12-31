@@ -1,6 +1,14 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 当前现场 · SSD04
+## 当前现场 · SSD05
+
+[已回验 170 项并弹出](evidence/denali-ssd-dma-usb.json)。手选第 1 项 **SSD05 - PCI DMA and NVMe read - UEFI**，按电源键确认。此项在 UEFI 运行，不用按 M。拍全页，包括 IORT、PCI CMD、CAP、公共缓冲映射、PassThru、标识和最后状态。60 秒后返回菜单。
+
+程序重新核对三星设备、主备 GPT、FAT 链和 128 个扇区，读取 PCIe 与 NVMe 状态，用 EFI 的 PCI I/O 协议观察 64 KiB 公共缓冲区，再解除映射并释放。由同一控制器的固件 PassThru 接口读取控制器与命名空间标识，最后直接读回 16 页测试数据。映射关系只适用于本次固件会话。全程无媒体写入。
+
+## 已完成 · SSD04
+
+[IMG_0302](evidence/denali-ssd-xnu-live.json) 已确认 S159，后续不用重跑。
 
 [已回验并弹出](evidence/denali-ssd-xnu-usb.json)的 SanDisk 上有 168 项。该菜单仅保留读操作，SSD02 已移出菜单。内盘文件验证已完成，不需要再建文件。
 

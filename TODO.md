@@ -14,7 +14,7 @@
 - [x] [SSD02 与 SSD03](evidence/denali-ssd-file-live.json) 两个实机页面确认文件和设备刷新、重开、独立读取及 128 个扇区匹配。[IMG_0301](evidence/denali-match-map-live.json) 确认根注册返回和单核 GIC 映射成功。
 - [x] [IMG_0302](evidence/denali-ssd-xnu-live.json) 已确认 SSD04 在 XNU 到 S159，寄存器读取正常，根端口和硬盘的总线主控状态不同。
 - [ ] 准备 [26C91](evidence/denali-26c91.json) 的 OS、SystemOS 和 App，将内核集合与对应发行版匹配。解决 5 处未解析引用后，核实系统根认证、可写 Data 和独立救援入口。
-- [ ] 在原生 XNU 内核实 PCIe6a 交接、设备地址域、控制器队列、SSD 分区表。在隔离测试范围做可验证写入，跨启动确认持久性。随后判断清盘条件。
+- [ ] [SSD05](evidence/denali-ssd-dma-usb.json) 检查固件设备地址、Identify 和 16 页读取。随后由原生 XNU 独立建立队列、读取分区表、写入隔离文件并跨启动核实持久性。
 
 ## 历史记录 · S140 及以前的实验范围和结果
 

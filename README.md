@@ -8,6 +8,8 @@
 
 **[XNU 已读到 SSD 控制器](evidence/denali-ssd-xnu-live.json)。** IMG_0302 的 S159 显示 PCIe Gen4 ×4、D0，`CC=00460001`，`CSTS` 低五位为 1。根端口未开启总线主控，三星端点已开启。两次寄存器读取稳定，XNU 还未向硬盘提交命令。旧版[三卷模拟记录](evidence/triad-tcg.json)中根认证返回 `EAUTH=80`，不能据此推断 26C91 实机结果。
 
+[SSD05 现用菜单](evidence/denali-ssd-dma-usb.json)由固件执行 DMA 映射观察和 NVMe 读取。[现场步骤](RUNBOOK.md)与历史菜单分列。
+
 [前两次](evidence/denali-lock-interval-live.json)[实测](evidence/denali-protection-live.json)都显示 S130。[无盘复现](evidence/denali-hint-tcg.json)发现内层 `__TEXT` 连续页提示位与后续保护调用冲突。保留原内核和 EFI，在[菜单中追加](evidence/denali-hint-usb.json) `use_contiguous_hint=0` 后实机到达 S049。照片无法反推出前两次的故障 PC。
 
 [局部修正版](evidence/denali-text-hint-candidate.json)已[回验 141 项并弹出](evidence/denali-text-hint-usb.json)。[IMG_0290](evidence/denali-text-hint-live.json) 已确认 `text hint` 同样到达 S049。仅调整内层 `__TEXT` 的初始映射，恢复全局缺省值。[无盘逐页核对](evidence/denali-hint-walk-tcg.json)显示三组客体在四个区间内的 9,400 页地址与权限一致。
