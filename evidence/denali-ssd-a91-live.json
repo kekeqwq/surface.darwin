@@ -1,0 +1,329 @@
+{
+  "scope": "Denali. Single-CPU 26C91 field diagnostic after ExitBootServices.",
+  "usb_evidence_sha256": "48e04e868f68f89d3aa446203762be0a330a1109ef7add090e9824df7f73dd75",
+  "usb_readback_sha256": "d67be73426f127b60fd56e4a15ae21ff1b8f4c18857f44c505601dbd9f871d4c",
+  "menu_sha256": "d31ab954297f89cf5bdba94ab0ea2129366c2b8ff3b7cce2833a0dc9a3e308fc",
+  "bundle_sha256": "d46233cca5aed7fd6820c58fbe93165cd5a52c18fa32a5bef1edc330a74d0521",
+  "photo_sha256": "b1b5b6e0df6a1d97e8c4f677cf2bb68f0629d96e64089be9853279247ec7e90c",
+  "manual_title": "SSD08 - macOS 27.3.1 - XNU entry and NVMe",
+  "source": "IMG_0307",
+  "version": "27.3.1",
+  "build": "26C91",
+  "kernel_sha256": "84b4861981e23d3609f2992a13e3fc485221e4169152ff0cd803a9805bdb5349",
+  "manual_efi_markers": [
+    "orange",
+    "green"
+  ],
+  "exit_boot_services_verified": true,
+  "manual_glyph": "S159",
+  "decoder_sha256": "70cddc270340ac39a07e2f5efad044650401391ca1b995cacbd792b70f937e38",
+  "frame": {
+    "scope": "Image only. Verify title, printed S code and deployment separately.",
+    "bitmap_sha256": "8ff44be930a7be605b161a145f62ebb4e4b3f09d849961d9068a7e9ac2b98b2a",
+    "shape": [
+      4032,
+      3024
+    ],
+    "observation": {
+      "step": 159,
+      "phase": 15,
+      "words": [
+        "d30c1133",
+        "00460001",
+        "ff9fd76b"
+      ],
+      "crc16": "d76b",
+      "meaning": "NVMe registers read twice",
+      "stable_registers": {
+        "root_command_low3": 3,
+        "endpoint_command_low3": 6,
+        "root_bus_master": false,
+        "endpoint_bus_master": true,
+        "link_speed_code": 4,
+        "link_width": 4,
+        "power_state": 0,
+        "cc": "00460001",
+        "cc_en": true,
+        "csts_low5": 1,
+        "ready": true,
+        "fatal": false,
+        "shutdown_status": 0
+      }
+    },
+    "colors": {
+      "138": "green",
+      "139": "black",
+      "140": "green",
+      "151": "cyan",
+      "152": "cyan",
+      "153": "cyan",
+      "154": "cyan",
+      "155": "cyan",
+      "156": "cyan",
+      "157": "cyan",
+      "158": "cyan",
+      "159": "green",
+      "stop": "black"
+    },
+    "points": {
+      "138": [
+        99,
+        1151
+      ],
+      "139": [
+        142,
+        1152
+      ],
+      "140": [
+        184,
+        1152
+      ],
+      "151": [
+        3507,
+        1185
+      ],
+      "152": [
+        3550,
+        1185
+      ],
+      "153": [
+        3593,
+        1186
+      ],
+      "154": [
+        3636,
+        1186
+      ],
+      "155": [
+        3678,
+        1186
+      ],
+      "156": [
+        3721,
+        1187
+      ],
+      "157": [
+        3763,
+        1188
+      ],
+      "158": [
+        3805,
+        1189
+      ],
+      "159": [
+        3848,
+        1190
+      ],
+      "stop": [
+        3891,
+        1190
+      ]
+    },
+    "older": {
+      "lower_42_to_49": [
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white"
+      ],
+      "lower_126_to_135": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green"
+      ],
+      "return_tiles": [
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan"
+      ],
+      "extra_centers": [
+        "green",
+        "green"
+      ]
+    },
+    "band": {
+      "anchors": [
+        [
+          246,
+          1110
+        ],
+        [
+          2041,
+          1126
+        ],
+        [
+          3781,
+          1146
+        ]
+      ],
+      "octets": [
+        [
+          [
+            276,
+            1110
+          ],
+          [
+            503,
+            1112
+          ]
+        ],
+        [
+          [
+            566,
+            1112
+          ],
+          [
+            789,
+            1115
+          ]
+        ],
+        [
+          [
+            857,
+            1116
+          ],
+          [
+            1079,
+            1118
+          ]
+        ],
+        [
+          [
+            1141,
+            1118
+          ],
+          [
+            1369,
+            1120
+          ]
+        ],
+        [
+          [
+            1462,
+            1121
+          ],
+          [
+            1690,
+            1122
+          ]
+        ],
+        [
+          [
+            1752,
+            1124
+          ],
+          [
+            1979,
+            1126
+          ]
+        ],
+        [
+          [
+            2041,
+            1126
+          ],
+          [
+            2269,
+            1129
+          ]
+        ],
+        [
+          [
+            2331,
+            1130
+          ],
+          [
+            2558,
+            1132
+          ]
+        ],
+        [
+          [
+            2656,
+            1134
+          ],
+          [
+            2881,
+            1136
+          ]
+        ],
+        [
+          [
+            2945,
+            1136
+          ],
+          [
+            3173,
+            1138
+          ]
+        ],
+        [
+          [
+            3233,
+            1139
+          ],
+          [
+            3462,
+            1142
+          ]
+        ],
+        [
+          [
+            3526,
+            1142
+          ],
+          [
+            3751,
+            1144
+          ]
+        ]
+      ],
+      "tags": [
+        [
+          3821,
+          1146
+        ],
+        [
+          3848,
+          1147
+        ],
+        [
+          3875,
+          1147
+        ],
+        [
+          3901,
+          1147
+        ]
+      ]
+    }
+  },
+  "endpoint": "0006:01:00.0",
+  "id": "144d:a80b",
+  "bar0_host": "0x70300000",
+  "xnu_nvme_register_access_verified": true,
+  "ownership_transfer_verified": false,
+  "dma_verified": false,
+  "nvme_commands": 0,
+  "media_write": false,
+  "native_media_read_verified": false,
+  "native_media_write_verified": false,
+  "disk_erased": false,
+  "install_ready": false
+}

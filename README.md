@@ -8,7 +8,9 @@
 
 **[XNU 已读到 SSD 控制器](evidence/denali-ssd-xnu-live.json)。** IMG_0302 的 S159 显示 PCIe Gen4 ×4、D0，`CC=00460001`，`CSTS` 低五位为 1。根端口未开启总线主控，三星端点已开启。两次寄存器读取稳定，XNU 还未向硬盘提交命令。旧版[三卷模拟记录](evidence/triad-tcg.json)中根认证返回 `EAUTH=80`，不能据此推断 26C91 实机结果。
 
-[SSD05](evidence/denali-ssd-dma-live.json) 取得 EFI 公共缓冲映射和 IORT 路由。[SSD06](evidence/denali-ssd-nvm-live.json) 在核对 NS1 参数时停止。[SSD07a](evidence/denali-ssd-c91-live.json) 已通过固件 NVMe 读盘，16 页合计 64 KiB 内容一致。SSD07b 的新版加载器到达 `ARMED`。[SSD08](evidence/denali-ssd-a91-usb.json) 对齐首核页表和新版启动参数，等候实机确认。见[现场记录](RUNBOOK.md)。
+[SSD05](evidence/denali-ssd-dma-live.json) 取得 EFI 公共缓冲映射和 IORT 路由。[SSD06](evidence/denali-ssd-nvm-live.json) 在核对 NS1 参数时停止。[SSD07a](evidence/denali-ssd-c91-live.json) 已通过固件 NVMe 读盘，16 页合计 64 KiB 内容一致。SSD07b 只显示 `ARMED`。
+
+**[SSD08 · 26C91 实机已到 S159](evidence/denali-ssd-a91-live.json)。** [校正首核边界](evidence/denali-ssd-a91-usb.json)后，IMG_0307 显示已退出固件。XNU 读到 PCIe Gen4 ×4、D0、控制器就绪，两次读取一致，色块 CRC16 为 `d76b`。尚未验证 XNU 队列和磁盘数据读写。见[现场记录](RUNBOOK.md)。
 
 [27.3.1 的系统文件](evidence/denali-26c91-files.json)已在原始 APFS 系统卷核实，包括 launchd、dyld、WindowServer、loginwindow、Dock、Finder。卷尚未写入 Surface，尚未运行这些程序。
 
