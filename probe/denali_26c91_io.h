@@ -16,6 +16,9 @@
 
 _Static_assert(D91_ROOT_END<D91_END-2048 && D91_END<=LAST-32,"unexpected overlap");
 _Static_assert(D91_ROOT-D91_BOOT==2097152 && D91_RECORD>=34,"ESP or journal");
+#define D91_DATA_META_END (D91_DATA+8ULL*(1+D91_BITS))
+_Static_assert(D91_DATA>D91_ROOT_END+8192 && !(D91_DATA&7) && D91_BITS*4096==D91_CHUNK &&
+               D91_DATA_META_END+(64ULL<<21)+(1ULL<<21)==D91_END,"Data placement");
 
 static EFI_GUID loaded_id=EFI_LOADED_IMAGE_PROTOCOL_GUID;
 static EFI_GUID nvme_id=EFI_NVM_EXPRESS_PASS_THRU_PROTOCOL_GUID;
@@ -133,7 +136,7 @@ static int legal_read91(UINT64 lba,unsigned n) {
     if (!n || n>D91_CHUNK || n%512 || lba>LAST || n/512>LAST+1-lba) return 0;
     UINT64 stop=lba+n/512;
     return stop<=34 || lba>=LAST-32 || (lba>=D91_RECORD && stop<=D91_ROOT_END) ||
-           (lba>=D91_END-2048 && stop<=D91_END);
+           (lba>=D91_END-2048 && stop<=D91_END) || (lba>=D91_DATA && stop<=D91_DATA_META_END);
 }
 
 static int rd91(UINT64 lba,unsigned n,UINT8 *dst) {

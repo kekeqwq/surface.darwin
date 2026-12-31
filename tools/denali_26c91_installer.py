@@ -2,6 +2,8 @@
 import hashlib
 import json
 import os
+import struct
+import zlib
 from pathlib import Path
 import subprocess
 import sys
@@ -51,9 +53,28 @@ def disk_header():
     return txt
 
 
+def data_header():
+    # Same geometry and encoding as the pinned RamBlock direct store.
+    import denali_26c91_data as data
+    path=p.check('RamBlock')/'PersistOverlay.h'
+    info=data.inspect(data.DATA)
+    require(sha(path)=='090b8e97cfc056619ab8621d8f4b5e7e20025753d29f958a42a4cdaf0b832b2d' and
+            info==json.loads(data.REPORT.read_text()) and info['logical']==64<<30,'unrecognized store layout')
+    pages=info['logical']//4096
+    blocks=(pages+32767)//32768
+    first=target.END-(1024<<20)//512-8*(pages+blocks+1)
+    require(first==1864089592 and blocks==512 and first>target.ROOT_END+8192,'Data store bounds')
+    head=struct.pack('<8sIIQ32sI',b'SHNGDATA',1,64,pages,bytes.fromhex(info['seed_identity']),1)
+    block=(head+struct.pack('<I',zlib.crc32(head))).ljust(4096,b'\0')
+    return block,first,blocks
+
+
 def plan_header():
     doc=target.inputs()
     txt=disk_header()
+    header,first,blocks=data_header()
+    txt+='static '+arr('d91_data',header)
+    txt+=f'#define D91_DATA {first}ULL\n#define D91_BITS {blocks}U\n'
     txt+='static '+arr('d91_index_hash',bytes.fromhex(doc['index']['sha256']))
     txt+=f'static const CHAR16 d91_confirm[]=L"{INSTALL}", d91_audit[]=L"{AUDIT}";\n'
     txt+='#define D91_PINS 8350U\n'
@@ -73,6 +94,20 @@ def tools(out):
             '-isystem',inc,'-isystem',inc/'AArch64','-fshort-wchar','-I',out,'-I',ROOT/'probe']
 
 
+def digest_engine(out):
+    import hashlib
+    require(sha(ARM)=='6fee421045aa0d7b7ab27146598e8170cda7baa4834893667fa7cbed90e3fef2','other ARM SHA source')
+    obj=out/'armsha.obj'
+    subprocess.run([*tools(out),'-O3','-march=armv8-a+crypto',ARM,'-o',obj.name],cwd=out,check=True,timeout=60)
+    raw=obj.read_bytes()
+    # COFF TimeDateStamp is a build time. Compare every other byte,
+    # including all code, relocations, sections and symbols.
+    require(raw[:4]==bytes.fromhex('64aa0500') and len(raw)==827 and
+            hashlib.sha256(raw[:4]+bytes(4)+raw[8:]).hexdigest()==
+            'ce8c36c4ff36e46dbf58b90f245dc3bbdc2428658ba8cb502b2e85a559225d7c','ARM SHA object changed')
+    return obj
+
+
 def prepare(out=GEN):
     require(os.geteuid() and out.parent==WORK and WORK.resolve(strict=True)==WORK,'not a private work directory')
     out.mkdir(exist_ok=True)
@@ -80,15 +115,19 @@ def prepare(out=GEN):
     (out/'d91_observed.h').write_text(observed())
     (out/'ssd_trial.h').write_text(old.header('DNA4C75E.BIN','75b22f11','af746724'))
     (out/'d91_plan.h').write_text(plan_header())
+    digest_engine(out)
     common=tools(out)
     for source,name,flags in ((ROOT/'probe/pci_identity.c','pci',['-Oz','-mgeneral-regs-only']),
-                              (ARM,'armsha',['-O3','-march=armv8-a+crypto']),
                               (SOURCE,'install',['-O2','-mgeneral-regs-only'])):
         subprocess.run([*common,*flags,source,'-o',name+'.obj'],cwd=out,check=True,timeout=60)
 
 
 def link(dest,out=GEN):
+    import denali_26c91_data as data
     item=esp.load(dest)
+    require(item['contents_sha256'][esp.PAYLOAD+data.DATA.name]==sha(data.DATA) and
+            'data-persist=2' in item['system_menu']['entry'][0]['args'].split() and
+            'data-reset' not in json.dumps(item['system_menu']),'not the matching Data seed')
     prepare(out)
     doc='#include <Uefi.h>\n#include "d91_plan.h"\n'
     doc+='const struct d91_span d91_esp={L"\\\\'+esp.PACKAGE+'","BOOT",'+str(item['bytes'])+'U,0,2048ULL};\n'

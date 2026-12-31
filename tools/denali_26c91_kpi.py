@@ -96,7 +96,7 @@ def objects(work,dest,env):
     return replacements
 
 
-def link(work,replacements,env,archive=None):
+def link(work,replacements,env,archive=None,storage=None):
     dest=work/PROFILE
     old=prior.FOLDER
     rows=(old/'link.filelist').read_text().splitlines()
@@ -111,6 +111,9 @@ def link(work,replacements,env,archive=None):
     for s in args:
         if s=='-Wl,-force_load,'+str(library):
             argv.append('-Wl,-force_load,'+str(archive or library))
+            if storage is not None:
+                require(storage==dest/'libDenaliRoot.a' and storage.is_file(),'storage archive path')
+                argv.append('-Wl,-force_load,'+str(storage))
         else:
             argv.append(s.replace(str(old)+'/',str(dest)+'/'))
     native=dest/'mach.development.bcm2837'

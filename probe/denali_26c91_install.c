@@ -163,7 +163,7 @@ static int index91(void) {
         d91_boot_count==(d91_esp.length+D91_CHUNK-1)/D91_CHUNK;
 }
 
-enum area91 { A_RECORD,A_CONTENT,A_HEADER,A_ESP,A_OLD_END,A_BACKUP,A_MAIN };
+enum area91 { A_RECORD,A_CONTENT,A_HEADER,A_ESP,A_OLD_END,A_BACKUP,A_MAIN,A_DATA };
 
 static int permit91(enum area91 area,UINT64 lba,unsigned n) {
     if (!armed91 || audit91 || !live91() || !same_usb91() || !drive91->WriteBlocks ||
@@ -171,6 +171,7 @@ static int permit91(enum area91 area,UINT64 lba,unsigned n) {
     const UINT64 end=lba+n/512;
     switch (area) {
     case A_RECORD: return lba==D91_RECORD && n==PAGE;
+    case A_DATA: return (lba==D91_DATA && n==PAGE) || (lba==D91_DATA+8 && n==D91_BITS*PAGE);
     case A_CONTENT: return lba>=D91_ROOT+8 && end<=D91_ROOT_END && !(lba&7) && !(n%PAGE);
     case A_HEADER: return lba==D91_ROOT && n==PAGE;
     case A_ESP: return lba>=D91_BOOT && end<=D91_ROOT && !(lba&7) && !(n%PAGE);
@@ -276,6 +277,7 @@ static void make_marker91(void) {
     copy91(marker91+40,d91_index_hash,32);
     copy91(marker91+72,d91_plan_hash,32);
     copy91(marker91+104,d91_boot_hash,32);
+    d91_hash(d91_data,PAGE,marker91+136);
     d91_hash(marker91,PAGE-32,marker91+PAGE-32);
 }
 
@@ -317,6 +319,8 @@ static const char *execute91(void) {
         step91=5;
         if (!new_gpt91()) return "INSTALLED GPT";
         for (unsigned i=0;i<24;i++) if (!span91(i,CHECK_DISK)) return "AUDIT DISK DATA";
+        /* The bitmap may have changed since install. Only its identity header is fixed. */
+        if (!exact91(D91_DATA,PAGE,d91_data)) return "PERSISTENT DATA IDENTITY";
         if (!new_gpt91() || written91 || armed91) return "AUDIT END";
         return NULL;
     }
@@ -364,6 +368,13 @@ static const char *execute91(void) {
     say("\r\nThree system images and three policy tables verified on SSD.\r\n");
     label91="old labels";
     if (!clear91(A_OLD_END,D91_END-2048,D91_END)) return "OLD END LABELS";
+    /* Initialize once during the destructive transaction. On all following
+     * boots the store must match, never discard on an ordinary startup. */
+    label91="Data";
+    if (!clear91(A_DATA,D91_DATA,D91_DATA+8) ||
+        !clear91(A_DATA,D91_DATA+8,D91_DATA_META_END) ||
+        !output91(A_DATA,D91_DATA,PAGE,d91_data) || !exact91(D91_DATA,PAGE,d91_data))
+        return "DATA STORE INITIALIZATION";
     if (!clear91(A_ESP,D91_BOOT,D91_BOOT+D91_CHUNK/512)) return "RESET BOOT HEADER";
     UINT64 end=D91_BOOT+d91_esp.length/512;
     if (end<D91_ROOT && !clear91(A_ESP,end,D91_ROOT)) return "ESP FREE SPACE";
@@ -446,7 +457,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image,EFI_SYSTEM_TABLE *st) {
         say("SSD10 AUDIT PASS  GPT + boot files + 26C91 objects on internal SSD\r\n");
     } else {
         say("SSD10 INSTALL PASS  27.3.1 26C91  Samsung NS1\r\n");
-        say("GPT x2, EFI, OS, SystemOS, App and hash tables verified.\r\n");
+        say("GPT x2, EFI, OS, SystemOS, App, Data store and hashes verified.\r\n");
     }
     number("Bytes written (hex) ",written91,12);
     number("   resumed ",matched91,12);

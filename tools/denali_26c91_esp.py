@@ -44,7 +44,54 @@ def command(name,disk,*args):
     require(name in ('mformat','mmd','mcopy') and tool and disk.parent.parent==WORK and
             disk.name=='esp.raw' and disk.parent.resolve(strict=True)==disk.parent,'image tooling')
     env={'HOME':str(disk.parent),'LC_ALL':'C','TZ':'UTC','MTOOLSRC':'/dev/null'}
+
     return subprocess.check_output([tool,'-i',disk,*args],stdin=subprocess.DEVNULL,env=env,timeout=120)
+
+
+def canonical_short_names(disk):
+    # Mtools may emit a redundant long-name slot for every uppercase 8.3
+    # entry. In the private image only, rebuild the three fixed directories
+    # from their exact short records. Preserve all payload long names.
+    require(disk.parent.parent==WORK and disk.name=='esp.raw' and disk.resolve(strict=True)==disk,
+            'unexpected ESP scratch image')
+    with disk.open('r+b') as f:
+        def read(lba,n):
+            f.seek(lba*512)
+            return f.read(n*512)
+        fat=esp_fat.Fat(read,NBOOT)
+        expected=((b'DENALI91   ',b'EFI        '),
+                  (b'.          ',b'..         ',b'BOOT       ',b'UNIXNU     '),
+                  (b'.          ',b'..         ',b'BOOTAA64EFI'))
+        cluster=fat.root
+        seen=set()
+        for i,names in enumerate(expected):
+            require(cluster not in seen and fat.next(cluster)>=0x0ffffff8,'unexpected directory chain')
+            seen.add(cluster)
+            lba=fat.data+(cluster-2)*fat.spc
+            block=read(lba,fat.spc)
+            short=[]
+            for j in range(0,len(block),32):
+                v=block[j:j+32]
+                if not v[0]:
+                    require(not any(block[j:]),'directory tail')
+                    break
+                if v[11]==15:
+                    require(v[0]==65 and v[12]==0 and v[26:28]==bytes(2) and j+64<=len(block),
+                            'unexpected multi-slot long name')
+                    alias=(v[1:11]+v[14:26]+v[28:32]).decode('utf-16le').split('\0')[0]
+                    base,ext=block[j+32:j+40].rstrip(),block[j+40:j+43].rstrip()
+                    require(alias==(base+(b'.'+ext if ext else b'')).decode('ascii'),'different VFAT name')
+                else:
+                    short.append(v)
+            require(tuple(v[:11] for v in short)==names,'noncanonical boot directory')
+            f.seek(lba*512)
+            f.write(b''.join(short).ljust(len(block),b'\0'))
+            if i<2:
+                item=short[i+1]
+                require(item[11]==16 and not item[12],'directory flags')
+                cluster=fat.cluster((int.from_bytes(item[20:22],'little')<<16)|int.from_bytes(item[26:28],'little'))
+        f.flush()
+        os.fsync(f.fileno())
 
 
 def prefix_size(f):
@@ -94,7 +141,7 @@ def assemble(dest,boot_files):
     pins={k:sha(v) for k,v in src.items()}
     with tempfile.TemporaryDirectory(dir=WORK,prefix='esp-image-') as tmp:
         disk=Path(tmp)/'esp.raw'
-        serial=str(zlib.crc32(target.plan()[0]['primary']))
+        serial=f"{zlib.crc32(target.plan()[0]['primary']):08x}"
         command('mformat',disk,'-C','-F','-t','1024','-h','64','-n','32','-c','8','-H',str(BOOT),
                 '-N',serial,'-v','DENALI91','::')
         require(private(disk).st_size==NBOOT*512,'wrong ESP image size')
@@ -102,6 +149,7 @@ def assemble(dest,boot_files):
             command('mmd',disk,'::/'+name)
         for rel,path in src.items():
             command('mcopy',disk,'-n',path,'::/'+rel)
+        canonical_short_names(disk)
         for rel,path in src.items():
             data=command('mcopy',disk,'::/'+rel,'-')
             require(len(data)==private(path).st_size and hashlib.sha256(data).hexdigest()==pins[rel],
