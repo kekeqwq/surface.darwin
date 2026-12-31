@@ -20,7 +20,8 @@
 - [x] [Apple 安装器](evidence/denali-26c91-apple.json) 已制备 26C91 系统盘源镜像。[系统快照](evidence/denali-26c91-system-snapshot.json)与 [BaseSystem](evidence/denali-26c91-recovery.json) 已核对。
 - [x] [Z05](evidence/denali-26c91-z05-live.json) 在 Surface 实机完成双重根认证和恢复卷切换。[Z06](evidence/denali-26c91-z06-live.json) 启动显示驱动与键盘总线。[Z07](evidence/denali-26c91-z07-live.json) 观察到 PID 1 进入用户态。
 - [ ] 观察磁盘仲裁、WindowServer 和恢复工具窗口，验证指针及键盘可操作。
-- [ ] 在“磁盘工具”中显示所有设备并识别三星 1 TB 内盘。验证重新分区后不依赖旧 ESP 文件的驱动，再在界面内执行清盘。
+- [x] 已[单独编译](evidence/denali-26c91-diskutility-objects.json)供后续磁盘工具使用的三星 NS1 读、写及刷盘接口，并核对调用方和提供方符号。[编译工具](tools/denali_26c91_diskutility.py)不生成启动包。这套接口尚未与恢复内核链接或在实机上验证。
+- [ ] 在“磁盘工具”中显示所有设备并识别三星 1 TB 内盘。验证脱离原分区和测试文件的驱动，在界面内执行清盘。
 - [ ] 通过 Apple 安装流程安装 26C91，核对系统卷、可写 Data 和内盘启动文件。
 - [ ] 验证脱离 U 盘加载内盘 XNU、IRQ 交付、三个 APFS 卷的发布和系统根认证、可写 Data、原版 launchd、图形与输入。
 

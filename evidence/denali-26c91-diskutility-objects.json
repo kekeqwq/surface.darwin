@@ -1,0 +1,23 @@
+{
+  "build": "26C91",
+  "version": "27.3.1",
+  "target": "Samsung NVMe NS1, 2000409264 sectors",
+  "arm_cpu_source_sha256": "151175c1999d1d505517738cb6d5bfb228b81015814331a78695b243b74b01bb",
+  "block_source_sha256": "1f21bc57de072b33d8c30024dfc1f0859b337bf0abe13f706c87329245c3bfa3",
+  "io_transfer_bytes_max": 4096,
+  "writes_force_unit_access": true,
+  "explicit_flush": true,
+  "nvme_format_command": false,
+  "system_image_providers_unchanged": true,
+  "symbols_checked": [
+    "_denali_media_flush",
+    "_denali_media_write",
+    "_denali_recovery_read"
+  ],
+  "cross_compiled": true,
+  "linked_into_boot_image": false,
+  "deployed": false,
+  "hardware_verified": false,
+  "accessed_internal_disk": false,
+  "disk_utility_erase_observed": false
+}
