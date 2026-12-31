@@ -1,0 +1,182 @@
+"""Update only a previously verified manual Recovery entry. Keep BaseSystem and older payloads."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import struct
+
+from denali_26c91_recovery_usb import media, prior, usb, connect, idle, store, sha, require, switch, release
+from denali_26c91_recovery_usb import DISK, MOUNT, RESULT as FIRST, REPORT as Y91
+import denali_26c91_recovery_boot as boot
+from denali_protection_evidence import record
+from sources import ROOT
+
+
+def base(report, receipt, pin):
+    require(sha(report) == pin, 'unrecognized previous deployment')
+    info = json.loads(report.read_bytes())
+    require(info['ejected'] and not info['internal_writes_enabled'] and
+            info['readback_sha256'] == sha(receipt) and info['evidence_sha256'] == media.CHECK and
+            sha(media.recovery.REPORT) == media.CHECK, 'wrong previous USB receipt')
+    r = json.loads(receipt.read_bytes())
+    full = r['expected_all_sha256']
+    require(r['ejected'] and len(full) == info['paths_checked'] and full[DISK] == media.recovery.DIGEST and
+            all(full[p] == h for p, h in info['files_sha256'].items()), 'previous files')
+    return full
+
+
+def verification(previous, session):
+    return media.WORK/f'base-{sha(previous)[:16]}-{session.stem}.json'
+
+
+def snapshot(previous, session, dev):
+    media.check_usb(dev)
+    st = media.DEST.lstat()
+    return {'previous': sha(previous), 'attachment': sha(session), 'bytes': st.st_size,
+            'mtime': st.st_mtime_ns, 'sha256': media.recovery.DIGEST}
+
+
+def check_base(report, receipt, pin):
+    old = base(report, receipt, pin)
+    whole, part, session, guard = connect()
+    dev = switch(whole, part, guard, False)
+    guard()
+    path = verification(report, session)
+    prior.inventory(old, dev)
+    usb.verify(MOUNT, {usb.ACTIVE: old[usb.ACTIVE]}, dev)
+    start = snapshot(report, session, dev)
+    if os.path.lexists(path):
+        require(json.loads(path.read_bytes()) == start, 'changed shared image')
+        return
+    print('Verifying the unchanged recovery root on the returning SanDisk.', flush=True)
+    media.check_usb(dev, verify=True)
+    guard()
+    require(snapshot(report, session, dev) == start and usb.mounted(whole, part, False) == dev,
+            'recovery file changed')
+    store(path, start)
+    print('Reused Apple BaseSystem verified.', flush=True)
+
+
+def validated(dest, bundle, tag, old):
+    require(dest.resolve(strict=True) == dest and dest.parent == media.WORK and
+            re.fullmatch('boot-[a-z0-9_]{8}', dest.name) and sha(dest/'bundle.json') == bundle,
+            'wrong private package')
+    doc = json.loads((dest/'bundle.json').read_bytes())
+    overlay = dest/'overlay'
+    names = {key: boot.PAYLOAD+key.replace('Y91', tag)
+             for key in (boot.DRIVER, boot.STEM, boot.TREE, boot.TRUST)}
+    new = doc['files']
+    require(new.keys() == set(names.values()) | {usb.ACTIVE} and
+            new.keys() & old.keys() == {usb.ACTIVE} and doc['input'] == media.CHECK and
+            sha(dest/'DarwinBoot.c') == doc['loader_source'] and
+            (overlay/usb.ACTIVE).read_text() == boot.variant(tag), 'unexpected recovery package')
+    usb.verify(overlay, new, overlay.stat().st_dev)
+    g = doc['geometry']
+    require(g['end'] == (overlay/names[boot.STEM]).stat().st_size and
+            (g['used'], g['head']) == boot.rk.memory(g['end'])[:2] and
+            (overlay/names[boot.TRUST]).stat().st_size == boot.rk.TRUST_BYTES, 'bad memory geometry')
+    raw = (overlay/names[boot.DRIVER]).read_bytes()
+    pe = struct.unpack_from('<I', raw, 60)[0]
+    require(raw[:2] == b'MZ' and raw[pe:pe+6] == b'PE\0\0\x64\xaa' and
+            struct.unpack_from('<H', raw, pe+24+68)[0] == 11 and
+            DISK.encode('utf-16le') in raw and (tag+': Press M').encode('utf-16le') in raw and
+            all(bytes.fromhex(v) in raw for v in [media.recovery.DIGEST,
+                *(new[names[k]] for k in (boot.STEM, boot.TREE, boot.TRUST))]), 'unqualified driver')
+    return new
+
+
+def update(settings, action):
+    tag, before, receipt, pin, folder, bundle = settings
+    if action == 'check-base':
+        return check_base(before, receipt, pin)
+    dest = media.WORK/folder
+    old = base(before, receipt, pin)
+    new = validated(dest, bundle, tag, old)
+    sw = usb.MenuSwitch(tag.lower(), len(old))
+    original = {usb.ACTIVE: old[usb.ACTIVE]}
+    carry = {k: old[k] for k in ['EFI/BOOT/BOOTAA64.EFI', *(boot.PAYLOAD+f for f in
+             ('CpuFeatures.efi', 'SsdGpt.efi', 'SsdRead.efi', 'SsdNs7.efi'))]}
+    checked = carry | new | {sw.backup: old[usb.ACTIVE]}
+    expected = old | checked
+    require(len(expected) == len(old)+5 and len(checked) == 11, 'unexpected inventory')
+    transfer, menu, result = (dest/n for n in ('handoff.json', 'previous.toml', 'usb-readback.json'))
+    if action != 'publish':
+        require(action in ('deploy', 'finish-readback') and not os.path.lexists(result), 'already completed')
+        whole, part, session, guard = connect()
+        dev = switch(whole, part, guard, False)
+        path = verification(before, session)
+        header = {'bundle': bundle, 'attachment': sha(session), 'previous': pin, 'base': sha(path),
+                  'backup': old[usb.ACTIVE]}
+        state = json.loads(path.read_bytes())
+        guard()
+        require(snapshot(before, session, dev) == state, 'base needs verification')
+        if action == 'deploy':
+            require(not os.path.lexists(transfer) and not os.path.lexists(menu) and
+                    shutil.disk_usage(MOUNT).free > (384 << 20), 'already started or insufficient space')
+            prior.inventory(old, dev)
+            usb.preflight(MOUNT, dev, original | carry, new, sw)
+            idle()
+            original_text = (MOUNT/usb.ACTIVE).read_bytes()
+            with menu.open('xb') as f:
+                f.write(original_text)
+                f.flush()
+                os.fsync(f.fileno())
+            require(sha(menu) == old[usb.ACTIVE], 'wrong backup')
+            store(transfer, header)
+            try:
+                dev = switch(whole, part, guard, True)
+                guard()
+                require(state == snapshot(before, session, dev), 'different medium')
+                prior.inventory(old, dev)
+                print('Saving previous menu and staging', tag, flush=True)
+                actual = usb.stage(MOUNT, dev, dest/'overlay', original, new, original_text, sw)
+                require(actual == new | {sw.backup: old[usb.ACTIVE]}, 'menu update failed')
+            finally:
+                dev = switch(whole, part, guard, False)
+        guard()
+        require(header == json.loads(transfer.read_bytes()) and sha(menu) == old[usb.ACTIVE] and
+                snapshot(before, session, dev) == state and usb.mounted(whole, part, False) == dev
+                and not os.path.lexists(MOUNT/sw.pending), 'unexpected readback state')
+        print('Read-only verification', len(expected), 'paths,', len(checked), 'full digests.', flush=True)
+        prior.inventory(expected, dev)
+        usb.verify(MOUNT, checked, dev)
+        release('eject', whole, guard)
+        require(not os.path.ismount(MOUNT), 'not ejected')
+        store(result, {'handoff': sha(transfer), 'expected_all_sha256': expected,
+                       'read_only_remount_sha256': checked, 'base_before_switch': sha(path),
+                       'ejected': True, 'surface_run': False})
+        print(tag, 'ejected', flush=True)
+    data = json.loads(result.read_bytes())
+    handoff = json.loads(transfer.read_bytes())
+    require(data == {'handoff': sha(transfer), 'expected_all_sha256': expected,
+                     'read_only_remount_sha256': checked, 'base_before_switch': handoff['base'],
+                     'ejected': True, 'surface_run': False} and handoff['previous'] == pin and
+            handoff['bundle'] == bundle and handoff['backup'] == sha(menu) == old[usb.ACTIVE], 'receipt mismatch')
+    record(ROOT/f'evidence/denali-26c91-{tag.lower()}-usb.json',
+           {'build': '26C91', 'release': '27.3.1', 'title': boot.TITLE.replace('Y91', tag),
+            'args': boot.ARGS, 'previous_receipt_sha256': pin, 'evidence_sha256': media.CHECK,
+            'bundle_sha256': bundle, 'files_sha256': checked, 'readback_sha256': sha(result),
+            'shared_before_switch_sha256': {DISK: media.recovery.DIGEST},
+            'paths_checked': len(expected), 'digests_reread': len(checked),
+            'ejected': True, 'autoboot': False, 'internal_writes_enabled': False,
+            'installer_ui_observed': False, 'surface_boot_observed': False})
+
+
+VERSIONS = {
+    'Y92': ('Y92', Y91, FIRST, '191337ba17a086851978391d8a26c66d8e89c7ab5c7a5a9443b02b40bc595f91',
+            'boot-2onffifk', 'b59a465183002a632cff048ac045869430fda7eae4b748a9bb845a22ecc3ce38'),
+}
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('version', choices=VERSIONS)
+    parser.add_argument('action', choices=('check-base', 'deploy', 'finish-readback', 'publish'))
+    args = parser.parse_args()
+    os.umask(0o077)
+    with (media.WORK/'media.lock').open('a') as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        update(VERSIONS[args.version], args.action)

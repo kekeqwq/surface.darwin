@@ -411,7 +411,7 @@ def compile_native(work,end,seed_bytes):
     return compile_board(work,sources(end,seed_bytes),storage,seed_bytes,owner_store=True)
 
 
-def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store):
+def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_units=()):
     require(owner_store or not seed_bytes,'cannot use a persistent seed for recovery')
     (work/'tree').symlink_to(field.TREE,target_is_directory=True)
     dest=work/PROFILE
@@ -429,7 +429,7 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store):
         user_boot(work,dest,env,replacements)
     for unit,name,base in [('start','start.s',kpi.OLD),('arm_init','arm_init.c',n.PRIOR),
                            ('return','denali_return.inc',n.PRIOR),('startup','startup.c',n.PRIOR),
-                           ('bsd_init','bsd_init.c',kpi.OLD)]:
+                           ('bsd_init','bsd_init.c',kpi.OLD), *extra_units]:
         args=json.loads((base/(unit+'.argv.json')).read_bytes())
         obj=unit+'.o'
         require(args[2:5]==[str(base/name),'-o',str(base/obj)], 'unexpected object input')

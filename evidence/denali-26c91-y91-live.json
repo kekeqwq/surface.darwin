@@ -1,0 +1,59 @@
+{
+  "scope": "Surface after EFI handoff. S226 precedes bsd_autoconf and covers several subsequent calls.",
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Y91 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "191337ba17a086851978391d8a26c66d8e89c7ab5c7a5a9443b02b40bc595f91",
+  "kernel_sha256": "1a64ca314f897b40b736b5288d7b27b71cd80e8d8854357d4b3cfe90a2103ad3",
+  "decoder_sha256": "2674d84933a1c1f03382bfd40b82fe1075a532e3621d92f0ac5403b8827d56bb",
+  "IMG_0310": {
+    "bitmap_sha256": "4e8f20b0cd4af45fbc2ee08c1ce90d01288b387d583713e54aebf4d6a93d0289",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        406,
+        802
+      ],
+      [
+        2128,
+        774
+      ],
+      [
+        3793,
+        750
+      ]
+    ],
+    "words": [
+      "d3800044",
+      "00000000",
+      "ffe2325b"
+    ],
+    "phase": 15,
+    "crc16": "325b",
+    "step": 226,
+    "completions_mod_8388608": 68,
+    "timer_interrupt_seen": true,
+    "info_hex": "00000000",
+    "source_sha256": "e7c76b698df86cb26df671d3a0c96fde3dc9098f2c391b9c627de7349eb57754"
+  },
+  "manual_transcription": {
+    "IMG_0309_sha256": "3cf86d5e89e7e66600dd244e75b9cb60300c64a6ba6e51a3cc6382c9aa7fc736",
+    "complete_mib": 1762,
+    "BaseSystem_verified": true,
+    "root_argument": "rd=md0",
+    "both_photos": "S226 BSD AUTOCONFIG",
+    "IMG_0310": "IO 00000044 IRQ 00000043 INFO 00000000"
+  },
+  "prior_test_file_bytes_verified_on_later_boot": 65536,
+  "power_loss_independently_proven": false,
+  "storage_start_returned": true,
+  "bsd_autoconf_return_observed": false,
+  "root_selection_observed": false,
+  "root_mount_observed": false,
+  "disk_utility_observed": false,
+  "installer_ui_observed": false,
+  "internal_media_write": false
+}

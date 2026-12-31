@@ -166,7 +166,7 @@ static int same(const void *a,const void *b,unsigned n) { return CompareMem(a,b,
     return boot.handoff_checks(src, g, 'Y91')
 
 
-def pinned(folder):
+def pinned(folder, generate=rk.sources):
     require(sha(TEMPLATE/'DarwinBoot.c') == boot.LOADER and sha(recovery.REPORT) == CHECK
             and folder.resolve(strict=True) == folder and folder.parent == ROOT/'build', 'recovery inputs')
     image = layout.fileset(folder)
@@ -175,29 +175,41 @@ def pinned(folder):
             report['missing'] == report['stubbed'] == report['branches'] == 0 and
             report['native_sha256'] == sha(folder/PROFILE/'mach.development.bcm2837') and
             report['trust_sha256'] == base.release.TRUST, 'recovery kernel qualification')
-    for name, text in rk.sources(image.stat().st_size).items():
+    for name, text in generate(image.stat().st_size).items():
         require((folder/PROFILE/name).read_text() == text, 'different kernel source '+name)
     return image, report
 
 
-def package(folder):
-    image, report = pinned(folder)
+def variant(tag):
+    require(re.fullmatch(r'Y9[1-9]', tag), 'recovery variant')
+    return menu().replace('Y91', tag).replace('y91-recovery', tag.lower()+'-recovery')
+
+
+def package(folder, generate=rk.sources, tag='Y91'):
+    config = variant(tag)
+    image, report = pinned(folder, generate)
     g, first = boot.measure(image, report, folder, KEYS, rk.memory)
     dest = Path(tempfile.mkdtemp(dir=recovery.WORK, prefix='boot-'))
     print(dest.name, 'head', hex(g['head']), 'entry', hex(g['entry']), flush=True)
     overlay = dest/'overlay'
     out = overlay/PAYLOAD
     out.mkdir(parents=True)
-    paths = {k: out/k for k in (TREE, TRUST, STEM)}
+    paths = {k: out/k.replace('Y91', tag) for k in (TREE, TRUST, STEM)}
     paths[TREE].write_bytes(tree())
     paths[TRUST].write_bytes(trust_cache(image.with_name('kernel.macho.trustcache')))
     shutil.copyfile(image, paths[STEM])
     src = source(paths, g, first)
-    exe = boot.link(dest, src, g, first, driver=DRIVER)
-    shutil.copyfile(exe, out/DRIVER)
-    paths[DRIVER] = out/DRIVER
-    (overlay/usb.ACTIVE).write_text(menu())
-    digests = {PAYLOAD+k: sha(v) for k, v in paths.items()} | {usb.ACTIVE: sha(overlay/usb.ACTIVE)}
+    if tag != 'Y91':
+        # Share the same verified Y91BASE.BIN, with distinct on-screen boot and driver names.
+        header = (ROOT/'probe/denali_recovery_load.h').read_text().replace('L"Y91 ', 'L"'+tag+' ')
+        src = one(src, '#include "denali_recovery_load.h"', header)
+        src = src.replace('L"Y91', 'L"'+tag).replace('DARWINBOOT: Y91', 'DARWINBOOT: '+tag)
+    name = DRIVER.replace('Y91', tag)
+    exe = boot.link(dest, src, g, first, driver=name)
+    shutil.copyfile(exe, out/name)
+    paths[DRIVER] = out/name
+    (overlay/usb.ACTIVE).write_text(config)
+    digests = {PAYLOAD+v.name: sha(v) for v in paths.values()} | {usb.ACTIVE: sha(overlay/usb.ACTIVE)}
     raw = exe.read_bytes()
     require(all(bytes.fromhex(k) in raw for k in (recovery.DIGEST, *(sha(paths[t]) for t in (TREE, TRUST, STEM))))
             and 'Y91BASE.BIN'.encode('utf-16le') in raw, 'missing EFI input pin')
@@ -205,6 +217,7 @@ def package(folder):
          'files': digests, 'kernel_report': sha(image.with_name('verified.json'))}
     (dest/'bundle.json').write_text(json.dumps(m, indent=2)+'\n')
     print('Recovery EFI', dest.name, sha(dest/'bundle.json'), flush=True)
+    return dest
 
 
 if __name__ == '__main__':

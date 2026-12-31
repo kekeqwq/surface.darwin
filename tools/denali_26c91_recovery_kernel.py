@@ -109,13 +109,13 @@ def storage(dest, env):
     return [base, deferred, service]
 
 
-def build(end=prev.END):
+def build(end=prev.END, *, generate=sources, extra_units=(), tag='y91'):
     require(os.geteuid() and sha(recovery.REPORT) == CHECK and shutil.disk_usage(ROOT).free > 2 << 30,
             'missing recovery inventory or build space')
     for _ in range(4):
-        work = Path(tempfile.mkdtemp(prefix='y91-kernel-', dir=ROOT/'build'))
+        work = Path(tempfile.mkdtemp(prefix=tag+'-kernel-', dir=ROOT/'build'))
         print('Building', work.name, hex(end), flush=True)
-        board.compile_board(work, sources(end), storage, 0, owner_store=False)
+        board.compile_board(work, generate(end), storage, 0, owner_store=False, extra_units=extra_units)
         report = release.prelink(work)
         if report['bytes'] != end:
             end = report['bytes']
