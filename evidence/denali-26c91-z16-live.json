@@ -1,0 +1,96 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Z16 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "d53ef3e063aea098353bd313ec5e098b7ffdd6e1547a7bc6a7be9b1537aa2b2a",
+  "kernel_sha256": "e12bc42bc67ac76377a7775dfc5e8b328b0593e57dfe0ef04887311e6227c1e1",
+  "apfs_format_offsets_checked": 14,
+  "internal_writes_enabled": false,
+  "IMG_0337": {
+    "bitmap_sha256": "a32e842ec75dd1be7de0840a1ea4cc0e86d38c2164ed1401957b948e0d3ebd60",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        362,
+        996
+      ],
+      [
+        2120,
+        968
+      ],
+      [
+        3745,
+        944
+      ]
+    ],
+    "words": [
+      "d3800011",
+      "00000000",
+      "ffed0699"
+    ],
+    "phase": 15,
+    "crc16": "0699",
+    "step": 237,
+    "completions_mod_8388608": 17,
+    "timer_interrupt_seen": true,
+    "info_hex": "00000000",
+    "source_sha256": "82e044efee8503cb8e8cb1009776bef00699a1186ba5e724dcf1162bbec4c2ce"
+  },
+  "panel_rows": [
+    " S237  BSD INIT COMPLETE        IO 00000011    IRQ 00000694    INFO 00000000",
+    " PANIC   CALL 025A9204 FORMAT 004EA169  REASON  00000004  UNSUP  00000001",
+    " APFS    SEEN 000000FF  FOUND 000000FF COUNT 0000005D   MEDIA 001CFC61",
+    " LOG   00D5E456  00D5E564  00D47823  00D27FD9  00D3C09B  00D3B991  00D3BBA5",
+    " LOG   00D45F91  00D3DDE5  00D3DBDF  00D14B6B  00D45F91  00D3C09B  00D3B991",
+    " BASE     00000001 DEFAULT  FFFFFFFF NAMED    FFFFFFFF FLAGS    04101001",
+    " LBA MISS FFFFFFFF SECTORS  00000000 FIRST    00D3B932 SECOND   00D3B967",
+    " GOP      00000000 STAGE    0000000A SURFACE  00000000 DT START 00010001",
+    " SAM BUS  00000001 PID1     00000000 PROBE    01010001 PM       04000000",
+    " EXEC     00000000 CALLS    00000000 ROLES    00000000 FRAMES   00000000",
+    " SAMPLE   00000000 SVC      00000000 OTHER EC 00000000 PID1 BSD 00000000",
+    " LAST ERR 00000000 REGION   00000000 SPAWN    00000000 SP ERR   00000000",
+    " AES DONE 00000003 DENIED   00000002 NON SW   00000001 NEW DENY 00000001",
+    " ILOG  00C850E2  00C850E2  00C850E2  00C850E2  00C850E2  00C850E2  00C850E2",
+    " COPY     00000000 MATCH    00000000 BLOCK    00000000 BLOCKS   00000000",
+    " AES      00000001 KAT      00000001 INTERFACE00000001 REGISTER 00000001",
+    " SSD      00000000 WHOLE    00000000 BSD      00000000 ACCESS   00000000",
+    " DEFAULTS 00000001 APPLE4   00000002 IMAGE4   00000001 AES WAIT 00000004",
+    " A WAIT   04000000 A BLOCK  00000001 I WAIT   04000019 I BLOCK  000000EE"
+  ],
+  "panic": {
+    "member": "com.apple.security.AppleImage4",
+    "display": "REASON",
+    "index": 4,
+    "category": "encryption failed",
+    "matched_kIOReturnUnsupported": true
+  },
+  "software_service": {
+    "done": 3,
+    "denied": 2,
+    "self_test_done": 3,
+    "self_test_denied": 1,
+    "other_done": 0,
+    "other_denied": 1,
+    "scope": "Aggregate counts for this software driver. Client and request type are not identified.",
+    "unsupported_non_software_type_since_reset": true
+  },
+  "image_log_format_offsets": [
+    "00C850E2",
+    "00C850E2",
+    "00C850E2",
+    "00C850E2",
+    "00C850E2",
+    "00C850E2",
+    "00C850E2"
+  ],
+  "provider_object_same_as_z15": true,
+  "samsung_media_sample_available": false,
+  "system_cache_miss_observed": false,
+  "userspace_observed": false,
+  "installer_ui_observed": false,
+  "disk_utility_observed": false,
+  "limits": "The driver statistic is aggregate. It identifies neither a specific key nor a hardware component. No successful installation or boot to the recovery UI was observed."
+}

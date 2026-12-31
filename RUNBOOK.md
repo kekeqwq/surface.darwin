@@ -1,8 +1,19 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z16 · 核对驱动拒绝的原因
+## 已实测 · Z16 · AppleImage4 返回不支持，恢复界面启动受阻
 
-[Z16 介质](evidence/denali-26c91-z16-usb.json)和 Z15 的软件 AES 驱动对象相同，仍然使用原始服务和只读内盘。选 Z16，短按电源，下一次提示按 M。如出现 PANIC，拍到彩条和完整 19 行，尤其保留第 2 行右端的 UNSUP、第 13 行的 NON SW 和 NEW DENY。若停在文字上且没有红字，等约 15 秒再拍。进入恢复界面就打开磁盘工具，选择“显示所有设备”。
+[IMG_0337](evidence/denali-26c91-z16-live.json) 在 S237 出现 PANIC。顶部彩条 CRC16 为 0699，19 行文字均完整。[同版核对工具](tools/denali_26c91_z16_live.py)将照片与[介质回执](evidence/denali-26c91-z16-usb.json)、内核及驱动对象对应起来。
+
+| 实机字段 | 读数 | 含义 |
+| --- | --- | --- |
+| REASON / UNSUP | 4 / 1 | AppleImage4 报告加密失败，文字中匹配到 IOKit 返回码 `kIOReturnUnsupported` |
+| AES DONE / DENIED | 3 / 2 | 自检完成 3 次、拒绝 1 次。扣除自检后完成 0 次、拒绝 1 次 |
+| NON SW / NEW DENY | 1 / 1 | 自检清零后驱动记录到不支持的非软件密钥类型 |
+| PID1 / FRAMES | 0 / 0 | 此次尚未进入用户态，未见恢复界面或磁盘工具 |
+
+Z15 与 Z16 使用相同的驱动对象、设备树、信任缓存、镜像和启动参数。照片同时记录了 AppleImage4 报错与软件驱动拒绝。驱动计数是全局统计，无法单独证明调用方、具体密钥或硬件组件。SSD 一行是采样前的初始值。此前 [Z12](evidence/denali-26c91-z12-live.json) 已实际观察到三星整盘。
+
+**现场到此可关机。** 无需等下方白条或重跑 Z16。当前没有可提供上述请求的兼容服务，清盘也不会增加这种能力。保持三星内盘只读，原分区保留。Apple 安装器已完成项目镜像，Surface 恢复界面、磁盘工具、安装及内盘引导仍未通过。
 
 [诊断显示](tools/denali_26c91_service_result.py)只读取已有的驱动统计。NON SW 为 1 表示软件驱动注册后观察到了它不支持的密钥类型。NEW DENY 为拒绝计数减去自检的 1 次。若服务未准备好，这两项为 FFFFFFFF。UNSUP 只在 REASON 为 4 时显示，1 表示报错文字中识别出 IOKit 的 `kIOReturnUnsupported`。0 表示没有匹配到这个固定码。没有记录密钥、请求数据或设备编号。
 
