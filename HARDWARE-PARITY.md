@@ -59,7 +59,7 @@ TTBR 切换与返回检查依赖 `invalid_ttep` 已写入。实机复测若只�
 
 | 项目 | 参考 | Denali 现状 | 下一步 |
 | --- | --- | --- | --- |
-| NVMe + APFS 读写 | ✅ | [SSD01](evidence/denali-ssd-gpt-live.json) 确认主备 GPT，[SSD02/03](evidence/denali-ssd-file-live.json) 证实内置 ESP 写入、刷新和回读 | [SSD04](evidence/denali-ssd-xnu-usb.json) 观察固件退出后的控制器，再推进 XNU 读写和 APFS |
+| NVMe + APFS 读写 | ✅ | [SSD01](evidence/denali-ssd-gpt-live.json) 确认主备 GPT，[SSD02/03](evidence/denali-ssd-file-live.json) 证实内置 ESP 写入、刷新和回读，[SSD04](evidence/denali-ssd-xnu-live.json) 证实 XNU 可访问 BAR0 | 核对 DMA 地址、队列交接，再由 XNU 独立读写测试文件 |
 | 键盘/触控板/触屏 | ✅ | Type Cover 静态布局已证；SAM 未实机 | SAM 解码模拟 → 实机按键标记 |
 | USB xHCI | ✅ | 未做 | xHCI 枚举模拟 → 实机外设 |
 

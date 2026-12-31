@@ -12,7 +12,7 @@
 - [x] [IMG_0296](evidence/denali-ssd-gpt-live.json) 的 `SSD01 READ PASS` 确认固件读取三星 NS1。两遍各 67 扇区一致，主备表 CRC32 `af746724`。此项零写入。
 - [x] [IMG_0297](evidence/denali-root-loop-live.json) 的 `S140` 确认 XNU 根工作循环已创建。尚未调用根服务注册。
 - [x] [SSD02 与 SSD03](evidence/denali-ssd-file-live.json) 两个实机页面确认文件和设备刷新、重开、独立读取及 128 个扇区匹配。[IMG_0301](evidence/denali-match-map-live.json) 确认根注册返回和单核 GIC 映射成功。
-- [ ] [SSD04 介质](evidence/denali-ssd-xnu-usb.json)已就绪，收集 XNU 的 PCIe 与 NVMe 寄存器现场结果。
+- [x] [IMG_0302](evidence/denali-ssd-xnu-live.json) 已确认 SSD04 在 XNU 到 S159，寄存器读取正常，根端口和硬盘的总线主控状态不同。
 - [ ] 准备 [26C91](evidence/denali-26c91.json) 的 OS、SystemOS 和 App，将内核集合与对应发行版匹配。解决 5 处未解析引用后，核实系统根认证、可写 Data 和独立救援入口。
 - [ ] 在原生 XNU 内核实 PCIe6a 交接、设备地址域、控制器队列、SSD 分区表。在隔离测试范围做可验证写入，跨启动确认持久性。随后判断清盘条件。
 

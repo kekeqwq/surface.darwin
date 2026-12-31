@@ -1,0 +1,320 @@
+{
+  "scope": "Denali. Single-CPU 26C5035r field diagnostic after ExitBootServices.",
+  "usb_evidence_sha256": "9da08c20d655b16a3c26be842b80b1d636571498bc61808cbf2cefaad22e380f",
+  "usb_readback_sha256": "2c183da80587028a94142c30a47c39f23dc91515f0fff92f6cf4076bf723b027",
+  "menu_sha256": "d04a9998c86b4fa0deaec8227bb8b364de9b57d0ba968c7dc80fcc16dc0dd459",
+  "bundle_sha256": "64026ffa4df0ec0d6010ef90c2ba5e5912543998c5ec677677155e6fc8cb8f19",
+  "photo_sha256": "7d06c8f2f4ad5dbbb9c732aa977a345c51ee159c4bfa3ac1027d2e05d72bd351",
+  "manual_title": "SSD04 - XNU NVMe registers - read only",
+  "manual_glyph": "S159",
+  "decoder_sha256": "70cddc270340ac39a07e2f5efad044650401391ca1b995cacbd792b70f937e38",
+  "frame": {
+    "scope": "Image only. Verify title, printed S code and deployment separately.",
+    "bitmap_sha256": "99ccc061611369006618de73b3e73b9b25b70f4d8d5482b1c12632ac48c914ca",
+    "shape": [
+      4032,
+      3024
+    ],
+    "observation": {
+      "step": 159,
+      "phase": 15,
+      "words": [
+        "d30c1133",
+        "00460001",
+        "ff9fd76b"
+      ],
+      "crc16": "d76b",
+      "meaning": "NVMe registers read twice",
+      "stable_registers": {
+        "root_command_low3": 3,
+        "endpoint_command_low3": 6,
+        "root_bus_master": false,
+        "endpoint_bus_master": true,
+        "link_speed_code": 4,
+        "link_width": 4,
+        "power_state": 0,
+        "cc": "00460001",
+        "cc_en": true,
+        "csts_low5": 1,
+        "ready": true,
+        "fatal": false,
+        "shutdown_status": 0
+      }
+    },
+    "colors": {
+      "138": "green",
+      "139": "black",
+      "140": "green",
+      "151": "cyan",
+      "152": "cyan",
+      "153": "cyan",
+      "154": "cyan",
+      "155": "cyan",
+      "156": "cyan",
+      "157": "cyan",
+      "158": "cyan",
+      "159": "green",
+      "stop": "black"
+    },
+    "points": {
+      "138": [
+        123,
+        860
+      ],
+      "139": [
+        165,
+        859
+      ],
+      "140": [
+        207,
+        859
+      ],
+      "151": [
+        3524,
+        854
+      ],
+      "152": [
+        3565,
+        855
+      ],
+      "153": [
+        3607,
+        857
+      ],
+      "154": [
+        3649,
+        859
+      ],
+      "155": [
+        3691,
+        861
+      ],
+      "156": [
+        3733,
+        863
+      ],
+      "157": [
+        3774,
+        861
+      ],
+      "158": [
+        3814,
+        856
+      ],
+      "159": [
+        3856,
+        856
+      ],
+      "stop": [
+        3898,
+        857
+      ]
+    },
+    "older": {
+      "lower_42_to_49": [
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white"
+      ],
+      "lower_126_to_135": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green"
+      ],
+      "return_tiles": [
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan"
+      ],
+      "extra_centers": [
+        "green",
+        "green"
+      ]
+    },
+    "band": {
+      "anchors": [
+        [
+          266,
+          816
+        ],
+        [
+          2061,
+          813
+        ],
+        [
+          3789,
+          814
+        ]
+      ],
+      "octets": [
+        [
+          [
+            293,
+            816
+          ],
+          [
+            517,
+            814
+          ]
+        ],
+        [
+          [
+            580,
+            813
+          ],
+          [
+            803,
+            810
+          ]
+        ],
+        [
+          [
+            868,
+            810
+          ],
+          [
+            1092,
+            809
+          ]
+        ],
+        [
+          [
+            1154,
+            808
+          ],
+          [
+            1385,
+            810
+          ]
+        ],
+        [
+          [
+            1479,
+            810
+          ],
+          [
+            1708,
+            812
+          ]
+        ],
+        [
+          [
+            1771,
+            813
+          ],
+          [
+            1998,
+            813
+          ]
+        ],
+        [
+          [
+            2061,
+            813
+          ],
+          [
+            2287,
+            812
+          ]
+        ],
+        [
+          [
+            2351,
+            812
+          ],
+          [
+            2578,
+            810
+          ]
+        ],
+        [
+          [
+            2675,
+            809
+          ],
+          [
+            2908,
+            807
+          ]
+        ],
+        [
+          [
+            2968,
+            808
+          ],
+          [
+            3196,
+            808
+          ]
+        ],
+        [
+          [
+            3255,
+            810
+          ],
+          [
+            3479,
+            812
+          ]
+        ],
+        [
+          [
+            3540,
+            812
+          ],
+          [
+            3760,
+            822
+          ]
+        ]
+      ],
+      "tags": [
+        [
+          3828,
+          814
+        ],
+        [
+          3854,
+          814
+        ],
+        [
+          3880,
+          814
+        ],
+        [
+          3906,
+          814
+        ]
+      ]
+    }
+  },
+  "endpoint": "0006:01:00.0",
+  "id": "144d:a80b",
+  "bar0_host": "0x70300000",
+  "xnu_nvme_register_access_verified": true,
+  "ownership_transfer_verified": false,
+  "dma_verified": false,
+  "nvme_commands": 0,
+  "media_write": false,
+  "native_media_read_verified": false,
+  "native_media_write_verified": false,
+  "disk_erased": false,
+  "install_ready": false
+}

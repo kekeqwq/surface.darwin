@@ -6,7 +6,7 @@
 
 **[内盘固件读写通过](evidence/denali-ssd-file-live.json)。** [两遍读取 GPT](evidence/denali-ssd-gpt-live.json) 后，SSD02 在内置 ESP 新建 64 KiB 文件，刷新文件及设备，再次打开核对成功。SSD03 按文件和 FAT 链读回同一批数据，128 个扇区全匹配。照片不能独立证明两次之间完全断电。
 
-**[当前 U 盘 SSD04](evidence/denali-ssd-xnu-usb.json)** 已回验 168 项并正常弹出。[现场步骤](RUNBOOK.md)用于确认退出 UEFI 后 XNU 能否访问 NVMe 寄存器。此版不提交媒体命令。旧版[三卷模拟记录](evidence/triad-tcg.json)中根认证返回 `EAUTH=80`，不能据此推断 26C91 实机结果。
+**[XNU 已读到 SSD 控制器](evidence/denali-ssd-xnu-live.json)。** IMG_0302 的 S159 显示 PCIe Gen4 ×4、D0，`CC=00460001`，`CSTS` 低五位为 1。根端口未开启总线主控，三星端点已开启。两次寄存器读取稳定，XNU 还未向硬盘提交命令。旧版[三卷模拟记录](evidence/triad-tcg.json)中根认证返回 `EAUTH=80`，不能据此推断 26C91 实机结果。
 
 [前两次](evidence/denali-lock-interval-live.json)[实测](evidence/denali-protection-live.json)都显示 S130。[无盘复现](evidence/denali-hint-tcg.json)发现内层 `__TEXT` 连续页提示位与后续保护调用冲突。保留原内核和 EFI，在[菜单中追加](evidence/denali-hint-usb.json) `use_contiguous_hint=0` 后实机到达 S049。照片无法反推出前两次的故障 PC。
 
