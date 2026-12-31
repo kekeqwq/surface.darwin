@@ -49,6 +49,12 @@
 
 [写入接口](tools/denali_26c91_diskutility.py)的 [Z12 交叉编译记录](evidence/denali-26c91-diskutility-media-objects.json)沿用同一份三星设备标识和整盘观察代码。写入按最多 8 个 512 字节扇区分段，每段使用 FUA，缓存同步提交独立 NVMe Flush。两个系统镜像的读取路径保持原样，没有加入 NVMe Format 命令。该记录仅验证编译和对象间符号引用。当前 U 盘的内盘驱动仍只读。待恢复界面能看到三星整盘，再为磁盘工具准备可写启动版。
 
+### Apple 安装盘的传输准备
+
+[源盘映射](tools/denali_26c91_install_parts.py)只读 Apple 安装器已经完成的项目磁盘镜像。[分片清单](evidence/denali-26c91-install-parts.json)将主 APFS 的非零块分到 24 个文件，iSC 的非零块分到 1 个文件，每个文件最多 1 GiB。总计需传输 24,897,388,544 字节。与 Z15 写入后 U 盘可用的 28,389,130,240 字节相比，尚余约 3.25 GiB，未计文件系统开销。
+
+`--record` 只读取项目清单。需要数据时，`read_part` 从源盘镜像按需读取，每 2 MiB 按原始分块清单核对后交付，无需在 Mac 再存一份大镜像。零范围保留在分区内的原位置，未来还原时必须初始化。当前没有写出这些文件、选择目标分区或向 Surface 写盘。是否使用这一路径要看恢复界面和官方安装器在实机上的结果。
+
 ### 图形启动前的时钟依赖
 
 [Yoga 的网络注册顺序](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/tools/stage1-kc/build-kc-x1e.sh#L575-L593)让 X1EEthernet 等待 IOBSD，再让 IOTimeSyncRootService 等待 X1EEthernet。[Z12 的静态清单](evidence/denali-26c91-z12-timesync.json)显示当前集合保留 Apple 原有匹配条件。IONetworkStack 等待 IOBSD，IOTimeSyncRootService 匹配 IOResources，IOTimeSyncClockManager 匹配后者创建的服务。没有发现类名含 Ethernet 的匹配条目。驱动也可通过代码直接注册，需在实机检查接口及时钟是否发布。

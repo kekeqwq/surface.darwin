@@ -1,0 +1,27 @@
+{
+  "build": "26C91",
+  "version": "27.3.1",
+  "source_index_sha256": "6c964507768541c77b80d50aa734dbcf8efbe5d82c70d49aeedc3b0594b354ec",
+  "part_bound": 1073741824,
+  "chunk_bytes": 2097152,
+  "partitions": {
+    "iSC": {
+      "extents": 4,
+      "files": 1,
+      "bytes": 4194304,
+      "zero_fill_bytes": 520093696
+    },
+    "APFS": {
+      "extents": 69,
+      "files": 24,
+      "bytes": 24893194240,
+      "zero_fill_bytes": 69213806592
+    }
+  },
+  "payload_files": 25,
+  "payload_bytes": 24897388544,
+  "largest_file_bytes": 1073741824,
+  "scope": "Source map only. No payload copied or read by this command. No target partition selected.",
+  "usb_write": false,
+  "surface_write": false
+}
