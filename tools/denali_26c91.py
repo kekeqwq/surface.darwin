@@ -12,7 +12,8 @@ from types import SimpleNamespace
 
 import collection
 import denali_26c91_images as images
-import denali_match_map_bundle as cpu
+import denali_ssd_xnu_bundle as cpu
+import denali_26c91_profile as abi
 from denali_26c91_images import BASE,BUILD,VERSION,URL,INDEX,PLIST
 from denali_protection_usb import store
 from r0 import CORE,require,sha,toml
@@ -110,14 +111,26 @@ def inputs():
 
 
 def prelink(folder):
-    spec,kc,items=inputs()
-    require('early_security_init' in spec, '26C91 needs a reviewed matching ABI and registration profile')
+    subset,kc,items=inputs()
+    upstream=abi.release(BASE,profile()['ipsw'],subset)
+    # Keep the same 73 roots as the Surface S159 build for the diagnostic.
+    # The additional keyboard, compression and network FS providers belong to the full build.
+    spec=upstream['kernel']['prelink']|{'roots':subset['roots']}
+    tool=abi.kit(BASE,folder)
     # A private module instance keeps the historical release and replay tools unchanged.
     recipe=importlib.util.spec_from_file_location('collection_26c91',collection.__file__)
     c=importlib.util.module_from_spec(recipe)
     recipe.loader.exec_module(c)
     c.CACHE=BASE
     c.MEMBERS={k:(Path(items[k]['path']).name,PINS[k]) for k in list(PINS)[:5]}
+    pinned_args=c.prelink_args
+
+    def with_profile(tree,native,opts,cache):
+        args=pinned_args(tree,native,opts,cache)
+        require(args[2].name==tool.name and sha(args[2])==sha(tool),'different emitter')
+        args[2]=tool
+        return args
+    c.prelink_args=with_profile
     c.build(folder,cpu.tcg.PROFILE,spec,kc)
     path=cpu.layout.fileset(folder)
     report=json.loads(path.with_name('verified.json').read_bytes())
@@ -127,26 +140,17 @@ def prelink(folder):
     store(folder/'release.json',{'version':VERSION,'build':BUILD,'manifest_sha256':PLIST,'index_sha256':INDEX,
         'component_sha256':PINS,'decompressed_kernelcache':KC,'native_sha256':report['native_sha256'],
         'image_sha256':report['sha256'],'linked_trust_sha256':report['trust_sha256'],
-        'hardware_execution':False,'installed':False})
+        'release_profile':abi.PROFILE,'site_revisions':[abi.SITES16,abi.SITES17],
+        'root_count':len(spec['roots']),'diagnostic_only':True,'hardware_execution':False,'installed':False})
     print('Collection',report['entry'],hex(report['bytes']),hex(report['text_delta']),
           report['trust_entries'],report['trust_sha256'],flush=True)
     return report
 
 
 def stage_cpu():
-    require('early_security_init' in profile()['kernel']['prelink'],
-            '26C91 prelink unavailable until the matching ABI is qualified')
-    # Determine physical layout and providers for the next Surface field build.
-    # The boot CPU code stays identical to the code that produced IMG_0301.
-    work=Path(tempfile.mkdtemp(prefix='release-26c91-',dir=ROOT/'build'))
-    print(work.name,flush=True)
-    (work/'tree').symlink_to(cpu.build.field.TREE,target_is_directory=True)
-    dest=work/cpu.tcg.PROFILE
-    dest.mkdir()
-    require(sha(cpu.FOLDER/'mach.development.bcm2837')==cpu.NATIVE,'different boot CPU')
-    for name in ('mach.development.bcm2837','mach.development.bcm2837.crypto-hmac.json','mach.development.map'):
-        subprocess.run(['/bin/cp','-c',cpu.FOLDER/name,dest/name],check=True)
-    prelink(work)
+    from denali_26c91_kpi import native_build
+    abi.release(BASE,profile()['ipsw'],profile()['kernel']['prelink'])
+    prelink(native_build())
 
 
 if __name__=='__main__':

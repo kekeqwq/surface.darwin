@@ -1,0 +1,66 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "manifest_sha256": "c041140b13e70c8619aa6cddd5ec73adc9bcae198af2b1c9c48527b915fe2182",
+  "index_sha256": "c15069fabfc0b8f879fdcece214c1c86545e1b4bc2477330b47a9c4670af8c31",
+  "component_sha256": {
+    "KernelCache": "321f5be074bcac6e00c3f75574d43b8a0a00aa1582df569610c5b574d8633652",
+    "DeviceTree": "0b222bf170e47e5ca415c5fea244e524e9a427cd2a4436d50e4ba75b18f16c57",
+    "StaticTrustCache": "24f64ad4ac053b40ed244c3db3f40dd0e86254f24448c67351f910b39feb50e8",
+    "Cryptex1,SystemTrustCache": "3cbee5c51211d7da87dd1aafd4b8988501ffa38ff81b004677cdeec7396a7996",
+    "Cryptex1,AppTrustCache": "96c0c299ed764814e1c5a3c526105ff9691c36058411edc9e2eddefc9bfe1165",
+    "Cryptex1,AppOS": "dce4486e4d8e380b32fff4500e10c60cd97ede2dccfa8a5e2b63f7a85d31a326"
+  },
+  "decompressed_kernelcache": "0c825660283362c6cfaf03a042f4d3e819d1c83d75b9d8fef980db0965157b87",
+  "native_sha256": "cd8c0eb180a614faddd9baa63a14318a67479fe1e08bb7c23a83d8b099a9818e",
+  "image_sha256": "d3efd46913b9b14004ef167632dd522c9176f40cb24398e0a41c67273e8d0406",
+  "linked_trust_sha256": "6598cbb01d2b66d29b30556fdea481334a02919b507db08c08dcdf0d405b64a1",
+  "release_profile": "3714d05b04a8b961f0267eda58ed5b1c8c44809d",
+  "site_revisions": [
+    "add02ea18aa3f781258807a2a81a258103897d6e",
+    "813d1f53d7f0a9b99b6050156412156a3a025995"
+  ],
+  "root_count": 73,
+  "diagnostic_only": true,
+  "hardware_execution": false,
+  "installed": false,
+  "previous_attempt_sha256": "309fb85d1517ade8477337aa2e8f822be0d57b16569a45d4f454f3539dc57621",
+  "link_map_sha256": "d74264d0c5068824ec4932fa6168719111783dc11fc2a29390a679e221a2d5d6",
+  "link_report_sha256": "3b8a533c133f307ab41ed7799e17d797c3870af5b96b9f6dae1675e95b0ccbc3",
+  "release_record_sha256": "7e5d6796cd18aa003c5135f974a275b3d0248feb0092d4721129bee287ba8391",
+  "cpu_library_sha256": "0e1379fb25b5111722b74769b091002954cbca627a8df1cccb4bbdea3f54ed98",
+  "kernel_interface_sha256": "b83a0d1657e5f72eb33778daf7199fe6ace5ae2efacc8720a263154619ea2749",
+  "getter_bodies": {
+    "_launch_constraint_data_get_is_exec": {
+      "offset": "0x4ecf92c",
+      "bytes": 20,
+      "sha256": "567662e86deccf3d53b8cc38350f5982bfb896e4ae28b07b9ca97ece3e750555"
+    },
+    "_launch_constraint_data_get_caller_is_platform_binary": {
+      "offset": "0x4ecf940",
+      "bytes": 20,
+      "sha256": "e68914cc85c997269a93066d300bd1714f0644a675ab298c8cb4e4af62d4aa24"
+    },
+    "_launch_constraint_data_get_caller_is_xpc_launcher": {
+      "offset": "0x4ecf954",
+      "bytes": 20,
+      "sha256": "e8052ec6d40cd133f0274c25898a39d60c70a75cce0b344ee3ddf793b5db48bd"
+    }
+  },
+  "closure": 87,
+  "members": 80,
+  "bytes": 142688256,
+  "unresolved": 0,
+  "stubbed": 0,
+  "original_branches": 0,
+  "base": "0xfffffff007004000",
+  "entry": "0xfffffff00bba4488",
+  "text_delta": "0x4654000",
+  "trust_cache_bytes": 451480,
+  "trust_cache_entries": [
+    18577,
+    144,
+    87
+  ],
+  "scope": "Surface S159 field observer with the 26C91 Apple inputs. No root volume or userspace."
+}

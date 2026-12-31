@@ -1,6 +1,8 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 当前现场 · SSD06
+## 已观察 · SSD06
+
+[IMG_0304](evidence/denali-ssd-nvm-live.json) 显示 `STOP 11 SC 0000 NS1 GEOMETRY`。EFI 设备路径、主备 GPT、FAT 文件及 128 个扇区都符合预期。IORT 把请求者 0100 映射至 15400000 上的 SMMUv3，SID 00060100。传输页的两种临时映射均在 4 GiB 以下，已解除。PassThru 标志为 000F，对齐 8。两条 Identify 命令完成，旧程序未显示哪个参数导致停下。后续 16 条 Read 未发出。本次记录不能证明交接后有可用的 DMA 地址。
 
 [已回验 172 项并弹出](evidence/denali-ssd-nvm-usb.json)。手选第 1 项 **SSD06 - NVMe Identify and read 64 KiB**，按电源键确认即可。保留 IORT、SID、Transfer page、PassThru、控制器与命名空间信息及末行。程序会在 60 秒后回到菜单。
 
