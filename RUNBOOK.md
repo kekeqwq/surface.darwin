@@ -6,6 +6,12 @@
 
 [Y96 构建](tools/denali_26c91_base.py)沿用 Yoga 的 IOMedia 匹配方式。Apple BaseSystem 只有一个 System 卷，无卷组、Preboot 和快照。EFI 仍逐字节验证 APFS 镜像，改用 DenaliBase 描述这段内存。通过[只读磁盘](probe/denali_base_disk.inc)发布原始保护 MBR、主备 GPT 和 APFS。恢复后的 1,847,628,288 字节与 Apple 原始镜像摘要一致。镜像在内存中，未向内盘写入分区表。MEDIA 各位依次表示找到内存、读前部、读尾部、读容器开头和读容器其他位置，位值为 01、02、04、08、10。
 
+## 已制备 · Y97 · 只调整 Apple 卷认证数据所在的节点
+
+Y96 的 26C91 文件集中，APFS 的 `__TEXT` 段在 `0x00D29E59` 和 `0x00D29E74` 分别包含 `apfs_extract_root_hash_arm` 和 `/chosen/secure-boot-hashes`。这给出了 ARM 端的节点线索，实际读取与校验结果仍需看实机。若 Y96 已找到卷但出现同样的空载荷错误，接着测 Y97。若停在 S227，先查 IOMedia 匹配。
+
+[制备脚本](tools/denali_26c91_base.py)将 Y96 的 208 字节 `system-volume-auth-blob` 原样移到该子节点。[写盘前核对](tools/denali_26c91_recovery_update.py)比对内核、信任缓存、启动参数及解码后的整棵设备树。没有自造快照、改写 Apple 镜像或更改 APFS 校验。
+
 ## 已实测 · Y95 · S228 APFS 挂载日志
 
 [IMG_0317](evidence/denali-26c91-y95-live.json) 显示 APFS SEEN FC、FOUND 88、COUNT 11（均为十六进制）。[记录器](tools/denali_26c91_mount.py)只统计指定接口查询和静态日志格式的位置。记录中未见对两个卷认证属性的查询，未覆盖所有设备树访问路径。末 14 条消息的格式位置均落在 [Y95](evidence/denali-26c91-y95-usb.json) 对应 APFS 驱动内。可见 RAMDisk 启动、检查点搜索、获取默认快照失败、载荷指针为空，最后仍为 S228。

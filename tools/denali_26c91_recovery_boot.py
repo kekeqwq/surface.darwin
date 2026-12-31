@@ -1,5 +1,6 @@
 """Assemble a manual 26C91 Surface Recovery entry. No access to a physical disk."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -57,10 +58,13 @@ confirm = "Start Apple Recovery in memory? Samsung stays read only. Press M at t
     return txt
 
 
-def trust_cache(original):
+def trust_cache(original, *, apple=None):
     require(sha(original) == base.release.TRUST, 'unexpected 26C91 trust inputs')
     raw = original.read_bytes()
-    _, _, apple = recovery.metadata()
+    if apple is None:
+        _, _, apple = recovery.metadata()
+    require(hashlib.sha256(apple).hexdigest() ==
+            'de5f553290bf93ce06db15ac60344a14449bc7326a8e52007ffaccbdbd59924c', 'wrong BaseSystem trust cache')
     count, a, b, c = struct.unpack_from('<4I', raw)
     require(count == 3 and a == 16 and a < b < c < len(raw), 'module table')
     offsets = (a, b, c, len(raw))
@@ -95,23 +99,23 @@ def tree():
     return bytes(b)
 
 
-def recovery_tree(tag):
+def recovery_tree(tag, *, record=None):
     original = tree()
     if tag in ('Y91', 'Y92', 'Y93'):
         return original
-    # The only root in this entry is the Apple BaseSystem APFS extent in md0.
-    # Its boot-root and BaseSystem lookups must see the same unmodified csys
-    # payload. Never reuse this pair for an installed System volume.
-    _, record, _ = recovery.metadata(full_record=True)
-    _, digest, _ = recovery.metadata()
-    require(len(record) == 208 and record[16:48] == digest and
+    # This is the exact Apple BaseSystem csys payload for both md0 and IOKit.
+    # Never reuse it for an installed System volume.
+    if record is None:
+        _, record, _ = recovery.metadata(full_record=True)
+    require(len(record) == 208 and hashlib.sha256(record).hexdigest() ==
+            '0585cb284060652046cf5efcca34d8144d18dd0343c9e7fad75c298873972e4b' and
             sha(recovery.REPORT) == CHECK and json.loads(recovery.REPORT.read_bytes())[
                 'catalog_root_matches_manifest_member'] is True, 'unverified volume payload')
     props = {'system-volume-auth-blob': record, 'base-system-volume-auth-blob': record,
              'osenvironment': b'recoveryos\0'}
     if tag >= 'Y96':
         from denali_26c91_base import media_tree
-        return media_tree(original, record)
+        return media_tree(original, record, secure_hashes=tag >= 'Y97')
     before = adt.decode(original)
     require(struct.unpack_from('<II', original, 320) == (11, 2) and
             not props.keys() & before['/chosen'].keys() and
@@ -249,9 +253,11 @@ def package(folder, generate=rk.sources, tag='Y91'):
     out = overlay/PAYLOAD
     out.mkdir(parents=True)
     paths = {k: out/k.replace('Y91', tag) for k in (TREE, TRUST, STEM)}
-    blob = recovery_tree(tag)
+    # One verified manifest read per package keeps both inputs on the same identity.
+    _, record, apple = recovery.metadata(full_record=True)
+    blob = recovery_tree(tag, record=record)
     paths[TREE].write_bytes(blob)
-    paths[TRUST].write_bytes(trust_cache(image.with_name('kernel.macho.trustcache')))
+    paths[TRUST].write_bytes(trust_cache(image.with_name('kernel.macho.trustcache'), apple=apple))
     shutil.copyfile(image, paths[STEM])
     src = relocate_tree_fields(source(paths, g, first), blob)
     if arguments(tag) != ARGS:

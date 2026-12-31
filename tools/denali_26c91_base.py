@@ -50,7 +50,7 @@ def private_inputs():
     return tuple((recovery.WORK/k).read_bytes() for k in FILES)
 
 
-def media_tree(original, record):
+def media_tree(original, record, *, secure_hashes=False):
     vol = str(UUID(bytes=private_inputs()[3])).upper()
     xml = ('<dict><key>IOProviderClass</key><string>IOMedia</string><key>IOPropertyMatch</key>'
            f'<dict><key>UUID</key><string>{vol}</string></dict></dict>\0').encode('ascii')
@@ -61,13 +61,22 @@ def media_tree(original, record):
     require(len(original) == 11644 and struct.unpack_from('<II', original, 320) == (11, 2) and
             not fields.keys() & before['/chosen'].keys() and
             original[10360:10412] == prop('RAMDisk', bytes(16)), 'unexpected root tree')
+    # ARM APFS reads the volume payload from a child of /chosen. Use the
+    # manifest-verified record as-is. Do not synthesize a snapshot or manifest.
+    child = b''
+    if secure_hashes:
+        node = {'name': b'secure-boot-hashes\0',
+                'system-volume-auth-blob': fields.pop('system-volume-auth-blob')}
+        child = struct.pack('<II', len(node), 0) + b''.join(prop(k, v) for k, v in node.items())
+        require('/chosen/secure-boot-hashes' not in before, 'duplicate hash node')
+        before['/chosen/secure-boot-hashes'] = node
     before['/chosen'].update(fields)
     mmap = before['/chosen/memory-map']
     mmap['DenaliBase'] = mmap.pop('RAMDisk')
     data = bytearray(original)
-    struct.pack_into('<I', data, 320, 11+len(fields))
+    struct.pack_into('<II', data, 320, 11+len(fields), 2+int(secure_hashes))
     data[10360:10412] = prop('DenaliBase', bytes(16))
-    data[10252:10252] = b''.join(prop(k, v) for k, v in fields.items())
+    data[10252:10252] = b''.join(prop(k, v) for k, v in fields.items()) + child
     require(len(data) <= 12288 and adt.decode(data) == before, 'boot disk ADT')
     return bytes(data)
 

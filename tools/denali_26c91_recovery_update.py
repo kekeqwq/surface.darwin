@@ -60,6 +60,27 @@ def check_base(report, receipt, pin):
     print('Reused Apple BaseSystem verified.', flush=True)
 
 
+def compare_y97(overlay, old, new):
+    """Constrain this comparison to moving one Apple payload into its ARM boot node."""
+    import adt
+
+    def name(key, tag):
+        return boot.PAYLOAD+key.replace('Y91', tag)
+    for key in (boot.STEM, boot.TRUST):
+        require(new[name(key, 'Y97')] == old[name(key, 'Y96')], 'changed Y97 kernel or trust cache')
+    prior_tree = media.WORK/VERSIONS['Y96'][4]/'overlay'/name(boot.TREE, 'Y96')
+    require(sha(prior_tree) == old[name(boot.TREE, 'Y96')], 'missing prior ADT')
+    tree = adt.decode(prior_tree.read_bytes())
+    key = 'system-volume-auth-blob'
+    payload = tree['/chosen'].pop(key)
+    child = '/chosen/secure-boot-hashes'
+    require(len(payload) == 208 and child not in tree, 'different prior volume record')
+    tree[child] = {'name': b'secure-boot-hashes\0', key: payload}
+    blob = (overlay/name(boot.TREE, 'Y97')).read_bytes()
+    require(len(blob) == 12284 and adt.decode(blob) == tree and
+            boot.arguments('Y97') == boot.arguments('Y96'), 'unexpected Y97 change')
+
+
 def validated(dest, bundle, tag, old):
     require(dest.resolve(strict=True) == dest and dest.parent == media.WORK and
             re.fullmatch('boot-[a-z0-9_]{8}', dest.name) and sha(dest/'bundle.json') == bundle,
@@ -74,6 +95,8 @@ def validated(dest, bundle, tag, old):
             sha(dest/'DarwinBoot.c') == doc['loader_source'] and
             (overlay/usb.ACTIVE).read_text() == boot.variant(tag), 'unexpected recovery package')
     usb.verify(overlay, new, overlay.stat().st_dev)
+    if tag == 'Y97':
+        compare_y97(overlay, old, new)
     g = doc['geometry']
     require(g['end'] == (overlay/names[boot.STEM]).stat().st_size and
             (g['used'], g['head']) == boot.rk.memory(g['end'])[:2] and
@@ -180,6 +203,9 @@ VERSIONS = {
     'Y96': ('Y96', ROOT/'evidence/denali-26c91-y95-usb.json', media.WORK/'boot-5cbh12qv/usb-readback.json',
             'adb51522668c6fa752cb6871a5394a8a943c4a98d8df602ee9bea5983c226759',
             'boot-gx1_bo44', '14be2d35e5e193c2e40299bd83658adca20f7fda52bba1aba3dc09a847389705'),
+    'Y97': ('Y97', ROOT/'evidence/denali-26c91-y96-usb.json', media.WORK/'boot-gx1_bo44/usb-readback.json',
+            'da595e64f442ab8977ec5ec91b43a35c7d21783888ac65bba0a61ef7412b45e1',
+            'boot-p9yen85l', 'c83e5a1f81ee5d62f8a24c21018098745de1c79724e3068915c41652c3bb15d0'),
 }
 
 
