@@ -115,11 +115,11 @@ def controller():
     return body+(ROOT/'probe/denali_26c91_progress.inc').read_text()+GLUE.read_text()
 
 
-def cpu(src):
+def cpu(src, transport=None):
     original=check('ArmCpu')/'ArmCpu.cpp'
     require(sha(original)==CPU_SHA,'other processor source')
     ref=original.read_text()
-    src=one(src,n.BODY.read_text(),controller())
+    src=one(src,n.BODY.read_text(),controller() if transport is None else transport)
     src=one(src,'extern "C" __attribute__((noreturn,noinline)) void denali_ssd_observe(void);','')
     src=one(src,'    denali_ssd_native(root,ep,bar,db);','''    denali_ssd_native(root,ep,bar,db);
     nv_root_map=r.view; nv_ep_map=e.view; nv_bar_map=m.view; nv_db_map=doorbell.view;
@@ -243,10 +243,15 @@ def sizes(end,seed_bytes=0):
 
 
 def sources(end,seed_bytes):
+    return board_sources(end,sizes(end,seed_bytes))
+
+
+def board_sources(end,geometry,transport=None):
     data=n.sources(prev.END)
-    used,head,small=sizes(end,seed_bytes)
+    used,head,small=geometry
     blocks,pages=divmod(head+16384,2*MIB)
-    require(pages and not pages%4096 and blocks<480,'bootstrap page coverage')
+    limit=480 if transport is None else 1024
+    require(pages and not pages%4096 and 33<blocks<limit,'bootstrap page coverage')
     src=data['start.s']
     for a,b in [('mov x14, #83',f'mov x14, #{blocks-33}'),('mov x14, #115',f'mov x14, #{blocks-1}'),
                 ('cmp x14, #115',f'cmp x14, #{blocks-1}'),('cmp x5, #144',f'cmp x5, #{pages//4096}'),
@@ -278,7 +283,7 @@ def sources(end,seed_bytes):
     data['denali_interval.h']=one(panel,'color = step == 198 ?', 'color = step >= 244 ? 0xffff4040U : step >= 200 ?')
     packet=one(data['denali_return.inc'],'step <= 199','step <= 255')
     data['denali_return.inc']=one(packet,'!out || phase != 15 ||','!out || (step<200 && phase != 15) ||')
-    data['ArmCpu.cpp']=cpu(data['ArmCpu.cpp'])
+    data['ArmCpu.cpp']=cpu(data['ArmCpu.cpp'],transport)
     data['startup.c']=startup()
     data['bsd_init.c']=bsd()
     return data
@@ -403,14 +408,19 @@ def user_boot(work,dest,env,replacements):
 
 
 def compile_native(work,end,seed_bytes):
+    return compile_board(work,sources(end,seed_bytes),storage,seed_bytes,owner_store=True)
+
+
+def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store):
+    require(owner_store or not seed_bytes,'cannot use a persistent seed for recovery')
     (work/'tree').symlink_to(field.TREE,target_is_directory=True)
     dest=work/PROFILE
     dest.mkdir()
     env=dict(field.runtime.environment(),ZERO_AR_DATE='1')
-    for name,source in sources(end,seed_bytes).items():
+    for name,source in generated.items():
         (dest/name).write_text(source)
     cpu_lib=old.archive(dest,env)
-    members=storage(dest,env)
+    members=storage_inputs(dest,env)
     library=dest/'libDenaliRoot.a'
     subprocess.run(['xcrun','ar','rcs',library,*members],check=True,env=env,timeout=30)
     (dest/'storage.json').write_text(json.dumps({p.name:sha(p) for p in members},indent=2)+'\n')
@@ -428,7 +438,7 @@ def compile_native(work,end,seed_bytes):
         else:
             args=[v.replace(str(base)+'/',str(dest)+'/').replace(str(base)+'=',str(dest)+'=') for v in args]
             args+=['-iquote',str(base)]
-        if unit=='bsd_init':
+        if unit=='bsd_init' and owner_store:
             for flag in ('XNU_OWNER_ROOT_AUDIT','XNU_OWNER_ROOT_TRUST'):
                 args[args.index(flag+'=0')]=flag+'=1'
         require(args[2:5]==[str(dest/name),'-o',str(dest/obj)], 'bad destination')

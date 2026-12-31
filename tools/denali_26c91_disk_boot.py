@@ -64,14 +64,25 @@ def boot_files():
 
 
 def geometry(image,v):
+    return measure(image,v,KERNEL,KEYS)
+
+
+def measure(image,v,folder,keys_by_segment,recovery_sizes=None):
+    recovery=recovery_sizes is not None
     # Translate native map symbols by their individual fileset segment.
     # Kext interleaving gives text, constants and writable data different slides.
-    text=(KERNEL/PROFILE/'mach.development.map').read_text(errors='replace')
-    require('libArmCpu.a(ArmCpu.o)' in text and 'libDenaliRoot.a(RootAnchor.o)' in text and
-            'libDenaliRoot.a(NativeUfs.late.o)' in text and '_denali_sim_' not in text and
+    text=(folder/PROFILE/'mach.development.map').read_text(errors='replace')
+    require('libArmCpu.a(ArmCpu.o)' in text and '_denali_sim_' not in text and
             '_denali_window_' not in text,'device selection')
+    if recovery:
+        require('libDenaliRoot.a(DenaliRecoveryDisk.late.o)' in text and
+                'libDenaliRoot.a(NativeUfs.late.o)' not in text and
+                'libDenaliRoot.a(RootAnchor.o)' not in text, 'recovery storage only')
+    else:
+        require('libDenaliRoot.a(RootAnchor.o)' in text and
+                'libDenaliRoot.a(NativeUfs.late.o)' in text,'missing persistent storage')
     table={}
-    keys=set().union(*KEYS.values())
+    keys=set().union(*keys_by_segment.values())
     cold=set(base.BEFORE) | set(base.release.SYMS)
     funcs={}
     for a,n,k in re.findall(r'^0x([A-F0-9]+)\s+0x([A-F0-9]+)\s+\[ *\d+\] (\S+)$',text,re.M):
@@ -81,7 +92,7 @@ def geometry(image,v):
             require(k not in table,'ambiguous symbol '+k)
             table[k]=int(a,16)-layout.VA,int(n,16)
     require(set(table)==keys,'missing '+str(keys-set(table)))
-    native=layout.segments((KERNEL/PROFILE/'mach.development.bcm2837').read_bytes(),0,2)
+    native=layout.segments((folder/PROFILE/'mach.development.bcm2837').read_bytes(),0,2)
     with image.open('rb') as f,mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as b:
         spans,inner=[],[]
         for cmd,pos,n in collection.commands(b,0,12):
@@ -100,7 +111,7 @@ def geometry(image,v):
         view=layout.segments(b,inner[0],2)
         places={}
         pages=set()
-        for segment,names in KEYS.items():
+        for segment,names in keys_by_segment.items():
             for k in names:
                 a,size=table[k]
                 rel=a-native[segment][0]
@@ -113,26 +124,30 @@ def geometry(image,v):
                 places[k]=(off,size)
         pool,n=places['_bootstrap_pagetables']
         arena,m=places['_denali_ssd_arena']
-        key,size=places['_verified_root_key']
         require(n==65536 and m==20480 and not ((arena|pool)&4095) and b[arena:arena+4]==b'DSN9'
-                and not any(b[arena+4:arena+m]) and size==395 and
-                b[key:key+size]==(pack.vroot.OUT/'OS/trusted-key.bin').read_bytes(),'reserved pages or key')
+                and not any(b[arena+4:arena+m]),'reserved pages')
+        if not recovery:
+            key,size=places['_verified_root_key']
+            require(size==395 and b[key:key+size]==(pack.vroot.OUT/'OS/trusted-key.bin').read_bytes(),
+                    'verified root key')
         first=places['_start_first_cpu'][0]
         entry=int(v['entry'],16)-layout.VA
         ttb=places['_set_mmu_ttb_alternate'][0]
         layout.branch(b,entry,first,5)
-        layout.branch(b,first+1060,ttb+16)
-        pages.update((first&-4096,(first+1643)&-4096,entry&-4096,(ttb+31)&-4096))
+        # Recovery adds instructions to cross the 1 GiB boundaries of the bootstrap mappings.
+        extra=48 if recovery else 0
+        layout.branch(b,first+1060+extra,ttb+16)
+        pages.update((first&-4096,(first+1643+extra)&-4096,entry&-4096,(ttb+31)&-4096))
         # Keep the other cold-path routines covered by the previous page checks.
         for a,n in funcs.values():
             off=a+v['text_delta']
             lower,count=view['__TEXT_EXEC']
             if lower<=off<lower+count:
                 pages.update(range(off&-4096,off+n,4096))
-        used,head,_=kernel.sizes(len(b),data.DATA.stat().st_size)
+        used,head,_=recovery_sizes(len(b)) if recovery else kernel.sizes(len(b),data.DATA.stat().st_size)
         return dict(entry=entry,first=first,ttb=ttb,entry_word=struct.unpack_from('<I',b,entry)[0],
                     end=len(b),used=used,head=head,pool=pool,arena=arena,code_pages=sorted(pages),
-                    copied=sum(z-a for a,z in spans)),bytes(b[first:first+1644])
+                    copied=sum(z-a for a,z in spans)),bytes(b[first:first+1644+extra])
 
 
 def prop(name,blob):
@@ -216,10 +231,14 @@ static int same(const void *x,const void *y,unsigned n) { return CompareMem(x,y,
             'SYS91: macOS 27.3.1 26C91 / NVMe root / persistent Data')
     src=kernel.substitute(src,'  if (!Print (L"XNU ENTRY: M within 30s', '  for (Attempt = 0; Attempt < 3; Attempt++)',
                           '  Print (L"SYS91: loading XNU from the verified boot set.\\n");\n')
+    return handoff_checks(src,g,'SYS91')
+
+
+def handoff_checks(src,g,tag):
     pages=','.join(hex(k) for k in g['code_pages'])
     src=kernel.substitute(src,'    // Check the actual entry and first-CPU code pages',
                           '    CONST struct marker_request Live =',f'''    // Attribute protocol reads two pages at a time. The complete kernel
-    // and all five inputs have already been checked, including the trust cache.
+    // and payloads have already been checked, including the trust cache.
     STATIC CONST UINT32 ExecPages[] = {{{pages}}};
     if (!Unprotected(HeadAttrs) ||
         U32((VOID *)(UINTN)(Address + {g["entry"]:#x})) != {g["entry_word"]:#x} ||
@@ -239,13 +258,13 @@ static int same(const void *x,const void *y,unsigned n) { return CompareMem(x,y,
       }}
     }}
 ''')
-    src=src.replace('SSD09 STOP','SYS91 STOP')
+    src=src.replace('SSD09 STOP',tag+' STOP')
     for old,new,count in ((base.END,g['end'],2),(base.ENTRY,g['entry'],2),(base.ARENA,g['arena'],1)):
         if old!=new:
             require(src.count(hex(old))==count,'old geometry not unique')
             src=src.replace(hex(old),hex(new))
     require(g['entry_word']==0x140006f5 and src.count('FirstCpuCode')==3 and 'DNA4C75E' not in src and
-            'MarkerConfirmed' not in src and 'ssd09_pages(io,arena)' in src,'loader guard drift')
+            ('MarkerConfirmed' in src)==(tag=='Y91') and 'ssd09_pages(io,arena)' in src,'loader guard drift')
     return src
 
 
@@ -272,7 +291,7 @@ def marker(g):
     status = r->leave(r->image, key);''')
 
 
-def link(dest,src,g,code):
+def link(dest,src,g,code,driver=DRIVER):
     old=gate.old
     shadow=old.driver.shadow
     _,make,flags,includes=shadow.build_inputs()
@@ -292,9 +311,9 @@ def link(dest,src,g,code):
         [local,dispatch],[entry,armsha])
     require(code in raw and all(k in symbols for k in ('denali_marker_gate','denali_marker_dispatch',
              'd91_armsha','DarwinEnter')),'handoff missing')
-    old.gic.convert(old.GENFW,pe,dest/DRIVER)
-    require(code in (dest/DRIVER).read_bytes(),'conversion dropped first CPU check')
-    return dest/DRIVER
+    old.gic.convert(old.GENFW,pe,dest/driver)
+    require(code in (dest/driver).read_bytes(),'conversion dropped first CPU check')
+    return dest/driver
 
 
 def entry():

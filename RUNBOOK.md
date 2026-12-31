@@ -1,5 +1,16 @@
 # Surface Pro 11 Denali — 现场联调
 
+## 待实测 · Y91 · 从 U 盘载入 Apple 27.3.1 恢复环境
+
+[恢复卷核验](evidence/denali-26c91-recovery.json)涵盖 GPT、APFS 范围、与清单对应的目录树根、8,995 个元数据节点、10 个抽样文件和原始信任缓存。安装助理、恢复界面、磁盘工具均在抽样范围内。[U 盘回读](evidence/denali-26c91-recovery-usb.json)核对了 194 条路径和 21 个完整摘要，包括整个 Y91BASE.BIN。已移除废弃分片。默认项仍为 CPU 信息，无倒计时。该记录截至弹出 U 盘，实机结果另记。
+
+1. Surface 从 U 盘启动，手选第 1 项 `Y91 - macOS 27.3.1 Recovery - internal NVMe read only`。按电源键确认，看到 `Press M` 后在 30 秒内按 M。
+2. [EFI](probe/denali_recovery_load.h) 逐段读取到内存，正常应显示 `1762 / 1762 MiB` 和 `BaseSystem verified`。进度变化期间保持供电和 U 盘连接。
+3. 若进入恢复界面，打开「磁盘工具 → 显示 → 显示所有设备」，拍下左侧设备树及内盘容量。本轮[内盘驱动](probe/DenaliRecoveryDisk.cpp)只读，保留原分区，不执行抹掉、急救或安装。
+4. 若停住两分钟，拍整屏，保留菜单标题、顶部两行色块、S 编号、IO、IRQ、INFO 及可能出现的 STOP。若仍在加载，以进度为准。
+
+[适配内核](tools/denali_26c91_recovery_kernel.py)使用开发版单核 XNU。引导参数为 `rd=md0 -v` 加板级参数，根卷来自内存，内盘只作独立设备。S199 表示进入 GIC 前的内盘检查失败，S200 表示已通过测试文件读回。S204–216 观察 GIC、CPU 和中断，S217–226 观察 BSD、IOStorageFamily、APFS 和三星设备注册，S227–228 寻找并尝试挂载根卷。S229 起观察挂载返回、根认证与 vnode，S233–238 观察 PID 1 创建及 BSD 初始化。S244–249 的错误和 INFO 优先保留。任一阶段编号单独出现均不能证明恢复界面已显示。
+
 ## 进行中 · 按 Yoga 的方法制作 26C91 系统盘
 
 [Yoga 教程第 4.2 节](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)使用 Tart 调用 Apple 安装器。这里直接调用同一 [Virtualization.framework 接口](https://developer.apple.com/documentation/virtualization/vzmacosinstaller)，只为制作安装介质。Mac 不做登录或启动验证，实机验收仍在 Surface 完成。Yoga 使用 26C60，本机目标为 27.3.1（26C91）。
@@ -7,7 +18,7 @@
 1. [恢复包工具](tools/denali_26c91_ipsw.py)从 Apple CDN 获取完整 UniversalMac IPSW，检查 25,731,481,818 字节、[整包 SHA-256 参考值](https://api.ipsw.me/v4/ipsw/Mac17,11/26C91) 和已固定的 Apple BuildManifest。中断后按本地分块记录重新核实已下载前缀。
 2. [Apple 安装器程序](tools/denali_26c91_apple.m)在新的私有目录里只接入一个标称 100 GB 的空白文件，不接入主机或 Surface 物理盘。完成标志仅表示 Apple 安装回调成功并刷盘。安装期间和临时文件都占用主机空间。
 3. 复核主备 GPT、分区范围、iSC、主 APFS、Recovery 以及成对的 System 和 Data。Yoga 的目标布局中主 APFS 后紧邻 iSC，iSC 的 500 MiB 内容之外另留 1 MiB 给日志。本机地址需要单独计算。卷标识、辅助存储和机器标识只留在私有目录。
-4. 旧 SSD10 的原始分片复制已停止，菜单制作入口已撤下。U 盘上旧的未完成文件不可用于安装。保留 SSD09 作为最后一次经 Surface 验证的诊断。不要重复写测试文件，不将诊断成功当成清盘条件。
+4. SSD10 原始分片已从 U 盘移除，菜单制作入口已撤下。保留 SSD09 作为最后一次经 Surface 验证的诊断。不要重复写测试文件，不将诊断成功当成清盘条件。
 
 在 Surface 上先进入安装环境再从磁盘工具清盘与直接迁移已安装卷组是两种不同的操作。制备系统盘不会触发任何一种清盘操作。未看到安装界面时，保留 Surface 原分区。
 

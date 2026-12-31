@@ -1,0 +1,68 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "origin": "022-22616-092.dmg.aea",
+  "archive_sha256": "960faf94fb051ae7c485aa45ccf1f3874ab2a1df2bb406394e5b87c5ee58cbfa",
+  "manifest_sha256": "c041140b13e70c8619aa6cddd5ec73adc9bcae198af2b1c9c48527b915fe2182",
+  "raw_disk_sha256": "7df9989b18179a0abac5e2a61f2c70c3d7971b0b410c365e4481fe140d450dd8",
+  "gpt_checked": true,
+  "apfs_offset": 20480,
+  "apfs_bytes": 1847590912,
+  "apfs_sha256": "193f66f2e31239629b5368b0174c240faa9dcf459a75b0f16948338f93def022",
+  "apple_trustcache_entries": 1113,
+  "catalog_root_matches_manifest_member": true,
+  "catalog": {
+    "metadata_tree_nodes": 8995,
+    "metadata_tree_records": 488100,
+    "inodes": 63226,
+    "directory_records": 71823
+  },
+  "verified_samples": {
+    "/System/Library/CoreServices/SystemVersion.plist": {
+      "bytes": 603,
+      "sha256": "c02d66f6a1210cc9152b79156ec5a5c16fffeb43ca4f5dbc4fd87fe1ca0d80be"
+    },
+    "/sbin/launchd": {
+      "bytes": 647744,
+      "sha256": "79a365a3f2893f2b1f98118b5d995b45f7b248057dcd330fe5820617a6cf5faf"
+    },
+    "/usr/lib/dyld": {
+      "bytes": 1492272,
+      "sha256": "3bdb1cc1ae7ab99a61a03d375691666127a1cf32b1530581951b9a7d94315480"
+    },
+    "/usr/sbin/diskutil": {
+      "bytes": 987840,
+      "sha256": "20fe89c796b5d6ebbf592d8ed8009cfd0d17f3f97668d8fafc7605747ad1f8d8"
+    },
+    "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer": {
+      "bytes": 93824,
+      "sha256": "79aae4747c423d9dc73f3bd0fbc977ced60c2cb56aac7b71f7cdee1a634fa13b"
+    },
+    "/System/Installation/CDIS/Recovery Springboard.app/Contents/MacOS/Recovery Springboard": {
+      "bytes": 149088,
+      "sha256": "199053b8712afa28fcb46f07f13ef434b83b71844952a007850ef7501f6c8d39"
+    },
+    "/System/Applications/Utilities/Disk Utility.app/Contents/MacOS/Disk Utility": {
+      "bytes": 1157584,
+      "sha256": "f7e6ef6ee9b3296fb6759981e92ed1a2a01c24a9c4673787fb53bb647b35a1dd"
+    },
+    "/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal": {
+      "bytes": 1225056,
+      "sha256": "05a65013317fa8182e0923a60711416e851748185269e4beeb45c55a249a6d91"
+    },
+    "/Install macOS 27 Golden Gate.app/Contents/MacOS/InstallAssistant": {
+      "bytes": 74752,
+      "sha256": "5bdb9072b80596f935d2b479a4ec5bffdc1b17e0f2d2e11e14cf74ddb5114c42"
+    },
+    "/System/Library/dyld/dyld_shared_cache_arm64e": {
+      "bytes": 245760,
+      "sha256": "18a5a1d93faa4ac5c484324c8e79a6e13ffa8c8ff508b4c29f928b313c88b944"
+    }
+  },
+  "all_file_contents_verified": false,
+  "personalized_boot_verified": false,
+  "surface_boot": false,
+  "surface_write": false,
+  "installer_ui_observed": false,
+  "reader_sha256": "fcaa59b68c8a203d0d70aa566142dc85ff4feaac7e20edcae30a031c1b9db223"
+}

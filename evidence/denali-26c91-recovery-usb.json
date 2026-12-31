@@ -1,0 +1,29 @@
+{
+  "scope": "Manual Apple Recovery in RAM, read-only Samsung controller, not a Surface result.",
+  "build": "26C91",
+  "release": "27.3.1",
+  "title": "Y91 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "args": "rd=md0 -v window-auto=0 smp=0 armcpu-self-ipi=0 armcpu-spi-ipi=0",
+  "prior_hardware_report": "7927b1c2b0e994919091611e624954c03022582017e2cb757a8998eb7e6e9f87",
+  "evidence_sha256": "cbf8703e32b6f924eb004c6a50678d73b8a59000dda717215967acde5f053a5f",
+  "bundle_sha256": "30abccf4defecad97878a44912bdd1b87f254cccf266b4f6fcc32650b8a82af1",
+  "files_sha256": {
+    "EFI/UniXNU/Payloads/Y91Kernel.macho.adt": "eadf060eaa97d6baed19a6a4b71aa9476df6621d5e7f2d534c96590874ce7dcb",
+    "EFI/UniXNU/Payloads/Y91Kernel.macho.trustcache": "73c0deb1b982a65ec5bedf6707328b874499fc4e1d53a72f18bcbf92b1209f04",
+    "EFI/UniXNU/Payloads/Y91Kernel.macho": "1a64ca314f897b40b736b5288d7b27b71cd80e8d8854357d4b3cfe90a2103ad3",
+    "EFI/UniXNU/Payloads/Y91Boot.efi": "dd65325273402b8e04276482df36ed00023426e5071c357070f8275ef2311ff1",
+    "EFI/UniXNU/unixnu.toml": "4eead78700ac4d5a795da81b7f2f54499c189cb3df9ef8c8a4ef4112cd5fb4f3",
+    "Y91BASE.BIN": "193f66f2e31239629b5368b0174c240faa9dcf459a75b0f16948338f93def022",
+    "EFI/UniXNU/unixnu.before-y91.toml": "0795ff57e500cfb43f2e4523fd9019d828d2a18516b379bdef16d3e37f8146dd"
+  },
+  "ramdisk_bytes": 1847590912,
+  "early_allocation_bytes": 2091483136,
+  "readback_sha256": "bc6905c1bda987723abe81a23659e77618eccac7925faf3bdd42e2884666d03d",
+  "paths_checked": 194,
+  "digests_reread": 21,
+  "ejected": true,
+  "autoboot": false,
+  "internal_writes_enabled": false,
+  "installer_ui_observed": false,
+  "surface_boot_observed": false
+}
