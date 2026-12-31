@@ -1,0 +1,85 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Y96 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "da595e64f442ab8977ec5ec91b43a35c7d21783888ac65bba0a61ef7412b45e1",
+  "kernel_sha256": "89df8fbc98eb718bed2e59f3b061fb7dc9d07de2dd5656f43e03c39ec9ea6ab7",
+  "IMG_0318": {
+    "bitmap_sha256": "e21b870654136bfd508bd15a7c69b543268cd7c67b913919c10c83acc497892c",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        326,
+        658
+      ],
+      [
+        2128,
+        612
+      ],
+      [
+        3809,
+        570
+      ]
+    ],
+    "words": [
+      "d380004e",
+      "01000005",
+      "ffe4780d"
+    ],
+    "phase": 15,
+    "crc16": "780d",
+    "step": 228,
+    "completions_mod_8388608": 78,
+    "timer_interrupt_seen": true,
+    "info_hex": "01000005",
+    "source_sha256": "df0d13cd57a88bb95662a48cce509ea3c2dea18eda0192a341170bd00860bd57",
+    "geometry": "upper row only"
+  },
+  "manual_transcription": {
+    "header": "S228 MOUNT BASESYSTEM IO 0000004E IRQ 000000F7 INFO 01000005",
+    "panic": "CALL 047A5258 FORMAT 00D3CC0C",
+    "apfs": "SEEN 000000EC FOUND 00000088 COUNT 0000001F",
+    "log_offsets": [
+      "00d2802a",
+      "00d2b949",
+      "00d3f91b",
+      "00d1e63a",
+      "00d1e6c3",
+      "00d5dcaf",
+      "00d5d72c",
+      "00d5e456",
+      "00d5e564",
+      "00d47823",
+      "00d225e2",
+      "00d3d623",
+      "00d3d6fc",
+      "00d3cbd5"
+    ]
+  },
+  "registry_scope": "All clients of the instrumented OSSymbol lookup, not all DT interfaces.",
+  "seen": [
+    "root-snapshot-name",
+    "osenvironment",
+    "apfs-preboot-uuid",
+    "boot-manifest-hash",
+    "crypto-hash-method"
+  ],
+  "found": [
+    "osenvironment",
+    "crypto-hash-method"
+  ],
+  "apfs_format_offsets_checked": 14,
+  "iokit_media_flags_hex": "1b",
+  "apfs_reported_root_hash_extraction_failure": true,
+  "mountroot_called": true,
+  "apfs_reported_missing_default_snapshot": true,
+  "apfs_reported_missing_payload": true,
+  "root_mount_observed": false,
+  "pid1_observed": false,
+  "disk_utility_observed": false,
+  "installer_ui_observed": false,
+  "internal_media_write": false
+}

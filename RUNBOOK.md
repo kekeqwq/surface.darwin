@@ -1,14 +1,20 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Y96 · 按恢复卷 UUID 匹配
+## 待实测 · Y97 · ARM 根哈希节点
 
-[本轮 U 盘](evidence/denali-26c91-y96-usb.json)手选 Y96，短按电源键确认，出现提示后按 M。拍摄完整顶部，保留 S 编号、INFO、APFS、MEDIA 和两行 LOG。若出现恢复界面，请打开「磁盘工具 → 显示 → 显示所有设备」。三星内盘仍只读，保留原分区。
+[本轮 U 盘](evidence/denali-26c91-y97-usb.json)手选 Y97，短按电源键确认，出现提示后按 M。重点看是否越过 S228，拍下顶部 S 编号、INFO、APFS、MEDIA 和两行 LOG。若进恢复界面，请打开「磁盘工具 → 显示 → 显示所有设备」。当前内盘驱动只读。
+
+## 已实测 · Y96 · IOKit 恢复卷进入 S228
+
+[IMG_0318](evidence/denali-26c91-y96-live.json) 对应 [Y96](evidence/denali-26c91-y96-usb.json)。D3 校验通过，S228，INFO 01000005，IO 4E，IRQ F7。MEDIA 1B 表示找到内存、读了盘头、容器开头和其他 APFS 扇区。前一次的 md0 设备号 03000000 已改变。
 
 [Y96 构建](tools/denali_26c91_base.py)沿用 Yoga 的 IOMedia 匹配方式。Apple BaseSystem 只有一个 System 卷，无卷组、Preboot 和快照。EFI 仍逐字节验证 APFS 镜像，改用 DenaliBase 描述这段内存。通过[只读磁盘](probe/denali_base_disk.inc)发布原始保护 MBR、主备 GPT 和 APFS。恢复后的 1,847,628,288 字节与 Apple 原始镜像摘要一致。镜像在内存中，未向内盘写入分区表。MEDIA 各位依次表示找到内存、读前部、读尾部、读容器开头和读容器其他位置，位值为 01、02、04、08、10。
 
-## 已制备 · Y97 · 只调整 Apple 卷认证数据所在的节点
+APFS 日志首条可见的 `00D2802A` 对应根哈希与清单提取失败，`00D3F91B` 记录 mountroot 调用，随后可见 APFS 检查点搜索。仍在 `047A5258 / 00D3CC0C` 因空载荷停止。确认了根设备匹配，尚无 S229 或恢复界面。面板只记录格式位置，无法还原错误参数。
 
-Y96 的 26C91 文件集中，APFS 的 `__TEXT` 段在 `0x00D29E59` 和 `0x00D29E74` 分别包含 `apfs_extract_root_hash_arm` 和 `/chosen/secure-boot-hashes`。这给出了 ARM 端的节点线索，实际读取与校验结果仍需看实机。若 Y96 已找到卷但出现同样的空载荷错误，接着测 Y97。若停在 S227，先查 IOMedia 匹配。
+### Y97 与 Y96 的区别
+
+Y96 的 26C91 文件集中，APFS 的 `__TEXT` 段在 `0x00D29E59` 和 `0x00D29E74` 分别包含 `apfs_extract_root_hash_arm` 和 `/chosen/secure-boot-hashes`。这给出了 ARM 端的节点线索，实际读取与校验结果仍需看实机。
 
 [制备脚本](tools/denali_26c91_base.py)将 Y96 的 208 字节 `system-volume-auth-blob` 原样移到该子节点。[写盘前核对](tools/denali_26c91_recovery_update.py)比对内核、信任缓存、启动参数及解码后的整棵设备树。没有自造快照、改写 Apple 镜像或更改 APFS 校验。
 

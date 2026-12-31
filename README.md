@@ -1,8 +1,8 @@
 # Surface Pro 11 原生 macOS 27.3.1 · Denali 实机进展
 
-**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 目标为 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。[Y95 实机](evidence/denali-26c91-y95-live.json) 已读到 BaseSystem 的 APFS 检查点，在 S228 选择根快照时停止。尚未观察到挂载完成、恢复界面或桌面。[内盘测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)已通过，原分区保留。
+**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 目标为 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。[Y96 实机](evidence/denali-26c91-y96-live.json) 已按 UUID 匹配到恢复卷并进入 APFS 挂载流程。根哈希与清单提取失败，停在 S228。尚未观察到挂载完成、恢复界面或桌面。[内盘测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)已通过，原分区保留。
 
-**下一次实机启动选 [Y96 Recovery](RUNBOOK.md)。** [Y96](evidence/denali-26c91-y96-usb.json) 把 Apple 的 BaseSystem 和原始 GPT 作为只读磁盘交给 IOKit，按系统卷 UUID 匹配。手选第 1 项，按电源键确认，再按 M。三星内盘仍只读。进入恢复界面后，先在磁盘工具中显示所有设备。
+**下一次实机启动选 [Y97 Recovery](RUNBOOK.md)。** [Y97](evidence/denali-26c91-y97-usb.json) 调整了 Apple 卷认证数据所在的设备树节点。手选第 1 项，按电源键确认，再按 M。三星内盘仍只读。进入恢复界面后，先在磁盘工具中显示所有设备。
 
 **按 [Yoga Slim 7x 实测流程](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)制备系统盘。** 从 Apple 获取完整 26C91 恢复包，用 [VZMacOSInstaller](https://developer.apple.com/documentation/virtualization/vzmacosinstaller) 生成系统盘，再核对主 APFS、系统卷组、Preboot 和 iBootSystemContainer。Yoga 的维护者报告使用 26C60，最初从早期版本升级。直接安装 26C91 和 Surface 的启动、驱动、显示都要分别验证。详见[现场记录](RUNBOOK.md)。
 
