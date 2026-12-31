@@ -15,22 +15,27 @@ INITIAL = 142802944
 
 
 def sources(end):
-    out = pivot.sources(end)
-    cpu = one(out['ArmCpu.cpp'], 'bytes=6*width*4*rows;', 'bytes=7*width*4*rows;')
+    return add_display_info(pivot.sources(end), 6)
+
+
+def add_display_info(out, rows):
+    require(rows in (6, 7), 'unexpected status area')
+    cpu = one(out['ArmCpu.cpp'], f'bytes={rows}*width*4*rows;', f'bytes={rows+1}*width*4*rows;')
     cpu = one(cpu, 'static void log_rows(uintptr_t base) {', '''
 extern "C" {
     extern volatile int native_mobile_graphics_load_status, native_legacy_surface_status;
     extern volatile uint32_t native_legacy_stage, native_legacy_dt_attached, native_legacy_start_result;
 }
 static void log_rows(uintptr_t base) {''')
-    marker = '    render(base+5*width*4*rows,extra,false);'
+    marker = ('    render(base+5*width*4*rows,extra,false);' if rows == 6 else
+              '    render(base+6*width*4*rows,line,false);')
     out['ArmCpu.cpp'] = one(cpu, marker, marker+'''
     char line_gop[80]=" GOP               STAGE             SURFACE           DT START";
     hex(line_gop+10,(unsigned)native_mobile_graphics_load_status);
     hex(line_gop+28,native_legacy_stage);
     hex(line_gop+46,(unsigned)native_legacy_surface_status);
     hex(line_gop+64,(native_legacy_dt_attached << 16) | native_legacy_start_result);
-    render(base+6*width*4*rows,line_gop,false);''')
+    render(base+%d*width*4*rows,line_gop,false);''' % rows)
     return out
 
 

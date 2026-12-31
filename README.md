@@ -1,8 +1,8 @@
 # Surface Pro 11 原生 macOS 27.3.1 · Denali 实机进展
 
-**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 目标为 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。[Z02 实机](evidence/denali-26c91-z02-live.json) 已从临时设备目录进入 APFS，仍停在 S228 查找根快照。未观察到挂载成功、恢复界面或桌面。[内盘测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)已通过，原分区保留。
+**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** [Z03 实机](evidence/denali-26c91-z03-live.json)已只读挂载 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i) 的系统快照，APFS 验证了根哈希，系统卷认证返回 0。第二次挂载在 BaseSystem 容器检查时返回 `EBUSY`，未进入恢复界面。系统快照来自 U 盘加载的内存缓存。三星内盘只完成过[测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)，保留原分区。
 
-**下一次实机启动选 [Z03 Recovery](RUNBOOK.md)。** [Z03](evidence/denali-26c91-z03-usb.json) 先挂载并认证 26C91 系统快照，再尝试挂载和认证 BaseSystem。首阶段使用 [345 MiB 只读缓存](evidence/denali-26c91-first-mount.json)，缺少的区段会报告 I/O 错误。U 盘菜单只保留这一项，短按电源键确认，再按 M。三星内盘只读。
+**下一次实机启动选 [Z04 Recovery](RUNBOOK.md)。** [Z04](evidence/denali-26c91-z04-usb.json) 在系统卷认证后才发布恢复磁盘，等设备枚举完成后再挂载。切换到恢复卷成功后才启动 [Surface 屏幕驱动](evidence/denali-26c91-dual-panel.json)。首阶段沿用 [345 MiB 只读缓存](evidence/denali-26c91-first-mount.json)。U 盘只保留一个菜单项，短按电源键确认，再按 M。
 
 **已按 [Yoga Slim 7x 流程](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)制备系统盘。** Apple [VZMacOSInstaller](https://developer.apple.com/documentation/virtualization/vzmacosinstaller) 完成 26C91 安装。[磁盘清单](evidence/denali-26c91-apple.json)确认两份 GPT 一致、主 APFS 中有配对的系统与数据卷、Preboot、一个系统快照以及独立的 iSC 容器。[分块核对](evidence/denali-26c91-yoga-source.json)共需传输 23.19 GiB，重建时还须将标记为全零的范围置零。镜像保存在本地，尚未写入 Surface。Yoga 维护者报告的是从早期版本升级的 26C60。
 

@@ -1,0 +1,99 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Z03 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "0edf6fe8db3864a4b064e52d1e33a6e0eb6b308645a90eb4a058c8410c4c0960",
+  "kernel_sha256": "ab06686b057682a4d4bc9c7a3944b10810c8c9653a58f128eb9c6be30c10edcc",
+  "IMG_0325": {
+    "bitmap_sha256": "e689444cb10926f910baac18da6c92a8d4f6a09bc01ada38461320f6553a05eb",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        274,
+        738
+      ],
+      [
+        2086,
+        676
+      ],
+      [
+        3785,
+        618
+      ]
+    ],
+    "words": [
+      "d380004e",
+      "00000010",
+      "fff96397"
+    ],
+    "phase": 15,
+    "crc16": "6397",
+    "step": 249,
+    "completions_mod_8388608": 78,
+    "timer_interrupt_seen": true,
+    "info_hex": "00000010",
+    "source_sha256": "c8d0ad5aa953531718ec355b58451c1871b8759a04183c2edb6b8a922a31a1c8",
+    "geometry": "upper row only"
+  },
+  "manual_transcription": {
+    "header": "S249 ROOT MOUNT ERROR IO 0000004E IRQ 0000018A INFO 00000010",
+    "panic": "CALL 04EBA6CC FORMAT 00278245",
+    "apfs": "SEEN 000000FD FOUND 0000009D COUNT 00000051 MEDIA 00009C3B",
+    "detail": "BASE 00000000 DEFAULT FFFFFFFF NAMED FFFFFFFF FLAGS 04101001",
+    "sectors": "LBA MISS FFFFFFFF SECTORS 00000000",
+    "log_offsets": [
+      "00d2b9b7",
+      "00d3c09b",
+      "00d3b991",
+      "00d3bba5",
+      "00d3dbdf",
+      "00d3dde5",
+      "00d3df1b",
+      "00d46a25",
+      "00d14bed",
+      "00d45f91",
+      "00d3c09b",
+      "00d3b991",
+      "00d27404",
+      "00d3c790"
+    ]
+  },
+  "seen": [
+    "system-volume-auth-blob",
+    "root-snapshot-name",
+    "osenvironment",
+    "boot-uuid",
+    "apfs-preboot-uuid",
+    "boot-manifest-hash",
+    "crypto-hash-method"
+  ],
+  "found": [
+    "system-volume-auth-blob",
+    "root-snapshot-name",
+    "osenvironment",
+    "boot-uuid",
+    "crypto-hash-method"
+  ],
+  "apfs_format_offsets_checked": 14,
+  "iokit_media_flags_hex": "9c3b",
+  "source": "Apple installer snapshot on read-only memory cache, not the internal SSD",
+  "system_snapshot_root_mounted_read_only": true,
+  "on_disk_root_hash_validated": true,
+  "system_fsioc_kernel_rootauth_errno": 0,
+  "missing_sector_reported": false,
+  "basesystem_device_matched": true,
+  "basesystem_mount_entered_apfs": true,
+  "last_container_check": "check_rootmount_qualification returned false",
+  "basesystem_mount_errno": 16,
+  "errno_name": "EBUSY",
+  "basesystem_mount_succeeded": false,
+  "basesystem_rootauth_attempted": false,
+  "pivot_completed": false,
+  "pid1_observed": false,
+  "disk_utility_observed": false,
+  "installer_ui_observed": false,
+  "internal_media_write": false
+}

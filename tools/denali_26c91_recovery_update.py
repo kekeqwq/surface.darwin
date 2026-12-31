@@ -35,8 +35,17 @@ def verification(previous, session):
 def snapshot(previous, session, dev):
     media.check_usb(dev)
     st = media.DEST.lstat()
-    return {'previous': sha(previous), 'attachment': sha(session), 'bytes': st.st_size,
-            'mtime': st.st_mtime_ns, 'sha256': media.recovery.DIGEST}
+    state = {'previous': sha(previous), 'attachment': sha(session), 'bytes': st.st_size,
+             'mtime': st.st_mtime_ns, 'sha256': media.recovery.DIGEST}
+    # Bind a previously deployed and verified cache to the same attachment.
+    # Z02 did not carry this file yet, so the initial stage still checks it.
+    cache = 'SYSTEM01.BIN'
+    digest = json.loads(previous.read_bytes())['files_sha256'].get(cache)
+    if digest:
+        prior.inventory([cache], dev)
+        st = (MOUNT/cache).lstat()
+        state['system'] = {'file': cache, 'mtime': st.st_mtime_ns, 'bytes': st.st_size, 'sha256': digest}
+    return state
 
 
 def check_base(report, receipt, pin):
@@ -53,6 +62,9 @@ def check_base(report, receipt, pin):
         return
     print('Verifying the unchanged recovery root on the returning SanDisk.', flush=True)
     media.check_usb(dev, verify=True)
+    if 'system' in start:
+        cache = start['system']['file']
+        usb.verify(MOUNT, {cache: old[cache]}, dev)
     guard()
     require(snapshot(report, session, dev) == start and usb.mounted(whole, part, False) == dev,
             'recovery file changed')
@@ -236,7 +248,11 @@ def update(settings, action):
             require(shutil.disk_usage(MOUNT).free > (384 << 20), 'insufficient space')
             prior.inventory(old, dev)
             if compact and system:
-                usb.verify(MOUNT, system, dev)
+                if 'system' in state:
+                    require(system == {state['system']['file']: state['system']['sha256']},
+                            'different preverified System cache')
+                else:
+                    usb.verify(MOUNT, system, dev)
             usb.preflight(MOUNT, dev, original | carry, new, sw)
             idle()
             original_text = (MOUNT/usb.ACTIVE).read_bytes()
@@ -269,7 +285,11 @@ def update(settings, action):
                 snapshot(before, session, dev) == state and usb.mounted(whole, part, False) == dev
                 and not os.path.lexists(MOUNT/sw.pending), 'unexpected readback state')
         if compact:
-            dev = prune(whole, part, guard, dev, before, session, state, obsolete, expected, checked, sw)
+            # The static cache was hashed on attachment and is never staged.
+            # Recheck every staged byte before retiring old boot files. Read
+            # the entire cache again on the final read-only remount below.
+            staged = checked if 'system' not in state else {k: v for k, v in checked.items() if k not in system}
+            dev = prune(whole, part, guard, dev, before, session, state, obsolete, expected, staged, sw)
         print('Read-only verification', len(expected), 'paths,', len(checked), 'full digests.', flush=True)
         prior.inventory(expected, dev)
         usb.verify(MOUNT, checked, dev)
@@ -332,6 +352,9 @@ VERSIONS = {
     'Z03': ('Z03', ROOT/'evidence/denali-26c91-z02-usb.json', media.WORK/'boot-1oo9mdos/usb-readback.json',
             '86c43762e94d4f6930bd431a6d2bb7ce2754b1a00e89bd1439089375ddc08955',
             'boot-axof5vo6', '311dc2b86699c247d1385614efc5a9bdb55a862e96fff972426f7edb9cf4e3d8'),
+    'Z04': ('Z04', ROOT/'evidence/denali-26c91-z03-usb.json', media.WORK/'boot-axof5vo6/usb-readback.json',
+            '0edf6fe8db3864a4b064e52d1e33a6e0eb6b308645a90eb4a058c8410c4c0960',
+            'boot-hsujyr41', '42babbd6d6f07fe0d92835646359e76339c4ac02498164eb4cbf4db6ef0e49de'),
 }
 
 

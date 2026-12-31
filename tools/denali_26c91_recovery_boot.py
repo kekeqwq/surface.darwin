@@ -221,13 +221,22 @@ static int same(const void *a,const void *b,unsigned n) { return CompareMem(a,b,
     return boot.handoff_checks(src, g, 'Y91')
 
 
-def pinned(folder, generate=rk.sources):
+# Only the dedicated display collection may bind the 212 graphics exports.
+PANEL_TAGS = frozenset({'Z04'})
+
+
+def pinned(folder, generate=rk.sources, *, tag='Y91'):
     require(sha(TEMPLATE/'DarwinBoot.c') == boot.LOADER and sha(recovery.REPORT) == CHECK
             and folder.resolve(strict=True) == folder and folder.parent == ROOT/'build', 'recovery inputs')
     image = layout.fileset(folder)
     report = json.loads(image.with_name('verified.json').read_text())
+    expected_branches = 0
+    if tag in PANEL_TAGS:
+        import denali_26c91_dual_panel as panel
+        require(generate is panel.sources and panel.verify(folder) == report, 'wrong display collection')
+        expected_branches = 212
     require(report['sha256'] == sha(image) and report['members'] == 80 and report['closure'] == 87 and
-            report['missing'] == report['stubbed'] == report['branches'] == 0 and
+            report['missing'] == report['stubbed'] == 0 and report['branches'] == expected_branches and
             report['native_sha256'] == sha(folder/PROFILE/'mach.development.bcm2837') and
             report['trust_sha256'] == base.release.TRUST, 'recovery kernel qualification')
     for name, text in generate(image.stat().st_size).items():
@@ -238,6 +247,9 @@ def pinned(folder, generate=rk.sources):
 def arguments(tag):
     require(re.fullmatch(r'(?:Y9[1-9]|Z[0-9]{2})', tag), 'recovery variant')
     args = ARGS if tag in ('Y91', 'Y92') else ARGS+' dtrace_kernel_symbol_mode=0'
+    if tag in PANEL_TAGS:
+        from denali_26c91_dual_panel import BOOT_ARGUMENTS
+        args += ' '+BOOT_ARGUMENTS
     return args.removeprefix('rd=md0 ') if tag >= 'Y96' else args
 
 
@@ -259,7 +271,7 @@ def variant(tag):
 
 def package(folder, generate=rk.sources, tag='Y91'):
     config = variant(tag)
-    image, report = pinned(folder, generate)
+    image, report = pinned(folder, generate, tag=tag)
     geometry = rk.memory
     if tag >= 'Z03':
         import denali_26c91_two_boot as dual

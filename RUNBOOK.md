@@ -1,8 +1,16 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z03 · 先挂载 Apple 系统快照，再切换到恢复卷
+## 待实测 · Z04 · 主卷认证后接入恢复镜像
 
-[本轮 U 盘](evidence/denali-26c91-z03-usb.json)选唯一的 Z03，短按电源键确认，再按 M。启动器从同一支 U 盘读取 BaseSystem 和 SYSTEM01.BIN，分别核对原始数据摘要。记录顶部的 S 编号、INFO、APFS、MEDIA、两行 LOG、BASE、LBA MISS 和 SECTORS。若启动器提前报错，拍下完整错误。
+[Z04 启动盘](evidence/denali-26c91-z04-usb.json)只有一个菜单项。选中后短按电源键确认，再按 M。拍摄上方完整八行，保留两行 LOG、FIRST、SECOND 和 GOP。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”。本版三星内盘仍为只读，不能抹盘。
+
+[恢复盘注册](tools/denali_26c91_late_media.py)移到主卷认证、devfs 就绪之后。MEDIA 的 0x40000 表示恢复盘子树已完成枚举，0x10000 和 0x20000 分别表示观察到 `vfs_is_basesystem` 返回真和假。两个标记可因不同调用同时出现，均不改变返回值。FIRST 和 SECOND 按是否进入第二次 VFS_MOUNT 分组，记录最近一次根哈希日志中已知的卷类型标签。00D3B932 是普通根卷，00D3B967 是 BaseSystem，FFFFFFFF 表示尚未观察到日志，0 表示标签不在已知列表内。
+
+[显示驱动](evidence/denali-26c91-dual-panel.json)仅在切换成功后调用。S232 的 INFO 高四位为 6、7、8 时分别表示加载图形服务、开始注册面板、调用已返回。GOP、SURFACE 是服务加载状态。STAGE 为 0000000A 且 DT START 为 00010001 表示显示服务已启动，仍需单独确认 WindowServer 和实际界面。
+
+## 已实测 · Z03 · 系统快照挂载及认证通过，恢复容器被拒绝
+
+[IMG_0325](evidence/denali-26c91-z03-live.json) 的 D3 校验通过，S249，INFO 为 00000010。手工读取的 14 条 LOG 已与 [Z03](evidence/denali-26c91-z03-usb.json) 内核逐条核对。APFS 报告根哈希验证成功并已挂载只读系统卷，MEDIA 9C3B 中的 0x8000 表明系统卷 ROOTAUTH 返回 0。第二次挂载收到 `check_rootmount_qualification() returned false` 和 `EBUSY`。尚未调用恢复卷认证。LBA MISS 为 FFFFFFFF，未观察到缓存缺页。
 
 [只读缓存](tools/denali_26c91_bootstrap.py)包含安装镜像中的两份 GPT、iSC、主 APFS 前 2 GiB 的有效区段以及独立恢复分区的部分区段。只把已证实全零的区段当作零，缺页时返回 I/O 错误并保留首次缺失的镜像 LBA。LBA MISS 为 FFFFFFFF 表示还没有观察到缺失。缓存不能用作安装源。完整安装镜像另存于本地。
 
