@@ -442,7 +442,7 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_u
                            ('bsd_init','bsd_init.c',kpi.OLD), *extra_units]:
         obj=unit+('.cpo' if unit == 'IORegistryEntry' else '.o')
         source_units = {'vfs_syscalls': ('bsd', 'vfs'), 'kpi_vfs': ('bsd', 'vfs'),
-                        'systemcalls': ('bsd', 'dev/arm'),
+                        'systemcalls': ('bsd', 'dev/arm'), 'kern_newsysctl': ('bsd', 'kern'),
                         'dtrace_subr': ('bsd', 'dev/dtrace'), 'log': ('libkern', 'os'),
                         'IORegistryEntry': ('iokit', 'Kernel')}
         if unit in source_units:

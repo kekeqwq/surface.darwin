@@ -398,6 +398,9 @@ VERSIONS = {
     'Z08': ('Z08', ROOT/'evidence/denali-26c91-z07-usb.json', media.WORK/'boot-9b_8x70v/usb-readback.json',
             '36c7cd5d4e3ad2e39e3ad71409b675924928620f13096978284526659093eac6',
             'boot-rzgori5v', '37d46003a21029d0ca9517eb23d5515c0408c2945ea7ffa83edd520cc92dfbe3'),
+    'Z09': ('Z09', ROOT/'evidence/denali-26c91-z08-usb.json', media.WORK/'boot-rzgori5v/usb-readback.json',
+            'd19d3ae85e3bd897caa68dca26d9dec8f6629a6b7e110fd9272e71f9645d3ae8',
+            'boot-96br2o5m', '1a0a80d9466c58fab83650b1616b1323956b022b23930c868aa798229a102a4e'),
 }
 
 

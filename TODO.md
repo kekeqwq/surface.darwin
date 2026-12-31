@@ -1,12 +1,12 @@
 # TODO · Denali 原生 macOS 首版
 
-**更新 2026-12-31 · 安装目标 27.3.1 (26C91)。** [SSD09](evidence/denali-ssd-r91-live.json) 到 S198，内盘 EFI 文件和 XNU 独立队列读写均通过。尚未清盘、安装或启动系统。下方早期模拟记录只供追溯。
+**更新 2026-12-31 · 安装目标 27.3.1 (26C91)。** [Z07](evidence/denali-26c91-z07-live.json) 在 Surface 实机上观察到恢复系统 PID 1 的用户态系统调用。下一步是进入恢复工具界面，三星内盘保留原分区。[当前实测步骤](RUNBOOK.md)
 
-**首版的终点是原厂 UEFI 默认从内置 NVMe 启动 macOS 单系统。** 验证时允许用现有 NixOS 做虚拟化；单测、虚拟机、外置原生根、`launchd`、内盘 Data 挂载、手选一次进桌面都不能算首版完成。
+**首版的终点是原厂 UEFI 默认从内置 NVMe 启动 macOS 单系统。** 需要在断开 U 盘后验证冷启动、桌面操作和 Data 持久读写。
 
-## 当前优先级 · Surface 内盘读写与实机启动
+## 当前优先级 · 先进入 Apple 恢复界面，再用磁盘工具清盘
 
-2026-12-31 机主确认这是测试机，允许对这台 Surface 的三星 1 TB 内盘实写。目标为读写通过后清盘并安装真实 macOS，从内盘启动。只做 Surface 现场验证，Mac 用于构建、准备介质及判读。外部 SanDisk 和 Mac 不在清盘范围内。固件文件回读、退出固件后的 XNU 读写和可启动系统分别记录。
+只在 Surface 上验证运行情况。Mac 用于编译、准备 Apple 安装材料、更新介质和判读照片。恢复界面首次启动时先确认内置三星 1 TB 与其他设备能清楚区分。清盘由恢复环境的“磁盘工具”执行，保留独立 U 盘启动入口。
 
 - [x] [IMG_0294](evidence/denali-gic-id-live.json) 显示 GIC ID 终态全绿，三个字为 `00000030 000000d0 016b001f`，互补行与 CRC `b9e9` 一致。ArmCpu 版本判断成立，无须重复。
 - [x] [IMG_0296](evidence/denali-ssd-gpt-live.json) 的 `SSD01 READ PASS` 确认固件读取三星 NS1。两遍各 67 扇区一致，主备表 CRC32 `af746724`。此项零写入。
@@ -16,8 +16,12 @@
 - [x] [26C91 的三个真实卷](evidence/denali-26c91-images.json)已核对，内核集合缺少的 5 处引用已[解决](evidence/denali-26c91-linked.json)。[4,240,384 页](evidence/denali-26c91-windows.json)通过本地安装签名和逐页校验。
 - [x] [SSD05](evidence/denali-ssd-dma-live.json) 已发现 IORT 段 6 的路由指向 SMMUv3，并观察到本次 64 KiB 公共缓冲区的相同总线地址。该映射已释放。
 - [x] [SSD06](evidence/denali-ssd-nvm-live.json) 停在格式判定。[SSD07a](evidence/denali-ssd-c91-live.json) 在同一 NS1 执行 Identify 和 16 页读取。[SSD08](evidence/denali-ssd-a91-live.json) 校正首核边界后确认 26C91 实机 PCIe、NVMe 寄存器访问。
-- [x] [SSD09](evidence/denali-ssd-r91-live.json) 退出固件后由 XNU 接管控制器，试写刷盘读回，恢复后整份文件匹配。尚未观测恢复后的冷读。
-- [ ] 在 Surface 重新核对现盘和全部材料，按[内盘布局](evidence/denali-26c91-disk-plan.json)重建 ESP 与 SP11 `userdata`，写后读回。保留独立的 U 盘启动入口。
+- [x] [SSD09](evidence/denali-ssd-r91-live.json) 退出固件后由 XNU 接管控制器，对测试文件试写、刷新、回读和恢复。[Y91](evidence/denali-26c91-y91-live.json) 重新启动后通过原始数据读回检查。
+- [x] [Apple 安装器](evidence/denali-26c91-apple.json) 已制备 26C91 系统盘源镜像。[系统快照](evidence/denali-26c91-system-snapshot.json)与 [BaseSystem](evidence/denali-26c91-recovery.json) 已核对。
+- [x] [Z05](evidence/denali-26c91-z05-live.json) 在 Surface 实机完成双重根认证和恢复卷切换。[Z06](evidence/denali-26c91-z06-live.json) 启动显示驱动与键盘总线。[Z07](evidence/denali-26c91-z07-live.json) 观察到 PID 1 进入用户态。
+- [ ] 观察磁盘仲裁、WindowServer 和恢复工具窗口，验证指针及键盘可操作。
+- [ ] 在“磁盘工具”中显示所有设备并识别三星 1 TB 内盘。验证重新分区后不依赖旧 ESP 文件的驱动，再在界面内执行清盘。
+- [ ] 通过 Apple 安装流程安装 26C91，核对系统卷、可写 Data 和内盘启动文件。
 - [ ] 验证脱离 U 盘加载内盘 XNU、IRQ 交付、三个 APFS 卷的发布和系统根认证、可写 Data、原版 launchd、图形与输入。
 
 ## 历史记录 · S140 及以前的实验范围和结果

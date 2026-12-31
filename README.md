@@ -1,8 +1,8 @@
 # Surface Pro 11 原生 macOS 27.3.1 · Denali 实机进展
 
-**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** [Z07 实机](evidence/denali-26c91-z07-live.json)已进入 Apple 恢复系统的用户态。`/sbin/launchd` 装入返回 0，PID 1 至少发出了 40 次 BSD 系统调用，其中可能包含 dyld 初始化。尚未观察到其他用户进程、图形帧或安装界面。[Z06](evidence/denali-26c91-z06-live.json)已启动屏幕服务和 Type Cover 总线。[Z05](evidence/denali-26c91-z05-live.json)通过了 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i) 系统快照和 BaseSystem 的两次认证，切换到 Apple 恢复卷。恢复卷从 U 盘装入内存。三星内盘只做过[测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)，原分区仍保留。
+**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** [Z08 实机](evidence/denali-26c91-z08-live.json)进入恢复用户态，采样到 PID 1 的第 40 次 BSD 调用 `sysctl`。在第 15 秒的画面上还看不到其他用户进程或图形帧。[Z07](evidence/denali-26c91-z07-live.json) 已从 Apple 恢复卷装入 `/sbin/launchd`。[Z06](evidence/denali-26c91-z06-live.json) 已启动屏幕服务和 Type Cover 总线。[Z05](evidence/denali-26c91-z05-live.json) 通过 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i) 系统快照和 BaseSystem 的两次认证，切换到 Apple 恢复卷。恢复卷从 U 盘装入内存。三星内盘只做过[测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)，原分区仍保留。
 
-**下一次实机启动选 [Z08 Recovery](RUNBOOK.md)。** [Z08](evidence/denali-26c91-z08-usb.json) 定时记录 PID 1 调用、共享区域映射与新进程启动结果。短按电源键确认，再按 M。内盘只读。
+**下一次实机启动选 [Z09 Recovery](RUNBOOK.md)。** [Z09](evidence/denali-26c91-z09-usb.json) 记录 `sysctl` 的查询阶段和内核注册的节点编号，并让只读三星驱动脱离旧分区布局。短按电源键确认，再按 M。
 
 **已按 [Yoga Slim 7x 流程](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)制备系统盘。** Apple [VZMacOSInstaller](https://developer.apple.com/documentation/virtualization/vzmacosinstaller) 完成 26C91 安装。[磁盘清单](evidence/denali-26c91-apple.json)确认两份 GPT 一致、主 APFS 中有配对的系统与数据卷、Preboot、一个系统快照以及独立的 iSC 容器。[分块核对](evidence/denali-26c91-yoga-source.json)共需传输 23.19 GiB，重建时还须将标记为全零的范围置零。镜像保存在本地，尚未写入 Surface。Yoga 维护者报告的是从早期版本升级的 26C60。
 

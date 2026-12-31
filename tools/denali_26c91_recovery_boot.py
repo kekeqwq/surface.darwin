@@ -222,7 +222,7 @@ static int same(const void *a,const void *b,unsigned n) { return CompareMem(a,b,
 
 
 # Only the dedicated display collection may bind the 212 graphics exports.
-COVER_TAGS = frozenset({'Z06', 'Z07', 'Z08'})
+COVER_TAGS = frozenset({'Z06', 'Z07', 'Z08', 'Z09'})
 PANEL_TAGS = frozenset({'Z04', 'Z05'}) | COVER_TAGS
 
 
@@ -233,7 +233,9 @@ def pinned(folder, generate=rk.sources, *, tag='Y91'):
     report = json.loads(image.with_name('verified.json').read_text())
     expected_branches = 0
     if tag in PANEL_TAGS:
-        if tag == 'Z08':
+        if tag == 'Z09':
+            import denali_26c91_sysctl as panel
+        elif tag == 'Z08':
             import denali_26c91_progress as panel
         elif tag == 'Z07':
             import denali_26c91_launch as panel
