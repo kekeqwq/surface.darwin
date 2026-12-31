@@ -1,5 +1,21 @@
 # Surface Pro 11 Denali — 现场联调
 
+## 待实测 · Z17 · 按 Yoga Slim 7x 基线接受非软件密钥
+
+Z16 的拒绝来自旧软件 AES 驱动：它只接受 selector 0，AppleImage4 的 nonce selector `0x8a4` 被以 `kIOReturnUnsupported` 退回。Z17 将驱动换为 [Yoga Slim 7x 基线](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/tools/stage1-kc/native-aes/X1ESoftwareAES.cpp)的 Surface 移植 [DenaliYogaAES.cpp](probe/DenaliYogaAES.cpp)：任意 selector 均视为支持，CBC/ECB 对任意 selector 可用（ECB 可空 IV），CTR 仅限 selector 0；非零 selector 的密钥只由 selector 值派生，不读取芯片或主板编号。内核、信任缓存、ADT、启动参数和只读内盘与 Z16 相同。见[构建回执](evidence/denali-26c91-z17-build.json)与[介质回执](evidence/denali-26c91-z17-usb.json)。
+
+| 面板字段 | Z17 预期 | 含义 |
+| --- | --- | --- |
+| AES DONE | 5 | 自检完成 5 次：CBC 描述符 1 次、nonce selector ECB 加解密 2 次、原始指针 CBC 2 次 |
+| DENIED | 1 | 自检故意发出的 1 次非软件密钥 CTR 请求被拒绝，属基线 |
+| NON SW / NEW DENY | 0 / 0 | 自检结束已清零；Image4 的 nonce 请求被接受时两项保持 0 |
+| REASON / UNSUP | 不是 4 / 0 | AppleImage4 不再报告加密失败 |
+| PID1 / FRAMES | 大于 0 | 进入用户态，出现恢复界面 |
+
+若 Image4 的请求仍被拒绝，DENIED 会大于 1、NON SW 为 1、NEW DENY 等于 DENIED 减 1，UNSUP 为 1，即与 Z16 相同。
+
+选 Z17，短按电源确认，下一次提示时按 M。若出现 PANIC，立即拍顶部彩条和完整 19 行，尤其保留第 2 行右端的 UNSUP 以及 AES 行的 DONE、DENIED、NON SW、NEW DENY。若停在文字上且没有红字，等约 15 秒再拍。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+
 ## 已实测 · Z16 · AppleImage4 返回不支持，恢复界面启动受阻
 
 [IMG_0337](evidence/denali-26c91-z16-live.json) 在 S237 出现 PANIC。顶部彩条 CRC16 为 0699，19 行文字均完整。[同版核对工具](tools/denali_26c91_z16_live.py)将照片与[介质回执](evidence/denali-26c91-z16-usb.json)、内核及驱动对象对应起来。

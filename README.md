@@ -1,6 +1,6 @@
 # Surface Pro 11 原生 macOS 27.3.1 · Denali 实机进展
 
-**2026-12-31 · Surface Pro 11，X1E-80-100，16 GiB，OLED，三星 1 TB。** [Z16 实机](evidence/denali-26c91-z16-live.json)在 S237 停止。AppleImage4 报告加密失败，返回 `kIOReturnUnsupported`。软件 AES 驱动自检后拒绝了 1 次非软件密钥请求。目前没有兼容的密钥服务，尚未进入恢复界面或磁盘工具。内盘只读，原分区保留。[现场记录与判断依据](RUNBOOK.md)。
+**2026-12-31 · Surface Pro 11，X1E-80-100，16 GiB，OLED，三星 1 TB。** [Z16 实机](evidence/denali-26c91-z16-live.json)在 S237 停止：AppleImage4 报告加密失败，软件 AES 驱动以 `kIOReturnUnsupported` 拒绝了 nonce selector `0x8a4` 的请求。Z17 已按 [Yoga Slim 7x 基线](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/tools/stage1-kc/native-aes/X1ESoftwareAES.cpp)替换为接受非软件密钥的软件 AES 驱动（[构建回执](evidence/denali-26c91-z17-build.json)、[介质回执](evidence/denali-26c91-z17-usb.json)），写入 SanDisk 并弹出，等待实机测试。尚未进入恢复界面或磁盘工具；内盘只读，原分区保留。[现场记录与判断依据](RUNBOOK.md)。
 
 **已通过的实机步骤。** [SSD09](evidence/denali-ssd-r91-live.json) 已在三星盘上完成小范围试写、回读与恢复。[Z05](evidence/denali-26c91-z05-live.json) 通过 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i) 系统快照和 BaseSystem 的两次认证。[Z06](evidence/denali-26c91-z06-live.json) 启动屏幕服务和 Type Cover 总线。[Z07](evidence/denali-26c91-z07-live.json) 已装入 `/sbin/launchd`。[Z12](evidence/denali-26c91-z12-live.json) 观察到容量和块长正确的三星整盘以及 BSD 设备，但 PID 1 在 Image4 查询中等待。[Z14](evidence/denali-26c91-z14-live.json) 读到 Preboot 信息，[Z15](evidence/denali-26c91-z15-live.json) 将启动报错定位到加密失败。
 
