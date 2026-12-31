@@ -1,0 +1,201 @@
+{
+  "images_sha256": "95fd182cc7c7ea87507af9865344cb2f9e81aca81b3a26475a470cb2b30c79da",
+  "volumes": {
+    "OS": {
+      "uuid": "f0e48403-5da1-4fcb-9a47-9eca8b7d9d5a",
+      "role": 1,
+      "sealed_flag": false,
+      "group": false,
+      "snapshots": 0,
+      "bytes": 14392754176,
+      "sha256": "efda5932e82e16be774cc93f6fb75072dfc8033f44f2c4a7bcfd0ebc90679f02",
+      "contents": {
+        "version": "27.3.1",
+        "build": "26C91",
+        "catalog_nodes": 46763,
+        "selected_paths": 64,
+        "layout": {
+          "checked_symlinks": 9,
+          "data_template": "/System/Library/Templates/Data",
+          "vm_template": true,
+          "private_preboot": false,
+          "preboot_cryptexes": false,
+          "shared_cache_directory": false,
+          "standalone_libsystem": false,
+          "empty_mount_points": 5
+        },
+        "firmlinks": {
+          "listed": 19,
+          "matched_source_attribute_and_template": 18,
+          "absent_on_both": [
+            "/AppleInternal"
+          ],
+          "private_present": true,
+          "installed": false
+        },
+        "startup_files": {
+          "/System/Library/CoreServices/SystemVersion.plist": {
+            "bytes": 603,
+            "storage": "plain",
+            "sha256": "c02d66f6a1210cc9152b79156ec5a5c16fffeb43ca4f5dbc4fd87fe1ca0d80be"
+          },
+          "/usr/share/firmlinks": {
+            "bytes": 689,
+            "storage": "lzvn",
+            "sha256": "bc50f9530f2136668bc8e8327fbe68d548229f10454ce66b06ac87db9726978b"
+          },
+          "/sbin/launchd": {
+            "bytes": 1319472,
+            "storage": "lzvn",
+            "sha256": "56db95e5fb033cf40a333943495a23489246ae9e90d532c4f430d34fd58bf623"
+          },
+          "/usr/lib/dyld": {
+            "bytes": 4146368,
+            "storage": "lzvn",
+            "sha256": "342c96ea9563c51b6bfbdc78f04a4e25552c7a6fb6b5408bbf8e4e4c4b2efde3"
+          },
+          "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer": {
+            "bytes": 208512,
+            "storage": "lzvn",
+            "sha256": "798357a4e76c3dfdccb9e507f7d8c0b3406e86f09a54edec6debf2fb17f099aa"
+          },
+          "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow": {
+            "bytes": 3218496,
+            "storage": "lzvn",
+            "sha256": "bb3acd7d8a581a26b5ca0f0a9d9fa5ca54083f2bfa63cad49cdf4d0b9a9f774e"
+          },
+          "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock": {
+            "bytes": 7910800,
+            "storage": "lzvn",
+            "sha256": "76d984d20013f6270edf3bd354783b6be20cf17860d0220ae2bfd81b5bda744b"
+          },
+          "/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder": {
+            "bytes": 26111904,
+            "storage": "lzvn",
+            "sha256": "4ed873db668f23bba15d4b5eba54ee30e0ff931d4dbfecd4b4e9c32dff409b3e"
+          }
+        }
+      },
+      "parts": [
+        {
+          "name": "OS00.BIN",
+          "offset": 0,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS01.BIN",
+          "offset": 1073741824,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS02.BIN",
+          "offset": 2147483648,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS03.BIN",
+          "offset": 3221225472,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS04.BIN",
+          "offset": 4294967296,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS05.BIN",
+          "offset": 5368709120,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS06.BIN",
+          "offset": 6442450944,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS07.BIN",
+          "offset": 7516192768,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS08.BIN",
+          "offset": 8589934592,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS09.BIN",
+          "offset": 9663676416,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS10.BIN",
+          "offset": 10737418240,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS11.BIN",
+          "offset": 11811160064,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS12.BIN",
+          "offset": 12884901888,
+          "bytes": 1073741824
+        },
+        {
+          "name": "OS13.BIN",
+          "offset": 13958643712,
+          "bytes": 434110464
+        }
+      ]
+    },
+    "SystemOS": {
+      "uuid": "5d539b86-239c-47db-af3b-814ac7d54482",
+      "role": 0,
+      "sealed_flag": true,
+      "group": false,
+      "snapshots": 0,
+      "bytes": 2923429888,
+      "sha256": "fb1c25bc24936addb7dbf524db6d57fb552abf5fdb4598d2631bbd28d5d2c4fc",
+      "parts": [
+        {
+          "name": "SYS00.BIN",
+          "offset": 0,
+          "bytes": 1073741824
+        },
+        {
+          "name": "SYS01.BIN",
+          "offset": 1073741824,
+          "bytes": 1073741824
+        },
+        {
+          "name": "SYS02.BIN",
+          "offset": 2147483648,
+          "bytes": 775946240
+        }
+      ]
+    },
+    "App": {
+      "uuid": "8954ab8f-1ec7-4520-b41c-d1739b3e5597",
+      "role": 0,
+      "sealed_flag": true,
+      "group": false,
+      "snapshots": 0,
+      "bytes": 52428800,
+      "sha256": "dce4486e4d8e380b32fff4500e10c60cd97ede2dccfa8a5e2b63f7a85d31a326",
+      "parts": [
+        {
+          "name": "APP00.BIN",
+          "offset": 0,
+          "bytes": 52428800
+        }
+      ]
+    }
+  },
+  "total_bytes": 17368612864,
+  "scope": "26C91 restore payload and FAT32 split points only. No APFS installation or system authorization.",
+  "copied_to_usb": false,
+  "installed": false,
+  "erased": false,
+  "boot_verified": false
+}
