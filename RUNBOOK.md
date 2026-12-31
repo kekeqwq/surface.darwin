@@ -1,25 +1,44 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z24 · 记录 launchd exec 失败 errno，并让 kobject 端口回收不再触发 PAC 陷阱
+## 待实测 · Z25 · 让 per-CPU 栈缓存去签名并自愈，避免损坏的栈基址再次触发 PAC 陷阱
 
-[Z23 实机](evidence/denali-26c91-z23-live.json) 已捕获 PAC 失败的操作数与调用帧：故障在 `_ipc_kobject_disable_locked+0x38` 的 `autda x16, x17`（认证 `port->ip_object.iol_pointer`），端口是 `IKOT_TASK_CONTROL`（x1=0x11），`io_bits`=0x00010211（类型 0x11、状态 2 `IO_STATE_IN_SPACE_IMMOVABLE`、本次调用置上的 `io_label_lock`=1），`x8`=0x63CE=0x211+0x61BD 与判别式一致，但槽内原始指针 `0x0012C54000000000` 低 32 位为 0，既不是签名 NULL（低 48 位应为 0），也不是规范内核地址。调用链为 `__mac_execve+0x31C`（`exit_with_error` 的 `task_terminate_internal(new_task)`）→ `task_terminate_internal` → `ipc_task_disable` → `ipc_kobject_disable` → `ipc_kobject_disable_locked`：即 `/sbin/launchd`（attempt 1，INFO 0x10010000）exec 返回了错误，错误清理路径在记录 errno 之前就 PAC 失败。Z18–Z21 的 `exec_stage` 曾是 0x20010000（errno 0），说明回归与 Z22 的 39 位用户 pmap 改动相关。
+[Z24 实机](evidence/denali-26c91-z24-live.json)（IMG_0346）确认 Z24 的 kobject 回收改动生效：Z22/Z23 的端口 PAC 陷阱没有再出现，启动越过 `bsd_init()` 进入 PID 1 线程 `bsdinit_task()`（S240 `PID 1 THREAD`，`init_stage`=1，exec 钩子未触发故 `exec_stage`=0）。但调度器在给一个尚无内核栈的线程分配栈时触发新的内核 PAC 失败：`_stack_alloc_try+0x4C` 的 `autda x16, x17`（ESR 0x72000002，ASDA，判别式 0xCC48 = `ptrauth_string_discriminator("stack.next")`），调用链 `_stack_alloc_try+0x4C ← _thread_invoke+0x1DC ← _thread_block_reason+0x188 ← _thread_preempted_in_kernel+0x1C ← _ml_set_interrupts_enabled_with_debug+0xE0 ← _Call_continuation+0x60`。此时 x0=0 是 CPU0 的 per-CPU 基址（不是端口），x8 低 32 位 `0x0C8D8F00` 即 `_percpu_slot_stack_cache`；缓存头 `cache->free` 低 32 位 `0xF9599000` 不是合法栈基址（内核栈来自 0x8000 对齐分配加 2 页保护页，合法基址低 15 位应为 0x2000；当前线程 SP `0x????F940CDD0` 反推基址 `0x????F940A000` 合法），且头栈的 `stack.next` 槽（head + 0x4000 − 8）保存的原始值 `0x000BA7C000000000` 低 32 位为 0，与 Z23 的 `iol_pointer`（`0x0012C54000000000`）同一形态：已签名内核指针在内存中被写坏了低 32 位，而不是签名错误。
 
-Z24 保留全部 Z23 改动，新增三处：
+Z25 保留全部 Z24 改动，重新编译 `stack.c`（`EXTRA` 追加 `('stack','stack.c',OBJ)`）：
 
-- `kern_exec.c`：在 `exit_with_error` 的 `task_terminate_internal(new_task)` 之前调用 `denali_exec_stage(0x60000000 | (error & 0xFFFF))`，把 exec 的 errno 写进 INFO（面板标签 `EXEC FAIL ERRNO`，读数 `0x6000xxxx`）；
-- `ipc_kobject.c`（重新编译）：kobject 端口回收路径不再用 `autda` 认证——`denali_ip_label_soft()` 直接读原始 label，用 `xpacd`（`__builtin_ptrauth_strip(…, 2)`）去签名，若去签名后不是规范内核地址（`0xffffffc000000000..0xffffffffffffffff`）则就地把该端口修复为重新签名的 NULL label（`io_label_init`）；`denali_kobject_get_raw_soft()` 对 `port->ip_kobject` 同样去签名、非规范值返回 `IKO_NULL`；`ipc_kobject_disable_locked` 与 `ipc_kobject_disable_internal`（内联进 `ipc_kobject_dealloc_port_and_unlock`）都改用这两个函数，Z22 与 Z23 的两个故障点都不会在清理路径中止启动；
-- `ArmCpu.cpp`：第 14 行改为 `PAC PHI/PLO/SLH/SLL`：端口地址高 32 位（x0>>32）、低 32 位、去签名后的 label 指针高/低 32 位。
+- `stack_get_next()` 不再用 `ptrauth_auth_data`（`autda`）认证：改用 `__builtin_ptrauth_strip(…, ptrauth_key_process_independent_data)`（`xpacd`）去签名，若结果非 0 且不是合法栈基址（规范内核范围 `0xffffffc000000000..0xffffffffffffffff`，且 `(base & stack_addr_mask) == ptoa(2)`）则记下原始槽值并返回 0（链表结束），不再陷阱；
+- 所有链表头先校验再解引用：`stack_alloc_try()` 的 `cache->free` 与 `stack_free_list`、`stack_alloc_internal()` 的 `stack_free_list`、`stack_free_stack()` 的 `cache->free`/`stack_free_list` 与入链的 `stack` 本身、`stack_collect()` 的 `stack_free_list`；头不合法时记录并清空该链表（`free=0,count=0`），`stack_alloc_try()` 于是回退到 `thread->reserved_stack` 或返回 FALSE 让 `thread_invoke` 把线程排入队列、由 `stack_alloc()`（`thread_stack_queue_invoke`）经 `stack_alloc_internal()` 走 `kernel_memory_allocate` 分配新栈；
+- 诊断全局量（`stack.c` 定义、`ArmCpu.cpp` 读取）：`denali_stack_bad_head`（被拒头/栈的完整 64 位）、`denali_stack_bad_next`（被拒 next 槽原始 64 位）、`denali_stack_events`（拒绝次数）、`denali_stack_count`（拒绝时的 count）、`denali_stack_ok`（已校验放行的栈数）、`denali_stack_resets`（清空链表次数）。正常面板第 14 行改为 ` STK  EVT/CNT/OK/RST`；故障时第 13 行在帧数 ≤7 时显示同一组 STK 计数，第 14 行显示 ` STK  HDHI/HDLO/NXHI/NXLO`（坏头与坏 next 的高/低 32 位）。
 
-驱动、I/O、只读三星策略与启动参数不变；信任缓存、ADT 与 Z23 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z24-build.json)与[介质回执](evidence/denali-26c91-z24-usb.json)。
+驱动、I/O、只读三星策略与启动参数不变；信任缓存、ADT 与 Z24 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z25-build.json)与[介质回执](evidence/denali-26c91-z25-usb.json)。
 
-| 面板字段 | Z24 预期 | 含义 |
+| 面板字段 | Z25 预期 | 含义 |
 | --- | --- | --- |
-| 第 0 行 | `S240 EXEC FAIL ERRNO … INFO 6000xxxx` 或 `S240 EXEC RESULT … INFO 2001xxxx` | 前者为 `__mac_execve` 记录的错误码；后者为 `load_init_program_at_path` 返回后的结果 |
-| 第 1 行 FAULT | 若仍失败：PC / LR / ESR 随内核偏移变化 | 若不再出现，说明回收路径不再 PAC 陷阱 |
-| 第 2–6、13 行 | 继承 Z23 | 若再次 PAC 失败时给出操作数与帧链 |
-| 第 14 行 PAC | `PHI xxxxxxxx PLO xxxxxxxx SLH xxxxxxxx SLL xxxxxxxx` | 端口地址高/低 32 位；去签名后的 label 指针高/低 32 位 |
+| 第 0 行 | 若自愈成功：从 `S240 PID 1 THREAD` 推进到 `S240 EXEC ATTEMPT/EXEC RESULT/EXEC FAIL ERRNO` 等，INFO 见 0x1xxxxxxx/0x2xxxxxxx/0x6xxxxxxx | 调度器栈分配不再陷阱，PID 1 线程得以运行并执行 launchd |
+| 第 1 行 FAULT | 若仍失败：PC/LR/ESR 随新故障点变化；若不再出现，说明栈缓存路径不再触发 PAC 陷阱 | |
+| 第 13 行 | 帧数 ≤7 时显示 ` STK  EVT xxxxxxxx CNT xxxxxxxx OK xxxxxxxx RST xxxxxxxx`；否则仍为 ` CALL2` 帧 | EVT>0 表示栈缓存损坏复发并被拦下；OK 表示放行的栈数 |
+| 第 14 行（故障时） | ` STK  HDHI xxxxxxxx HDLO xxxxxxxx NXHI xxxxxxxx NXLO xxxxxxxx` | 被拒头与被拒 next 槽的完整 64 位值 |
+| 第 14 行（正常面板） | ` STK  EVT xxxxxxxx CNT xxxxxxxx OK xxxxxxxx RST xxxxxxxx` | 同上计数 |
 
-选 Z24，短按电源确认，下一次提示按 M。出现红字 FAULT（或面板停在 S240）后等约 15 秒再拍顶部彩条和完整 19 行，重点是第 0、1–6、13、14 行。若进入恢复界面，打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+选 Z25，短按电源确认，下一次提示按 M。若面板停在 S240 或出现红字 FAULT，等约 15 秒再拍顶部彩条和完整 19 行（重点第 0、1–6、13、14 行）；若进入恢复界面，打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+
+## 已实测 · Z24 · kobject 回收不再陷阱，但调度器栈缓存交出了损坏的栈
+
+[IMG_0346](evidence/denali-26c91-z24-live.json) 显示 Z24 到达 S240 `PID 1 THREAD`（`init_stage`=1，`exec_stage`=0），随后在 `_stack_alloc_try+0x4C` 触发内核态 PAC 失败；照片由操作者以 JPEG 提供（1440×1080，画面旋转 180°，转录前已转正），顶部彩条未解码，19 行由照片转录并与[构建回执](evidence/denali-26c91-z24-build.json)、[介质回执](evidence/denali-26c91-z24-usb.json)核对。
+
+| 实机字段 | 读数 | 含义 |
+| --- | --- | --- |
+| 头部 | `S240 PID 1 THREAD` / IO 00000011 / IRQ 000006D7 / INFO 00000001 | `init_stage`=1：`bsd_init()` 已返回，PID 1 线程进入 `bsdinit_task()`（`ux_handler_setup()` 完成之前）；exec 钩子未触发，`exec_stage`=0 |
+| 第 1 行 FAULT | `PC 049CC9F8 LR FFFFFFFF ESR 72000002` | PC = `_stack_alloc_try+0x4C`；LR 为陈旧值（不在内核文本范围）；EC 0x1C PAC_FAIL、ISS 2（ASDA，data key A） |
+| 第 2 行 | `PORT 00000000 TYPE 12AEAC10 IOB 00000000 KOBJ 00000000` | x0=0 是 CPU0 per-CPU 基址，不是端口，此行对本次故障没有端口含义；x2=0x12AEAC10 为无关寄存器 |
+| 第 3 行 | `X17 F9599000 X8 0C8D8F00 SCTL FC54799D CPSR 204003C4` | x8 低 32 位 = `_percpu_slot_stack_cache`；x17 低 32 位 = 栈基址低 32 位，判别式 0xCC48 |
+| 第 4 行 | `CALL 049BEB5C 049BDAE4 0497124C 04BA4070 04BA2860` | `_thread_invoke+0x1DC`、`_thread_block_reason+0x188`、`_thread_preempted_in_kernel+0x1C`、`_ml_set_interrupts_enabled_with_debug+0xE0`、`_Call_continuation+0x60` |
+| 第 5 行 | `KHI 000BA7C0 IOLP 00000000 X1 F9599000 STG 00000001` | 槽内原始 `stack.next` = `0x000BA7C0_00000000`（低 32 位为 0）；x1 = `cache->free` 低 32 位 `0xF9599000`；`init_stage`=1 |
+| 第 6 行 | `SP F940CDD0 FP F940CE00 X10 00000C10 X3 F940CD90` | 当前线程 SP/FP 同一 0x8000 窗口，SP 已用 0x2DD0；x10=0xC10 未解释 |
+| 第 13 行 | ` CALL2` | 无更多帧（共 6 帧） |
+| 第 14 行 | `PHI 00000000 PLO 00000000 SLH 00000040 SLL 00000000` | 设备对 `x16` 做 `xpacd` 得 `0x00000040_00000000`；主机 arm64e 对同值结果为 `0x000027C0_00000000`（差异记入证据 `limits`） |
+
+结论：Z24 的 kobject 非陷阱回收与 exec errno 钩子都未触发（没有 IPC 端口 PAC 故障，启动越过 `bsd_init()` 到 `bsdinit_task()`），但调度器在 `_thread_invoke+0x1D8` 为 `thread->kernel_stack == 0` 的线程调用 `stack_alloc_try()` 时，per-CPU 栈缓存（CPU0 基址 0）交出的头 `0x????F9599000` 不是合法栈基址：内核栈由 `kernel_memory_allocate(…, kernel_stack_size + ptoa(3), stack_addr_mask=0x7FFF, …)` 分配后再 `stack += ptoa(2)`，基址必为 0x2000 mod 0x8000（当前线程 SP 0x????F940CDD0 反推基址 0x????F940A000 合法），而 `0xF9599000 & 0x7FFF = 0x1000`；且该头栈的 `stack.next` 槽原始值 `0x000BA7C0_00000000` 低 32 位为 0。Z23 的端口 `iol_pointer`（`0x0012C540_00000000`）与本次 `stack.next` 是不同结构、不同字段的同一形态：已签名内核指针在内存中低 32 位被清零。Z22、Z23、Z24 分别在 PID 1 启动/exec 阶段的不同指针结构上失败，说明随 Z22 的 39 位用户 pmap 改动出现的回归不是单点；根因仍未定位。Z25 已写入 SanDisk 并弹出（[构建回执](evidence/denali-26c91-z25-build.json)、[介质回执](evidence/denali-26c91-z25-usb.json)），用于让栈缓存去签名、校验并自愈，并记录坏头/坏 next 以判断损坏是否复发。
 
 ## 已实测 · Z23 · PAC 失败的操作数与调用帧：exec 失败清理时端口 label 指针异常
 

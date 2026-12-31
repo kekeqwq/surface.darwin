@@ -1,0 +1,185 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Z24 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "0efa30d493e5a96732aeb50a3f9655ce0a35f2a77cb399429e8c13ec46cbcad3",
+  "kernel_sha256": "b4b9e94f7dedc2bbb70874f380fe8b91b2f8f05335e02f7cdd52e1a7d5f52358",
+  "provider_source_sha256": "a1bceec52d26727ef074e106566ce8286b739a81ad5d5d77a8ebf9cae8397693",
+  "build_evidence_sha256": "e13a422327a92a65f1900c8b2f906467a1f9779127ee8dd785763f446f5ba3e5",
+  "internal_writes_enabled": false,
+  "IMG_0346": {
+    "source": "operator-supplied JPEG",
+    "pixels": [
+      1440,
+      1080
+    ],
+    "source_sha256": "b7928c584c22eae57bca0dabd87c0dbeacf154101da19cb61c4e91b7ac44ae60",
+    "packet_decoded": false,
+    "note": "Rows transcribed from the photo after rotating it 180 degrees; the D3 colour packet was not decoded."
+  },
+  "panel_rows": [
+    " S240  PID 1 THREAD             IO 00000011    IRQ 000006D7    INFO 00000001    ",
+    " FAULT   PC 049CC9F8   LR FFFFFFFF   ESR 72000002                               ",
+    " PAC  PORT 00000000 TYPE 12AEAC10 IOB  00000000 KOBJ 00000000                   ",
+    " PAC  X17  F9599000 X8   0C8D8F00 SCTL FC54799D CPSR 204003C4                   ",
+    " CALL049BEB5C 049BDAE4 0497124C 04BA4070 04BA2860                               ",
+    " PAC  KHI  000BA7C0 IOLP 00000000 X1   F9599000 STG  00000001                   ",
+    " PAC  SP   F940CDD0 FP   F940CE00 X10  00000C10 X3   F940CD90                   ",
+    " GOP      00000000 STAGE    0000000A SURFACE  00000000 DT START 00010001        ",
+    " SAM BUS  00000001 PID1     00000001 PROBE    01010001 PM       04000000        ",
+    " EXEC     00000000 CALLS    00000000 ROLES    00000000 FRAMES   00000000        ",
+    " SAMPLE   00000000 SVC      00000000 OTHER EC 00000000 PID1 BSD 00000000        ",
+    " LAST ERR 00000000 REGION   00000000 SPAWN    00000000 SP ERR   00000000        ",
+    " QUERY    00000000 MIB      00000000 NODE     00000000 QUERIES  00000000        ",
+    " CALL2                                                                          ",
+    " PAC  PHI  00000000 PLO  00000000 SLH  00000040 SLL  00000000                   ",
+    " AES      00000001 KAT      00000001 INTERFACE00000001 REGISTER 00000001        ",
+    " SSD      00000000 WHOLE    00000000 BSD      00000000 ACCESS   00000000        ",
+    " DEFAULTS 00000001 APPLE4   00000002 IMAGE4   00000002 AES WAIT 00000004        ",
+    " A WAIT   04000000 A BLOCK  00000001 I WAIT   04000019 I BLOCK  0000000E        "
+  ],
+  "header": {
+    "step": 240,
+    "label": "PID 1 THREAD",
+    "io": 17,
+    "irq": 1751,
+    "info": 1
+  },
+  "software_service": {
+    "probe_state": 1,
+    "kat": 1,
+    "interface": 1,
+    "registered": 1
+  },
+  "image4": {
+    "defaults": 1,
+    "apple4_stage": 2,
+    "image4_stage": 2,
+    "aes_wait": 4
+  },
+  "init_stage": 1,
+  "exec_stage": 0,
+  "launch_calls": 0,
+  "user_roles": 0,
+  "graphics_frames": 0,
+  "syscalls": 0,
+  "other_ec": 0,
+  "last_path": null,
+  "queries": 0,
+  "pmap_illegal_va_panic_recurred": false,
+  "stack_cache_fault": {
+    "observed": true,
+    "kind": "kernel PAC authentication failure",
+    "pc_offset": "0x049CC9F8",
+    "lr_offset": "0xFFFFFFFF",
+    "esr": "0x72000002",
+    "ec": "0x1C",
+    "ec_name": "ESR_EC_PAC_FAIL",
+    "il": 1,
+    "iss": 2,
+    "key": 2,
+    "key_name": "ASDA / ptrauth_key_process_independent_data",
+    "fault_site_va": "0xfffffff00b9d09f8",
+    "fault_site": "_stack_alloc_try+0x4C",
+    "lr_note": "0xFFFFFFFF is stale (out of range); no caller recorded in LR",
+    "fault_instruction": "autda x16, x17",
+    "inlined_callee": "stack_get_next(stack) in stack_alloc_try()",
+    "signed_pointer": "stack.next at stack + kernel_stack_size - 8",
+    "discriminator": "ptrauth_blend_discriminator(stack, 0xCC48)",
+    "discriminator_string": "stack.next",
+    "discriminator_value": "0xCC48",
+    "operands": {
+      "x0_percpu_base": "0x0000000000000000",
+      "x8_cache_va_low32": "0x0C8D8F00",
+      "x8_cache_symbol": "_percpu_slot_stack_cache",
+      "x1_cache_free_low32": "0xF9599000",
+      "x17_low32": "0xF9599000",
+      "x16_next_raw": "0x000BA7C000000000",
+      "x16_high32_khi": "0x000BA7C0",
+      "x16_low32_kobj": "0x00000000",
+      "x16_strip_high32_slh": "0x00000040",
+      "x16_strip_low32_sll": "0x00000000",
+      "x10": "0x00000C10",
+      "x2_type": "0x12AEAC10",
+      "x3": "0x????F940CD90",
+      "sctlr_el1": "0xFC54799D",
+      "cpsr": "0x204003C4",
+      "sp": "0x????F940CDD0",
+      "fp": "0x????F940CE00",
+      "init_stage_stg": 1,
+      "port_type_iob_iolp": "0x00000000 (x0 is 0, not a port)"
+    },
+    "kernel_stack": {
+      "kernel_stack_size": "0x4000",
+      "stack_addr_mask": "0x7FFF",
+      "guard_pages_offset": "0x2000",
+      "cached_head_low15": "0x1000",
+      "valid_base_low15": "0x2000",
+      "sp_low15": "0x4DD0",
+      "sp_inferred_base_low32": "0xF940A000",
+      "sp_used": "0x2DD0",
+      "head_alignment_ok": false,
+      "sp_alignment_ok": true
+    },
+    "caller_context": "_thread_invoke+0x1D8 -> stack_alloc_try(thread) for a thread with thread->kernel_stack == 0 (first dispatch); the per-CPU stack_cache head and its stack.next slot are both implausible",
+    "chain": [
+      {
+        "offset": "0x049CC9F8",
+        "va": "0xfffffff00b9d09f8",
+        "symbol": "_stack_alloc_try",
+        "symbol_offset": "0x4C",
+        "symbol_va": "0xfffffff00b9d09ac"
+      },
+      {
+        "offset": "0x049BEB5C",
+        "va": "0xfffffff00b9c2b5c",
+        "symbol": "_thread_invoke",
+        "symbol_offset": "0x1DC",
+        "symbol_va": "0xfffffff00b9c2980"
+      },
+      {
+        "offset": "0x049BDAE4",
+        "va": "0xfffffff00b9c1ae4",
+        "symbol": "_thread_block_reason",
+        "symbol_offset": "0x188",
+        "symbol_va": "0xfffffff00b9c195c"
+      },
+      {
+        "offset": "0x0497124C",
+        "va": "0xfffffff00b97524c",
+        "symbol": "_thread_preempted_in_kernel",
+        "symbol_offset": "0x1C",
+        "symbol_va": "0xfffffff00b975230"
+      },
+      {
+        "offset": "0x04BA4070",
+        "va": "0xfffffff00bba8070",
+        "symbol": "_ml_set_interrupts_enabled_with_debug",
+        "symbol_offset": "0xE0",
+        "symbol_va": "0xfffffff00bba7f90"
+      },
+      {
+        "offset": "0x04BA2860",
+        "va": "0xfffffff00bba6860",
+        "symbol": "_Call_continuation",
+        "symbol_offset": "0x60",
+        "symbol_va": "0xfffffff00bba6800"
+      }
+    ],
+    "chain_text": [
+      "_stack_alloc_try+0x4C",
+      "_thread_invoke+0x1DC",
+      "_thread_block_reason+0x188",
+      "_thread_preempted_in_kernel+0x1C",
+      "_ml_set_interrupts_enabled_with_debug+0xE0",
+      "_Call_continuation+0x60"
+    ]
+  },
+  "recovery_ui_observed": false,
+  "installer_ui_observed": false,
+  "disk_utility_observed": false,
+  "samsung_media_sample_available": false,
+  "diagnosis": "Z24 removed the Z22/Z23 IPC port PAC traps: the non-trapping kobject teardown and the exec errno hook did not fire, and the boot reached bsdinit_task() (S240 PID 1 THREAD, init_stage 1, exec_stage 0). It then took a new kernel PAC failure earlier, in the scheduler: _stack_alloc_try+0x4C autda x16, x17 while thread_invoke+0x1D8 was allocating a kernel stack for a thread with no kernel_stack, i.e. the first dispatch of the PID 1 thread. The per-CPU stack cache (x8 low 32 = 0x0C8D8F00 = _percpu_slot_stack_cache, CPU0 base 0) returned head x1 low 32 0xF9599000; the slot at head + 0x4000 - 8 held x16 = 0x000BA7C000000000 (low 32 bits zero), which is neither a signed NULL nor a canonical kernel pointer. The head itself is implausible: stack bases come from a 0x8000-aligned allocation plus two guard pages, so a base is 0x2000 mod 0x8000 (the current thread SP 0x????F940CDD0 fits base 0x????F940A000), while 0x????F9599000 is 0x1000 mod 0x8000. The stored next pointer repeats the low-32-zero pattern of Z23 iol_pointer (0x0012C54000000000): stored kernel pointers are being corrupted, not mis-signed. Z22, Z23 and Z24 each fail at a different pointer-bearing structure during PID 1 startup/exec, so the regression that appeared with the Z22 39-bit user pmap change is not a single site.",
+  "followup": "Z25 must make the per-CPU stack cache non-trapping and self-healing: recompile stack.c so stack_get_next() strips the PAC instead of authenticating and validates the resulting stack base (kernel range and (base & stack_addr_mask) == ptoa(2)); reject and clear an implausible cache->free / stack_free_list head and fall back to thread->reserved_stack or let thread_invoke enqueue the thread for stack_alloc() (thread_stack_queue_invoke) so the slow path allocates a fresh stack. Record the bad head (full 64 bits), the raw next pointer, the cache count and an event counter and show them on row 14 so the photo proves whether the corruption recurs, and whether the boot then reaches launchd userland under the 39-bit user pmap.",
+  "limits": "Driver counters are aggregate. Rows were read from an operator photo without packet decoding. Only the low 32 bits of the stack, cache, SP, FP and X3 were captured on the panel; the cache count and the thread pointer were not. SLH/SLL show the device xpacd of the corrupted x16 as 0x0000004000000000; a host arm64e xpacd of the same value yields 0x000027C000000000, so the device strip keeps fewer bits of the corrupted high half. No recovery UI, Disk Utility or internal install was observed."
+}
