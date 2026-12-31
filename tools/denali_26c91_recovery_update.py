@@ -98,8 +98,19 @@ def validated(dest, bundle, tag, old):
     if tag == 'Y97':
         compare_y97(overlay, old, new)
     g = doc['geometry']
+    geometry = boot.rk.memory
+    if tag >= 'Z03':
+        import denali_26c91_two_boot as dual
+        geometry = dual.dual.memory
+        raw = (overlay/names[boot.DRIVER]).read_bytes()
+        require(dual.FILE.encode('utf-16le') in raw and bytes.fromhex(dual.inputs()['sha256']) in raw,
+                'missing System cache pin')
+        _, base, _ = media.recovery.metadata(full_record=True)
+        standard = boot.recovery_tree(tag, record=base)
+        require((overlay/names[boot.TREE]).read_bytes() == dual.tree(standard, g['end'], base),
+                'different System/Recovery identities')
     require(g['end'] == (overlay/names[boot.STEM]).stat().st_size and
-            (g['used'], g['head']) == boot.rk.memory(g['end'])[:2] and
+            (g['used'], g['head']) == geometry(g['end'])[:2] and
             (overlay/names[boot.TRUST]).stat().st_size == boot.rk.TRUST_BYTES, 'bad memory geometry')
     raw = (overlay/names[boot.DRIVER]).read_bytes()
     pe = struct.unpack_from('<I', raw, 60)[0]
@@ -115,7 +126,7 @@ def unused_files(target, dev):
     """List only the retired Denali files on this specific FAT boot volume."""
     import stat
     require(set(target) >= {DISK, usb.ACTIVE, 'EFI/BOOT/BOOTAA64.EFI'} and
-            len(target) == 7 and MOUNT.stat().st_dev == dev and os.path.ismount(MOUNT),
+            len(target) == 7+int('SYSTEM01.BIN' in target) and MOUNT.stat().st_dev == dev and os.path.ismount(MOUNT),
             'unexpected boot inventory')
     found = {}
     for directory in ('', 'EFI', 'EFI/BOOT', 'EFI/UniXNU', 'EFI/UniXNU/Payloads'):
@@ -193,10 +204,16 @@ def update(settings, action):
     compact = tag >= 'Z02'
     carry = {'EFI/BOOT/BOOTAA64.EFI': old['EFI/BOOT/BOOTAA64.EFI']}
     if compact:
-        checked = carry | new
+        system = {}
+        if tag >= 'Z03':
+            from denali_26c91_bootstrap import FILE, inputs
+            system[FILE] = inputs()['sha256']
+            require(old.get(FILE, system[FILE]) == system[FILE], 'unexpected System sector cache')
+        checked = carry | new | system
         expected = checked | {DISK: old[DISK]}
         obsolete = (old.keys() | {sw.backup}) - expected.keys()
-        require(len(expected) == 7 and len(obsolete) == len(old)-2, 'unexpected compact inventory')
+        require(len(expected) == 7+len(system) and len(obsolete) == len(old)-2-len(system.keys() & old.keys()),
+                'unexpected compact inventory')
     else:
         carry.update({boot.PAYLOAD+f: old[boot.PAYLOAD+f] for f in
                       ('CpuFeatures.efi', 'SsdGpt.efi', 'SsdRead.efi', 'SsdNs7.efi')})
@@ -218,6 +235,8 @@ def update(settings, action):
         if action in ('deploy', 'resume-staging'):
             require(shutil.disk_usage(MOUNT).free > (384 << 20), 'insufficient space')
             prior.inventory(old, dev)
+            if compact and system:
+                usb.verify(MOUNT, system, dev)
             usb.preflight(MOUNT, dev, original | carry, new, sw)
             idle()
             original_text = (MOUNT/usb.ACTIVE).read_bytes()
@@ -310,6 +329,9 @@ VERSIONS = {
     'Z02': ('Z02', ROOT/'evidence/denali-26c91-z01-usb.json', media.WORK/'boot-5_s96_mg/usb-readback.json',
             '4be61e0edb6800653cb4bcc2ef16c3732073ba973554f59f4d6862a8322b70d4',
             'boot-1oo9mdos', '79c349fea8ec5fdcbb5236edfa546ed8723597eea940c0c969b4709873b58c25'),
+    'Z03': ('Z03', ROOT/'evidence/denali-26c91-z02-usb.json', media.WORK/'boot-1oo9mdos/usb-readback.json',
+            '86c43762e94d4f6930bd431a6d2bb7ce2754b1a00e89bd1439089375ddc08955',
+            'boot-axof5vo6', '311dc2b86699c247d1385614efc5a9bdb55a862e96fff972426f7edb9cf4e3d8'),
 }
 
 

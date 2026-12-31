@@ -1,0 +1,14 @@
+{
+  "build": "26C91",
+  "version": "27.3.1",
+  "catalog_check": "7848e07ed43cec78c692d287484045bef2ace9e413056d06a3aafa3d7c0222ff",
+  "bytes": 361758720,
+  "data_bytes": 360749056,
+  "zero_bytes": 69756932096,
+  "unavailable_bytes": 29882318848,
+  "complete_image": false,
+  "contains_isc": true,
+  "all_system_omap_blocks_covered": true,
+  "unavailable_read": "I/O error",
+  "physical_disk_written": false
+}

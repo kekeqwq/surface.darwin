@@ -250,7 +250,9 @@ def board_sources(end,geometry,transport=None):
     data=n.sources(prev.END)
     used,head,small=geometry
     blocks,pages=divmod(head+16384,2*MIB)
-    limit=480 if transport is None else 1024
+    # Recovery has two L2 spill pages per address space. The caller also
+    # checks the exact 1 GiB boundaries for both the physical and virtual bases.
+    limit=480 if transport is None else 1478
     require(pages and not pages%4096 and 33<blocks<limit,'bootstrap page coverage')
     src=data['start.s']
     for a,b in [('mov x14, #83',f'mov x14, #{blocks-33}'),('mov x14, #115',f'mov x14, #{blocks-1}'),

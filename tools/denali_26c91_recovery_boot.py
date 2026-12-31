@@ -134,8 +134,8 @@ def relocate_tree_fields(src, blob):
     # /chosen properties precede memory-map. The seed, DRAM and exclusions
     # precede the insertion, so only the two memory-map slots move.
     delta = len(blob) - 11644
-    require((0 <= delta <= 644 or delta == 884) and delta % 4 == 0, 'ADT page count')
-    if delta == 884:
+    require((0 <= delta <= 644 or delta in (884, 1060)) and delta % 4 == 0, 'ADT page count')
+    if delta in (884, 1060):
         src = one(src, 'RamdiskAddress != TreeAddress + 12288', 'RamdiskAddress != TreeAddress + 16384')
     name = 'DenaliBase' if 'DenaliBase' in adt.decode(blob)['/chosen/memory-map'] else 'RAMDisk'
     if name != 'RAMDisk':
@@ -260,7 +260,11 @@ def variant(tag):
 def package(folder, generate=rk.sources, tag='Y91'):
     config = variant(tag)
     image, report = pinned(folder, generate)
-    g, first = boot.measure(image, report, folder, KEYS, rk.memory)
+    geometry = rk.memory
+    if tag >= 'Z03':
+        import denali_26c91_two_boot as dual
+        geometry = dual.dual.memory
+    g, first = boot.measure(image, report, folder, KEYS, geometry)
     dest = Path(tempfile.mkdtemp(dir=recovery.WORK, prefix='boot-'))
     print(dest.name, 'head', hex(g['head']), 'entry', hex(g['entry']), flush=True)
     overlay = dest/'overlay'
@@ -270,6 +274,8 @@ def package(folder, generate=rk.sources, tag='Y91'):
     # One verified manifest read per package keeps both inputs on the same identity.
     _, record, apple = recovery.metadata(full_record=True)
     blob = recovery_tree(tag, record=record)
+    if tag >= 'Z03':
+        blob = dual.tree(blob, g['end'], record)
     paths[TREE].write_bytes(blob)
     paths[TRUST].write_bytes(trust_cache(image.with_name('kernel.macho.trustcache'), apple=apple))
     shutil.copyfile(image, paths[STEM])
@@ -281,6 +287,8 @@ def package(folder, generate=rk.sources, tag='Y91'):
         header = (ROOT/'probe/denali_recovery_load.h').read_text().replace('L"Y91 ', 'L"'+tag+' ')
         src = one(src, '#include "denali_recovery_load.h"', header)
         src = src.replace('L"Y91', 'L"'+tag).replace('DARWINBOOT: Y91', 'DARWINBOOT: '+tag)
+    if tag >= 'Z03':
+        src = dual.source(src, tag, g)
     name = DRIVER.replace('Y91', tag)
     exe = boot.link(dest, src, g, first, driver=name)
     shutil.copyfile(exe, out/name)

@@ -1,8 +1,16 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z02 · 从临时设备目录挂载恢复卷
+## 待实测 · Z03 · 先挂载 Apple 系统快照，再切换到恢复卷
 
-[本轮 U 盘](evidence/denali-26c91-z02-usb.json)只保留 Z02 启动项。短按电源键确认，再按 M。拍下整个顶部，保留右侧最后四个绿色标记。进入恢复界面后先打开「磁盘工具 → 显示 → 显示所有设备」核对三星内盘。
+[本轮 U 盘](evidence/denali-26c91-z03-usb.json)选唯一的 Z03，短按电源键确认，再按 M。启动器从同一支 U 盘读取 BaseSystem 和 SYSTEM01.BIN，分别核对原始数据摘要。记录顶部的 S 编号、INFO、APFS、MEDIA、两行 LOG、BASE、LBA MISS 和 SECTORS。若启动器提前报错，拍下完整错误。
+
+[只读缓存](tools/denali_26c91_bootstrap.py)包含安装镜像中的两份 GPT、iSC、主 APFS 前 2 GiB 的有效区段以及独立恢复分区的部分区段。只把已证实全零的区段当作零，缺页时返回 I/O 错误并保留首次缺失的镜像 LBA。LBA MISS 为 FFFFFFFF 表示还没有观察到缺失。缓存不能用作安装源。完整安装镜像另存于本地。
+
+[挂载流程](tools/denali_26c91_two_stage.py)用 System 卷 UUID 匹配设备，用卷组 UUID 作为 boot-uuid，使用安装器所建的快照名称。S228 和 S229 指第一阶段。S232 的 INFO 高位依次为 0 主卷认证结果、1 匹配恢复设备、2 挂载、3 认证、4 切换根目录、5 完成切换。只有两个卷分别通过 Apple 对应的根卷认证后，才允许继续初始化 PID 1。显示驱动尚未启用。
+
+## 已实测 · Z02 · 从临时设备目录挂载恢复卷
+
+[IMG_0324](evidence/denali-26c91-z02-live.json) 顶部数据与 CRC16 一致。MEDIA FBB 证明已建立临时 devfs 并从内核挂载路径进入 APFS，仍为 BASE 0、DEFAULT 2、NAMED 2，S228 停止。
 
 [启动流程](probe/denali_recovery_namespace.inc)将临时 devfs 挂在内存中，只在该实例下建立 `/System/Volumes/BaseSystem`。核对设备号后，使用 [XNU 的 kernel_mount](tools/denali_26c91_namespace.py) 打开设备与挂载 APFS。MEDIA 的 0x100、0x200、0x400、0x800 依次表示 devfs 挂好、临时目录生效、块设备一致、即将进入 APFS。S229 仅说明挂载返回，随后还须根卷认证、PID 1 与图形会话。内盘保留只读限制。
 
