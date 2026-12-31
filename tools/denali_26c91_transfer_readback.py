@@ -31,6 +31,9 @@ def switch(whole,part,guard,writable):
         release('unmount',part,guard)
     guard()
     print(usb.disk('mount',*(() if writable else ('readOnly',)),part).decode().strip(),flush=True)
+    # Disk Arbitration may return from mount before the FAT volume UUID
+    # reappears in the physical disk list. Keep the full identity checks.
+    time.sleep(2)
     guard()
     return usb.mounted(whole,part,writable)
 

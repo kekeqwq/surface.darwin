@@ -115,7 +115,7 @@ def recovery_tree(tag, *, record=None):
              'osenvironment': b'recoveryos\0'}
     if tag >= 'Y96':
         from denali_26c91_base import media_tree
-        return media_tree(original, record, secure_hashes=tag >= 'Y97')
+        return media_tree(original, record, secure_hashes=tag >= 'Y97', base_mount=tag >= 'Y98')
     before = adt.decode(original)
     require(struct.unpack_from('<II', original, 320) == (11, 2) and
             not props.keys() & before['/chosen'].keys() and
@@ -134,7 +134,9 @@ def relocate_tree_fields(src, blob):
     # /chosen properties precede memory-map. The seed, DRAM and exclusions
     # precede the insertion, so only the two memory-map slots move.
     delta = len(blob) - 11644
-    require(0 <= delta <= 644 and delta % 4 == 0, 'ADT page count')
+    require((0 <= delta <= 644 or delta == 884) and delta % 4 == 0, 'ADT page count')
+    if delta == 884:
+        src = one(src, 'RamdiskAddress != TreeAddress + 12288', 'RamdiskAddress != TreeAddress + 16384')
     name = 'DenaliBase' if 'DenaliBase' in adt.decode(blob)['/chosen/memory-map'] else 'RAMDisk'
     if name != 'RAMDisk':
         src = one(src, '"RAMDisk"', '"DenaliBase"')

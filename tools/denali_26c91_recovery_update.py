@@ -127,7 +127,8 @@ def update(settings, action):
     require(len(expected) == len(old)+5 and len(checked) == 11, 'unexpected inventory')
     transfer, menu, result = (dest/n for n in ('handoff.json', 'previous.toml', 'usb-readback.json'))
     if action != 'publish':
-        require(action in ('deploy', 'finish-readback') and not os.path.lexists(result), 'already completed')
+        require(action in ('deploy', 'resume-staging', 'finish-readback') and not os.path.lexists(result),
+                'already completed')
         whole, part, session, guard = connect()
         dev = switch(whole, part, guard, False)
         path = verification(before, session)
@@ -136,19 +137,26 @@ def update(settings, action):
         state = json.loads(path.read_bytes())
         guard()
         require(snapshot(before, session, dev) == state, 'base needs verification')
-        if action == 'deploy':
-            require(not os.path.lexists(transfer) and not os.path.lexists(menu) and
-                    shutil.disk_usage(MOUNT).free > (384 << 20), 'already started or insufficient space')
+        if action in ('deploy', 'resume-staging'):
+            require(shutil.disk_usage(MOUNT).free > (384 << 20), 'insufficient space')
             prior.inventory(old, dev)
             usb.preflight(MOUNT, dev, original | carry, new, sw)
             idle()
             original_text = (MOUNT/usb.ACTIVE).read_bytes()
-            with menu.open('xb') as f:
-                f.write(original_text)
-                f.flush()
-                os.fsync(f.fileno())
-            require(sha(menu) == old[usb.ACTIVE], 'wrong backup')
-            store(transfer, header)
+            require(sha(MOUNT/usb.ACTIVE) == old[usb.ACTIVE], 'wrong initial menu')
+            if action == 'deploy':
+                require(not os.path.lexists(transfer) and not os.path.lexists(menu), 'already started')
+                with menu.open('xb') as f:
+                    f.write(original_text)
+                    f.flush()
+                    os.fsync(f.fileno())
+                require(sha(menu) == old[usb.ACTIVE], 'wrong backup')
+                store(transfer, header)
+            else:
+                # Preflight above still requires the untouched original inventory.
+                require(transfer.resolve(strict=True) == transfer and menu.resolve(strict=True) == menu and
+                        json.loads(transfer.read_bytes()) == header and sha(menu) == old[usb.ACTIVE] and
+                        menu.read_bytes() == original_text, 'incompatible pre-write journal')
             try:
                 dev = switch(whole, part, guard, True)
                 guard()
@@ -206,13 +214,16 @@ VERSIONS = {
     'Y97': ('Y97', ROOT/'evidence/denali-26c91-y96-usb.json', media.WORK/'boot-gx1_bo44/usb-readback.json',
             'da595e64f442ab8977ec5ec91b43a35c7d21783888ac65bba0a61ef7412b45e1',
             'boot-p9yen85l', 'c83e5a1f81ee5d62f8a24c21018098745de1c79724e3068915c41652c3bb15d0'),
+    'Y98': ('Y98', ROOT/'evidence/denali-26c91-y97-usb.json', media.WORK/'boot-p9yen85l/usb-readback.json',
+            'b4658f714847807d1b3675a052dae60638478a99be4d142df8193a60d90db2a5',
+            'boot-1wl1rnxc', '8324bb389c5f8052234365e7cbfac176ce95d474fd1556bbd603831dccd49968'),
 }
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('version', choices=VERSIONS)
-    parser.add_argument('action', choices=('check-base', 'deploy', 'finish-readback', 'publish'))
+    parser.add_argument('action', choices=('check-base', 'deploy', 'resume-staging', 'finish-readback', 'publish'))
     args = parser.parse_args()
     os.umask(0o077)
     with (media.WORK/'media.lock').open('a') as lock:

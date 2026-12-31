@@ -455,7 +455,7 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_u
             for flag in ('XNU_OWNER_ROOT_AUDIT','XNU_OWNER_ROOT_TRUST'):
                 args[args.index(flag+'=0')]=flag+'=1'
         require(args[2:5]==[str(dest/name),'-o',str(dest/obj)], 'bad destination')
-        cwd='bsd/DEVELOPMENT' if unit in ('bsd_init','dtrace_subr') else 'osfmk/DEVELOPMENT'
+        cwd='bsd/DEVELOPMENT' if unit in ('bsd_init','dtrace_subr','vfs_subr') else 'osfmk/DEVELOPMENT'
         execute(dest,unit,args,base if unit in source_units else field.OBJ/cwd,env)
         os.utime(args[4],(1577836800,1577836800))
         replacements[str(base/obj)]=args[4]

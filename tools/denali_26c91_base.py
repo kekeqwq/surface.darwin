@@ -50,7 +50,7 @@ def private_inputs():
     return tuple((recovery.WORK/k).read_bytes() for k in FILES)
 
 
-def media_tree(original, record, *, secure_hashes=False):
+def media_tree(original, record, *, secure_hashes=False, base_mount=False):
     vol = str(UUID(bytes=private_inputs()[3])).upper()
     xml = ('<dict><key>IOProviderClass</key><string>IOMedia</string><key>IOPropertyMatch</key>'
            f'<dict><key>UUID</key><string>{vol}</string></dict></dict>\0').encode('ascii')
@@ -67,6 +67,9 @@ def media_tree(original, record, *, secure_hashes=False):
     if secure_hashes:
         node = {'name': b'secure-boot-hashes\0',
                 'system-volume-auth-blob': fields.pop('system-volume-auth-blob')}
+        if base_mount:
+            # Both keys describe the very same Apple BaseSystem, never a separate installed OS.
+            node['base-system-volume-auth-blob'] = record
         child = struct.pack('<II', len(node), 0) + b''.join(prop(k, v) for k, v in node.items())
         require('/chosen/secure-boot-hashes' not in before, 'duplicate hash node')
         before['/chosen/secure-boot-hashes'] = node
@@ -77,11 +80,12 @@ def media_tree(original, record, *, secure_hashes=False):
     struct.pack_into('<II', data, 320, 11+len(fields), 2+int(secure_hashes))
     data[10360:10412] = prop('DenaliBase', bytes(16))
     data[10252:10252] = b''.join(prop(k, v) for k, v in fields.items()) + child
-    require(len(data) <= 12288 and adt.decode(data) == before, 'boot disk ADT')
+    require((len(data) == 12528 if base_mount else len(data) <= 12288) and adt.decode(data) == before,
+            'boot disk ADT')
     return bytes(data)
 
 
-def disk(end):
+def disk(end, *, tree_pages=3):
     first, last, head, _ = private_inputs()
     require(first[1536:] == bytes(len(first)-1536) and last[512:-512] == bytes(len(last)-1024)
             and recovery.OFFSET == len(first) and recovery.SIZE == 3608576*512 and
@@ -89,7 +93,10 @@ def disk(end):
     data = {'prefix': first[:1536], 'suffix': last[:512]+last[-512:], 'nx_prefix': head}
     generated = '\n'.join('static const unsigned char '+key+'[]={'+','.join(map(str, value))+'};'
                           for key, value in data.items())
-    address = rk.BASE + end + 16384
+    require(tree_pages in (3, 4), 'unexpected device tree allocation')
+    address = rk.BASE + end + (1 + tree_pages)*4096
+    used = (address + recovery.SIZE + rk.TRUST_BYTES + 16383) & -16384
+    require(used == rk.BASE + rk.memory(end)[0], 'different aligned boot image size')
     return ((PROBE/'DenaliRecoveryDisk.cpp').read_text() + '\nnamespace denalibase {\n' + generated +
             f'\nstatic constexpr UInt64 denali_image_address={address:#x}ULL;\n}}\n'+
             (PROBE/'denali_base_disk.inc').read_text())

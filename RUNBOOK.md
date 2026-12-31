@@ -1,8 +1,14 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Y97 · ARM 根哈希节点
+## 待实测 · Y98 · 指定 BaseSystem 挂载类型
 
-[本轮 U 盘](evidence/denali-26c91-y97-usb.json)手选 Y97，短按电源键确认，出现提示后按 M。重点看是否越过 S228，拍下顶部 S 编号、INFO、APFS、MEDIA 和两行 LOG。若进恢复界面，请打开「磁盘工具 → 显示 → 显示所有设备」。当前内盘驱动只读。
+[本轮 U 盘](evidence/denali-26c91-y98-usb.json)手选 Y98，短按电源键确认，出现提示后按 M。拍下顶部 S 编号、INFO、APFS、MEDIA 和两行 LOG。进入恢复界面后打开「磁盘工具 → 显示 → 显示所有设备」。当前内盘驱动只读。
+
+[本次构建](tools/denali_26c91_basesystem.py)沿用 Y96 的匹配路径。原始 BaseSystem 无快照。XNU 的常规二次挂载会在 `vfs_syscalls.c` 标记 `MNTK_SUPL_BASESYSTEM`。此处只在首次只读挂载已匹配的 APFS 恢复盘时传递该标记，MEDIA 新增位 `0x20`。设备树中的两个认证键都引用相同的原始 Apple BaseSystem 记录，EFI 重新计算设备树和镜像边界。其余根验证仍须完成。
+
+## 已实测 · Y97 · 认证属性可见，缺少根快照
+
+[IMG_0319](evidence/denali-26c91-y97-live.json) 对应 [Y97](evidence/denali-26c91-y97-usb.json)。S228，INFO 01000004，MEDIA 1B，SEEN ED，FOUND 89。与 Y96 相比多查到 `system-volume-auth-blob`。记录出现 ARV 启用及导入根哈希的日志，未再看到空载荷错误。新的 `047A52FC / 00D3CC85` 指向根快照查找失败。没有证据显示根卷已挂载或完成认证。
 
 ## 已实测 · Y96 · IOKit 恢复卷进入 S228
 
