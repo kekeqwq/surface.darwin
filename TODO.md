@@ -1,6 +1,6 @@
 # TODO · Denali 原生 macOS 首版
 
-**更新 2026-12-31 · 安装目标 27.3.1 (26C91)。** 内盘 EFI 文件写入和复读已通过，单核硬件诊断到 S146。尚未清盘、安装或启动系统。下方早期模拟记录只供追溯。
+**更新 2026-12-31 · 安装目标 27.3.1 (26C91)。** [SSD09](evidence/denali-ssd-r91-live.json) 到 S198，内盘 EFI 文件和 XNU 独立队列读写均通过。尚未清盘、安装或启动系统。下方早期模拟记录只供追溯。
 
 **首版的终点是原厂 UEFI 默认从内置 NVMe 启动 macOS 单系统。** 验证时允许用现有 NixOS 做虚拟化；单测、虚拟机、外置原生根、`launchd`、内盘 Data 挂载、手选一次进桌面都不能算首版完成。
 
@@ -13,9 +13,12 @@
 - [x] [IMG_0297](evidence/denali-root-loop-live.json) 的 `S140` 确认 XNU 根工作循环已创建。尚未调用根服务注册。
 - [x] [SSD02 与 SSD03](evidence/denali-ssd-file-live.json) 两个实机页面确认文件和设备刷新、重开、独立读取及 128 个扇区匹配。[IMG_0301](evidence/denali-match-map-live.json) 确认根注册返回和单核 GIC 映射成功。
 - [x] [IMG_0302](evidence/denali-ssd-xnu-live.json) 已确认 SSD04 在 XNU 到 S159，寄存器读取正常，根端口和硬盘的总线主控状态不同。
-- [ ] 准备 [26C91](evidence/denali-26c91.json) 的 OS、SystemOS 和 App，将内核集合与对应发行版匹配。解决 5 处未解析引用后，核实系统根认证、可写 Data 和独立救援入口。
+- [x] [26C91 的三个真实卷](evidence/denali-26c91-images.json)已核对，内核集合缺少的 5 处引用已[解决](evidence/denali-26c91-linked.json)。[4,240,384 页](evidence/denali-26c91-windows.json)通过本地安装签名和逐页校验。
 - [x] [SSD05](evidence/denali-ssd-dma-live.json) 已发现 IORT 段 6 的路由指向 SMMUv3，并观察到本次 64 KiB 公共缓冲区的相同总线地址。该映射已释放。
-- [ ] [SSD06](evidence/denali-ssd-nvm-usb.json) 在同一 NS1 执行 Identify 和 16 页读取。随后由 XNU 独立建立队列、读取分区表、写入隔离文件并跨启动核实持久性。
+- [x] [SSD06](evidence/denali-ssd-nvm-live.json) 停在格式判定。[SSD07a](evidence/denali-ssd-c91-live.json) 在同一 NS1 执行 Identify 和 16 页读取。[SSD08](evidence/denali-ssd-a91-live.json) 校正首核边界后确认 26C91 实机 PCIe、NVMe 寄存器访问。
+- [x] [SSD09](evidence/denali-ssd-r91-live.json) 退出固件后由 XNU 接管控制器，试写刷盘读回，恢复后整份文件匹配。尚未观测恢复后的冷读。
+- [ ] 在 Surface 重新核对现盘和全部材料，按[内盘布局](evidence/denali-26c91-disk-plan.json)重建 ESP 与 SP11 `userdata`，写后读回。保留独立的 U 盘启动入口。
+- [ ] 验证脱离 U 盘加载内盘 XNU、IRQ 交付、三个 APFS 卷的发布和系统根认证、可写 Data、原版 launchd、图形与输入。
 
 ## 历史记录 · S140 及以前的实验范围和结果
 

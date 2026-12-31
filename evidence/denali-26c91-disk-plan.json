@@ -1,0 +1,151 @@
+{
+  "scope": "Layout for this test Surface only. No boot, disk access or writes.",
+  "field_sha256": "7927b1c2b0e994919091611e624954c03022582017e2cb757a8998eb7e6e9f87",
+  "transfer_sha256": "ab9eff485842285065ba57d9a20ed6897d0884146bae8e0e7081cd8d69a2c2c2",
+  "build": "26C91",
+  "release": "27.3.1",
+  "sp11_layout_reference_sha256": "1dccd90207438110e6d156016c0d152a3844e7b12806678ce0167325777ce424",
+  "old_gpt_entries_crc32": "af746724",
+  "new_gpt_entries_crc32": "9a342e49",
+  "new_gpt_sha256": {
+    "pmbr": "68e136a7b4c729d4a08f472b037c8e5bd16d1881437bd92aac5193fafdc9291e",
+    "primary": "769ac223c94133fef2f1948fd27be33b339683e44c150a99d95370ecd6de18fb",
+    "backup": "5bb31b1b3fb879df14a26dd61de014fc947f879e7f179e7c519e7128c91492f3",
+    "entries": "d5ac93b5829d0283ffbb57b26f2446b7bb909e26b61b8ab5bdcf90327b91ee78"
+  },
+  "sectors": 2000409264,
+  "sector_bytes": 512,
+  "installer_record_lba": [
+    2040,
+    2047
+  ],
+  "esp_entry": 1,
+  "esp_lba": [
+    2048,
+    2099199
+  ],
+  "userdata_entry": 6,
+  "userdata_lba": [
+    2099200,
+    2000408575
+  ],
+  "userdata_format": "SP11 SHNGROOT v2 with three APFS windows and three signed-policy hash tables",
+  "root_span_bytes": 17507024896,
+  "objects_lba_inclusive": [
+    [
+      "LAYOUT.BIN",
+      2099200,
+      2099207
+    ],
+    [
+      "OS00.BIN",
+      2101248,
+      4198399
+    ],
+    [
+      "OS01.BIN",
+      4198400,
+      6295551
+    ],
+    [
+      "OS02.BIN",
+      6295552,
+      8392703
+    ],
+    [
+      "OS03.BIN",
+      8392704,
+      10489855
+    ],
+    [
+      "OS04.BIN",
+      10489856,
+      12587007
+    ],
+    [
+      "OS05.BIN",
+      12587008,
+      14684159
+    ],
+    [
+      "OS06.BIN",
+      14684160,
+      16781311
+    ],
+    [
+      "OS07.BIN",
+      16781312,
+      18878463
+    ],
+    [
+      "OS08.BIN",
+      18878464,
+      20975615
+    ],
+    [
+      "OS09.BIN",
+      20975616,
+      23072767
+    ],
+    [
+      "OS10.BIN",
+      23072768,
+      25169919
+    ],
+    [
+      "OS11.BIN",
+      25169920,
+      27267071
+    ],
+    [
+      "OS12.BIN",
+      27267072,
+      29364223
+    ],
+    [
+      "OS13.BIN",
+      29364224,
+      30212095
+    ],
+    [
+      "SYS00.BIN",
+      30212096,
+      32309247
+    ],
+    [
+      "SYS01.BIN",
+      32309248,
+      34406399
+    ],
+    [
+      "SYS02.BIN",
+      34406400,
+      35921919
+    ],
+    [
+      "APP00.BIN",
+      35921920,
+      36024319
+    ],
+    [
+      "OS.VRT",
+      36024320,
+      36243935
+    ],
+    [
+      "SYS.VRT",
+      36245504,
+      36290111
+    ],
+    [
+      "APP.VRT",
+      36290560,
+      36291359
+    ]
+  ],
+  "private_key_included": false,
+  "repartition_removes": "Original ESP and NixOS LUKS/ZFS partitions",
+  "secure_erase": false,
+  "firmware_boot_order_change": false,
+  "installed": false
+}
