@@ -1,0 +1,46 @@
+{
+  "scope": "SanDisk media only. SSD06 leaves the controller with the firmware.",
+  "manifest_sha256": "7c508fec228037ce94225886bfb8e50903a195648a44589431f0866aa5c452fd",
+  "ssd_efi_sha256": "85b39cd04cd5c50bcc9ff7e145c2653e3294d167ec4d77371743129c4f8caba7",
+  "deployment_tool_sha256": "d0cb201b95fefdc097282b685081663a508e917e37e4e06ed2d7a00341a966ec",
+  "prior_live_sha256": "b408aacbf8adbd41b4162511accc49f6e2562b8fbef88cd9b6067a5e4413c8c7",
+  "prior_usb_sha256": "cf096b8645a6266edda148e35f004bfe778e87c9496e2728efd269090f678ed4",
+  "prior_receipt_sha256": "6908c1fdedfa36a0e0a7d02e6197cde267d3e8c28cec60a130684468efdd7b86",
+  "receipt_sha256": "31a7130194444f08e365c70d3e3acbea2204ae2b27416f4e5e649dc20e7ee265",
+  "deployment_log_sha256": "6c970cafca3fb49ba24dda1c3b6e1ffd494e0e175f5f918752d69d01c570d886",
+  "attachment": {
+    "attachment_sha256": "72221e7380b043b45c9e3177ff5ea93ac1efc8840205ad8259d0fbc92b9fa684",
+    "new_session": true,
+    "new_interface_and_media": true,
+    "same_serial_vendor_product_and_topology": true,
+    "same_pinned_port": true,
+    "forced_unmount": false,
+    "usb_reset": false
+  },
+  "preflight_paths": 170,
+  "preflight_sha256": 7,
+  "read_only_remount_files": 172,
+  "prior_non_menu_files_preserved": 169,
+  "rollback": "EFI/UniXNU/unixnu.before-ssd-nvm.toml",
+  "rollback_sha256": "6e4b6940526a4eafae29bf336485c2a576fd5b2086457cb7fd7ab2f74af483a6",
+  "overlay_sha256": {
+    "EFI/UniXNU/Payloads/SsdNvm.efi": "85b39cd04cd5c50bcc9ff7e145c2653e3294d167ec4d77371743129c4f8caba7",
+    "EFI/UniXNU/unixnu.toml": "af5745b5be97665892fe18a7cbf85176eea500fd1df00c59ee05b31c407b5ee6"
+  },
+  "manual_entries": [
+    "SSD06 - NVMe Identify and read 64 KiB",
+    "SSD04 - XNU NVMe registers - read only",
+    "SSD03 - after power off, read file only",
+    "Denali SSD GPT - read only",
+    "CPU features - read-only EFI"
+  ],
+  "default": "cpu-features",
+  "timeout": -1,
+  "ejected": true,
+  "internal_media_modified": false,
+  "ssd_write_path": false,
+  "raw_writes": false,
+  "disk_erase": false,
+  "hardware_execution": false,
+  "install_ready": false
+}

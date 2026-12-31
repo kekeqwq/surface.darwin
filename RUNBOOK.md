@@ -1,6 +1,12 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 当前现场 · SSD05
+## 当前现场 · SSD06
+
+[已回验 172 项并弹出](evidence/denali-ssd-nvm-usb.json)。手选第 1 项 **SSD06 - NVMe Identify and read 64 KiB**，按电源键确认即可。保留 IORT、SID、Transfer page、PassThru、控制器与命名空间信息及末行。程序会在 60 秒后回到菜单。
+
+## 已观察 · SSD05
+
+[IMG_0303](evidence/denali-ssd-dma-live.json) 显示 `NVM MODE`，在提交 Identify 前停止。原判断只接受物理标志单独置位，而 EDK2 允许同时报告物理和逻辑访问。SSD06 先显示标志及对齐值，仍要求物理能力并重新核对同一三星设备。
 
 [已回验 170 项并弹出](evidence/denali-ssd-dma-usb.json)。手选第 1 项 **SSD05 - PCI DMA and NVMe read - UEFI**，按电源键确认。此项在 UEFI 运行，不用按 M。拍全页，包括 IORT、PCI CMD、CAP、公共缓冲映射、PassThru、标识和最后状态。60 秒后返回菜单。
 
