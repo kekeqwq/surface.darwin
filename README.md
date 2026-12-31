@@ -1,6 +1,6 @@
 # Surface Pro 11 原生 macOS 27.3.1 · Denali 实机进展
 
-**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 目标为 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。[首次预链接](evidence/denali-26c91.json)缺少的 5 处引用已解决。[新诊断内核集合](evidence/denali-26c91-linked.json)含 80 个成员，未解析引用和占位实现均为零。尚无新版实机启动结果，内盘保留原分区。
+**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 目标为 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。[OS、SystemOS、App](evidence/denali-26c91-images.json) 已逐一核对 Apple 恢复清单。[首次预链接](evidence/denali-26c91.json)缺少的 5 处引用已解决。[新版诊断内核集合](evidence/denali-26c91-linked.json)含 80 个成员，未解析引用和占位实现均为零。内盘保留原分区，未安装 macOS。
 
 **[Surface 单核 XNU 已到 S146](evidence/denali-match-map-live.json)。** [S140](evidence/denali-root-loop-live.json) 之后，根服务注册、平台匹配函数均已返回，ArmCpu 映射 GIC 成功。IRQ 交付、BSD、XNU 挂载内盘和用户态仍待验证。此处沿用 26C5035r 硬件诊断版。
 
@@ -8,7 +8,7 @@
 
 **[XNU 已读到 SSD 控制器](evidence/denali-ssd-xnu-live.json)。** IMG_0302 的 S159 显示 PCIe Gen4 ×4、D0，`CC=00460001`，`CSTS` 低五位为 1。根端口未开启总线主控，三星端点已开启。两次寄存器读取稳定，XNU 还未向硬盘提交命令。旧版[三卷模拟记录](evidence/triad-tcg.json)中根认证返回 `EAUTH=80`，不能据此推断 26C91 实机结果。
 
-[SSD05](evidence/denali-ssd-dma-live.json) 已取得 EFI 公共缓冲映射和 IORT 路由。[SSD06](evidence/denali-ssd-nvm-live.json) 两条 Identify 命令成功，在核对 NS1 参数时停止。[SSD07](evidence/denali-ssd-c91-usb.json) 把 EFI 读盘和 26C91 的 XNU 测试放进同一菜单。见[实机步骤](RUNBOOK.md)。
+[SSD05](evidence/denali-ssd-dma-live.json) 取得 EFI 公共缓冲映射和 IORT 路由。[SSD06](evidence/denali-ssd-nvm-live.json) 在核对 NS1 参数时停止。[SSD07a](evidence/denali-ssd-c91-live.json) 已通过固件 NVMe 读盘，16 页合计 64 KiB 内容一致。SSD07b 的新版加载器到达 `ARMED`，尚未确认 XNU 入口。见[现场记录](RUNBOOK.md)。
 
 [前两次](evidence/denali-lock-interval-live.json)[实测](evidence/denali-protection-live.json)都显示 S130。[无盘复现](evidence/denali-hint-tcg.json)发现内层 `__TEXT` 连续页提示位与后续保护调用冲突。保留原内核和 EFI，在[菜单中追加](evidence/denali-hint-usb.json) `use_contiguous_hint=0` 后实机到达 S049。照片无法反推出前两次的故障 PC。
 

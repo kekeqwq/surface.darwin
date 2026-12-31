@@ -1,6 +1,10 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 当前现场 · SSD07
+## 已观察 · SSD07
+
+[IMG_0305](evidence/denali-ssd-c91-live.json) 显示 `SSD07a PASS`。NVMe PassThru 读取 16 × 4 KiB 全部匹配。NSZE 和 NCAP 均为 `773BD2B0`，格式号 0，FLBAS 为 `10`，MS 为 0，DS 为 9。SSD06 的旧条件会把元数据位置位当作错误，即使本格式无元数据。固件路径已经验证，无需重跑。
+
+IMG_0306 显示 `SSD07 26C91 XNU REGISTERS` 与 `XNU ENTRY ARMED`。照片没有 S 编号，无法据此确认已经退出固件。镜像大小变动使 EFI 传入的参数地址比首核汇编要求的高 64 KiB。该旧检查如果执行，会在首核入口停驻。C 层也有独立的旧边界，必须一起更新。
 
 [已核对 178 项并正常弹出](evidence/denali-ssd-c91-usb.json)。同一次插盘按顺序执行下面两项。若固件读盘程序已返回菜单，可以继续运行独立的 XNU 项。
 
