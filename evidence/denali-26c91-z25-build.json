@@ -1,0 +1,121 @@
+{
+  "build": "26C91",
+  "family": "com.apple.iokit.IOCryptoAcceleratorFamily",
+  "kernelcache_sha256": "0c825660283362c6cfaf03a042f4d3e819d1c83d75b9d8fef980db0965157b87",
+  "slots": 285,
+  "overrides": [
+    0,
+    1,
+    7,
+    190,
+    215,
+    221,
+    272,
+    273,
+    274,
+    275,
+    276
+  ],
+  "functions": 10,
+  "data_symbols": 1,
+  "class_bytes": 288,
+  "software_keys_only": false,
+  "device_key_emulation": "selector-derived synthetic key (Yoga Slim 7x baseline)",
+  "self_tests_required": true,
+  "address_file_sha256": "34348d46aa045473b573d59c93e416092f68350bb406bd7c2c0a94c5528f4346",
+  "native_source_sha256": "a1bceec52d26727ef074e106566ce8286b739a81ad5d5d77a8ebf9cae8397693",
+  "probe_sha256": "532bc9a90160cfbbd51e45597946b4e0e2f9df7654abb0cb4970504e361c7d06",
+  "native_object_sha256": "466d63fe1bd46d7ca500b9ed9cd331b166158d4109246e7ab68166580e6c78e5",
+  "declarations_sha256": "b90a887071351683d819434644bc36f782a8fbc4ad5a423c720e3c3e5a1e1f10",
+  "nonce_selector": "0x8a4",
+  "block_modes": [
+    "CBC",
+    "ECB",
+    "CTR (software key only)"
+  ],
+  "version": "27.3.1",
+  "tag": "Z25",
+  "kind": "package verification only",
+  "previous_usb_receipt_sha256": "0efa30d493e5a96732aeb50a3f9655ce0a35f2a77cb399429e8c13ec46cbcad3",
+  "bundle_sha256": "bce20948e9add3adcf756ec4c14b0d95dc4cb59d7a40ae649cea4f52fd75451e",
+  "kernel_sha256": "109d4a9fed4981ee4e32e515c9d22930be76540a86ff1a29bdcee809a6c1ae2f",
+  "kernel_bytes": 142868480,
+  "kernel_report_sha256": "7e139d01dcc7eb9889a961f24f306183ab3460dbd0d56457ecf947d02366cb6d",
+  "closure": 87,
+  "members": 80,
+  "missing": 0,
+  "stubbed": 0,
+  "linked_branches": 291,
+  "trust_cache_unchanged": true,
+  "boot_arguments_unchanged": true,
+  "defaults_node": true,
+  "root_authentication_blobs": 2,
+  "internal_writes_enabled": false,
+  "hardware_test_performed_by_this_check": false,
+  "runtime_selftests_performed_by_this_check": false,
+  "driver_recipe_sha256": "d0aa4b3c56206ca9e07e957b4beb7c82ba15dfa9a0ac9598849bbd7b61813a43",
+  "provider_source_sha256": "a1bceec52d26727ef074e106566ce8286b739a81ad5d5d77a8ebf9cae8397693",
+  "upstream_provider_sha256": "84ff85ab76455324126b7c1e2016c2f9e843a6130426abaecb58de0dbb808a5c",
+  "self_test_fix_inherited_from": "Z18",
+  "stack_cache_hardening": {
+    "inherits": "Z24",
+    "z24_observed_fault": {
+      "pc": "_stack_alloc_try+0x4C",
+      "lr": "0xFFFFFFFF (stale)",
+      "esr": "0x72000002",
+      "instruction": "autda x16, x17 (inlined stack_get_next(stack))",
+      "signed_pointer": "stack.next at stack + kernel_stack_size - 8",
+      "discriminator": "ptrauth_blend_discriminator(stack, 0xCC48)",
+      "discriminator_string": "stack.next",
+      "cache": "_percpu_slot_stack_cache (CPU0 base 0)",
+      "cache_head_low32": "0xF9599000",
+      "stored_next_raw": "0x000BA7C000000000",
+      "chain": [
+        "_stack_alloc_try+0x4C",
+        "_thread_invoke+0x1DC",
+        "_thread_block_reason+0x188",
+        "_thread_preempted_in_kernel+0x1C",
+        "_ml_set_interrupts_enabled_with_debug+0xE0",
+        "_Call_continuation+0x60"
+      ],
+      "evidence": "evidence/denali-26c91-z24-live.json"
+    },
+    "recompiled": "stack.c (stack.o)",
+    "stack_get_next": "xpacd strip (__builtin_ptrauth_strip(raw, 2)) instead of ptrauth_auth_data; non-zero result must pass denali_stack_ok_base or the raw slot is recorded and 0 (end of list) is returned",
+    "stack_base_rule": "canonical kernel range 0xffffffc000000000..0xffffffffffffffff and (base & stack_addr_mask) == ptoa(2) (0x2000 mod 0x8000 with stack_addr_mask 0x7FFF)",
+    "head_validation": "cache->free and stack_free_list in stack_alloc_try; stack_free_list in stack_alloc_internal and stack_collect; cache->free, stack_free_list and the incoming stack in stack_free_stack; implausible heads are recorded and the list cleared (free=0, count=0) so a fresh stack is allocated",
+    "diagnostics_symbols": [
+      "_denali_stack_bad_head",
+      "_denali_stack_bad_next",
+      "_denali_stack_events",
+      "_denali_stack_count",
+      "_denali_stack_ok",
+      "_denali_stack_resets"
+    ],
+    "panel_rows": {
+      "row14_normal": "STK EVT/CNT/OK/RST",
+      "row13_fault": "STK EVT/CNT/OK/RST when the frame count is <= 7, else CALL2",
+      "row14_fault": "STK HDHI/HDLO/NXHI/NXLO (full 64 bits of the rejected head and next slot)"
+    },
+    "display_and_stack_cache_only": true
+  },
+  "user_address_space": {
+    "kernel_t0sz_boot": 26,
+    "user_t0sz": 25,
+    "user_va_bits": 39,
+    "user_max_address": "0x0000008000000000",
+    "user_root_level": 1,
+    "user_root_entries_per_page": 512,
+    "kernel_pmap_unchanged": true,
+    "ttbr1_t1sz_boot": 26,
+    "evidence": "evidence/denali-26c91-z22-live.json"
+  },
+  "yoga_baseline": {
+    "repository": "https://github.com/sqlsec/Snapdragon-Hackintosh",
+    "commit": "4ac64ecb6275aeca0fb3bb65794f5ee7889ba305",
+    "files": [
+      "tools/stage1-kc/native-aes/X1ESoftwareAES.cpp",
+      "tools/stage1-kc/native-aes/X1EBlockModes.hpp"
+    ]
+  }
+}

@@ -448,7 +448,7 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_u
                         'sched_prim': ('osfmk', 'kern'), 'IOService': ('iokit', 'Kernel'),
                         'IORegistryEntry': ('iokit', 'Kernel'),
                         'pmap': ('osfmk', 'arm/pmap'), 'pmap_data': ('osfmk', 'arm/pmap'),
-                        'ipc_kobject': ('osfmk', 'kern')}
+                        'ipc_kobject': ('osfmk', 'kern'), 'stack': ('osfmk', 'kern')}
         if unit in source_units:
             area, source_folder = source_units[unit]
             require(base == field.OBJ/area/'DEVELOPMENT', 'wrong object folder')
