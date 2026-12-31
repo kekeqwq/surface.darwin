@@ -6,13 +6,13 @@
 
 **[内盘固件读写通过](evidence/denali-ssd-file-live.json)。** [两遍读取 GPT](evidence/denali-ssd-gpt-live.json) 后，SSD02 在内置 ESP 新建 64 KiB 文件，刷新文件及设备，再次打开核对成功。SSD03 按文件和 FAT 链读回同一批数据，128 个扇区全匹配。照片不能独立证明两次之间完全断电。
 
-**[XNU 已读到 SSD 控制器](evidence/denali-ssd-xnu-live.json)。** IMG_0302 的 S159 显示 PCIe Gen4 ×4、D0，`CC=00460001`，`CSTS` 低五位为 1。根端口未开启总线主控，三星端点已开启。两次寄存器读取稳定，XNU 还未向硬盘提交命令。旧版[三卷模拟记录](evidence/triad-tcg.json)中根认证返回 `EAUTH=80`，不能据此推断 26C91 实机结果。
+**[首次读到 SSD 控制器](evidence/denali-ssd-xnu-live.json)。** IMG_0302 的 S159 显示 PCIe Gen4 ×4、D0，`CC=00460001`，`CSTS` 低五位为 1。根端口未开启总线主控，三星端点已开启。该次只取寄存器值。旧版[三卷模拟记录](evidence/triad-tcg.json)中根认证返回 `EAUTH=80`，不能据此推断 26C91 实机结果。
 
 [SSD05](evidence/denali-ssd-dma-live.json) 取得 EFI 公共缓冲映射和 IORT 路由。[SSD06](evidence/denali-ssd-nvm-live.json) 在核对 NS1 参数时停止。[SSD07a](evidence/denali-ssd-c91-live.json) 已通过固件 NVMe 读盘，16 页合计 64 KiB 内容一致。SSD07b 只显示 `ARMED`。
 
-**[SSD08 · 26C91 实机已到 S159](evidence/denali-ssd-a91-live.json)。** [校正首核边界](evidence/denali-ssd-a91-usb.json)后，IMG_0307 显示已退出固件。XNU 读到 PCIe Gen4 ×4、D0、控制器就绪，两次读取一致，色块 CRC16 为 `d76b`。尚未验证 XNU 队列和磁盘数据读写。见[现场记录](RUNBOOK.md)。
+**[SSD08 · 26C91 实机已到 S159](evidence/denali-ssd-a91-live.json)。** [校正首核边界](evidence/denali-ssd-a91-usb.json)后，IMG_0307 显示已退出固件。XNU 读到 PCIe Gen4 ×4、D0、控制器就绪，两次读取一致，色块 CRC16 为 `d76b`。见[现场记录](RUNBOOK.md)。
 
-**[SSD09 · 已写入并弹出 U 盘](evidence/denali-ssd-r91-usb.json)。** [原生队列程序](probe/denali_ssd_native.inc)仅对这台机器的 NS1 执行。实机结果待观察。只有同一设备、分区表、FAT 链和 64 KiB 原始文件全部匹配时才能试写首个 4 KiB 页。未清盘。
+**[SSD09 · XNU 原生读写、恢复通过](evidence/denali-ssd-r91-live.json)。** IMG_0308 的 S198 对应 90 条已完成的 NVMe 命令。退出固件后，[XNU](probe/denali_ssd_native.inc) 接管三星内盘，在 `DNA4C75E.BIN` 中试写 4 KiB，刷新并读回，恢复后再次核对整个 64 KiB 文件。控制器停机、桥命令恢复。此次尚未挂载系统卷，也没有验证断电后读回。
 
 [27.3.1 的系统文件](evidence/denali-26c91-files.json)已从原始 APFS 系统卷核实，包括 launchd、dyld、WindowServer、loginwindow、Dock、Finder。OS、SystemOS 与 App 的 [4,240,384 个原始块](evidence/denali-26c91-windows.json)已通过本地 VerifiedRoot 安装签名和内容校验。[FAT32 搬运索引](evidence/denali-26c91-transfer.json)每 2 MiB 留一条摘要，包含 18 个镜像分片和 6 个辅助文件。未向 Surface 写入这些系统卷。安装签名不能证明系统卷已通过 Apple 启动认证。
 

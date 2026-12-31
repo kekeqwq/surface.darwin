@@ -1,0 +1,341 @@
+{
+  "scope": "Denali. Single-CPU 26C91 field diagnostic after ExitBootServices.",
+  "usb_evidence_sha256": "99154ad00fc106214f6e8f4a2af295cd7f2fd44027faa5f84a3808a301468b14",
+  "usb_readback_sha256": "f081281faf76712840de1038818d07c9208ef104a942ad987f993b4ce0fa1260",
+  "menu_sha256": "0795ff57e500cfb43f2e4523fd9019d828d2a18516b379bdef16d3e37f8146dd",
+  "bundle_sha256": "89bde8ce20fe2616aad8f50ce379a9023d1c1f912ff8996debb60199ea8652f5",
+  "photo_sha256": "4ff7c6aa1dec6d51737e966f473ab42b763dcdd528a09c80d5351206e2078c9e",
+  "manual_title": "SSD09 - XNU NVMe - test file 4 KiB R/W + restore",
+  "source": "IMG_0308",
+  "version": "27.3.1",
+  "build": "26C91",
+  "kernel_sha256": "0d9b95d251feb78b649a034235ff7a4aabcdab4242b8a7c9348db1f756b62a79",
+  "manual_efi_markers": [
+    "orange",
+    "green"
+  ],
+  "exit_boot_services_verified": true,
+  "manual_glyph": "S198",
+  "decoder_sha256": "718829bb2202aaa35bbb66b4b04acd8919930555981417a34f130b908bfccea7",
+  "frame": {
+    "scope": "Image only. Verify title, printed S code and deployment separately.",
+    "bitmap_sha256": "9e7ede135c05c44c3b6163c3ea9af9df8f4545a471a6dbbb3b089ffa543388ee",
+    "shape": [
+      4032,
+      3024
+    ],
+    "observation": {
+      "step": 198,
+      "phase": 15,
+      "words": [
+        "d31f005a",
+        "af746724",
+        "ffc61864"
+      ],
+      "crc16": "1864",
+      "meaning": "completed write, restore, full readback, shutdown and bridge restoration",
+      "native": {
+        "stage": 198,
+        "operation": "completed write, restore, full readback, shutdown and bridge restoration",
+        "progress_bits": 31,
+        "original_file_verified": true,
+        "trial_flush_completed": true,
+        "trial_readback_verified": true,
+        "restore_flush_completed": true,
+        "full_restore_verified": true,
+        "completed_commands": 90,
+        "bridge_restored": true,
+        "controller_stopped": true,
+        "table_crc32": "af746724"
+      }
+    },
+    "colors": {
+      "138": "green",
+      "139": "black",
+      "140": "green",
+      "151": "cyan",
+      "152": "cyan",
+      "153": "cyan",
+      "154": "cyan",
+      "155": "cyan",
+      "156": "cyan",
+      "157": "cyan",
+      "158": "cyan",
+      "159": "green",
+      "stop": "green"
+    },
+    "points": {
+      "138": [
+        276,
+        1031
+      ],
+      "139": [
+        316,
+        1030
+      ],
+      "140": [
+        357,
+        1028
+      ],
+      "151": [
+        3526,
+        944
+      ],
+      "152": [
+        3565,
+        944
+      ],
+      "153": [
+        3606,
+        943
+      ],
+      "154": [
+        3646,
+        942
+      ],
+      "155": [
+        3686,
+        942
+      ],
+      "156": [
+        3727,
+        941
+      ],
+      "157": [
+        3767,
+        939
+      ],
+      "158": [
+        3806,
+        938
+      ],
+      "159": [
+        3846,
+        937
+      ],
+      "stop": [
+        3887,
+        936
+      ]
+    },
+    "older": {
+      "lower_42_to_49": [
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white"
+      ],
+      "lower_126_to_135": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green"
+      ],
+      "return_tiles": [
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan"
+      ],
+      "extra_centers": [
+        "green",
+        "green"
+      ]
+    },
+    "band": {
+      "anchors": [
+        [
+          414,
+          986
+        ],
+        [
+          2127,
+          942
+        ],
+        [
+          3783,
+          898
+        ]
+      ],
+      "octets": [
+        [
+          [
+            446,
+            983
+          ],
+          [
+            654,
+            976
+          ]
+        ],
+        [
+          [
+            715,
+            974
+          ],
+          [
+            928,
+            968
+          ]
+        ],
+        [
+          [
+            988,
+            966
+          ],
+          [
+            1206,
+            961
+          ]
+        ],
+        [
+          [
+            1265,
+            960
+          ],
+          [
+            1484,
+            956
+          ]
+        ],
+        [
+          [
+            1575,
+            954
+          ],
+          [
+            1792,
+            950
+          ]
+        ],
+        [
+          [
+            1852,
+            949
+          ],
+          [
+            2068,
+            943
+          ]
+        ],
+        [
+          [
+            2127,
+            942
+          ],
+          [
+            2344,
+            935
+          ]
+        ],
+        [
+          [
+            2404,
+            934
+          ],
+          [
+            2625,
+            926
+          ]
+        ],
+        [
+          [
+            2716,
+            922
+          ],
+          [
+            2933,
+            916
+          ]
+        ],
+        [
+          [
+            2997,
+            914
+          ],
+          [
+            3212,
+            908
+          ]
+        ],
+        [
+          [
+            3270,
+            908
+          ],
+          [
+            3486,
+            904
+          ]
+        ],
+        [
+          [
+            3542,
+            904
+          ],
+          [
+            3754,
+            900
+          ]
+        ]
+      ],
+      "tags": [
+        [
+          3820,
+          897
+        ],
+        [
+          3845,
+          896
+        ],
+        [
+          3870,
+          896
+        ],
+        [
+          3895,
+          895
+        ]
+      ]
+    }
+  },
+  "endpoint": "0006:01:00.0",
+  "id": "144d:a80b",
+  "bar0_host": "0x70300000",
+  "xnu_nvme_register_access_verified": true,
+  "ownership_transfer_verified": true,
+  "dma_verified": true,
+  "nvme_commands": 90,
+  "media_write": true,
+  "native_media_read_verified": true,
+  "native_media_write_verified": true,
+  "namespace": 1,
+  "sector_bytes": 512,
+  "table_crc32": "af746724",
+  "existing_test_file": "DNA4C75E.BIN",
+  "test_bytes": 4096,
+  "trial_and_restore_lba_inclusive": [
+    "0x80080",
+    "0x80087"
+  ],
+  "verified_restore_bytes": 65536,
+  "cold_read_after_restore_verified": false,
+  "disk_erased": false,
+  "install_ready": false,
+  "apfs_mounted": false,
+  "login_reached": false
+}
