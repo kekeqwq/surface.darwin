@@ -1,5 +1,13 @@
 # Surface Pro 11 Denali — 现场联调
 
+## 已构建 · Z11 · 为恢复系统提供软件 AES 服务
+
+[构建核对](evidence/denali-26c91-z11-build.json)单独记录内核与启动包。尚无 Z11 现场结论。现有 Z10 介质仍可用于确认 PATH。
+
+[驱动](tools/denali_26c91_accelerator.py)使用 UniXNU SoftwareAES 和现有的 macOS 板级注册代码。两份 Apple 卷通过认证后启动服务，调用 XNU 已注册的 corecrypto。使用 26C91 的 IOCryptoAcceleratorFamily 解析全部 10 个函数和 1 个数据符号，核对 285 个方法槽。将原有的板卡特定密钥派生代码排除在 Surface 构建之外。只处理显式传入的软件密钥，拒绝硬件密钥请求。设备树保留 defaults 节点，未改 AppleImage4 的处理函数、认证数据或等待条件。
+
+在 Surface 上，AES、KAT、INTERFACE、REGISTER 四项都为 1 才表明驱动通过已知答案测试和接口自检并完成注册。再看 PID1 BSD、CALLS、REGION、SPAWN 和 FRAMES，确认启动是否越过第 40 次 BSD 调用。即使服务全部通过，也需要看到实际的恢复界面。若系统停在文字画面，拍到第 16 行。内置三星盘保持只读。
+
 ## 待实测 · Z10 · 查明 PID 1 在等待什么
 
 [Z10](evidence/denali-26c91-z10-usb.json) 选唯一菜单项，短按电源键确认，再按 M。若进恢复界面，打开“磁盘工具”并选择“显示所有设备”，先确认 Samsung。若仍是文字，等顶部 SAMPLE 到 0000000F 或更大，拍到全部十五行，尤其是 PATH 和 COPY 两行。内盘保持只读。

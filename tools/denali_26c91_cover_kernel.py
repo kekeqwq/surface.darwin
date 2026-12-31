@@ -113,13 +113,15 @@ def members(dest, env):
 
 
 def verify(work, *, generate=sources):
-    check_panel(work, cover=True)
     ram.late.check(work)
     folder = work/PROFILE
     image = work/(PROFILE+'-fileset')/'kernel.macho'
     report = json.loads(image.with_name('verified.json').read_bytes())
+    generated = generate(report['bytes'])
+    aes = 'NativeAES.cpp' in generated
+    check_panel(work, cover=True, aes=aes)
     require(report['sha256'] == sha(image) and image.stat().st_size == report['bytes']
-            and report['branches'] == 281 and report['missing']==report['stubbed']==0
+            and report['branches'] == (291 if aes else 281) and report['missing']==report['stubbed']==0
             and report['members']==80 and report['closure']==87
             and report['native_sha256'] == sha(folder/'mach.development.bcm2837')
             and report['trust_sha256'] == sha(image.with_name('kernel.macho.trustcache')), 'Type Cover link')
@@ -128,7 +130,7 @@ def verify(work, *, generate=sources):
     require({'_sp11_sam_service_attach','_sp11_sam_hid_device_probe','_sp11_sam_register_hid_sink',
              '_sam_kbd_decode','_sam_ptp_decode','_denali_cover_status','_denali_ramfile_attach'} <= symbols and
             not {'_cover_report','_denali_hid_witness','_denali_base_disk'} & symbols, 'unexpected input provider')
-    for name, content in (generate(report['bytes']) | cover.panel.sources()).items():
+    for name, content in (generated | cover.panel.sources()).items():
         require((folder/name).read_text()==content, 'changed source '+name)
     funcs, values, summary = cover.qualify()
     require(json.loads((folder/'cover.json').read_bytes()) == summary and

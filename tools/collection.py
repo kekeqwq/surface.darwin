@@ -176,6 +176,10 @@ def verify(out, profile, folder, spec):
     # Count all function bindings, not absolute addresses of data objects.
     expected_branches = {'collection-abi': 177, 'gui-abi': 212 + 10 + 69 + 215 + 177, 'virt-gop': 212 + 10,
                          'virt-hid': 69}
+    if spec.get('denali_aes'):
+        require(spec.get('denali_gop') and spec.get('denali_cover') and
+                {'com.apple.iokit.IOCryptoAcceleratorFamily', 'com.apple.security.AppleImage4'} <= entries.keys(),
+                'Denali software AES requires the Recovery drivers and original accelerator family')
     if spec.get('denali_gop'):
         require(profile == 'denali-vm-split-tcg' and 'libDenaliRoot.a' in source['linked_archives'] and
                 {'com.apple.iokit.IOMobileGraphicsFamily', 'com.apple.iokit.IOSurface',
@@ -186,6 +190,8 @@ def verify(out, profile, folder, spec):
             require({'com.apple.iokit.IOHIDFamily', 'com.apple.driver.AppleHIDKeyboard'} <= entries.keys(),
                     'Denali keyboard providers')
             expected_branches[profile] += 69
+        if spec.get('denali_aes'):
+            expected_branches[profile] += 10
     else:
         require(not spec.get('denali_cover'), 'Denali cover requires a display build')
     if profile == 'virt-triad':

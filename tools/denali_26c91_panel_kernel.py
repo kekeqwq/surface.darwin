@@ -43,20 +43,22 @@ def members(dest, env):
     return pivot.storage(dest, env)+panel.compile_objects(dest, env)
 
 
-def check_panel(folder, *, cover=False):
+def check_panel(folder, *, cover=False, aes=False):
     d = folder/PROFILE
     args = json.loads((d/'bsd_init.argv.json').read_text())
     require('XNU_NATIVE_LEGACY_DISPLAY=1' in args and 'XNU_SHENG_PMGR=0' in args, 'GOP driver not selected')
     imports = json.loads((d/'display.json').read_bytes())
     report = json.loads((folder/(PROFILE+'-fileset')/'verified.json').read_bytes())
-    require(imports['functions'] == 212 and report['branches'] == 212+(69 if cover else 0) and imports['slots'] == 483 and
+    require(imports['functions'] == 212 and report['branches'] == 212+(69 if cover else 0)+(10 if aes else 0) and
+            imports['slots'] == 483 and
             imports['abstract_implemented'] == 9, 'wrong display interface')
     syms = set(subprocess.check_output(['xcrun','nm','-gUj',d/'mach.development.bcm2837'],
                                        text=True, timeout=30).splitlines())
     require({'_native_legacy_display_probe', '_native_legacy_display_late_probe',
              '_native_legacy_gop_mapping_observed', '_denali_recovery_read'} <= syms and
-            not {'_native_gop_presenter_create', '_denali_gop_report', '_native_ufs_dpu_map',
-                 '_sheng_software_aes_probe'} & syms, 'offline or direct display code linked')
+            not {'_native_gop_presenter_create', '_denali_gop_report', '_native_ufs_dpu_map'} & syms,
+            'offline or direct display code linked')
+    require(('_sheng_software_aes_probe' in syms) == aes and (not aes or cover), 'unexpected AES configuration')
     pivot.check_formats(folder)
 
 
