@@ -67,13 +67,13 @@ def patches(sample, width, height, color):
     return points
 
 
-def strip(sample, width, height, green, purple):
+def strip(sample, width, height, green, purple, *, cropped_phase=False):
     x0, y0, w0, h0 = green
     x1, y1, w1, h1 = purple
     pitch = (x1-x0)/110
     if not (max(16, width/200) <= pitch <= width/110 and abs(y1-y0) < .15*(x1-x0) and
             .45*pitch <= min(w0, w1, h0, h1) and max(w0, w1, h0, h1) <= 1.65*pitch and
-            x0 > 5*pitch and x1+4*pitch < width):
+            x0 > 5*pitch and x1+(2 if cropped_phase else 4)*pitch < width):
         return None
 
     def cy(x):
@@ -111,6 +111,11 @@ def strip(sample, width, height, green, purple):
         pairs.append(tuple(pair))
     scale = (pairs[-1][1][0]-pairs[-2][1][0])/(9*24)
     tags = tuple((x, cy(x)) for x in (round(x1+scale*(30+20*i)) for i in range(4)))
+    if cropped_phase:
+        # All data and the end delimiter are required. Never fill in a missing phase bit.
+        tags = tuple((x, y) for x, y in tags if x+5 < width)
+        if len(tags) < 2:
+            return None
     if tags[-1][0]+5 >= width or not all(5 <= y < height-5 for _, y in tags):
         return None
     return Band(((x0, y0), pairs[6][0], (x1, y1)), tuple(pairs), tags)

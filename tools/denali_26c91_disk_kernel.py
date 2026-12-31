@@ -411,7 +411,7 @@ def compile_native(work,end,seed_bytes):
     return compile_board(work,sources(end,seed_bytes),storage,seed_bytes,owner_store=True)
 
 
-def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_units=()):
+def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_units=(),denali_gop=False):
     require(owner_store or not seed_bytes,'cannot use a persistent seed for recovery')
     (work/'tree').symlink_to(field.TREE,target_is_directory=True)
     dest=work/PROFILE
@@ -431,7 +431,8 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_u
                            ('return','denali_return.inc',n.PRIOR),('startup','startup.c',n.PRIOR),
                            ('bsd_init','bsd_init.c',kpi.OLD), *extra_units]:
         obj=unit+('.cpo' if unit == 'IORegistryEntry' else '.o')
-        source_units = {'dtrace_subr': ('bsd', 'dev/dtrace'), 'log': ('libkern', 'os'),
+        source_units = {'vfs_syscalls': ('bsd', 'vfs'),
+                        'dtrace_subr': ('bsd', 'dev/dtrace'), 'log': ('libkern', 'os'),
                         'IORegistryEntry': ('iokit', 'Kernel')}
         if unit in source_units:
             area, source_folder = source_units[unit]
@@ -451,6 +452,10 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_u
         else:
             args=[v.replace(str(base)+'/',str(dest)+'/').replace(str(base)+'=',str(dest)+'=') for v in args]
             args+=['-iquote',str(base)]
+        if unit=='bsd_init' and denali_gop:
+            require(not owner_store and args.count('XNU_NATIVE_LEGACY_DISPLAY=0')==1 and
+                    'XNU_SHENG_PMGR=0' in args, 'unexpected display profile')
+            args[args.index('XNU_NATIVE_LEGACY_DISPLAY=0')]='XNU_NATIVE_LEGACY_DISPLAY=1'
         if unit=='bsd_init' and owner_store:
             for flag in ('XNU_OWNER_ROOT_AUDIT','XNU_OWNER_ROOT_TRUST'):
                 args[args.index(flag+'=0')]=flag+'=1'

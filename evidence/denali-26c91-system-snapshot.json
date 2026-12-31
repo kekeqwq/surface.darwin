@@ -1,0 +1,16 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "volume": "System",
+  "manifest_sha256": "c041140b13e70c8619aa6cddd5ec73adc9bcae198af2b1c9c48527b915fe2182",
+  "inventory_sha256": "304e53d4a55aceb401a5073cc1d419a7bf151abae041d659556d891fbd0e500f",
+  "tool_sha256": "ccce873ed3dfb6c223102c0846b69424d67aff986c2938957020ae413f604528",
+  "apple_system_volume_digest_matches_manifest": true,
+  "snapshot_name_matches_root": true,
+  "catalog_root_matches_system_volume": true,
+  "catalog_nodes_hashed": 56908,
+  "catalog_records": 3072119,
+  "user_file_contents_verified": false,
+  "hardware_boot_observed": false,
+  "surface_write": false
+}

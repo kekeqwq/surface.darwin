@@ -15,7 +15,7 @@ from r0 import require
 from sources import ROOT
 
 
-def isolated_band(sample, width, height):
+def isolated_band(sample, width, height, *, cropped_phase=False):
     # A cyan status glyph may touch the last tile of an octet. Restrict only
     # the geometric edge search to the upper row. All subsequent measurements,
     # including colors, tags and the CRC, use the original bitmap.
@@ -34,7 +34,7 @@ def isolated_band(sample, width, height):
                 if g > 100 and abs(r-b) > 80 and g-max(r, b) < 45:
                     return (255, 160, 35) if r > b else (0, 200, 255)
                 return r, g, b
-            band = wire.strip(edge, width, height, start, end)
+            band = wire.strip(edge, width, height, start, end, cropped_phase=cropped_phase)
             if band:
                 matches.append(band)
     require(len(matches) == 1, 'incomplete or ambiguous upper row')
@@ -45,7 +45,7 @@ def by_word(sample, band, radius):
     """Allow camera distortion across the full row. Use the four measured
     octets of each word as a group, independently of the byte-level check.
     """
-    require(len(band.octets) == 12 and len(band.tags) == 4, 'incomplete row')
+    require(len(band.octets) == 12 and 2 <= len(band.tags) <= 4, 'incomplete row')
     decoded = []
     for i in range(3):
         x, y = band.octets[4*i][0]
@@ -61,17 +61,20 @@ def by_word(sample, band, radius):
         decoded.append(value)
     require(all(g > 140 and g-max(r, b) > 55 for t in band.tags
                 for r, g, b in wire.photo.window(sample, *t, radius)), 'word phase color')
-    return decoded, 15
+    return decoded, 15 if len(band.tags) == 4 else None
 
 
-def read(raw, *, isolate=False, local=False):
+def read(raw, *, isolate=False, local=False, cropped_phase=False):
     width, height = struct.unpack_from('<ii', raw, 18)
     sample = wire.bmp(raw)
-    band = (isolated_band if isolate else band_for)(sample, width, abs(height))
+    require(not cropped_phase or (isolate and local), 'crop requires local upper-row decoding')
+    band = (isolated_band(sample, width, abs(height), cropped_phase=cropped_phase) if isolate
+            else band_for(sample, width, abs(height)))
     def project(radius):
         return by_word(sample, band, radius) if local else wire.row(sample, band.anchors, radius)
     words, phase = project(0)
-    require(phase == 15 and all(project(n) == (words, phase) for n in (2, 4)),
+    require((phase == 15 or (cropped_phase and phase is None)) and
+            all(project(n) == (words, phase) for n in (2, 4)),
             'phase or sampling disagreement')
     # Cross-check independent interpolation of the measured ends of each byte.
     for radius in (0, 2, 5):
@@ -95,13 +98,15 @@ def read(raw, *, isolate=False, local=False):
     result = {'bitmap_sha256': hashlib.sha256(raw).hexdigest(), 'pixels': [width, abs(height)],
               'anchors': band.anchors, 'words': [f'{n:08x}' for n in words],
               'phase': phase, 'crc16': f'{trailer&65535:04x}', 'step': step}
+    if phase is None:
+        result.update(visible_green_phase_tiles=len(band.tags), cropped_phase=True)
     if step >= 204:
         result.update(completions_mod_8388608=first & 0x7fffff, timer_interrupt_seen=bool(first & 0x800000),
                       info_hex=f'{detail:08x}')
     return result
 
 
-def photo(path, *, isolate=False, local=False):
+def photo(path, *, isolate=False, local=False, cropped_phase=False):
     require(path.is_file() and not path.is_symlink() and path.suffix.lower() in ('.heic', '.jpg', '.jpeg', '.bmp')
             and path.stat().st_size < (144 if path.suffix.lower() == '.bmp' else 32) << 20, 'local camera file')
     raw = path.read_bytes()
@@ -116,7 +121,8 @@ def photo(path, *, isolate=False, local=False):
                            check=True, timeout=40, stdout=subprocess.DEVNULL)
             require(dest.stat().st_size <= 144 << 20, 'large bitmap')
             bmp = dest.read_bytes()
-        info = read(bmp, isolate=isolate, local=local) | {'source_sha256': hashlib.sha256(raw).hexdigest()}
+        info = read(bmp, isolate=isolate, local=local, cropped_phase=cropped_phase)
+        info['source_sha256'] = hashlib.sha256(raw).hexdigest()
         if isolate:
             info['geometry'] = 'upper row only'
         if local:
@@ -130,5 +136,6 @@ if __name__ == '__main__':
     parser.add_argument('image', type=Path)
     parser.add_argument('--isolate', action='store_true', help='limit geometry detection to the upper row')
     parser.add_argument('--local', action='store_true', help='measure each 32-bit group independently')
+    parser.add_argument('--cropped-phase', action='store_true', help='allow a clipped phase marker, reported unknown')
     args = parser.parse_args()
-    print(json.dumps(photo(args.image, isolate=args.isolate, local=args.local), indent=2))
+    print(json.dumps(photo(args.image, isolate=args.isolate, local=args.local, cropped_phase=args.cropped_phase), indent=2))

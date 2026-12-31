@@ -242,7 +242,19 @@ def arguments(tag):
 
 
 def variant(tag):
-    return menu().replace(ARGS, arguments(tag)).replace('Y91', tag).replace('y91-recovery', tag.lower()+'-recovery')
+    entry = tag.lower()+'-recovery'
+    text = menu().replace(ARGS, arguments(tag)).replace('Y91', tag).replace('y91-recovery', entry)
+    if tag >= 'Z02':
+        text = text.split('[[entry]]\nid = "ssd-ns7"', 1)[0].rstrip()+'\n'
+        text = one(text, 'default = "cpu-features"', f'default = "{entry}"')
+        cfg = tomllib.loads(text)
+        require(cfg['boot'] == {'timeout': -1, 'default': entry} and not cfg['kits']['autoload']
+                and len(cfg['entry']) == 1 and cfg['entry'][0]['id'] == entry
+                and cfg['entry'][0]['confirm'] and cfg['entry'][0]['type'] == 'xnu'
+                and cfg['entry'][0]['path'] == 'Payloads/'+STEM.replace('Y91', tag)
+                and cfg['driver'] == [{'path': 'Payloads/'+DRIVER.replace('Y91', tag)}],
+                'manual single-entry Recovery menu required')
+    return text
 
 
 def package(folder, generate=rk.sources, tag='Y91'):

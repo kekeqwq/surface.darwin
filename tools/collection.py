@@ -176,6 +176,12 @@ def verify(out, profile, folder, spec):
     # Count all function bindings, not absolute addresses of data objects.
     expected_branches = {'collection-abi': 177, 'gui-abi': 212 + 10 + 69 + 215 + 177, 'virt-gop': 212 + 10,
                          'virt-hid': 69}
+    if spec.get('denali_gop'):
+        require(profile == 'denali-vm-split-tcg' and 'libDenaliRoot.a' in source['linked_archives'] and
+                {'com.apple.iokit.IOMobileGraphicsFamily', 'com.apple.iokit.IOSurface',
+                 'com.apple.filesystems.apfs', 'com.apple.iokit.IOStorageFamily'} <= entries.keys(),
+                'Denali GOP collection providers')
+        expected_branches[profile] = 212
     if profile == 'virt-triad':
         require({'com.apple.filesystems.apfs', 'com.apple.iokit.IOStorageFamily', 'com.apple.security.AppleImage4',
                  'com.apple.driver.AppleMobileFileIntegrity'} <= entries.keys() and

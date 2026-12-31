@@ -109,14 +109,15 @@ def storage(dest, env, *, disk_source=None, service_source=None):
     return [base, deferred, service]
 
 
-def build(end=prev.END, *, generate=sources, extra_units=(), tag='y91', storage_inputs=storage):
+def build(end=prev.END, *, generate=sources, extra_units=(), tag='y91', storage_inputs=storage, denali_gop=False):
     require(os.geteuid() and sha(recovery.REPORT) == CHECK and shutil.disk_usage(ROOT).free > 2 << 30,
             'missing recovery inventory or build space')
     for _ in range(4):
         work = Path(tempfile.mkdtemp(prefix=tag+'-kernel-', dir=ROOT/'build'))
         print('Building', work.name, hex(end), flush=True)
-        board.compile_board(work, generate(end), storage_inputs, 0, owner_store=False, extra_units=extra_units)
-        report = release.prelink(work)
+        board.compile_board(work, generate(end), storage_inputs, 0, owner_store=False,
+                            extra_units=extra_units, denali_gop=denali_gop)
+        report = release.prelink(work, denali_gop=denali_gop)
         if report['bytes'] != end:
             end = report['bytes']
             continue

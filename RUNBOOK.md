@@ -1,14 +1,22 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z01 · 恢复卷挂载期间暂缓注册根设备
+## 待实测 · Z02 · 从临时设备目录挂载恢复卷
 
-[本轮 U 盘](evidence/denali-26c91-z01-usb.json)手选 Z01，短按电源键确认，按提示按 M。拍摄整个顶部，含 S 编号、INFO、APFS、MEDIA、两行 LOG、BASE。若出现恢复界面，先打开「磁盘工具 → 显示 → 显示所有设备」核对三星内盘。
+[本轮 U 盘](evidence/denali-26c91-z02-usb.json)只保留 Z02 启动项。短按电源键确认，再按 M。拍下整个顶部，保留右侧最后四个绿色标记。进入恢复界面后先打开「磁盘工具 → 显示 → 显示所有设备」核对三星内盘。
+
+[启动流程](probe/denali_recovery_namespace.inc)将临时 devfs 挂在内存中，只在该实例下建立 `/System/Volumes/BaseSystem`。核对设备号后，使用 [XNU 的 kernel_mount](tools/denali_26c91_namespace.py) 打开设备与挂载 APFS。MEDIA 的 0x100、0x200、0x400、0x800 依次表示 devfs 挂好、临时目录生效、块设备一致、即将进入 APFS。S229 仅说明挂载返回，随后还须根卷认证、PID 1 与图形会话。内盘保留只读限制。
+
+U 盘清理以同一次连接的设备身份和恢复镜像校验为前提。新菜单和文件在只读重挂后通过校验，再清掉 547 个历史文件及其附属文件，最终复核 7 个启动文件，剩余 28,752,510,976 字节。清单只包含项目文件。
+
+## 已实测 · Z01 · 恢复卷挂载期间暂缓注册根设备
+
+[IMG_0323](evidence/denali-26c91-z01-live.json) 的 12 字节数据和 CRC16 校验通过。右侧只拍到 3 个绿色标记，完整相位记为未知。S228，MEDIA BB，BASE 0，DEFAULT 2，NAMED 2，FLAGS 04101001。仍在查找根快照时停止。
 
 [Z01](tools/denali_26c91_pending.py) 将待挂载设备单独保存，成功后才设置 rootdev 和 rootvp。MEDIA 高位 0x80 表示进入该路径，0x40 记录挂载成功分支。保留 Apple 根卷认证与只读限制。
 
 ## 已实测 · Z00 · 核对恢复卷类型与挂载点
 
-[IMG_0322](evidence/denali-26c91-z00-live.json) 两行色块校验通过。S228，MEDIA 3B，BASE 0，DEFAULT 2，NAMED 2，FLAGS 04101001。APFS 仍按主系统导入哈希并查找快照，恢复卷没有快照。更改挂载点没有解除阻塞。
+[IMG_0322](evidence/denali-26c91-z00-live.json) 顶部数据行 CRC16 校验通过。S228，MEDIA 3B，BASE 0，DEFAULT 2，NAMED 2，FLAGS 04101001。APFS 仍按主系统导入哈希并查找快照，恢复卷没有快照。更改挂载点没有解除阻塞。
 
 [Z00](tools/denali_26c91_pivot.py) 在调用文件系统期间使用 XNU 的 `/System/Volumes/BaseSystem` 挂载点名称和挂载中标志，成功后再发布为根。BASE 来自 APFS 导入根哈希时的类型参数，DEFAULT 和 NAMED 记录两次快照查找日志中的错误号，FLAGS 是进入文件系统前的 VFS 挂载标志。尚未取得的值显示为 FFFFFFFF。数值来自三条已按文件集核对的日志格式，不读取字符串参数的内容。
 

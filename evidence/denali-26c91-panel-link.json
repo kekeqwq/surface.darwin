@@ -1,0 +1,24 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "panel": [
+    2880,
+    1920
+  ],
+  "row_bytes": 11520,
+  "class": "IOMobileFramebufferLegacy",
+  "display_functions": 212,
+  "display_slots": 483,
+  "bytes": 142802944,
+  "sha256": "3a7efd9f12b8ddb6b36cd083a5e80d26abe2d670761f6d638b8960d6cae60296",
+  "trust_sha256": "6598cbb01d2b66d29b30556fdea481334a02919b507db08c08dcdf0d405b64a1",
+  "missing": 0,
+  "stubbed": 0,
+  "members": 80,
+  "closure": 87,
+  "base_mount": "Z00",
+  "cross_linked_only": true,
+  "usb_deployed": false,
+  "surface_display_observed": false,
+  "window_server_observed": false
+}

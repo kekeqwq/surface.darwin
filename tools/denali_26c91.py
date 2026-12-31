@@ -19,7 +19,7 @@ from denali_protection_usb import store
 from r0 import CORE,require,sha,toml
 from sources import ROOT,check
 
-TOOL = 'b3ee5b875965cea1da270c3cda199a6a606c4038e0ee4cadaf4249c60ce731cc'
+TOOL = 'f55a79948c02e6031bf9dc5bf2f0890a7336aa6bc38e2fdcbbb10dbaf0ca81ac'
 ABI_TEMPLATE = 'c2b2b644f6b022190ceba6708e8810d4e11088632ececf8f17a21cd705d0cb21'
 KC = '0c825660283362c6cfaf03a042f4d3e819d1c83d75b9d8fef980db0965157b87'
 PINS = {
@@ -110,12 +110,14 @@ def inputs():
     return p['kernel']['prelink'],kc,items
 
 
-def prelink(folder):
+def prelink(folder, *, denali_gop=False):
     subset,kc,items=inputs()
     upstream=abi.release(BASE,profile()['ipsw'],subset)
     # Keep the same 73 roots as the Surface S159 build for the diagnostic.
     # The additional keyboard, compression and network FS providers belong to the full build.
     spec=upstream['kernel']['prelink']|{'roots':subset['roots']}
+    if denali_gop:
+        spec['denali_gop']=True
     tool=abi.kit(BASE,folder)
     # A private module instance keeps the historical release and replay tools unchanged.
     recipe=importlib.util.spec_from_file_location('collection_26c91',collection.__file__)
@@ -134,7 +136,8 @@ def prelink(folder):
     c.build(folder,cpu.tcg.PROFILE,spec,kc)
     path=cpu.layout.fileset(folder)
     report=json.loads(path.with_name('verified.json').read_bytes())
-    require(sha(path)==report['sha256'] and report['missing']==report['stubbed']==report['branches']==0 and
+    require(sha(path)==report['sha256'] and report['missing']==report['stubbed']==0 and
+            report['branches']==(212 if denali_gop else 0) and
             report['members']==80 and report['closure']==87 and report['trust_sha256']==sha(path.with_name('kernel.macho.trustcache')),
             'incomplete collection')
     store(folder/'release.json',{'version':VERSION,'build':BUILD,'manifest_sha256':PLIST,'index_sha256':INDEX,

@@ -1,4 +1,4 @@
-"""Update only a previously verified manual Recovery entry. Keep BaseSystem and older payloads."""
+"""Stage manual Recovery on the identified SanDisk. Retire old boot packages after readback."""
 import argparse
 import fcntl
 import json
@@ -111,6 +111,76 @@ def validated(dest, bundle, tag, old):
     return new
 
 
+def unused_files(target, dev):
+    """List only the retired Denali files on this specific FAT boot volume."""
+    import stat
+    require(set(target) >= {DISK, usb.ACTIVE, 'EFI/BOOT/BOOTAA64.EFI'} and
+            len(target) == 7 and MOUNT.stat().st_dev == dev and os.path.ismount(MOUNT),
+            'unexpected boot inventory')
+    found = {}
+    for directory in ('', 'EFI', 'EFI/BOOT', 'EFI/UniXNU', 'EFI/UniXNU/Payloads'):
+        parent = MOUNT/directory
+        require(parent.resolve(strict=True) == parent and parent.stat().st_dev == dev, 'foreign path')
+        for path in parent.iterdir():
+            rel = str(path.relative_to(MOUNT))
+            if rel in target:
+                continue
+            # Include pre-inventory experiments and Finder companions of retired files.
+            name = path.name.removeprefix('._')
+            if str(Path(directory)/name) in target:
+                continue
+            retired = ((directory == 'EFI/UniXNU/Payloads' and
+                        re.fullmatch(r'[\w-]+\.(?:efi|macho(?:\.adt|\.trustcache)?|adt|trustcache|bin)', name, re.I))
+                       or (directory == 'EFI/UniXNU' and re.fullmatch(r'unixnu\.before-[\w.-]+\.toml', name))
+                       or (not directory and re.fullmatch(r'[A-Z0-9-]+\.BAK', name)))
+            if not retired:
+                continue
+            st = path.lstat()
+            require(st.st_dev == dev and stat.S_ISREG(st.st_mode) and
+                    path.resolve(strict=True) == path, 'foreign retirement path')
+            found[rel] = (st.st_size, st.st_mtime_ns)
+    return found
+
+
+def prune(whole, part, guard, dev, before, session, state, obsolete, expected, checked, sw):
+    # A failed stage or readback never removes the previously bootable files.
+    prior.inventory(expected, dev)
+    usb.verify(MOUNT, checked, dev)
+    guard()
+    require(snapshot(before, session, dev) == state and usb.mounted(whole, part, False) == dev,
+            'changed staged SanDisk')
+    plan = unused_files(expected, dev)
+    require(all(p in plan or not os.path.lexists(MOUNT/p) for p in obsolete), 'unexpected prior filename')
+    if plan:
+        print('Removing retired payloads, menus and backups:', len(plan), flush=True)
+        try:
+            dev = switch(whole, part, guard, True)
+            guard()
+            require(snapshot(before, session, dev) == state and usb.mounted(whole, part, True) == dev,
+                    'changed target during cleanup')
+            prior.inventory(expected, dev)
+            usb.verify(MOUNT, {usb.ACTIVE: expected[usb.ACTIVE]}, dev)
+            for i, rel in enumerate(sorted(plan, key=lambda n: (n == sw.backup, '/._' not in n, n))):
+                if i % 32 == 0:
+                    guard()
+                    require(MOUNT.stat().st_dev == dev, 'changed mount')
+                path = MOUNT/rel
+                if not os.path.lexists(path) and path.name.startswith('._'):
+                    continue
+                prior.inventory([rel], dev)
+                st = path.lstat()
+                require((st.st_size, st.st_mtime_ns) == plan[rel] and rel not in expected, 'changed old file')
+                path.unlink()
+        finally:
+            dev = switch(whole, part, guard, False)
+    guard()
+    require(snapshot(before, session, dev) == state and usb.mounted(whole, part, False) == dev
+            and not unused_files(expected, dev) and not any(os.path.lexists(MOUNT/p) for p in obsolete),
+            'incomplete retirement')
+    print('SanDisk free bytes after cleanup:', shutil.disk_usage(MOUNT).free, flush=True)
+    return dev
+
+
 def update(settings, action):
     tag, before, receipt, pin, folder, bundle = settings
     if action == 'check-base':
@@ -120,11 +190,19 @@ def update(settings, action):
     new = validated(dest, bundle, tag, old)
     sw = usb.MenuSwitch(tag.lower(), len(old))
     original = {usb.ACTIVE: old[usb.ACTIVE]}
-    carry = {k: old[k] for k in ['EFI/BOOT/BOOTAA64.EFI', *(boot.PAYLOAD+f for f in
-             ('CpuFeatures.efi', 'SsdGpt.efi', 'SsdRead.efi', 'SsdNs7.efi'))]}
-    checked = carry | new | {sw.backup: old[usb.ACTIVE]}
-    expected = old | checked
-    require(len(expected) == len(old)+5 and len(checked) == 11, 'unexpected inventory')
+    compact = tag >= 'Z02'
+    carry = {'EFI/BOOT/BOOTAA64.EFI': old['EFI/BOOT/BOOTAA64.EFI']}
+    if compact:
+        checked = carry | new
+        expected = checked | {DISK: old[DISK]}
+        obsolete = (old.keys() | {sw.backup}) - expected.keys()
+        require(len(expected) == 7 and len(obsolete) == len(old)-2, 'unexpected compact inventory')
+    else:
+        carry.update({boot.PAYLOAD+f: old[boot.PAYLOAD+f] for f in
+                      ('CpuFeatures.efi', 'SsdGpt.efi', 'SsdRead.efi', 'SsdNs7.efi')})
+        checked = carry | new | {sw.backup: old[usb.ACTIVE]}
+        expected = old | checked
+        require(len(expected) == len(old)+5 and len(checked) == 11, 'unexpected inventory')
     transfer, menu, result = (dest/n for n in ('handoff.json', 'previous.toml', 'usb-readback.json'))
     if action != 'publish':
         require(action in ('deploy', 'resume-staging', 'finish-readback') and not os.path.lexists(result),
@@ -171,6 +249,8 @@ def update(settings, action):
         require(header == json.loads(transfer.read_bytes()) and sha(menu) == old[usb.ACTIVE] and
                 snapshot(before, session, dev) == state and usb.mounted(whole, part, False) == dev
                 and not os.path.lexists(MOUNT/sw.pending), 'unexpected readback state')
+        if compact:
+            dev = prune(whole, part, guard, dev, before, session, state, obsolete, expected, checked, sw)
         print('Read-only verification', len(expected), 'paths,', len(checked), 'full digests.', flush=True)
         prior.inventory(expected, dev)
         usb.verify(MOUNT, checked, dev)
@@ -192,6 +272,7 @@ def update(settings, action):
             'bundle_sha256': bundle, 'files_sha256': checked, 'readback_sha256': sha(result),
             'shared_before_switch_sha256': {DISK: media.recovery.DIGEST},
             'paths_checked': len(expected), 'digests_reread': len(checked),
+            **({'retired_inventory_paths': len(obsolete), 'manual_entries': 1} if compact else {}),
             'ejected': True, 'autoboot': False, 'internal_writes_enabled': False,
             'installer_ui_observed': False, 'surface_boot_observed': False})
 
@@ -226,6 +307,9 @@ VERSIONS = {
     'Z01': ('Z01', ROOT/'evidence/denali-26c91-z00-usb.json', media.WORK/'boot-rafewrhh/usb-readback.json',
             'ea2d1c0c5a5a3035adeb8d978f0eac0a326cec713f03fc1b16ebe984b2f96833',
             'boot-5_s96_mg', '9b6abc46cf22cc33f60697808531db7bee1661d29cc29bee9d991404349ec97c'),
+    'Z02': ('Z02', ROOT/'evidence/denali-26c91-z01-usb.json', media.WORK/'boot-5_s96_mg/usb-readback.json',
+            '4be61e0edb6800653cb4bcc2ef16c3732073ba973554f59f4d6862a8322b70d4',
+            'boot-1oo9mdos', '79c349fea8ec5fdcbb5236edfa546ed8723597eea940c0c969b4709873b58c25'),
 }
 
 
