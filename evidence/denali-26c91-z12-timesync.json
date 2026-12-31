@@ -1,0 +1,35 @@
+{
+  "build": "26C91",
+  "tag": "Z12",
+  "kind": "static network and time service inventory",
+  "kernel_sha256": "68b9d56c7f3e45db4afc8c507c98142ba2c43b6be96920b8be385843b54ced68",
+  "receipt_sha256": "a1b6fbbfd342e62155ea47e994bd1b36ecf87d2c5c229a862961664751779f85",
+  "fixture_sha256": "60026416c10909af0d814ad142aeb6c31c51cec029a8c46fc58b683e2745ee22",
+  "network_symbols_resolved": 493,
+  "network_layout": {
+    "IOEthernetController": {
+      "slots": 400,
+      "instance_bytes": 280
+    },
+    "IOEthernetInterface": {
+      "slots": 346,
+      "instance_bytes": 328
+    }
+  },
+  "matching": {
+    "IONetworkStack": {
+      "IOProviderClass": "IOResources",
+      "IOResourceMatch": "IOBSD"
+    },
+    "IOTimeSyncRootService": {
+      "IOProviderClass": "IOResources"
+    },
+    "IOTimeSyncClockManager": {
+      "IOProviderClass": "IOTimeSyncRootService"
+    }
+  },
+  "ethernet_personalities": [],
+  "clock_publication_checked": false,
+  "network_interface_enumerated": false,
+  "limits": "A controller may be registered directly at run time. Only prelink metadata was inspected."
+}

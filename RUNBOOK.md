@@ -17,6 +17,12 @@
 
 若 WHOLE 为 00000080，检测到了多个整盘，后续字段不作判定。即使四项都符合预期，仍需从恢复界面的“磁盘工具”中选择“显示所有设备”，确认 Samsung 是否列出。此版没有向内置盘发出写入、抹除或格式化命令的路径。
 
+### 图形启动前的时钟依赖
+
+[Yoga 的网络注册顺序](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/tools/stage1-kc/build-kc-x1e.sh#L575-L593)让 X1EEthernet 等待 IOBSD，再让 IOTimeSyncRootService 等待 X1EEthernet。[Z12 的静态清单](evidence/denali-26c91-z12-timesync.json)显示当前集合保留 Apple 原有匹配条件。IONetworkStack 等待 IOBSD，IOTimeSyncRootService 匹配 IOResources，IOTimeSyncClockManager 匹配后者创建的服务。没有发现类名含 Ethernet 的匹配条目。驱动也可通过代码直接注册，需在实机检查接口及时钟是否发布。
+
+[检查工具](tools/denali_26c91_timesync.py)从 26C91 解析了 493 个网络符号，IOEthernetController 的 400 项和 IOEthernetInterface 的 346 项方法声明与板级接口一致。没有加入网络驱动或修改服务匹配条件。这项检查无法解释此前 PID 1 停在第 40 次 BSD 调用的原因。
+
 ## 已构建 · Z11 · 为恢复系统提供软件 AES 服务
 
 [构建核对](evidence/denali-26c91-z11-build.json)单独记录内核与启动包。Z11 未单独写盘，功能已合入 Z12。
