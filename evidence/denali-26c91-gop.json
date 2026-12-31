@@ -1,0 +1,21 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "kernelcache_sha256": "0c825660283362c6cfaf03a042f4d3e819d1c83d75b9d8fef980db0965157b87",
+  "vma2_sha256": "3fb991bc96a0dfd1bdf03cd4314505abb3d6c89d19609490e7b7727379e1e847",
+  "apple_class": "IOMobileFramebufferLegacy",
+  "instance_bytes": 9120,
+  "slots": 483,
+  "implemented": 31,
+  "abstract_implemented": 9,
+  "functions": 212,
+  "data_symbols": 2,
+  "address_source": "26C91",
+  "address_file_sha256": "f72219a8c763b5e009f0b8a856154fff8606bef9dac661cf571e64708324074a",
+  "reference_declarations_sha256": "8a11d93ae977953938294f66f2b5c0d9ad3036f4ed0a1b3bced00fc32b023880",
+  "object_sha256": "07fcfa2828a6acd6b815d66dc23bb6bff91ed91644e681e0e772b308221a6209",
+  "tool_sha256": "e4d74192f527e5c5b49aee921357e64ccaddef4447028fa1ee7437f69f08fea2",
+  "service_start_observed": false,
+  "windowserver_observed": false,
+  "surface_boot_observed": false
+}

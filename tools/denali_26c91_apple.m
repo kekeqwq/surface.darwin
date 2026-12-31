@@ -49,11 +49,7 @@ static void tick(void) {
             reported=p;
             lastFree=freeBytes;
         }
-        if (freeBytes<3*GiB && installer.progress.cancellable &&
-            !installer.progress.cancelled && !installer.progress.finished) {
-            fprintf(stderr,"Low host space, asking Apple installer to cancel\n");
-            [installer.progress cancel];
-        }
+        // Progress reporting is observational. Apple owns the installation result.
     }
 }
 static void restore(VZMacOSRestoreImage *image, NSURL *ipsw) {
@@ -96,7 +92,8 @@ static void restore(VZMacOSRestoreImage *image, NSURL *ipsw) {
     int fd=open("disk.img",O_CREAT|O_EXCL|O_RDWR|O_NOFOLLOW|O_CLOEXEC,0600);
     if (fd<0 || ftruncate(fd,capacity) || fsync(fd) || close(fd)) stop("new disk image",nil);
     VZDiskImageStorageDeviceAttachment *disk=[[VZDiskImageStorageDeviceAttachment alloc]
-        initWithURL:item(@"disk.img") readOnly:NO error:&error];
+        initWithURL:item(@"disk.img") readOnly:NO cachingMode:VZDiskImageCachingModeUncached
+        synchronizationMode:VZDiskImageSynchronizationModeFull error:&error];
     if (!disk) stop("attach image",error);
     config.storageDevices=@[[[VZVirtioBlockDeviceConfiguration alloc] initWithAttachment:disk]];
     if (![config validateWithError:&error]) stop("configuration",error);

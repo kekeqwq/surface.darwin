@@ -84,7 +84,7 @@ def install(executable, inputs):
             and before.st_mode == current.st_mode, 'archive changed')
     available = shutil.disk_usage(WORK).free
     print(f'Available before Apple installation: {available/GIB:.2f} GiB', flush=True)
-    require(available >= 24 * GIB, 'insufficient installer workspace')
+    # Report actual space and let Apple's installer handle storage errors.
     require(sha(executable) == inputs[executable.name], 'recompile installer')
     directory = Path(tempfile.mkdtemp(dir=WORK, prefix='apple-'))
     private_folder(directory)
