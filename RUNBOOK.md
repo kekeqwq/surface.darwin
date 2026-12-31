@@ -1,6 +1,40 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z22 · 39 位用户地址空间（512 GiB）
+## 待实测 · Z23 · 捕获内核 PAC 失败的操作数与调用帧
+
+[Z22 实机](evidence/denali-26c91-z22-live.json) 已越过 Z19–Z21 的阻塞：pmap 非法 VA panic 不再出现，`bsd_init()` 返回（S237 BSD INIT COMPLETE），APFS `SEEN/FOUND 000000FF`、`COUNT 0000005D`、`MEDIA 001CFC61`，`init_stage`（PID1）到 1，`EXEC/CALLS/ROLES/SVC` 均为 0（launchd 尚未启动）。随后内核在 `_ipc_kobject_dealloc_port_and_unlock+0xd0` 触发内核态 PAC 认证失败：第 1 行 `FAULT PC 049885D0 LR 04988664 ESR 72000002`。ESR `0x72000002`：EC=`0x1C`（`ESR_EC_PAC_FAIL`）、IL=1、key 字段=2（ASDA，`ptrauth_key_process_independent_data`）。PC `049885D0` 是内联 `ipc_kobject_get_raw(port, type)` 的 `autda x16, x17`，用 `ptrauth_blend_discriminator(&port->ip_kobject, type ^ 0x5A)` 认证 `port->ip_kobject`（port+0x50）；同一函数 +0x50 对 `iol_pointer` 的 autda 已成功，说明端口已加锁、`io_label_lock` 正常且传入的 `type` 等于端口 `io_type`。LR `04988664` 是同一函数内联 `waitq_held()` 断言调用留下的链接寄存器（+0x164），不是调用者返回地址。
+
+Z23 保留 Z22 的全部内核改动（39 位用户 pmap），只在 `panic_with_thread_kernel_state` 钩子中、`denali_abort_line` 画完第 1 行后再调用 `denali_fault_state(state)`，用故障时的寄存器与保存的 x29 帧链覆盖第 2–6、13 行。驱动、I/O、策略与启动参数不变；信任缓存、ADT 与 Z22 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z23-build.json)与[介质回执](evidence/denali-26c91-z23-usb.json)。
+
+| 面板字段 | Z23 预期 | 含义 |
+| --- | --- | --- |
+| 第 1 行 FAULT | PC / LR / ESR 随内核偏移变化 | Z22 已见 `PC 049885D0 LR 04988664 ESR 72000002` |
+| 第 2 行 PAC | `PORT xxxxxxxx TYPE xxxxxxxx IOB xxxxxxxx KOBJ xxxxxxxx` | x0 端口低 32 位；x2（kotype）；端口 `[0]` 的 `io_bits`（byte0=io_type，byte1 位 0–2=io_state，byte2=io_label_lock）；x16 原始 `ip_kobject` 低 32 位 |
+| 第 3 行 PAC | `X17 xxxxxxxx X8 xxxxxxxx SCTL xxxxxxxx CPSR xxxxxxxx` | x17 判别式低 32 位；x8 已认证 label 指针低 32 位；`SCTLR_EL1` 低 32 位（bit31/30/27/13 为 IA/IB/DA/DB 使能）；保存的 CPSR |
+| 第 4 行 CALL | 7 个 8 位十六进制偏移 | 从 x29 帧链取出的 7 个去签名返回地址（相对 `0xfffffff007004000`） |
+| 第 5 行 PAC | `KHI xxxxxxxx IOLP xxxxxxxx X1 xxxxxxxx STG xxxxxxxx` | x16 高 32 位（含 PAC 签名位）；端口 `[8]` 的 `iol_pointer` 低 32 位；x1（mscount）；`init_stage` |
+| 第 6 行 PAC | `SP xxxxxxxx FP xxxxxxxx X10 xxxxxxxx X3 xxxxxxxx` | 故障时 SP、FP（x29）、x10（`io_bits`+`io_references`）、x3 |
+| 第 13 行 CALL2 | 7 个偏移 | 帧链后续 7 个返回地址 |
+| 第 7–12、14–18 行 | 继承 Z22 面板 | GOP、SAM、AES、SSD、DEFAULTS 等同前 |
+
+选 Z23，短按电源确认，下一次提示按 M。出现红字 FAULT 后等约 15 秒再拍顶部彩条和完整 19 行，重点是第 1–6、13 行。若进入恢复界面，打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+
+## 已实测 · Z22 · 39 位用户 pmap 生效，转入内核态 PAC 认证失败
+
+[IMG_0344](evidence/denali-26c91-z22-live.json) 显示 Z22 的 39 位用户 pmap 修复已生效：Z19–Z21 的 `_pmap_enter_options_internal` 非法 VA panic 不再出现，`bsd_init()` 返回（S237 BSD INIT COMPLETE）。照片由操作者以 HEIC 提供，顶部彩条未解码，19 行由照片转录并与[构建回执](evidence/denali-26c91-z22-build.json)、[介质回执](evidence/denali-26c91-z22-usb.json)核对。
+
+| 实机字段 | 读数 | 含义 |
+| --- | --- | --- |
+| 头部 | `S237 BSD INIT COMPLETE` / IO 00000011 / IRQ 00000692 / INFO 00000000 | `bsd_init()` 已返回，用户 pmap 缺页 panic 不再出现 |
+| FAULT | PC 049885D0 / LR 04988664 / ESR 72000002 | `_ipc_kobject_dealloc_port_and_unlock+0xd0` 的 `autda x16, x17`；EC 0x1C（`ESR_EC_PAC_FAIL`），key=ASDA |
+| APFS | SEEN 000000FF / FOUND 000000FF / COUNT 0000005D / MEDIA 001CFC61 | 卷枚举 0xFF 项，日志槽 0x5D |
+| LOG | 0005E456 0005E564 00047823 00027FD9 0003C09B 0003B991 0003BBA5 / 00045F91 0003D0E5 0003DBDF 00014B6B 00045F91 0003C09B 0003B991 | 与 Z17/Z18 相同（相对偏移未变） |
+| SAM / EXEC / SAMPLE | PID1 00000001；EXEC/CALLS/ROLES/FRAMES 全 0；SVC/OTHER EC/PID1 BSD 全 0 | `bsdinit_task` 刚到 stage 1（`process_name`/`ux_handler_setup` 之间），launchd 未启动 |
+| 其余 | BASE 1/FFFFFFFF/FFFFFFFF/04101001；LBA MISS FFFFFFFF SECTORS 0 FIRST 0003B932 SECOND 0003B967；AES 1/1/1/1；DEFAULTS 1/2/2/4；A WAIT 04000000 A BLOCK 1 I WAIT 04000019 I BLOCK 0000000E | 与 Z21 同源；`I BLOCK` 由 0 变为 0xE |
+
+结论：`autda` 认证的是 `port->ip_kobject`（port+0x50），判别式 `blend(&port->ip_kobject, type ^ 0x5A)`；`iol_pointer` 认证已通过，因此不是端口锁或 `io_type`/`type` 不符，而是 `ip_kobject` 槽内保存的值本身认证失败（签名时类型不同、被 union 别名 `ip_nsrequest` 覆盖，或从未签名）。`handle_pac_fail` 判定为内核态后调用 `panic_with_thread_kernel_state`，Z22 的 FAULT 钩子先绘制第 1 行并置 `panic_drawn=1`，故 PANIC 行未覆盖。Z23 已写入 SanDisk 并弹出（[构建回执](evidence/denali-26c91-z23-build.json)、[介质回执](evidence/denali-26c91-z23-usb.json)），用于捕获操作数与调用帧。
+
+## 历史 · Z22 · 39 位用户地址空间（512 GiB）
 
 [Z21 实机](evidence/denali-26c91-z21-live.json) 的 CHAIN/CHAIN2 给出完整调用链，说明 panic 是普通用户态 EL0 同步缺页：`_fleh_synchronous → _sleh_synchronous → _handle_user_abort → _vm_fault$XNU_INTERNAL → _vm_fault_internal → _vm_fault_pmap_enter_with_object_lock → _pmap_enter_options_check → _pmap_enter_options_addr → _pmap_enter_options_internal+0xa58`，非法 VA `0x0000007BFC000000`（约 496 GiB）。Z19–Z21 的 VA（0x73FA000000 / 0x7AD2000000 / 0x7BFC000000）都是同一 455–512 GiB 区间（libmalloc xzone 的 24 GiB 范围组）的 ASLR 变体。本内核为 4 KiB 页 + `__ARM64_PMAP_SUBPAGE_L1__`，`T0SZ_BOOT=26` 使用户 pmap 上限只有 256 GiB（38 位），而 macOS 的 vm_map 上限为 47 位。
 
@@ -13,7 +47,7 @@ Z22 保留内核 pmap 的 38 位表（T0SZ/T1SZ 26），只给所有非内核 pm
 | 第 3–4 行 CHAIN / CHAIN2 | 若仍 PANIC：16 个内核返回地址偏移 | 定位新的失败点 |
 | 第 5–18 行 | 继承 Z21 面板 | AES、SSD、DEFAULTS 等同前 |
 
-选 Z22，短按电源确认，下一次提示按 M。若出现 PANIC，立即拍顶部彩条和完整 19 行，重点是第 1–4 行。若无红字停在文字上，等约 15 秒再拍。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+（Z22 已实测，见上一节；本段保留为当时的面板预期。）
 
 ## 已实测 · Z21 · PAC 去签名后得到完整调用链
 
