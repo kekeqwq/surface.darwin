@@ -217,6 +217,9 @@ VERSIONS = {
     'Y98': ('Y98', ROOT/'evidence/denali-26c91-y97-usb.json', media.WORK/'boot-p9yen85l/usb-readback.json',
             'b4658f714847807d1b3675a052dae60638478a99be4d142df8193a60d90db2a5',
             'boot-1wl1rnxc', '8324bb389c5f8052234365e7cbfac176ce95d474fd1556bbd603831dccd49968'),
+    'Y99': ('Y99', ROOT/'evidence/denali-26c91-y98-usb.json', media.WORK/'boot-1wl1rnxc/usb-readback.json',
+            '6eb7578bdde20bf3d80737f5840f0a97bcb85d093c81c83beb2421b95d803e93',
+            'boot-nl697yx4', '535d9eb087d5d28174d10059015abd864acc8f646abff2a7f50b65c1459ea426'),
 }
 
 

@@ -1,0 +1,90 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Y98 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "6eb7578bdde20bf3d80737f5840f0a97bcb85d093c81c83beb2421b95d803e93",
+  "kernel_sha256": "3d2c51760982b9c89a87423559a99e7d2171ff827b2b71fa0bb6196a74a09ae0",
+  "IMG_0320": {
+    "bitmap_sha256": "56e44adc211d28cf59946e02da5a3d9d89490a8af97c4606cc6bcacf51f1d395",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        358,
+        594
+      ],
+      [
+        2117,
+        556
+      ],
+      [
+        3757,
+        522
+      ]
+    ],
+    "words": [
+      "d380004e",
+      "01000006",
+      "ffe4b6ed"
+    ],
+    "phase": 15,
+    "crc16": "b6ed",
+    "step": 228,
+    "completions_mod_8388608": 78,
+    "timer_interrupt_seen": true,
+    "info_hex": "01000006",
+    "source_sha256": "5ea0c9f4cb845dda991ca2cc47a872004cc8bca9b52f8c30bb287b471eab55ef",
+    "geometry": "upper row only"
+  },
+  "manual_transcription": {
+    "header": "S228 MOUNT BASESYSTEM IO 0000004E IRQ 000000F4 INFO 01000006",
+    "panic": "CALL 047A52FC FORMAT 00D3CC85",
+    "apfs": "SEEN 000000ED FOUND 00000089 COUNT 0000001C MEDIA 0000003B",
+    "log_offsets": [
+      "00d27f94",
+      "00d27fd9",
+      "00d2b949",
+      "00d3f91b",
+      "00d1e63a",
+      "00d1e6c3",
+      "00d5dcaf",
+      "00d5d72c",
+      "00d5e456",
+      "00d5e564",
+      "00d47823",
+      "00d225e2",
+      "00d3d623",
+      "00d3cbd5"
+    ]
+  },
+  "registry_scope": "All clients of the instrumented OSSymbol lookup, not all DT interfaces.",
+  "seen": [
+    "system-volume-auth-blob",
+    "root-snapshot-name",
+    "osenvironment",
+    "apfs-preboot-uuid",
+    "boot-manifest-hash",
+    "crypto-hash-method"
+  ],
+  "found": [
+    "system-volume-auth-blob",
+    "osenvironment",
+    "crypto-hash-method"
+  ],
+  "apfs_format_offsets_checked": 14,
+  "iokit_media_flags_hex": "3b",
+  "basesystem_mount_flag_applied": true,
+  "same_apfs_log_offsets_as_y97": true,
+  "root_hash_import_logged": true,
+  "root_snapshot_lookup_panic": true,
+  "mountroot_called": true,
+  "apfs_reported_missing_default_snapshot": true,
+  "missing_payload_log_visible": false,
+  "root_mount_observed": false,
+  "pid1_observed": false,
+  "disk_utility_observed": false,
+  "installer_ui_observed": false,
+  "internal_media_write": false
+}

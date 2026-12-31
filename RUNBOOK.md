@@ -1,8 +1,14 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Y98 · 指定 BaseSystem 挂载类型
+## 待实测 · Y99 · 只读挂载恢复卷
 
-[本轮 U 盘](evidence/denali-26c91-y98-usb.json)手选 Y98，短按电源键确认，出现提示后按 M。拍下顶部 S 编号、INFO、APFS、MEDIA 和两行 LOG。进入恢复界面后打开「磁盘工具 → 显示 → 显示所有设备」。当前内盘驱动只读。
+[本轮 U 盘](evidence/denali-26c91-y99-usb.json)手选 Y99，短按电源键确认，出现提示后按 M。拍下顶部 S 编号、INFO、APFS、MEDIA 和两行 LOG。如果出现恢复界面，打开「磁盘工具 → 显示 → 显示所有设备」。当前内盘驱动只读。
+
+[Y99](tools/denali_26c91_base_mount.py) 从已打开的块设备调用 `VFS_MOUNT`，使用 XNU 的 BaseSystem 内核挂载参数。只对已匹配的恢复卷使用这条路径。成功后 MEDIA 增加 `0x40`，核对设备和只读标志，将挂载点设为根。S229 对应挂载返回成功，S232 的 INFO 是 `FSIOC_KERNEL_ROOTAUTH` 在 BaseSystem 模式下的返回值，非零立即停止。S249 保留挂载错误。进入用户空间和看到磁盘工具仍须分别实测。
+
+## 已实测 · Y98 · BaseSystem 标记生效，仍查找根快照
+
+[IMG_0320](evidence/denali-26c91-y98-live.json) 对应 [Y98](evidence/denali-26c91-y98-usb.json)。S228，INFO 01000006，MEDIA 3B，SEEN ED，FOUND 89。与 Y97 相比，挂载标志位 0x20 已置位，APFS 的 14 条格式偏移和 panic 保持一致。最后三条分别指向根快照名、默认快照 XID 和具名快照查找失败。
 
 [本次构建](tools/denali_26c91_basesystem.py)沿用 Y96 的匹配路径。原始 BaseSystem 无快照。XNU 的常规二次挂载会在 `vfs_syscalls.c` 标记 `MNTK_SUPL_BASESYSTEM`。此处只在首次只读挂载已匹配的 APFS 恢复盘时传递该标记，MEDIA 新增位 `0x20`。设备树中的两个认证键都引用相同的原始 Apple BaseSystem 记录，EFI 重新计算设备树和镜像边界。其余根验证仍须完成。
 
