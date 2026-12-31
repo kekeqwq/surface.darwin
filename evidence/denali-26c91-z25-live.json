@@ -1,0 +1,328 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Z25 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "2c7590fbeb673b9118b688305dd410b9c60402d9c83932d1c05473aef26e50d9",
+  "kernel_sha256": "109d4a9fed4981ee4e32e515c9d22930be76540a86ff1a29bdcee809a6c1ae2f",
+  "provider_source_sha256": "a1bceec52d26727ef074e106566ce8286b739a81ad5d5d77a8ebf9cae8397693",
+  "build_evidence_sha256": "f3bcefdb919d121fdc5c95a618df8f052ad1f500453e2081564c76b5db9d1034",
+  "internal_writes_enabled": false,
+  "IMG_0347": {
+    "source": "operator-supplied JPEG",
+    "pixels": [
+      1440,
+      1080
+    ],
+    "source_sha256": "9e3c147802f5f0652693c6936b448e909365347a1236b83a0df8044f25e3ee67",
+    "packet_decoded": false,
+    "note": "Rows transcribed from the photo after rotating it 180 degrees; PC and all 14 CALL/CALL2 return addresses independently confirmed by disassembly and call-site verification. D3 colour packet not decoded."
+  },
+  "panel_rows": [
+    " S240  EXEC ATTEMPT             IO 00000011    IRQ 00001096    INFO 10010000    ",
+    " FAULT   PC 045D61D4   LR FFFFFFFF   ESR 72000002                               ",
+    " PAC  PORT 00000000 TYPE 00000018 IOB  00000000 KOBJ 00000000                   ",
+    " PAC  X17  0C7C72D0 X8   08A7F000 SCTL FC54799D CPSR 00400204                   ",
+    " CALL045A358C 045B2450 0520B068 04ECDC20 04ECD104 04ECDBB4 04EF71A4             ",
+    " PAC  KHI  004B30C0 IOLP 00000000 X1   00000000 STG  00000004                   ",
+    " PAC  SP   38DFC1C0 FP   38DFC1D0 X10  00000002 X3   38DFC140                   ",
+    " GOP      00000000 STAGE    0000000A SURFACE  00000000 DT START 00010001        ",
+    " SAM BUS  00000001 PID1     00000004 PROBE    01010001 PM       04000000        ",
+    " EXEC     10010000 CALLS    00000000 ROLES    00000000 FRAMES   00000000        ",
+    " SAMPLE   00000000 SVC      00000000 OTHER EC 00000000 PID1 BSD 00000000        ",
+    " LAST ERR 00000000 REGION   00000000 SPAWN    00000000 SP ERR   00000000        ",
+    " QUERY    00000000 MIB      00000000 NODE     00000000 QUERIES  00000000        ",
+    " CALL204EF0398 04EF471C 04EF5B28 04EF637C 04EF615C 04EBBA68 04F1BC18            ",
+    " STK  HDHI FFFFFFFA HDLO 72F79000 NXHI 00000000 NXLO 00000000                   ",
+    " AES      00000001 KAT      00000001 INTERFACE00000001 REGISTER 00000001        ",
+    " SSD      00000000 WHOLE    00000000 BSD      00000000 ACCESS   00000000        ",
+    " DEFAULTS 00000001 APPLE4   00000002 IMAGE4   00000002 AES WAIT 00000004        ",
+    " A WAIT   04000000 A BLOCK  00000001 I WAIT   04000019 I BLOCK  0000000E        "
+  ],
+  "header": {
+    "step": 240,
+    "label": "EXEC ATTEMPT",
+    "io": 17,
+    "irq": 4246,
+    "info": 268500992
+  },
+  "software_service": {
+    "probe_state": 1,
+    "kat": 1,
+    "interface": 1,
+    "registered": 1
+  },
+  "image4": {
+    "defaults": 1,
+    "apple4_stage": 2,
+    "image4_stage": 2,
+    "aes_wait": 4
+  },
+  "init_stage": 4,
+  "exec_stage": 268500992,
+  "exec_attempt": 1,
+  "exec_attempt_path": "/sbin/launchd",
+  "previous_attempt_path": "/usr/appleinternal/sbin/launchd.development",
+  "launch_calls": 0,
+  "user_roles": 0,
+  "graphics_frames": 0,
+  "syscalls": 0,
+  "other_ec": 0,
+  "last_path": null,
+  "queries": 0,
+  "pmap_illegal_va_panic_recurred": false,
+  "z25_stack_hardening": {
+    "worked": true,
+    "bad_head_rejected": "0xFFFFFFFA72F79000",
+    "bad_next_slot_read": false,
+    "bad_next": "0x0000000000000000",
+    "bad_head_low15": "0x1000",
+    "valid_stack_base_low15": "0x2000",
+    "misalignment": "head is 0x1000 mod 0x8000, exactly one 4 KiB page below a valid 0x...A000 base (same 0x1000 low-15 signature as Z24)",
+    "panel_stk_counters_visible": false,
+    "panel_stk_counters_note": "row 13 showed CALL2 because n=14 frames > 7; fault row 14 was STK HDHI/HDLO/NXHI/NXLO (HDHI/HDLO = bad_head, NXHI/NXLO = bad_next)",
+    "current_thread_sp_low32": "0x38DFC1C0",
+    "current_thread_fp_low32": "0x38DFC1D0",
+    "consequence": "avoided the Z24 _stack_alloc_try+0x4C autda trap; cache cleared and fresh stack allocated; bsdinit_task advanced from init_stage 1 to 4"
+  },
+  "fault": {
+    "observed": true,
+    "kind": "kernel PAC authentication failure",
+    "pc_offset": "0x045D61D4",
+    "pc_va": "0xfffffff00b5da1d4",
+    "lr_offset": "0xFFFFFFFF",
+    "esr": "0x72000002",
+    "ec": "0x1C",
+    "ec_name": "ESR_EC_PAC_FAIL",
+    "il": 1,
+    "iss": 2,
+    "key": 2,
+    "key_name": "ASDA / ptrauth_key_process_independent_data",
+    "fault_site": "_bastion_profile_retain_transient+0x30",
+    "fault_instruction": "autda x16, x17",
+    "fault_instruction_word": "0xdac11a30",
+    "lr_note": "0xFFFFFFFF is stale (out of range), same as Z24",
+    "fault_site_sequence": {
+      "address_offsets": [
+        "0x045d61c4",
+        "0x045d61c8",
+        "0x045d61cc",
+        "0x045d61d0",
+        "0x045d61d4",
+        "0x045d61d8",
+        "0x045d61dc",
+        "0x045d61e0",
+        "0x045d61e4",
+        "0x045d61e8",
+        "0x045d61ec"
+      ],
+      "words": [
+        "0xb0fea528",
+        "0xf9414d11",
+        "0xf9400230",
+        "0xf2f1b911",
+        "0xdac11a30",
+        "0xaa1003f1",
+        "0xdac147f1",
+        "0xeb11021f",
+        "0x54000040",
+        "0xd4388e40",
+        "0xb4000110"
+      ],
+      "assembly": [
+        "adrp x8, 0xfffffff008a7f000",
+        "ldr x17, [x8, #664]    ; x17 = _bastion_globals (g)",
+        "ldr x16, [x17]         ; x16 = bastion_globals[0] raw",
+        "movk x17, #0x8DC8, lsl #48",
+        "autda x16, x17",
+        "mov x17, x16",
+        "xpacd x17",
+        "cmp x16, x17",
+        "b.eq +8",
+        "brk #0xc472",
+        "cbz x16, +32  ; NULL slot path returns NULL cleanly"
+      ]
+    },
+    "bastion_globals_symbol_va": "0xfffffff008a7f298",
+    "bastion_globals_symbol_offset": "0x1A7B298",
+    "bastion_globals_init": {
+      "allocator_view": "_bastion_init.kalloc_type_view_417",
+      "policy_init_store_g": "0x0459A404 str x0, [x20, #664] (global _bastion_globals)",
+      "slot0_initialization": "0x0459A438..0x0459A44C: ldr x8, [x20, #664]; mov x16, x8; movk x16, #36296 (0x8DC8), lsl #48; mov x17, #0; pacda x17, x16; str x17, [x8]",
+      "expected_value_at_launchd_exec": "signed NULL (slot 0 initialized to pacda(NULL, (g,0x8DC8)); no userland bastion profile registration syscall has run yet)"
+    },
+    "discriminator": "0x8DC8 blended with g in x17",
+    "discriminator_hex": "0x8DC8",
+    "operands": {
+      "x0_port_lo32": "0x00000000",
+      "x2_type_lo32": "0x00000018",
+      "x8_low32": "0x08A7F000",
+      "x8_matches_adrp_page": true,
+      "x17_low32_g": "0x0C7C72D0",
+      "x16_raw": "0x004B30C000000000",
+      "x16_high32_khi": "0x004B30C0",
+      "x16_low32_kobj": "0x00000000",
+      "x16_stripped_on_device": "0x0000004000000000",
+      "x10": "0x00000002",
+      "x3_low32": "0x38DFC140",
+      "sctlr_el1": "0xFC54799D",
+      "cpsr": "0x00400204",
+      "sp_low32": "0x38DFC1C0",
+      "fp_low32": "0x38DFC1D0",
+      "init_stage_stg": 4
+    },
+    "call_site_verification": [
+      "pc: autda x16, x17 (0xDAC11A30)",
+      "CALL[0] preceded by bl _bastion_profile_retain_transient @ 9400CB07",
+      "CALL[1] preceded by bl _sb_evaluate_internal @ 97FFC411",
+      "CALL[2] preceded by blraa indirect @ D73F0B31",
+      "CALL[3] preceded by bl _mac_cred_label_update_execve @ 940CF4D0",
+      "CALL[4] preceded by blraa indirect @ D73F091B",
+      "CALL[5] preceded by bl _kauth_cred_proc_update @ 97FFFD23",
+      "CALL[6] preceded by bl _kauth_proc_label_update_execve @ 97FF5A61",
+      "CALL[7] preceded by bl _exec_handle_sugid @ 94001B2E",
+      "CALL[8] preceded by bl _exec_mach_imgact @ 97FFED2B",
+      "CALL[9] preceded by bl _exec_activate_image @ 97FFF983",
+      "CALL[10] preceded by bl ___mac_execve @ 97FFFD8C",
+      "CALL[11] preceded by bl _load_init_program_at_path @ 94000032",
+      "CALL[12] preceded by bl _load_init_program @ 9400E94D",
+      "CALL[13] preceded by bl _bsdinit_task @ 97FE7F70"
+    ],
+    "chain": [
+      {
+        "va": "0xfffffff00b5da1d4",
+        "symbol": "_bastion_profile_retain_transient",
+        "symbol_va": "0xfffffff00b5da1a4",
+        "symbol_offset": "0x30"
+      },
+      {
+        "va": "0xfffffff00b5a758c",
+        "symbol": "_sb_evaluate_internal",
+        "symbol_va": "0xfffffff00b5a7490",
+        "symbol_offset": "0xFC"
+      },
+      {
+        "va": "0xfffffff00b5b6450",
+        "symbol": "_hook_cred_label_update_execve",
+        "symbol_va": "0xfffffff00b5b5e9c",
+        "symbol_offset": "0x5B4"
+      },
+      {
+        "va": "0xfffffff00c20f068",
+        "symbol": "_mac_cred_label_update_execve",
+        "symbol_va": "0xfffffff00c20ef5c",
+        "symbol_offset": "0x10C"
+      },
+      {
+        "va": "0xfffffff00bed1c20",
+        "symbol": "___kauth_proc_label_update_execve_block_invoke",
+        "symbol_va": "0xfffffff00bed1bc0",
+        "symbol_offset": "0x60"
+      },
+      {
+        "va": "0xfffffff00bed1104",
+        "symbol": "_kauth_cred_proc_update",
+        "symbol_va": "0xfffffff00bed103c",
+        "symbol_offset": "0xC8"
+      },
+      {
+        "va": "0xfffffff00bed1bb4",
+        "symbol": "_kauth_proc_label_update_execve",
+        "symbol_va": "0xfffffff00bed1b24",
+        "symbol_offset": "0x90"
+      },
+      {
+        "va": "0xfffffff00befb1a4",
+        "symbol": "_exec_handle_sugid",
+        "symbol_va": "0xfffffff00befb04c",
+        "symbol_offset": "0x158"
+      },
+      {
+        "va": "0xfffffff00bef4398",
+        "symbol": "_exec_mach_imgact",
+        "symbol_va": "0xfffffff00bef3bc4",
+        "symbol_offset": "0x7D4"
+      },
+      {
+        "va": "0xfffffff00bef871c",
+        "symbol": "_exec_activate_image",
+        "symbol_va": "0xfffffff00bef8130",
+        "symbol_offset": "0x5EC"
+      },
+      {
+        "va": "0xfffffff00bef9b28",
+        "symbol": "___mac_execve",
+        "symbol_va": "0xfffffff00bef99a8",
+        "symbol_offset": "0x180"
+      },
+      {
+        "va": "0xfffffff00befa37c",
+        "symbol": "_load_init_program_at_path",
+        "symbol_va": "0xfffffff00befa220",
+        "symbol_offset": "0x15C"
+      },
+      {
+        "va": "0xfffffff00befa15c",
+        "symbol": "_load_init_program",
+        "symbol_va": "0xfffffff00bef9f98",
+        "symbol_offset": "0x1C4"
+      },
+      {
+        "va": "0xfffffff00bebfa68",
+        "symbol": "_bsdinit_task",
+        "symbol_va": "0xfffffff00bebf9d4",
+        "symbol_offset": "0x94"
+      },
+      {
+        "va": "0xfffffff00bf1fc18",
+        "symbol": "_bsd_ast",
+        "symbol_va": "0xfffffff00bf1f8e4",
+        "symbol_offset": "0x334"
+      }
+    ],
+    "chain_text": [
+      "_bastion_profile_retain_transient+0x30",
+      "_sb_evaluate_internal+0xFC",
+      "_hook_cred_label_update_execve+0x5B4",
+      "_mac_cred_label_update_execve+0x10C",
+      "___kauth_proc_label_update_execve_block_invoke+0x60",
+      "_kauth_cred_proc_update+0xC8",
+      "_kauth_proc_label_update_execve+0x90",
+      "_exec_handle_sugid+0x158",
+      "_exec_mach_imgact+0x7D4",
+      "_exec_activate_image+0x5EC",
+      "___mac_execve+0x180",
+      "_load_init_program_at_path+0x15C",
+      "_load_init_program+0x1C4",
+      "_bsdinit_task+0x94",
+      "_bsd_ast+0x334"
+    ],
+    "chain_explanation": "bsd_ast+0x334 -> bsdinit_task+0x94 -> load_init_program+0x1C4 -> load_init_program_at_path+0x15C -> __mac_execve+0x180 -> exec_activate_image+0x5EC -> exec_mach_imgact+0x7D4 -> _exec_handle_sugid+0x158 -> _kauth_proc_label_update_execve+0x90 -> _kauth_cred_proc_update+0xC8 (blraa block invoke) -> ___kauth_proc_label_update_execve_block_invoke+0x60 -> _mac_cred_label_update_execve+0x10C (blraa x25,x17 MAC policy hook, discriminator 0xEC79) -> _hook_cred_label_update_execve+0x5B4 (Sandbox hook) -> _sb_evaluate_internal+0xFC -> _bastion_profile_retain_transient+0x30 (autda x16,x17)"
+  },
+  "low32_zero_pattern": [
+    {
+      "version": "Z23",
+      "slot": "ipc port label iol_pointer",
+      "raw": "0x0012C54000000000",
+      "high32": "0x0012C540"
+    },
+    {
+      "version": "Z24",
+      "slot": "per-CPU stack cache head stack.next",
+      "raw": "0x000BA7C000000000",
+      "high32": "0x000BA7C0"
+    },
+    {
+      "version": "Z25",
+      "slot": "bastion_globals[0]",
+      "raw": "0x004B30C000000000",
+      "high32": "0x004B30C0"
+    }
+  ],
+  "recovery_ui_observed": false,
+  "installer_ui_observed": false,
+  "disk_utility_observed": false,
+  "samsung_media_sample_available": false,
+  "diagnosis": "Z25 achieved its goal: the non-trapping, self-healing per-CPU stack cache rejected a second misaligned stack-cache head (0xFFFFFFFA72F79000, low 15 bits 0x1000 instead of 0x2000, NXHI/NXLO=0 proving stack.next was never dereferenced), cleared the cache and allocated a fresh stack instead of trapping in _stack_alloc_try. The boot advanced from init_stage 1 to init_stage 4 and attempted launchd (row 0 EXEC ATTEMPT, INFO 0x10010000, exec_stage 0x10010000: attempt 1, /sbin/launchd). It then hit a new ASDA PAC trap (ESR 0x72000002) in closed-source Sandbox/bastion code at _bastion_profile_retain_transient+0x30 (autda x16, x17), called from _sb_evaluate_internal during MAC cred_label_update_execve for launchd. The slot bastion_globals[0] (g low 32 = 0x0C7C72D0) held 0x004B30C000000000 instead of the signed NULL it was initialized with in policy init. Stripped on device it is 0x0000004000000000 -- non-canonical, not NULL. This is the third stored pointer slot across three unrelated subsystems (I/O port label, stack free-list link, bastion kalloc_type heap slot) whose 64-bit value has low 32 bits zero and only bit 38 set in the low 39 bits, i.e. an integer multiple of 0x40_00000000 (2^38) -- structured pointer-slot corruption persisting under the Z22 39-bit TCR/pmap regime, not a bug in any single subsystem. Because no bastion profile can be registered by userland before PID 1 execs, _bastion_profile_retain_transient is expected to return NULL here (its cbz x16 branch returns NULL and unlocks), and its caller _sb_evaluate_internal+0xFC explicitly handles x0 == NULL via cbz x0, #68 (jump to 0x045A35D0).",
+  "followup": "Z26 keeps Z25 stack-cache self-healing and patches _bastion_profile_retain_transient post-link in kernel.macho (verified bytes, same size, kernel.macho.trustcache and verified native_sha256 untouched; verified.json sha256 updated) so that after acquiring its original mutex it non-trappingly records bastion_globals[0] raw value, device xpacd strip, g pointer and a call counter into a new exported global array denali_bastion_diag[8] (defined in recompiled stack.c) and then branches to the original mov x19,#0 unlock-and-return-NULL epilogue instead of executing autda. Fault row 14 overlays Z25 STK HDHI row with BSN RHI/RLO/SHI/CNT showing raw slot0 high/low 32, stripped slot0 high 32 and call count; row 13 keeps CALL2 (or STK counters when n<=7) and normal row 14 keeps STK EVT/CNT/OK/RST. This tests whether skipping only the optional transient bastion profile lets launchd exec complete toward the Recovery UI, while capturing whether the 0x004B30C0_00000000 corruption reproduces deterministically.",
+  "limits": "Panel rows were read from an operator JPEG rotated 180 degrees without decoding the D3 colour packet. Only low 32 bits of x8/x17/SP/FP and high/low 32 of x16 are shown on the panel; the full 64-bit g pointer and full SP high bits are inferred only where noted. STK EVT/CNT/OK/RST counters and stack_free_list events beyond the last rejected head were not visible because row 13 displayed CALL2. No recovery UI, Disk Utility or internal install was observed."
+}

@@ -453,6 +453,9 @@ VERSIONS = {
     'Z25': ('Z25', ROOT/'evidence/denali-26c91-z24-usb.json', media.WORK/'boot-771s6boe/usb-readback.json',
             '0efa30d493e5a96732aeb50a3f9655ce0a35f2a77cb399429e8c13ec46cbcad3',
             'boot-8hho5iom', 'bce20948e9add3adcf756ec4c14b0d95dc4cb59d7a40ae649cea4f52fd75451e'),
+    'Z26': ('Z26', ROOT/'evidence/denali-26c91-z25-usb.json', media.WORK/'boot-8hho5iom/usb-readback.json',
+            '2c7590fbeb673b9118b688305dd410b9c60402d9c83932d1c05473aef26e50d9',
+            'boot-qniy_4_y', '04cf218070cf2dcead5c23a0f0b6529f24e3b8ed5b797a6de91dfddc362873dc'),
 }
 
 
