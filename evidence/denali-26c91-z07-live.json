@@ -1,0 +1,84 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Z07 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "36c7cd5d4e3ad2e39e3ad71409b675924928620f13096978284526659093eac6",
+  "kernel_sha256": "7c345f276e1b2809ddd3aebe17003e6c5cde18d3ed9cc9c55371f1a51150b18a",
+  "apfs_format_offsets_checked": 14,
+  "internal_writes_enabled": false,
+  "IMG_0329": {
+    "bitmap_sha256": "b7da440e324b13f65393b6b9dbc674489112a337ff67d7992fb2485e44f322e7",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        314,
+        522
+      ],
+      [
+        2110,
+        486
+      ],
+      [
+        3811,
+        462
+      ]
+    ],
+    "words": [
+      "d380004e",
+      "00000000",
+      "ffedb6a4"
+    ],
+    "phase": 15,
+    "crc16": "b6a4",
+    "step": 237,
+    "completions_mod_8388608": 78,
+    "timer_interrupt_seen": true,
+    "info_hex": "00000000",
+    "source_sha256": "dd7a719957c96d42637bff3f190ee123c871d5d6e89b4d5a2f6c3266b89abb19",
+    "geometry": "upper row only"
+  },
+  "manual_transcription": {
+    "header": "S240 INIT EXEC RETURNED IO 0000004E IRQ 000009BC INFO 00000005",
+    "apfs": "SEEN 000000FF FOUND 0000009F COUNT 0000005D MEDIA 001DFC61",
+    "detail": "BASE 00000001 DEFAULT FFFFFFFF NAMED FFFFFFFF FLAGS 04101001",
+    "sectors": "LBA MISS FFFFFFFF SECTORS 00000000 FIRST 00D3B932 SECOND 00D3B967",
+    "display": "GOP 00000000 STAGE 0000000A SURFACE 00000000 DT START 00010001",
+    "input": "SAM BUS 00000001 PID1 00000005 PROBE 01010001 PM 04000000",
+    "user": "EXEC 20010000 CALLS 00000028 ROLES 00000001 FRAMES 00000000",
+    "log_offsets": [
+      "00d5e456",
+      "00d5e564",
+      "00d47823",
+      "00d27fd9",
+      "00d3c09b",
+      "00d3b991",
+      "00d3bba5",
+      "00d45f91",
+      "00d3dde5",
+      "00d3dbdf",
+      "00d14b6b",
+      "00d45f91",
+      "00d3c09b",
+      "00d3b991"
+    ]
+  },
+  "boot_meter": {
+    "source_sha256": "e6196daa2cb7d9c7ae080f3a75e70f5f63da5e9cea11f7d32bf3f24efb08cea5",
+    "max": 1024,
+    "kernel_end": 512,
+    "limits": "Timed kernel meter. Its length does not establish installer progress."
+  },
+  "exec_path": "/sbin/launchd",
+  "exec_errno": 0,
+  "pid1_bsd_entries_at_least": 40,
+  "userspace_observed": true,
+  "other_user_process_observed": false,
+  "window_server_observed": false,
+  "presented_frame_observed": false,
+  "disk_utility_observed": false,
+  "installer_ui_observed": false,
+  "limits": "The count includes dyld in PID 1. Only the photographed sample is known."
+}

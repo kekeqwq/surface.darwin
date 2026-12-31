@@ -48,6 +48,25 @@ def snapshot(previous, session, dev):
     return state
 
 
+def returning_images(report, receipt, start):
+    """Identify a returning, unchanged pair. The EFI loader verifies both complete images on Surface."""
+    if 'system' not in start or report.name < 'denali-26c91-z07-usb.json':
+        return False
+    # base() has already checked the public receipt, its private readback
+    # digest, and the expected inventory. Follow the pinned snapshot from
+    # that readback, never a free-standing manifest selected by mtime.
+    prior_data = json.loads(receipt.read_bytes())
+    prev = json.loads(report.read_bytes())['previous_receipt_sha256']
+    for path in media.WORK.glob(f'base-{prev[:16]}-*.json'):
+        if (path.is_symlink() or not path.is_file() or path.stat().st_size>4096 or
+                sha(path) != prior_data['base_before_switch']):
+            continue
+        old = json.loads(path.read_bytes())
+        return old.get('previous') == prev and all(old.get(k) == start[k] for k in
+                                                   ('bytes', 'mtime', 'sha256', 'system'))
+    return False
+
+
 def check_base(report, receipt, pin):
     old = base(report, receipt, pin)
     whole, part, session, guard = connect()
@@ -60,16 +79,19 @@ def check_base(report, receipt, pin):
     if os.path.lexists(path):
         require(json.loads(path.read_bytes()) == start, 'changed shared image')
         return
-    print('Verifying the unchanged recovery root on the returning SanDisk.', flush=True)
-    media.check_usb(dev, verify=True)
-    if 'system' in start:
-        cache = start['system']['file']
-        usb.verify(MOUNT, {cache: old[cache]}, dev)
+    reused = returning_images(report, receipt, start)
+    if not reused:
+        print('Checking complete Recovery images on the returning SanDisk.', flush=True)
+        media.check_usb(dev, verify=True)
+        if 'system' in start:
+            cache = start['system']['file']
+            usb.verify(MOUNT, {cache: old[cache]}, dev)
     guard()
     require(snapshot(report, session, dev) == start and usb.mounted(whole, part, False) == dev,
             'recovery file changed')
     store(path, start)
-    print('Reused Apple BaseSystem verified.', flush=True)
+    print('Prior receipt and image metadata match. Full checks on Surface.' if reused else
+          'Apple BaseSystem verified on host.', flush=True)
 
 
 def compare_y97(overlay, old, new):
@@ -117,6 +139,12 @@ def validated(dest, bundle, tag, old):
         raw = (overlay/names[boot.DRIVER]).read_bytes()
         require(dual.FILE.encode('utf-16le') in raw and bytes.fromhex(dual.inputs()['sha256']) in raw,
                 'missing System cache pin')
+        if tag >= 'Z08':
+            src = (dest/'DarwinBoot.c').read_text()
+            require('if (!hash_ok(data,(unsigned)Size,RecoveryHash)) return EFI_COMPROMISED_DATA;' in src and
+                    '!hash_ok(data,(unsigned)Size,DenaliSystemHash)) return EFI_COMPROMISED_DATA;' in src and
+                    'Status = Y91LoadRecovery(' in src and 'Status=DenaliLoadSystem(' in src,
+                    'Surface must verify both complete images before handoff')
         _, base, _ = media.recovery.metadata(full_record=True)
         standard = boot.recovery_tree(tag, record=base)
         require((overlay/names[boot.TREE]).read_bytes() == dual.tree(standard, g['end'], base),
@@ -285,8 +313,8 @@ def update(settings, action):
                 snapshot(before, session, dev) == state and usb.mounted(whole, part, False) == dev
                 and not os.path.lexists(MOUNT/sw.pending), 'unexpected readback state')
         if compact:
-            # The static cache was hashed on attachment and is never staged.
-            # Recheck every staged byte before retiring old boot files. Read
+            # The static cache is never staged. Check every staged byte
+            # before retiring old boot files. Read
             # the entire cache again on the final read-only remount below.
             staged = checked if 'system' not in state else {k: v for k, v in checked.items() if k not in system}
             dev = prune(whole, part, guard, dev, before, session, state, obsolete, expected, staged, sw)
@@ -309,7 +337,10 @@ def update(settings, action):
            {'build': '26C91', 'release': '27.3.1', 'title': boot.TITLE.replace('Y91', tag),
             'args': boot.arguments(tag), 'previous_receipt_sha256': pin, 'evidence_sha256': media.CHECK,
             'bundle_sha256': bundle, 'files_sha256': checked, 'readback_sha256': sha(result),
-            'shared_before_switch_sha256': {DISK: media.recovery.DIGEST},
+            **({'shared_expected_sha256': {DISK: media.recovery.DIGEST},
+                'surface_full_image_digests_required': [DISK, 'SYSTEM01.BIN'],
+                'host_readback_scope': 'New boot files, menu, EFI entry and System cache. BaseSystem pinned separately.'}
+               if tag >= 'Z08' else {'shared_before_switch_sha256': {DISK: media.recovery.DIGEST}}),
             'paths_checked': len(expected), 'digests_reread': len(checked),
             **({'retired_inventory_paths': len(obsolete), 'manual_entries': 1} if compact else {}),
             'ejected': True, 'autoboot': False, 'internal_writes_enabled': False,
@@ -364,6 +395,9 @@ VERSIONS = {
     'Z07': ('Z07', ROOT/'evidence/denali-26c91-z06-usb.json', media.WORK/'boot-kukvv5ya/usb-readback.json',
             '3789a7d62cabb0bc32fdad5eea263a106fc7688b975de0a2339768bf2d1daa59',
             'boot-9b_8x70v', '4f4a9214f1eb219d9f41e86431b0747ddd2b4b9fc89c7bf00268912910845f06'),
+    'Z08': ('Z08', ROOT/'evidence/denali-26c91-z07-usb.json', media.WORK/'boot-9b_8x70v/usb-readback.json',
+            '36c7cd5d4e3ad2e39e3ad71409b675924928620f13096978284526659093eac6',
+            'boot-rzgori5v', '37d46003a21029d0ca9517eb23d5515c0408c2945ea7ffa83edd520cc92dfbe3'),
 }
 
 

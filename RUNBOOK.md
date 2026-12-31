@@ -1,8 +1,18 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z07 · 判断 PID 1 是否进入用户态
+## 待实测 · Z08 · 定时观察 PID 1 与服务启动
 
-[Z07](evidence/denali-26c91-z07-usb.json) 沿用 Z06 的显示和输入配置。短按电源键确认，按 M。若进入恢复界面，打开“磁盘工具”，选“显示所有设备”并拍照。内盘只读。若画面停住，拍到顶部的十行文字，尤其是最后一行。
+[Z08](evidence/denali-26c91-z08-usb.json) 选唯一菜单项，短按电源键确认，再按 M。顶部文字出现约 30 秒后拍完整十二行，尽量拍到 SAMPLE 至少 0000001E。若进图形界面，打开“磁盘工具”并选择“显示所有设备”。内盘仍只读。
+
+[定时观测](tools/denali_26c91_progress.py)最长持续约 90 秒。SAMPLE 是计划采样的相对秒数，所有数字均为十六进制。SVC 是所有用户进程的特权调用计数，OTHER EC 高字节为最近其他同步异常的类别，低 24 位是次数，正常缺页也会增加。PID1 BSD 和 LAST ERR 各自高 16 位为调用号，低 16 位为返回值。FFFF 可能表示尚未返回或内部重试。REGION 跟踪共享区域及映射调用。SPAWN 计成功创建次数，SP ERR 保留最近一次失败的 errno。采样按多线程汇总，单次调用或错误不能单独定位卡点。
+
+返回的 U 盘若设备、上一份回执、文件大小和时间均匹配，准备阶段复用不变的镜像记录。变化时重新完整校验。写盘后仍回读启动文件和系统缓存，Surface 的 EFI 在移交内核前完整核对两份镜像的 SHA-256。
+
+## 已实测 · Z07 · 首次观察到 PID 1 用户态调用
+
+[IMG_0329](evidence/denali-26c91-z07-live.json) 显示 EXEC 20010000，CALLS 00000028，ROLES 1，FRAMES 0。`/sbin/launchd` 已正常装入，用户态至少发出 40 次 BSD 调用。计数可能包含 dyld 运行，未据此判断 launchd 主循环就绪。底部白条由 XNU 的 `vc_progressmeter_task` 按时间推进，内核阶段默认上限是 512/1024。无需等待进度条走满。
+
+[Z07](evidence/denali-26c91-z07-usb.json) 沿用 Z06 的显示和输入配置。
 
 [诊断](tools/denali_26c91_launch.py)中 EXEC 的最高位数字 1 表示尝试装入，2 表示调用返回，中间两位表示尝试序号，低 16 位是 errno。CALLS 是 PID 1 的 BSD 调用计数，按里程碑刷新。ROLES 按十六进制组合，01 为 PID 1，02 为其他用户进程，04 为磁盘仲裁，08 为 WindowServer，10 为 Recovery Springboard，20 为磁盘工具，40 为安装助理，80 为 loginwindow。后六项只比较内核中的进程短名。出现匹配不说明窗口已显示。FRAMES 计数开始后停止这些调用触发的绘制。
 
