@@ -1,0 +1,31 @@
+{
+  "build": "26C91",
+  "release": "27.3.1",
+  "title": "Z06 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "args": "-v window-auto=0 smp=0 armcpu-self-ipi=0 armcpu-spi-ipi=0 dtrace_kernel_symbol_mode=0 offline-mobile-graphics-load=1 offline-legacy-register=1 offline-legacy-phase=4 offline-legacy-gop=1 offline-legacy-pm=1 offline-legacy-validate=1 offline-legacy-transfer=1 offline-legacy-cpu-present=1 offline-legacy-retire=1 sp11-sam-hid=1 sam-legacy-mouse=1",
+  "previous_receipt_sha256": "1e36bfad536edfb007d0761e9219cbfbb983029511a8d2adaec53fa89fbfcf86",
+  "evidence_sha256": "cbf8703e32b6f924eb004c6a50678d73b8a59000dda717215967acde5f053a5f",
+  "bundle_sha256": "37843a9c5ea3f9ae5c9a67751f3fc27e7fe9c95d2179d770c58a86232a8f44f5",
+  "files_sha256": {
+    "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+    "EFI/UniXNU/Payloads/Z06Kernel.macho.adt": "3f5435cdabbb76509125405ab2f121aa302041cb2cf5fbc7724158e261b96209",
+    "EFI/UniXNU/Payloads/Z06Kernel.macho.trustcache": "73c0deb1b982a65ec5bedf6707328b874499fc4e1d53a72f18bcbf92b1209f04",
+    "EFI/UniXNU/Payloads/Z06Kernel.macho": "3b5c42bd08edc54698d8c1e33aa8cbb4b80c68595b187e865565c61634bbd7c1",
+    "EFI/UniXNU/Payloads/Z06Boot.efi": "ba9e041f788dddce89f74b356e1bb4b579eb21ce35ba28abe7f43cc179be744a",
+    "EFI/UniXNU/unixnu.toml": "d8741209ed95ec0bafaaec183845c307bd7ffe4e70f22f6e17d44893644da5f1",
+    "SYSTEM01.BIN": "aaac8eb62a500bc88809c264f1e72b80a76749d2c8875a5b1043fd15bb27230a"
+  },
+  "readback_sha256": "9c75a0ff121c8b562300560c887cd8b61e9ed0e1009fc8d6f01fd4bad2adafd2",
+  "shared_before_switch_sha256": {
+    "Y91BASE.BIN": "193f66f2e31239629b5368b0174c240faa9dcf459a75b0f16948338f93def022"
+  },
+  "paths_checked": 8,
+  "digests_reread": 7,
+  "retired_inventory_paths": 5,
+  "manual_entries": 1,
+  "ejected": true,
+  "autoboot": false,
+  "internal_writes_enabled": false,
+  "installer_ui_observed": false,
+  "surface_boot_observed": false
+}

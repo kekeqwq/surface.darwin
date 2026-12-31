@@ -76,7 +76,7 @@ def layout(data):
             'code_bytes': size, 'code_file_offset': hex(code), 'hmac_file_offset': hex(field), 'hmac_sha256': mac.hex()}
 
 
-def verify_kernel(path, profile):
+def verify_kernel(path, profile, *, denali_cover=False):
     board = profile in ('collection-abi', 'gui-abi')
     require(board or profile in ('c2', 'denali-entry', 'denali-tables', 'denali-mmu', 'denali-c-entry', 'denali-rebase', 'denali-platform', 'denali-prevm', 'denali-prevm-bounds', 'denali-vm-tcg', 'denali-vm-head-tcg', 'denali-vm-narrow-tcg', 'denali-vm-display-tcg', 'denali-vm-split-tcg', 'virt-ro', 'virt-composite-window', 'virt-root', 'virt-data', 'virt-gop', 'virt-apfs', 'virt-commit',
                                   'virt-app', 'virt-pair', 'virt-guard', 'virt-hid', 'virt-system', 'virt-triad'),
@@ -233,9 +233,17 @@ def verify_kernel(path, profile):
             ('libDenaliVirtGop.a' in archives) == (profile == 'virt-gop') and
             ('libNativeLegacyDisplay.late.a' in archives) == (profile == 'gui-abi') and
             (profile != 'gui-abi' or not any(s.startswith('libSP11Usb') for s in archives)), 'GUI archive selection')
+    allowed_attaches = set()
+    if denali_cover:
+        require(profile == 'denali-vm-split-tcg' and 'libDenaliRoot.a' in archives and
+                {'_denali_cover_status','_sp11_sam_hid_device_probe','_denali_ramfile_attach',
+                 '_denali_recovery_disk','_native_legacy_display_late_probe'} <= symbols,
+                'Type Cover requires the Denali Recovery device build')
+        allowed_attaches.add('_sp11_sam_service_attach')
     if not board:
-        require('_sheng_pmgr_run' not in symbols and not any('AppleUSBXHCI' in s or 'SP11Nvme' in s or
-                s.endswith('_service_attach') and s.startswith('_sp11_') for s in symbols), 'C2 device reference')
+        attaches = {s for s in symbols if s.endswith('_service_attach') and s.startswith('_sp11_')}
+        require('_sheng_pmgr_run' not in symbols and attaches == allowed_attaches and
+                not any('AppleUSBXHCI' in s or 'SP11Nvme' in s for s in symbols), 'C2 device reference')
         require(not any(a.startswith(('libSP11', 'libSheng')) and a != 'libSP11Stage1Stubs.a' for a in archives),
                 'C2 board service archive')
     return dict(report, profile=profile, linked_archives=archives, required_symbols=sorted(expected),

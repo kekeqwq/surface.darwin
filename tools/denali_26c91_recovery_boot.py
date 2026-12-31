@@ -222,7 +222,7 @@ static int same(const void *a,const void *b,unsigned n) { return CompareMem(a,b,
 
 
 # Only the dedicated display collection may bind the 212 graphics exports.
-PANEL_TAGS = frozenset({'Z04', 'Z05'})
+PANEL_TAGS = frozenset({'Z04', 'Z05', 'Z06'})
 
 
 def pinned(folder, generate=rk.sources, *, tag='Y91'):
@@ -232,12 +232,14 @@ def pinned(folder, generate=rk.sources, *, tag='Y91'):
     report = json.loads(image.with_name('verified.json').read_text())
     expected_branches = 0
     if tag in PANEL_TAGS:
-        if tag == 'Z05':
+        if tag == 'Z06':
+            import denali_26c91_cover_kernel as panel
+        elif tag == 'Z05':
             import denali_26c91_ramfile as panel
         else:
             import denali_26c91_dual_panel as panel
         require(generate is panel.sources and panel.verify(folder) == report, 'wrong display collection')
-        expected_branches = 212
+        expected_branches = 281 if tag == 'Z06' else 212
     require(report['sha256'] == sha(image) and report['members'] == 80 and report['closure'] == 87 and
             report['missing'] == report['stubbed'] == 0 and report['branches'] == expected_branches and
             report['native_sha256'] == sha(folder/PROFILE/'mach.development.bcm2837') and
@@ -253,6 +255,9 @@ def arguments(tag):
     if tag in PANEL_TAGS:
         from denali_26c91_dual_panel import BOOT_ARGUMENTS
         args += ' '+BOOT_ARGUMENTS
+        if tag == 'Z06':
+            from denali_26c91_cover_kernel import ARGUMENTS
+            args += ' '+ARGUMENTS
     return args.removeprefix('rd=md0 ') if tag >= 'Y96' else args
 
 

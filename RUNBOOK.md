@@ -1,8 +1,18 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z05 · Apple 磁盘映像驱动接入 BaseSystem
+## 待实测 · Z06 · 开启固件显示，跟踪 PID 1，接入 Type Cover
 
-[Z05](evidence/denali-26c91-z05-usb.json) 选唯一菜单项，短按电源键确认，再按 M。若停住，拍下顶部所有行，保留 S 编号、INFO、MEDIA、两行 LOG、FIRST、SECOND 和 GOP。进入恢复界面后，打开“磁盘工具”并选择“显示所有设备”。本版三星内盘仍只读。
+[Z06](evidence/denali-26c91-z06-usb.json) 选唯一菜单项，短按电源键确认，再按 M。停住时拍完整顶部九行，重点保留 S 编号、INFO、GOP 和 SAM BUS 两行。若进入恢复界面，打开“磁盘工具”并选择“显示所有设备”。本版内盘仍为只读。
+
+Z06 启用了 `offline-legacy-gop=1` 和 CPU 显示所需的电源管理、校验、传输与队列回收选项。显示服务启动后才尝试连接 [Type Cover](evidence/denali-26c91-cover.json)，触控板先作为普通指针使用。没有读取或记录按键内容的诊断项。
+
+- STAGE A 且 DT START 00010001 表示显示服务启动成功。PROBE 前两个字节指示匹配和帧缓冲映射，后两字节是注册次数。PM 高字节是电源管理阶段。
+- SAM BUS 取值 FFFFFFFE 表示尚未尝试，FFFFFFFF 表示失败，1 表示总线已启动，键盘和指针还需实际操作确认。
+- PID1 值 1 到 5 依次表示进入初始化线程、准备虚拟内存、准备完成、调用加载程序、内核已从加载函数返回。最后一步仍需用独立证据确认用户态实际运行。
+
+## 已实测 · Z05 · 两次认证、切换恢复卷与 BSD 初始化完成
+
+[IMG_0327](evidence/denali-26c91-z05-live.json) 对应 [Z05](evidence/denali-26c91-z05-usb.json)。S237，INFO 0，MEDIA 001CFC61。FIRST 和 SECOND 分别指向 Root Volume 和 BaseSystem，BASE 为 1，APFS 报告恢复卷根哈希验证成功。两个 ROOTAUTH 均返回 0，根目录已切换，BSD 初始化已返回。GOP 与 SURFACE 均为 0，DT START 00010000，面板服务未启动。此版未传入驱动要求的 `offline-legacy-gop=1`。
 
 [映像封装](probe/denali_ramfile.inc)把从原始 GPT 保留的前 20,480 字节、已校验的 1,847,590,912 字节 APFS 数据和后 16,896 字节按原顺序交给 XNU。它通过 [Apple DiskImages](probe/denali_image_controller.inc) 创建磁盘，按恢复卷 UUID 匹配设备，并继续执行原有的只读挂载及根认证。
 

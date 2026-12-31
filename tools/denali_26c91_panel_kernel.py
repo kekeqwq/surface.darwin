@@ -43,13 +43,13 @@ def members(dest, env):
     return pivot.storage(dest, env)+panel.compile_objects(dest, env)
 
 
-def check_panel(folder):
+def check_panel(folder, *, cover=False):
     d = folder/PROFILE
     args = json.loads((d/'bsd_init.argv.json').read_text())
     require('XNU_NATIVE_LEGACY_DISPLAY=1' in args and 'XNU_SHENG_PMGR=0' in args, 'GOP driver not selected')
     imports = json.loads((d/'display.json').read_bytes())
     report = json.loads((folder/(PROFILE+'-fileset')/'verified.json').read_bytes())
-    require(imports['functions'] == report['branches'] == 212 and imports['slots'] == 483 and
+    require(imports['functions'] == 212 and report['branches'] == 212+(69 if cover else 0) and imports['slots'] == 483 and
             imports['abstract_implemented'] == 9, 'wrong display interface')
     syms = set(subprocess.check_output(['xcrun','nm','-gUj',d/'mach.development.bcm2837'],
                                        text=True, timeout=30).splitlines())

@@ -1,0 +1,36 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "kernelcache_sha256": "0c825660283362c6cfaf03a042f4d3e819d1c83d75b9d8fef980db0965157b87",
+  "family": "com.apple.iokit.IOHIDFamily",
+  "class_bytes": 208,
+  "classes": {
+    "SP11SamHidDevice": {
+      "slots": 334,
+      "implemented": 15,
+      "abstract_implemented": 1
+    },
+    "SP11SamTrackpadDevice": {
+      "slots": 334,
+      "implemented": 20,
+      "abstract_implemented": 1
+    }
+  },
+  "functions": 69,
+  "data_symbols": 2,
+  "address_source": "26C91",
+  "address_file_sha256": "fd9bdce8bcb2d5c0f8425cf57b1ab92ca5a3963630cc3f74e1f3dc66647efb7d",
+  "cover_descriptor_record_sha256": "fea1845952f9f5f764e361c7a2061d821da3e8d4b9b2f852213088e5c315c881",
+  "declarations_sha256": "76c1f93423c8ca38dbdf30570de2ad602ba0e6c542852717404927ce230e3abe",
+  "objects": {
+    "SP11SamHidDevice.late.o": "b2fcdfbc125d29fe68a09f5b52aa2f9d0a1f24cbeabf48c10cfa8a10d552e32c",
+    "SP11SamBus.o": "e689d4688c1cb14d076b3b59895e13adc17a8b3fa571dd42359f3faec8a61a5b",
+    "sam-frame.o": "e9343a89bb801a2cc0b55c7f98593b85a6abba599707348a18d94f682afb9142",
+    "sam-hid-parse.o": "4440a23dae7316b2cc26c18c34c12b16828a0e665a8b533d4a8ff540f13edc84",
+    "sam-mt2.o": "a5ca455b4a00c0bcdde8df5663f80e0c36c6ec7b9161fca22eb7c8777beea8b6"
+  },
+  "tool_sha256": "a361eb15ed99994d555904a35d9b1e957774ff7e3d330dbcaec43fd6876d0628",
+  "static_interface_check_only": true,
+  "live_input_read": false,
+  "recovery_input_observed": false
+}

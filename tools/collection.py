@@ -126,7 +126,7 @@ def component_mac(data, at, kind):
 
 def verify(out, profile, folder, spec):
     native = out / profile / 'mach.development.bcm2837'
-    source = verify_kernel(native, profile)
+    source = verify_kernel(native, profile, denali_cover=spec.get('denali_cover', False))
     image = folder / 'kernel.macho'
     info = json.loads((folder / 'kernel.json').read_text())
     require(info['inputs']['kernelcache_sha256'] == spec['kernelcache_sha256'] and
@@ -182,6 +182,12 @@ def verify(out, profile, folder, spec):
                  'com.apple.filesystems.apfs', 'com.apple.iokit.IOStorageFamily'} <= entries.keys(),
                 'Denali GOP collection providers')
         expected_branches[profile] = 212
+        if spec.get('denali_cover'):
+            require({'com.apple.iokit.IOHIDFamily', 'com.apple.driver.AppleHIDKeyboard'} <= entries.keys(),
+                    'Denali keyboard providers')
+            expected_branches[profile] += 69
+    else:
+        require(not spec.get('denali_cover'), 'Denali cover requires a display build')
     if profile == 'virt-triad':
         require({'com.apple.filesystems.apfs', 'com.apple.iokit.IOStorageFamily', 'com.apple.security.AppleImage4',
                  'com.apple.driver.AppleMobileFileIntegrity'} <= entries.keys() and
