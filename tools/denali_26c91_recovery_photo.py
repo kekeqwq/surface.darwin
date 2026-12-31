@@ -106,7 +106,7 @@ def read(raw, *, isolate=False, local=False, cropped_phase=False):
     return result
 
 
-def photo(path, *, isolate=False, local=False, cropped_phase=False):
+def bitmap(path):
     require(path.is_file() and not path.is_symlink() and path.suffix.lower() in ('.heic', '.jpg', '.jpeg', '.bmp')
             and path.stat().st_size < (144 if path.suffix.lower() == '.bmp' else 32) << 20, 'local camera file')
     raw = path.read_bytes()
@@ -121,13 +121,18 @@ def photo(path, *, isolate=False, local=False, cropped_phase=False):
                            check=True, timeout=40, stdout=subprocess.DEVNULL)
             require(dest.stat().st_size <= 144 << 20, 'large bitmap')
             bmp = dest.read_bytes()
-        info = read(bmp, isolate=isolate, local=local, cropped_phase=cropped_phase)
-        info['source_sha256'] = hashlib.sha256(raw).hexdigest()
-        if isolate:
-            info['geometry'] = 'upper row only'
-        if local:
-            info['projection'] = 'individual words and octets'
-        return info
+    return bmp, hashlib.sha256(raw).hexdigest()
+
+
+def photo(path, *, isolate=False, local=False, cropped_phase=False):
+    bmp, source = bitmap(path)
+    info = read(bmp, isolate=isolate, local=local, cropped_phase=cropped_phase)
+    info['source_sha256'] = source
+    if isolate:
+        info['geometry'] = 'upper row only'
+    if local:
+        info['projection'] = 'individual words and octets'
+    return info
 
 
 if __name__ == '__main__':

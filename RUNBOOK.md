@@ -1,6 +1,18 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z12 · 同一轮检查 AES 与内盘
+## 待实测 · Z13 · 检查 Image4 服务启动顺序
+
+[Z13 介质](evidence/denali-26c91-z13-usb.json)在 Z12 基础上恢复了 `com.apple.security.Image4` 的原有匹配信息。两个组件此前都在集合中，但只有 AppleImage4 的匹配信息保留下来。[打包核对](tools/denali_26c91_image_services.py)逐项比较两个组件和 26C91 原件。保留原始检查、服务请求以及查询返回路径。此调整能否解除等待取决于实机结果。
+
+选 Z13，短按电源确认，提示时按 M。若进入恢复界面，打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。若停在文字，等 SAMPLE 至少为 0000000F，拍摄顶部彩条与完整 19 行，尤其要保留最后两行。内盘仍只读。
+
+- DEFAULTS 显示平台驱动在设备树顶层注册的 defaults 设备数量。APPLE4 和 IMAGE4 分别跟踪两个服务在这个设备上的 start 调用。0 表示未观察到，1 表示进入，2 表示返回成功，3 表示返回失败。
+- AES WAIT 显示各线程最近一次针对 IOAESAccelerator 的服务查询阶段。1 为进入，2 为准备限时等待，3 为准备不限时等待，4 为取得服务，5 为未取得服务。此项单独出现不能确定是哪个客户端。
+- A WAIT 和 I WAIT 在相应服务启动线程内采样。高字节使用同一阶段表，低 16 位是服务类别，0019 对应 IOAESAccelerator。A BLOCK 和 I BLOCK 仅统计该线程在 start 期间进入调度器的次数。计数本身不能确定等待原因。
+
+## 已实测 · Z12 · 三星整盘发布，PID 1 停在 Image4 查询
+
+[IMG_0332](evidence/denali-26c91-z12-live.json) 的 D3 和 SAMPLE 一致，均为第 90 秒。AES、KAT、INTERFACE 和 REGISTER 均为 1，三星盘显示 7、7、7、1。第 6 次查询为 `security.mac.img4.ignition_blob`，COPY 和 MATCH 均为 0，观察到该线程在处理期间进入调度器 80,791 次。PID 1 仍为 40 次 BSD 调用，未观察到其他进程、图形帧或安装界面。没有证据表明调用已返回，无法从这张照片确定具体等待对象。
 
 [Z12 U 盘](evidence/denali-26c91-z12-usb.json)从 Z10 直接更新。[启动包](evidence/denali-26c91-z12-build.json)包含 Z11 的软件 AES 服务和[三星整盘观察](probe/DenaliSamsungMedia.inc)。只读重挂后核对了 8 个路径，其中 7 个文件逐字节计算摘要。未改动的 BaseSystem 沿用原回执及文件属性，移交前由 Surface 上的 EFI 完整校验。
 

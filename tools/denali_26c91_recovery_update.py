@@ -411,6 +411,9 @@ VERSIONS = {
     'Z12': ('Z12', ROOT/'evidence/denali-26c91-z10-usb.json', media.WORK/'boot-quqj90v4/usb-readback.json',
             '2eca9d3471bf21f0f1eb82c57572ddb231804830b00c39dd556f190dfb0b9dbe',
             'boot-ht56dayy', '934b6a4c1a491a0b73649bc4f6fbefffb35c2fce1c079bd972c1b8f69e9167f2'),
+    'Z13': ('Z13', ROOT/'evidence/denali-26c91-z12-usb.json', media.WORK/'boot-ht56dayy/usb-readback.json',
+            'a1b6fbbfd342e62155ea47e994bd1b36ecf87d2c5c229a862961664751779f85',
+            'boot-_rkolb5n', 'c4610df7f231138583a8d680da6132a6841f45e7cf5913081f75c205964594ad'),
 }
 
 

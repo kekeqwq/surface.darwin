@@ -4,9 +4,7 @@ import importlib.util
 import json
 import os
 import plistlib
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -16,7 +14,7 @@ import denali_ssd_xnu_bundle as cpu
 import denali_26c91_profile as abi
 from denali_26c91_images import BASE,BUILD,VERSION,URL,INDEX,PLIST
 from denali_protection_usb import store
-from r0 import CORE,require,sha,toml
+from r0 import require,sha,toml
 from sources import ROOT,check
 
 TOOL = '18622a6aad68f7f3389ebabc4b6a2e4179eeee12eb1878632e5706d906b368e7'
@@ -110,12 +108,18 @@ def inputs():
     return p['kernel']['prelink'],kc,items
 
 
-def prelink(folder, *, denali_gop=False, denali_cover=False, denali_aes=False):
+def prelink(folder, *, denali_gop=False, denali_cover=False, denali_aes=False, image4_pair=False):
     subset,kc,items=inputs()
     upstream=abi.release(BASE,profile()['ipsw'],subset)
     # Keep the same 73 roots as the Surface S159 build for the diagnostic.
     # The additional keyboard, compression and network FS providers belong to the full build.
     spec=upstream['kernel']['prelink']|{'roots':subset['roots']}
+    if image4_pair:
+        # Both extensions are in the closure. Select both original sets of
+        # matching properties so IOKit can match the defaults providers.
+        require(denali_aes and 'com.apple.security.AppleImage4' in spec['roots'] and
+                'com.apple.security.Image4' not in spec['roots'], 'unexpected Image4 root selection')
+        spec['roots'] = [*spec['roots'],'com.apple.security.Image4']
     if denali_gop:
         spec['denali_gop']=True
     if denali_cover:

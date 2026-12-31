@@ -1,0 +1,80 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Z12 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "a1b6fbbfd342e62155ea47e994bd1b36ecf87d2c5c229a862961664751779f85",
+  "kernel_sha256": "68b9d56c7f3e45db4afc8c507c98142ba2c43b6be96920b8be385843b54ced68",
+  "apfs_format_offsets_checked": 14,
+  "internal_writes_enabled": false,
+  "IMG_0332": {
+    "bitmap_sha256": "5679d65790ad562b31572db994302e11b9a1ad4547c3d0688d47429b36810c25",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        240,
+        858
+      ],
+      [
+        2063,
+        820
+      ],
+      [
+        3817,
+        782
+      ]
+    ],
+    "words": [
+      "d3800011",
+      "5000005a",
+      "fff0dbee"
+    ],
+    "phase": 15,
+    "crc16": "dbee",
+    "step": 240,
+    "completions_mod_8388608": 17,
+    "timer_interrupt_seen": true,
+    "info_hex": "5000005a",
+    "source_sha256": "c422c8ec6069fa14c701b98d43490cf62dba04cc3f8c28926ccebf0449360120"
+  },
+  "panel_rows_except_reserved_line": [
+    " S240  USER STARTUP SAMPLE      IO 00000011    IRQ 000159C4    INFO 5000005A",
+    " APFS    SEEN 000000FF  FOUND 0000009F COUNT 0000005D   MEDIA 001DFC61",
+    " LOG   00D5E456  00D5E564  00D47823  00D27FD9  00D3C09B  00D3B991  00D3BBA5",
+    " LOG   00D45F91  00D3DDE5  00D3DBDF  00D14B6B  00D45F91  00D3C09B  00D3B991",
+    " BASE     00000001 DEFAULT  FFFFFFFF NAMED    FFFFFFFF FLAGS    04101001",
+    " LBA MISS FFFFFFFF SECTORS  00000000 FIRST    00D3B932 SECOND   00D3B967",
+    " GOP      00000000 STAGE    0000000A SURFACE  00000000 DT START 00010001",
+    " SAM BUS  00000001 PID1     00000005 PROBE    01010001 PM       04000000",
+    " EXEC     20010000 CALLS    00000028 ROLES    00000001 FRAMES   00000000",
+    " SAMPLE   0000005A SVC      00000034 OTHER EC 2000007C PID1 BSD 00CAFFFF",
+    " LAST ERR 01E30001 REGION   0126000C SPAWN    00000000 SP ERR   00000000",
+    " QUERY    08000000 MIB      00640064 NODE     00000064 QUERIES  00000006",
+    " PATH   SECURITY.MAC.IMG4.?GNITION_BLOB",
+    " COPY     00000000 MATCH    00000000 BLOCK    01000000 BLOCKS   00013B97",
+    " AES      00000001 KAT      00000001 INTERFACE00000001 REGISTER 00000001",
+    " SSD      00000007 WHOLE    00000007 BSD      00000007 ACCESS   00000001"
+  ],
+  "manual_registered_name": "SECURITY.MAC.IMG4.IGNITION_BLOB",
+  "sample_seconds": 90,
+  "userspace_observed": true,
+  "pid1_bsd_entries": 40,
+  "svc_entries": 52,
+  "query_phase": 8,
+  "query_count": 6,
+  "in_handler_thread_block_entries": 80791,
+  "thread_block_hint": 0,
+  "software_aes_selftests_and_registration_observed": true,
+  "samsung_whole_media_observed": true,
+  "sectors": 2000409264,
+  "logical_block_size": 512,
+  "samsung_bsd_properties_observed": true,
+  "samsung_writable": false,
+  "other_user_process_observed": false,
+  "presented_frame_observed": false,
+  "disk_utility_observed": false,
+  "installer_ui_observed": false,
+  "limits": "The query has not returned at the sample. Scheduling counts alone do not identify its dependency. Service registration does not establish use by AppleImage4."
+}
