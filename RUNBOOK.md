@@ -1,6 +1,18 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Y94 · 传入 Apple 的恢复卷认证数据
+## 待实测 · Y96 · 按恢复卷 UUID 匹配
+
+[本轮 U 盘](evidence/denali-26c91-y96-usb.json)手选 Y96，短按电源键确认，出现提示后按 M。拍摄完整顶部，保留 S 编号、INFO、APFS、MEDIA 和两行 LOG。若出现恢复界面，请打开「磁盘工具 → 显示 → 显示所有设备」。三星内盘仍只读，保留原分区。
+
+[Y96 构建](tools/denali_26c91_base.py)沿用 Yoga 的 IOMedia 匹配方式。Apple BaseSystem 只有一个 System 卷，无卷组、Preboot 和快照。EFI 仍逐字节验证 APFS 镜像，改用 DenaliBase 描述这段内存。通过[只读磁盘](probe/denali_base_disk.inc)发布原始保护 MBR、主备 GPT 和 APFS。恢复后的 1,847,628,288 字节与 Apple 原始镜像摘要一致。镜像在内存中，未向内盘写入分区表。MEDIA 各位依次表示找到内存、读前部、读尾部、读容器开头和读容器其他位置，位值为 01、02、04、08、10。
+
+## 已实测 · Y95 · S228 APFS 挂载日志
+
+[IMG_0317](evidence/denali-26c91-y95-live.json) 显示 APFS SEEN FC、FOUND 88、COUNT 11（均为十六进制）。[记录器](tools/denali_26c91_mount.py)只统计指定接口查询和静态日志格式的位置。记录中未见对两个卷认证属性的查询，未覆盖所有设备树访问路径。末 14 条消息的格式位置均落在 [Y95](evidence/denali-26c91-y95-usb.json) 对应 APFS 驱动内。可见 RAMDisk 启动、检查点搜索、获取默认快照失败、载荷指针为空，最后仍为 S228。
+
+## 已实测 · Y94 · S228 重复出现
+
+[IMG_0315 和 IMG_0316](evidence/denali-26c91-y94-live.json) 显示相同的 APFS 调用点和格式。全屏色块为 `d380004e 03000000 ffe4556c`，IO 为 78，IRQ 为 228。已核实 U 盘设备树中有认证数据。
 
 [U 盘回读](evidence/denali-26c91-y94-usb.json)覆盖 209 条路径和 11 个摘要。手选第 1 项 Y94，按电源键确认，再按 M。若停住两分钟，拍下全屏包括顶部 INFO 和第二行。若进入恢复界面，请打开「磁盘工具 → 显示 → 显示所有设备」，保留现有分区。S229 只代表根挂载函数返回成功。
 

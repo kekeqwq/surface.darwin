@@ -174,6 +174,12 @@ VERSIONS = {
     'Y94': ('Y94', ROOT/'evidence/denali-26c91-y93-usb.json', media.WORK/'boot-pvvddwxx/usb-readback.json',
             'b36f2d47d5c8ded069a9c0707e2814ca8476ec5e4a248b190fd7eaefbd072d39',
             'boot-upodqj1d', '66f1e5250071f58e0f03a17a4d30ecc0f142468753c035b323c2f4702c0f4174'),
+    'Y95': ('Y95', ROOT/'evidence/denali-26c91-y94-usb.json', media.WORK/'boot-upodqj1d/usb-readback.json',
+            '6fb53ec9bcc10e995a74a04d9c26185ea37dbc578c2fc42c97b4749545d5f90a',
+            'boot-5cbh12qv', '3fc02aed23eaeeaeffbe9f153e49fbb213459c2f252977d05a64687167ac7017'),
+    'Y96': ('Y96', ROOT/'evidence/denali-26c91-y95-usb.json', media.WORK/'boot-5cbh12qv/usb-readback.json',
+            'adb51522668c6fa752cb6871a5394a8a943c4a98d8df602ee9bea5983c226759',
+            'boot-gx1_bo44', '14be2d35e5e193c2e40299bd83658adca20f7fda52bba1aba3dc09a847389705'),
 }
 
 

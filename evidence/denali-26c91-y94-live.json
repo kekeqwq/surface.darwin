@@ -1,0 +1,59 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Y94 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "6fb53ec9bcc10e995a74a04d9c26185ea37dbc578c2fc42c97b4749545d5f90a",
+  "kernel_sha256": "fadc35239cad62fbd4be64bf9f252b7b103ee32d8b935ce5d27513682dface3f",
+  "device_tree_sha256": "1eaa9cc4050a12de9b74daba934cd0475890d78ba7d395a78471ff70ffd885ae",
+  "volume_record_bytes": 208,
+  "volume_record_sha256": "0585cb284060652046cf5efcca34d8144d18dd0343c9e7fad75c298873972e4b",
+  "IMG_0316": {
+    "bitmap_sha256": "73b5d35eb98c2519723fbc47bed7a24fdd9b2d1e050691eaede3c1ccd6760543",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        366,
+        474
+      ],
+      [
+        2082,
+        453
+      ],
+      [
+        3715,
+        442
+      ]
+    ],
+    "words": [
+      "d380004e",
+      "03000000",
+      "ffe4556c"
+    ],
+    "phase": 15,
+    "crc16": "556c",
+    "step": 228,
+    "completions_mod_8388608": 78,
+    "timer_interrupt_seen": true,
+    "info_hex": "03000000",
+    "source_sha256": "9015d6dd934f07cf28f0ada917e79d6f9a2e82a3299c7a813e3ea03568634e2c",
+    "geometry": "upper row only"
+  },
+  "manual_transcription": {
+    "IMG_0315_sha256": "693cd5ca43ef0ff2f5188eca2f0e758e1685d63ac369c3e6309bd207cd3d9e1d",
+    "both": "S228 MOUNT BASESYSTEM PANIC CALL 047A5258",
+    "IMG_0316": "FORMAT 00D3CC0C IO 0000004E IRQ 000000E4 INFO 03000000"
+  },
+  "same_kernel_and_panic_site_as_y93": true,
+  "call_and_format_owner": "com.apple.filesystems.apfs",
+  "volume_record_in_deployed_tree": true,
+  "volume_record_consumption_verified": false,
+  "root_selection_observed": true,
+  "root_mount_observed": false,
+  "pid1_observed": false,
+  "disk_utility_observed": false,
+  "installer_ui_observed": false,
+  "internal_media_write": false
+}

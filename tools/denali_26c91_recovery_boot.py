@@ -109,6 +109,9 @@ def recovery_tree(tag):
                 'catalog_root_matches_manifest_member'] is True, 'unverified volume payload')
     props = {'system-volume-auth-blob': record, 'base-system-volume-auth-blob': record,
              'osenvironment': b'recoveryos\0'}
+    if tag >= 'Y96':
+        from denali_26c91_base import media_tree
+        return media_tree(original, record)
     before = adt.decode(original)
     require(struct.unpack_from('<II', original, 320) == (11, 2) and
             not props.keys() & before['/chosen'].keys() and
@@ -128,7 +131,10 @@ def relocate_tree_fields(src, blob):
     # precede the insertion, so only the two memory-map slots move.
     delta = len(blob) - 11644
     require(0 <= delta <= 644 and delta % 4 == 0, 'ADT page count')
-    for key, offset in (('TrustCache', 10344), ('RAMDisk', 10396)):
+    name = 'DenaliBase' if 'DenaliBase' in adt.decode(blob)['/chosen/memory-map'] else 'RAMDisk'
+    if name != 'RAMDisk':
+        src = one(src, '"RAMDisk"', '"DenaliBase"')
+    for key, offset in (('TrustCache', 10344), (name, 10396)):
         require(blob[offset+delta-36:offset+delta+16] == boot.prop(key, bytes(16)),
                 'changed memory-map slot')
     for address, occurrences in ((11644, 2), (10344, 1), (10396, 3), (10404, 2)):
@@ -225,7 +231,8 @@ def pinned(folder, generate=rk.sources):
 
 def arguments(tag):
     require(re.fullmatch(r'Y9[1-9]', tag), 'recovery variant')
-    return ARGS if tag in ('Y91', 'Y92') else ARGS+' dtrace_kernel_symbol_mode=0'
+    args = ARGS if tag in ('Y91', 'Y92') else ARGS+' dtrace_kernel_symbol_mode=0'
+    return args.removeprefix('rd=md0 ') if tag >= 'Y96' else args
 
 
 def variant(tag):

@@ -90,14 +90,14 @@ def sources(end):
     return files
 
 
-def storage(dest, env):
+def storage(dest, env, *, disk_source=None, service_source=None):
     directory = STORAGE.parent/'sp11-nvme-storage-sources'
     base = STORAGE/'IOBlockStorageDevice.late.o'
     require(sha(base) == 'f82488c81b4c9461f50e73335ca92336c81a7ea16d107ee1a265753d4298b5f3',
             'changed storage base object')
-    disk = board.companion(dest, env, 'NativeUfs', PROBE/'DenaliRecoveryDisk.cpp',
+    disk = board.companion(dest, env, 'NativeUfs', disk_source or PROBE/'DenaliRecoveryDisk.cpp',
                            directory/'NativeUfs.cpp', 'iokit/DEVELOPMENT')
-    service = board.companion(dest, env, 'SourceStorage', PROBE/'DenaliRecoveryStorage.cpp',
+    service = board.companion(dest, env, 'SourceStorage', service_source or PROBE/'DenaliRecoveryStorage.cpp',
                               directory/'SourceStorage.cpp', 'iokit/DEVELOPMENT')
     deferred = dest/'DenaliRecoveryDisk.late.o'
     init = '__GLOBAL__sub_I_DenaliRecoveryDisk.cpp'
@@ -109,13 +109,13 @@ def storage(dest, env):
     return [base, deferred, service]
 
 
-def build(end=prev.END, *, generate=sources, extra_units=(), tag='y91'):
+def build(end=prev.END, *, generate=sources, extra_units=(), tag='y91', storage_inputs=storage):
     require(os.geteuid() and sha(recovery.REPORT) == CHECK and shutil.disk_usage(ROOT).free > 2 << 30,
             'missing recovery inventory or build space')
     for _ in range(4):
         work = Path(tempfile.mkdtemp(prefix=tag+'-kernel-', dir=ROOT/'build'))
         print('Building', work.name, hex(end), flush=True)
-        board.compile_board(work, generate(end), storage, 0, owner_store=False, extra_units=extra_units)
+        board.compile_board(work, generate(end), storage_inputs, 0, owner_store=False, extra_units=extra_units)
         report = release.prelink(work)
         if report['bytes'] != end:
             end = report['bytes']
