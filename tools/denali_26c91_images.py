@@ -51,7 +51,8 @@ def index():
 
 def part(start,length):
     end=start+length-1
-    require(start>0 and end<SIZE and 0<length<=CHUNK, 'out of bounds')
+    # The recoveryOS BaseSystem local ZIP header begins at byte zero.
+    require(start>=0 and end<SIZE and 0<length<=CHUNK, 'out of bounds')
     headers={'Range':f'bytes={start}-{end}','Accept-Encoding':'identity'}
     for attempt in range(7):
         try:
@@ -74,8 +75,12 @@ def start(item):
     length=item['bytes']
     require(item['method']==0 and item['compressed']==length and b'/' not in name and name.endswith(b'.dmg.aea'),
             'wrong package')
-    hdr=struct.pack('<4sHHHHHIIIHH',b'PK\x03\x04',45,0,0,19744,13865,int(item['crc32'],16),
-                    0xffffffff,0xffffffff,len(name),20)+name+struct.pack('<HHQQ',1,16,length,length)
+    if item['offset']==0 and name==b'022-22616-092.dmg.aea' and length==1308622848:
+        hdr=struct.pack('<4sHHHHHIIIHH',b'PK\x03\x04',20,0,0,19744,13865,int(item['crc32'],16),
+                        length,length,len(name),0)+name
+    else:
+        hdr=struct.pack('<4sHHHHHIIIHH',b'PK\x03\x04',45,0,0,19744,13865,int(item['crc32'],16),
+                        0xffffffff,0xffffffff,len(name),20)+name+struct.pack('<HHQQ',1,16,length,length)
     require(part(item['offset'],len(hdr)+4)==hdr+b'AEA1','other ZIP header')
     return item['offset']+len(hdr)
 

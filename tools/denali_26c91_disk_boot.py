@@ -337,14 +337,11 @@ def assemble():
     print('ARM64 disk driver',sha(files[DRIVER]),flush=True)
     manifest=esp.assemble(dest,{esp.CFG:config}|{esp.PAYLOAD+k:p for k,p in files.items()})
     print('ESP',manifest['bytes'],manifest['sha256'],flush=True)
-    exe=install.link(dest)
-    shutil.copyfile(exe,dest/install.OUT)
-    files[install.OUT]=dest/install.OUT
+    # Building a boot driver must never package the superseded raw installer.
     record={'geometry':g,'files':{k:sha(p) for k,p in files.items()},'input':v['sha256'],
             'disk_menu':sha(config),'kernel_sha256':v['native_sha256'],
             'source':sha(dest/'DarwinBoot.c'),'esp':sha(dest/'esp.json')}
     (dest/'bundle.json').write_text(json.dumps(record,indent=2)+'\n')
-    print('Installer',sha(exe),flush=True)
     return dest
 
 

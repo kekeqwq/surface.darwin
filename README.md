@@ -1,6 +1,10 @@
 # Surface Pro 11 原生 macOS 27.3.1 · Denali 实机进展
 
-**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 目标为 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。[OS、SystemOS、App](evidence/denali-26c91-images.json) 已逐一核对 Apple 恢复清单。[首次预链接](evidence/denali-26c91.json)缺少的 5 处引用已解决。[新版诊断内核集合](evidence/denali-26c91-linked.json)含 80 个成员，未解析引用和占位实现均为零。内盘保留原分区，未安装 macOS。
+**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 目标为 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。当前实机进度为 [SSD09 的 S198](evidence/denali-ssd-r91-live.json)。XNU 已在原分区上的一个测试文件内完成读写和恢复。尚未启动安装界面、挂载已安装的系统或进入桌面，Surface 仍保留原分区。
+
+**按 [Yoga Slim 7x 实测流程](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)制备系统盘。** 从 Apple 获取完整 26C91 恢复包，用 [VZMacOSInstaller](https://developer.apple.com/documentation/virtualization/vzmacosinstaller) 生成系统盘，再核对主 APFS、系统卷组、Preboot 和 iBootSystemContainer。Yoga 的维护者报告使用 26C60，最初从早期版本升级。直接安装 26C91 和 Surface 的启动、驱动、显示都要分别验证。详见[现场记录](RUNBOOK.md)。
+
+[OS、SystemOS、App](evidence/denali-26c91-images.json) 已逐一核对 Apple 恢复清单。[首次预链接](evidence/denali-26c91.json)缺少的 5 处引用已解决。[新版诊断内核集合](evidence/denali-26c91-linked.json)含 80 个成员，未解析引用和占位实现均为零。
 
 **[Surface 单核 XNU 已到 S146](evidence/denali-match-map-live.json)。** [S140](evidence/denali-root-loop-live.json) 之后，根服务注册、平台匹配函数均已返回，ArmCpu 映射 GIC 成功。IRQ 交付、BSD、XNU 挂载内盘和用户态仍待验证。此处沿用 26C5035r 硬件诊断版。
 
@@ -14,7 +18,7 @@
 
 **[SSD09 · XNU 原生读写、恢复通过](evidence/denali-ssd-r91-live.json)。** IMG_0308 的 S198 对应 90 条已完成的 NVMe 命令。退出固件后，[XNU](probe/denali_ssd_native.inc) 接管三星内盘，在 `DNA4C75E.BIN` 中试写 4 KiB，刷新并读回，恢复后再次核对整个 64 KiB 文件。控制器停机、桥命令恢复。此次尚未挂载系统卷，也没有验证断电后读回。
 
-[27.3.1 的系统文件](evidence/denali-26c91-files.json)已从原始 APFS 系统卷核实，包括 launchd、dyld、WindowServer、loginwindow、Dock、Finder。OS、SystemOS 与 App 的 [4,240,384 个原始块](evidence/denali-26c91-windows.json)已通过本地 VerifiedRoot 安装签名和内容校验。[FAT32 搬运索引](evidence/denali-26c91-transfer.json)每 2 MiB 留一条摘要，包含 18 个镜像分片和 6 个辅助文件。未向 Surface 写入这些系统卷。安装签名不能证明系统卷已通过 Apple 启动认证。
+**已停用的分片方案。** [27.3.1 的系统文件](evidence/denali-26c91-files.json)来自原始恢复镜像。[4,240,384 个原始块](evidence/denali-26c91-windows.json)已做本地内容校验。[旧分片索引](evidence/denali-26c91-transfer.json)仅供追溯。未向 Surface 写入这些系统卷，不能用它们代替 Apple 安装器生成的卷组。
 
 [前两次](evidence/denali-lock-interval-live.json)[实测](evidence/denali-protection-live.json)都显示 S130。[无盘复现](evidence/denali-hint-tcg.json)发现内层 `__TEXT` 连续页提示位与后续保护调用冲突。保留原内核和 EFI，在[菜单中追加](evidence/denali-hint-usb.json) `use_contiguous_hint=0` 后实机到达 S049。照片无法反推出前两次的故障 PC。
 
@@ -52,12 +56,12 @@
 
 ## 先说结论
 
-**目标是从这台测试机的内盘启动真实 macOS。** 机主允许对 Surface 三星内盘测试读写，读写正常后清盘安装。原有 NixOS、LUKS 和 ZFS 届时不保留。各项进度以这台 Surface 的实测为准。[同款机器的作者报告](https://github.com/Snapintosh/Snapintosh/pull/17)及[旧的构建与模拟结果](evidence/xnu.json)只供移植参考。
+**目标是从这台测试机的内盘启动真实 macOS。** 先准备完整系统并确认启动路径。现有 NixOS、LUKS 和 ZFS 保持原状，不在启动诊断中清盘。各项进度以这台 Surface 的实测为准。[同款机器的作者报告](https://github.com/Snapintosh/Snapintosh/pull/17)及[旧的构建与模拟结果](evidence/xnu.json)只供移植参考。
 
-最有用的组合是：
+当前分工如下。
 
-1. **主线候选：**用 [UniXNU](https://github.com/UniXNU/UniXNU) 的源码 XNU、DarwinBoot 和 [SP11 专用分支](https://github.com/sa3eedo12/Snapintosh/tree/06f7c2e45fedcbaa53360a42a029e57ac2be236e/unixnu/sp11)还原同款板子的最小启动链。先回答“能不能从干净源码生成同一套东西”。
-2. **同平台对照：**[sqlsec 的 Yoga Slim 7x](https://github.com/sqlsec/Snapdragon-Hackintosh/tree/5057ceb07ad04c1c72740349e64fd7367c243d57)有多位用户的实机记录，优先借鉴 X1E 内存、PCIe、图形与内置盘工程。不要把 Yoga 的内核、分区、输入和 32 GB 参数整套移过来。
+1. **安装基线**采用 [Yoga Slim 7x](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md) 的 Apple 安装器、APFS 和 iSC 布局。系统版本固定为 26C91。
+2. **Surface 硬件路径**保留已实测的 [UniXNU](https://github.com/UniXNU/UniXNU) 启动链和三星 NVMe 参数。继续以 [SP11 的工程](https://github.com/sa3eedo12/Snapintosh/tree/06f7c2e45fedcbaa53360a42a029e57ac2be236e/unixnu/sp11)为参考。不得照搬 Yoga 的板级地址、序列号和 32 GiB 内存设置。
 3. **质量对照：**一加平板看启动失败回退和电源管理，小新平板看原生 Metal 和恢复，小米平板看写入持久性测试，树莓派看实际帧率和不同存储路径。没有一个案例可以替这台机器做验收。
 
 ## 什么算首版

@@ -1,5 +1,16 @@
 # Surface Pro 11 Denali — 现场联调
 
+## 进行中 · 按 Yoga 的方法制作 26C91 系统盘
+
+[Yoga 教程第 4.2 节](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)使用 Tart 调用 Apple 安装器。这里直接调用同一 [Virtualization.framework 接口](https://developer.apple.com/documentation/virtualization/vzmacosinstaller)，只为制作安装介质。Mac 不做登录或启动验证，实机验收仍在 Surface 完成。Yoga 使用 26C60，本机目标为 27.3.1（26C91）。
+
+1. [恢复包工具](tools/denali_26c91_ipsw.py)从 Apple CDN 获取完整 UniversalMac IPSW，检查 25,731,481,818 字节、[整包 SHA-256 参考值](https://api.ipsw.me/v4/ipsw/Mac17,11/26C91) 和已固定的 Apple BuildManifest。中断后按本地分块记录重新核实已下载前缀。
+2. [Apple 安装器程序](tools/denali_26c91_apple.m)在新的私有目录里只接入一个标称 100 GB 的空白文件，不接入主机或 Surface 物理盘。完成标志仅表示 Apple 安装回调成功并刷盘。安装期间和临时文件都占用主机空间。
+3. 复核主备 GPT、分区范围、iSC、主 APFS、Recovery 以及成对的 System 和 Data。Yoga 的目标布局中主 APFS 后紧邻 iSC，iSC 的 500 MiB 内容之外另留 1 MiB 给日志。本机地址需要单独计算。卷标识、辅助存储和机器标识只留在私有目录。
+4. 旧 SSD10 的原始分片复制已停止，菜单制作入口已撤下。U 盘上旧的未完成文件不可用于安装。保留 SSD09 作为最后一次经 Surface 验证的诊断。不要重复写测试文件，不将诊断成功当成清盘条件。
+
+在 Surface 上先进入安装环境再从磁盘工具清盘与直接迁移已安装卷组是两种不同的操作。制备系统盘不会触发任何一种清盘操作。未看到安装界面时，保留 Surface 原分区。
+
 ## 已通过 · SSD09 · 27.3.1 原生 NVMe 测试文件读写
 
 [IMG_0308](evidence/denali-ssd-r91-live.json) 菜单为 SSD09，左上角 S198，两排色块解码为 `d31f005a af746724 ffc61864`。CRC16 为 `1864`。五项标志全齐，共完成 90 条命令。试写和恢复各 4 KiB，最终 16 页全部匹配。控制器已停，根桥命令已还原。此项无需再跑。以下保留当次步骤。
