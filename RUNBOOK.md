@@ -17,6 +17,10 @@
 
 若 WHOLE 为 00000080，检测到了多个整盘，后续字段不作判定。即使四项都符合预期，仍需从恢复界面的“磁盘工具”中选择“显示所有设备”，确认 Samsung 是否列出。此版没有向内置盘发出写入、抹除或格式化命令的路径。
 
+### 磁盘工具的写入准备
+
+[写入接口](tools/denali_26c91_diskutility.py)的 [Z12 交叉编译记录](evidence/denali-26c91-diskutility-media-objects.json)沿用同一份三星设备标识和整盘观察代码。写入按最多 8 个 512 字节扇区分段，每段使用 FUA，缓存同步提交独立 NVMe Flush。两个系统镜像的读取路径保持原样，没有加入 NVMe Format 命令。该记录仅验证编译和对象间符号引用。当前 U 盘的内盘驱动仍只读。待恢复界面能看到三星整盘，再为磁盘工具准备可写启动版。
+
 ### 图形启动前的时钟依赖
 
 [Yoga 的网络注册顺序](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/tools/stage1-kc/build-kc-x1e.sh#L575-L593)让 X1EEthernet 等待 IOBSD，再让 IOTimeSyncRootService 等待 X1EEthernet。[Z12 的静态清单](evidence/denali-26c91-z12-timesync.json)显示当前集合保留 Apple 原有匹配条件。IONetworkStack 等待 IOBSD，IOTimeSyncRootService 匹配 IOResources，IOTimeSyncClockManager 匹配后者创建的服务。没有发现类名含 Ethernet 的匹配条目。驱动也可通过代码直接注册，需在实机检查接口及时钟是否发布。

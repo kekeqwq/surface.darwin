@@ -1,4 +1,6 @@
 """Cross-compile only the future Disk Utility adapter. No loader, media access or deploy action."""
+import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -11,6 +13,7 @@ from denali_26c91_recovery_kernel import storage
 from denali_protection_evidence import record
 
 OUT = ROOT/'evidence/denali-26c91-diskutility-objects.json'
+MEDIA_OUT = ROOT/'evidence/denali-26c91-diskutility-media-objects.json'
 
 
 def samsung_io(src):
@@ -114,10 +117,38 @@ extern "C" IOReturn denali_media_flush(void);''')
     return disk+rest
 
 
-def qualify():
-    sources = readonly.sources(readonly.INITIAL)
+def with_storage_writes(sources):
+    # Start with a copy so that callers retaining the read-only inputs never
+    # receive a writable adapter as a side effect.
     cpu = samsung_io(sources['ArmCpu.cpp'])
-    device = provider(sources['DenaliRecoveryDisk.cpp'])
+    original = sources['DenaliRecoveryDisk.cpp']
+    device = provider(original)
+    suffix = 'extern "C" IOService *denali_recovery_disk(void) {'
+    require(device.partition(suffix)[2] == original.partition(suffix)[2] and
+            'reportWriteProtection(bool *ro) override { *ro=false;' in device and
+            'doSynchronize(UInt64,UInt64,IOOptionBits) override { return doSynchronizeCache(); }' in device and
+            'return denali_media_flush();' in device, 'unexpected changes outside Samsung provider')
+    return sources | {'ArmCpu.cpp':cpu, 'DenaliRecoveryDisk.cpp':device}
+
+
+def qualify(*, identity=False):
+    extra = {}
+    if identity:
+        import denali_26c91_media_identity as media
+        inputs = media.sources(media.base.INITIAL)
+        manifest = json.loads(media.REPORT.read_bytes())
+        built = json.loads((ROOT/'evidence/denali-26c91-z12-build.json').read_bytes())
+        require(built['media_object_report_sha256']==sha(media.REPORT) and
+                manifest['observer_sha256']==sha(media.OBSERVER) and
+                all(hashlib.sha256(inputs[name].encode()).hexdigest()==digest
+                    for name,digest in manifest['source_sha256'].items()), 'different Z12 inputs')
+        extra = {'read_only_baseline':'Z12','source_receipt_sha256':sha(media.REPORT),
+                 'observer_sha256':sha(media.OBSERVER),'expected_access_if_writable':2}
+    else:
+        inputs = readonly.sources(readonly.INITIAL)
+    sources = with_storage_writes(inputs)
+    cpu = sources['ArmCpu.cpp']
+    device = sources['DenaliRecoveryDisk.cpp']
     env = dict(field.runtime.environment(), ZERO_AR_DATE='1')
     with tempfile.TemporaryDirectory(prefix='ns1-objects-', dir=ROOT/'build') as d:
         directory = Path(d)
@@ -126,13 +157,21 @@ def qualify():
         service.write_text(sources[service.name])
         (directory/'ArmCpu.cpp').write_text(cpu)
         old.archive(directory,env)
-        _, block, _ = storage(directory,env,disk_source=disk,service_source=service)
+        _, block, registry = storage(directory,env,disk_source=disk,service_source=service)
         def names(obj, flags):
             return set(subprocess.check_output(['xcrun','nm',flags,obj],text=True,timeout=10).splitlines())
         functions = {'_denali_recovery_read', '_denali_media_write', '_denali_media_flush'}
         require(functions <= names(directory/'ArmCpu.o','-gjU') and
                 functions <= names(block,'-uj'), 'unpaired storage calls')
-        return {'build':'26C91','version':'27.3.1', 'target':'Samsung NVMe NS1, 2000409264 sectors',
+        if identity:
+            require('_denali_samsung_media' in names(registry,'-gjU') and
+                    '_denali_samsung_media' in names(directory/'ArmCpu.o','-uj') and
+                    not {'_denali_media_write','_denali_media_flush'} & names(registry,'-uj') and
+                    sha(service)==manifest['source_sha256'][service.name] and
+                    device.index('setProperty(kIOPropertyDeviceCharacteristicsKey,device);') <
+                    device.index('registerService();'), 'identity or observer linkage changed')
+            extra['service_source_sha256'] = sha(service)
+        return extra | {'build':'26C91','version':'27.3.1', 'target':'Samsung NVMe NS1, 2000409264 sectors',
                 'arm_cpu_source_sha256':sha(directory/'ArmCpu.cpp'), 'block_source_sha256':sha(disk),
                 'io_transfer_bytes_max':4096, 'writes_force_unit_access':True, 'explicit_flush':True,
                 'nvme_format_command':False, 'system_image_providers_unchanged':True,
@@ -143,5 +182,6 @@ def qualify():
 
 if __name__=='__main__':
     os.umask(0o077)
-    require(sys.argv[1:]==['--compile-objects'], 'cross-compile two provider objects only')
-    record(OUT,qualify())
+    require(sys.argv[1:] in (['--compile-objects'],['--compile-media-objects']), 'cross-compile objects only')
+    identity = sys.argv[1]=='--compile-media-objects'
+    record(MEDIA_OUT if identity else OUT,qualify(identity=identity))

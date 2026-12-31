@@ -1,0 +1,28 @@
+{
+  "read_only_baseline": "Z12",
+  "source_receipt_sha256": "cb315693703a2b64c252c1a5adf92a5b86c2cc9b21e83057a63893ec86492f6e",
+  "observer_sha256": "6f3f7362265b0573130c0a4c0b836f98ca5dd74f2589d8990e72bad9afdd5e01",
+  "expected_access_if_writable": 2,
+  "service_source_sha256": "fb4bae4a8243794e19bc270ca8ed54a944704211ac60faa7980cd8788ce0c29e",
+  "build": "26C91",
+  "version": "27.3.1",
+  "target": "Samsung NVMe NS1, 2000409264 sectors",
+  "arm_cpu_source_sha256": "0d35e22c48d64fd3c46fcc63b7512b4f5e354784b7bf93dcd3f8f645480cf73a",
+  "block_source_sha256": "2dd7fa207eae39320535e97cd55426a5d9e1b8726eb5a2b88ac813d5474c1892",
+  "io_transfer_bytes_max": 4096,
+  "writes_force_unit_access": true,
+  "explicit_flush": true,
+  "nvme_format_command": false,
+  "system_image_providers_unchanged": true,
+  "symbols_checked": [
+    "_denali_media_flush",
+    "_denali_media_write",
+    "_denali_recovery_read"
+  ],
+  "cross_compiled": true,
+  "linked_into_boot_image": false,
+  "deployed": false,
+  "hardware_verified": false,
+  "accessed_internal_disk": false,
+  "disk_utility_erase_observed": false
+}
