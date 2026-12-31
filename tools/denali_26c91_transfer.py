@@ -102,7 +102,10 @@ def copy_file(name,row,path,chunks,dev,guard):
     folder(dev)
     size=row['length']
     if os.path.lexists(out):
-        require(checked(out,dev).st_size==size and sha(out)==row['sha256'],'other existing object')
+        with out.open('rb') as already:
+            require(checked(out,dev).st_size==size and os.path.samestat(checked(out,dev),os.fstat(already.fileno()))
+                    and hashlib.file_digest(already,'sha256').hexdigest()==row['sha256'],'other existing object')
+        print('Verified complete',name,size,flush=True)
         return
     before=private(path)
     digest=hashlib.sha256()
@@ -127,20 +130,23 @@ def copy_file(name,row,path,chunks,dev,guard):
                 require(f.read(prior_bytes)==data[:prior_bytes],'different existing prefix')
             if prior_bytes<n:
                 require(f.write(data[prior_bytes:])==n-prior_bytes,'short write')
-            if pos==0 and not present:
-                # The FAT file's first cluster (inode) becomes known on first allocation.
-                meta=os.fstat(f.fileno())
-                require(os.path.samestat(meta,checked(tmp,dev)) and meta.st_size==n,'first cluster')
             if (pos+n)%(256<<20)==0:
                 folder(dev)
+                # Compare the live descriptor with the path at each checkpoint. FAT
+                # may renumber a file even after a buffered write has completed.
+                here=os.fstat(f.fileno())
+                current_path=checked(tmp,dev)
+                require(os.path.samestat(here,current_path) and here.st_size==max(present,pos+n),
+                        f'file checkpoint {name}: {here.st_size}, {present}, {pos+n}, {here.st_ino}, {current_path.st_ino}')
                 print(name,(pos+n)>>20,'MiB',int(time.time()),flush=True)
         require(digest.hexdigest()==row['sha256'] and f.tell()==size,'transfer digest')
         f.flush()
         os.fsync(f.fileno())
         after=private(path)
-        require(os.path.samestat(before,after) and before.st_mtime_ns==after.st_mtime_ns and
-                os.path.samestat(meta,os.fstat(f.fileno())) and os.path.samestat(meta,checked(tmp,dev))
-                and os.fstat(f.fileno()).st_size==size,'changed file')
+        require(os.path.samestat(before,after) and before.st_mtime_ns==after.st_mtime_ns,'source changed')
+        meta=os.fstat(f.fileno())
+        require(os.path.samestat(meta,checked(tmp,dev)) and meta.st_size==size,
+                f'flushed descriptor {name}: {meta.st_size}, {size}, {meta.st_ino}, {checked(tmp,dev).st_ino}')
     guard()
     folder(dev)
     require(not os.path.lexists(out) and os.path.samestat(meta,checked(tmp,dev)),'changed destination')
