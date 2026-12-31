@@ -1,8 +1,8 @@
 # Surface Pro 11 原生 macOS 27.3.1 · Denali 实机进展
 
-**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** [Z05 实机](evidence/denali-26c91-z05-live.json)首次通过 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i) 系统快照和 BaseSystem 的两次认证，切换到 Apple 恢复卷并完成 BSD 初始化（S237）。启动介质来自 U 盘加载的内存镜像。屏幕驱动启动失败，尚未观察到用户态或安装界面。三星内盘只做过[测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)，原分区仍保留。
+**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** [Z06 实机](evidence/denali-26c91-z06-live.json)完成显示服务和 Type Cover 总线启动，PID 1 的 `load_init_program` 已返回。还需验证用户态、画面输出和键盘操作。[Z05](evidence/denali-26c91-z05-live.json)已在这台 Surface 上通过 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i) 系统快照和 BaseSystem 的两次认证，切换到 Apple 恢复卷。恢复卷从 U 盘装入内存，三星内盘只做过[测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)，原分区仍保留。
 
-**下一次实机启动选 [Z06 Recovery](RUNBOOK.md)。** [Z06](evidence/denali-26c91-z06-usb.json)沿用 XNU 的 [di_root_ramfile](tools/denali_26c91_ramfile.py) 接入恢复镜像，启用固件屏幕输出，面板服务成功后再连接 [Type Cover 键盘及触控板](evidence/denali-26c91-cover.json)。U 盘菜单只保留这一项，短按电源键确认，再按 M。内盘仍为只读。
+**下一次实机启动选 [Z07 Recovery](RUNBOOK.md)。** [Z07](evidence/denali-26c91-z07-usb.json) 增加 PID 1 首次系统调用和恢复服务观测。短按电源键确认，再按 M。内盘只读。
 
 **已按 [Yoga Slim 7x 流程](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)制备系统盘。** Apple [VZMacOSInstaller](https://developer.apple.com/documentation/virtualization/vzmacosinstaller) 完成 26C91 安装。[磁盘清单](evidence/denali-26c91-apple.json)确认两份 GPT 一致、主 APFS 中有配对的系统与数据卷、Preboot、一个系统快照以及独立的 iSC 容器。[分块核对](evidence/denali-26c91-yoga-source.json)共需传输 23.19 GiB，重建时还须将标记为全零的范围置零。镜像保存在本地，尚未写入 Surface。Yoga 维护者报告的是从早期版本升级的 26C60。
 
@@ -10,7 +10,9 @@
 
 [OS、SystemOS、App](evidence/denali-26c91-images.json) 已逐一核对 Apple 恢复清单。[首次预链接](evidence/denali-26c91.json)缺少的 5 处引用已解决。[新版诊断内核集合](evidence/denali-26c91-linked.json)含 80 个成员，未解析引用和占位实现均为零。
 
-**[Surface 单核 XNU 已到 S146](evidence/denali-match-map-live.json)。** [S140](evidence/denali-root-loop-live.json) 之后，根服务注册、平台匹配函数均已返回，ArmCpu 映射 GIC 成功。IRQ 交付、BSD、XNU 挂载内盘和用户态仍待验证。此处沿用 26C5035r 硬件诊断版。
+## 早期单核诊断记录
+
+[26C5035r 实机 S146](evidence/denali-match-map-live.json) 比 [S140](evidence/denali-root-loop-live.json) 多完成了根服务注册和平台匹配，ArmCpu 成功映射 GIC。后续 26C91 进展见页首。
 
 **[内盘固件读写通过](evidence/denali-ssd-file-live.json)。** [两遍读取 GPT](evidence/denali-ssd-gpt-live.json) 后，SSD02 在内置 ESP 新建 64 KiB 文件，刷新文件及设备，再次打开核对成功。SSD03 按文件和 FAT 链读回同一批数据，128 个扇区全匹配。照片不能独立证明两次之间完全断电。
 

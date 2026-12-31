@@ -427,6 +427,14 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_u
     subprocess.run(['xcrun','ar','rcs',library,*members],check=True,env=env,timeout=30)
     (dest/'storage.json').write_text(json.dumps({p.name:sha(p) for p in members},indent=2)+'\n')
     replacements=bounds.launch_objects()
+    if 'kern_exec.c' in generated:
+        # Recovery may instrument the existing launch interface. Replace
+        # exactly its object, keeping the other interface objects intact.
+        previous = str(kpi.OLD/'kern_exec.o')
+        require(not owner_store and not seed_bytes and previous in replacements and
+                (dest/'kern_exec.o').is_file() and dest/'kern_exec.o' not in members,
+                'invalid Recovery exec input')
+        replacements[previous]=str(dest/'kern_exec.o')
     if seed_bytes:
         user_boot(work,dest,env,replacements)
     for unit,name,base in [('start','start.s',kpi.OLD),('arm_init','arm_init.c',n.PRIOR),
@@ -434,6 +442,7 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_u
                            ('bsd_init','bsd_init.c',kpi.OLD), *extra_units]:
         obj=unit+('.cpo' if unit == 'IORegistryEntry' else '.o')
         source_units = {'vfs_syscalls': ('bsd', 'vfs'), 'kpi_vfs': ('bsd', 'vfs'),
+                        'systemcalls': ('bsd', 'dev/arm'),
                         'dtrace_subr': ('bsd', 'dev/dtrace'), 'log': ('libkern', 'os'),
                         'IORegistryEntry': ('iokit', 'Kernel')}
         if unit in source_units:

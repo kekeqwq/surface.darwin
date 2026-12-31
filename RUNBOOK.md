@@ -1,8 +1,14 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z06 · 开启固件显示，跟踪 PID 1，接入 Type Cover
+## 待实测 · Z07 · 判断 PID 1 是否进入用户态
 
-[Z06](evidence/denali-26c91-z06-usb.json) 选唯一菜单项，短按电源键确认，再按 M。停住时拍完整顶部九行，重点保留 S 编号、INFO、GOP 和 SAM BUS 两行。若进入恢复界面，打开“磁盘工具”并选择“显示所有设备”。本版内盘仍为只读。
+[Z07](evidence/denali-26c91-z07-usb.json) 沿用 Z06 的显示和输入配置。短按电源键确认，按 M。若进入恢复界面，打开“磁盘工具”，选“显示所有设备”并拍照。内盘只读。若画面停住，拍到顶部的十行文字，尤其是最后一行。
+
+[诊断](tools/denali_26c91_launch.py)中 EXEC 的最高位数字 1 表示尝试装入，2 表示调用返回，中间两位表示尝试序号，低 16 位是 errno。CALLS 是 PID 1 的 BSD 调用计数，按里程碑刷新。ROLES 按十六进制组合，01 为 PID 1，02 为其他用户进程，04 为磁盘仲裁，08 为 WindowServer，10 为 Recovery Springboard，20 为磁盘工具，40 为安装助理，80 为 loginwindow。后六项只比较内核中的进程短名。出现匹配不说明窗口已显示。FRAMES 计数开始后停止这些调用触发的绘制。
+
+## 已实测 · Z06 · 屏幕服务启动，PID 1 装入调用返回
+
+[IMG_0328](evidence/denali-26c91-z06-live.json) 对应 [Z06](evidence/denali-26c91-z06-usb.json)。顶部 D3 保留 S237，CRC 为 B6A4。独立映射的文字行已更新到 S240 INIT EXEC RETURNED，INFO 与 PID1 都是 5。STAGE A，DT START 00010001，PROBE 01010001，PM 04000000，SAM BUS 1。面板匹配和映射成功，注册一次。照片未显示桌面或图形恢复工具。
 
 Z06 启用了 `offline-legacy-gop=1` 和 CPU 显示所需的电源管理、校验、传输与队列回收选项。显示服务启动后才尝试连接 [Type Cover](evidence/denali-26c91-cover.json)，触控板先作为普通指针使用。没有读取或记录按键内容的诊断项。
 
