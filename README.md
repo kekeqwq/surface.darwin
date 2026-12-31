@@ -12,6 +12,8 @@
 
 **[SSD08 · 26C91 实机已到 S159](evidence/denali-ssd-a91-live.json)。** [校正首核边界](evidence/denali-ssd-a91-usb.json)后，IMG_0307 显示已退出固件。XNU 读到 PCIe Gen4 ×4、D0、控制器就绪，两次读取一致，色块 CRC16 为 `d76b`。尚未验证 XNU 队列和磁盘数据读写。见[现场记录](RUNBOOK.md)。
 
+**[SSD09 · 已写入并弹出 U 盘](evidence/denali-ssd-r91-usb.json)。** [原生队列程序](probe/denali_ssd_native.inc)仅对这台机器的 NS1 执行。实机结果待观察。只有同一设备、分区表、FAT 链和 64 KiB 原始文件全部匹配时才能试写首个 4 KiB 页。未清盘。
+
 [27.3.1 的系统文件](evidence/denali-26c91-files.json)已在原始 APFS 系统卷核实，包括 launchd、dyld、WindowServer、loginwindow、Dock、Finder。卷尚未写入 Surface，尚未运行这些程序。
 
 [前两次](evidence/denali-lock-interval-live.json)[实测](evidence/denali-protection-live.json)都显示 S130。[无盘复现](evidence/denali-hint-tcg.json)发现内层 `__TEXT` 连续页提示位与后续保护调用冲突。保留原内核和 EFI，在[菜单中追加](evidence/denali-hint-usb.json) `use_contiguous_hint=0` 后实机到达 S049。照片无法反推出前两次的故障 PC。
