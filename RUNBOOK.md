@@ -1,6 +1,14 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Y92 · 确定 BSD 初始化位置
+## 待实测 · Y93 · 限制恢复内核的动态跟踪
+
+[新版 U 盘](evidence/denali-26c91-y93-usb.json)手选 Y93，按电源键确认，出现提示后按 M。若停留两分钟，拍下完整屏幕，保留顶部右侧 INFO 和可能出现的 FAULT 或 PANIC 行。若进入图形界面，请打开磁盘工具并显示所有设备，保留现有分区。
+
+[构建脚本](tools/denali_26c91_recovery_trace.py)在菜单和 EFI 中固定 `dtrace_kernel_symbol_mode=0`，即 XNU 的 `DTRACE_KERNEL_SYMBOLS_NEVER`。在该模式下，SDT 和 FBT 的限制检查会提前拒绝探针，沿用原有的设备初始化顺序。正常的异常处理和内盘只读策略保持不变。若 XNU 在异常报告时有有效的 64 位保存状态，FAULT 行显示当前内核集合内的 PC、LR 偏移及 ESR。否则仍保留通用 PANIC 报告点。两种输出中偏移超界均显示 FFFFFFFF。
+
+## 已实测 · Y92 · S226 INIT SDT
+
+[IMG_0311 和 IMG_0312](evidence/denali-26c91-y92-live.json) 显示 S226 INIT SDT。全屏图解码为 `d3800044 0000001a ffe2aedd`，CRC16 为 aedd，IO 为 68，IRQ 为 120。INFO 1A 对应进入 sdt_init 之前的标记。CALL 052A9604 减去返回步长与文本重排量后落在 `panic_with_thread_kernel_state`，FORMAT 0022FD18 对应通用异常报告。[核对代码](tools/denali_26c91_y92_live.py)未取得实际故障指令。以下保留当时的操作。
 
 [U 盘已回读](evidence/denali-26c91-y92-usb.json)。更新前逐字节读取并校验共享恢复卷，更新后只读重挂，检查 199 条路径及 11 个摘要。手选 Y92，电源键确认，再按 M。保持连接，进度停止两分钟后拍整屏，尤其是顶部右侧 INFO 和可能出现的第二行 PANIC。若进入图形界面，请打开磁盘工具并显示所有设备，保留现有分区。
 

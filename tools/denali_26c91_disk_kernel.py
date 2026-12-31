@@ -430,9 +430,18 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_u
     for unit,name,base in [('start','start.s',kpi.OLD),('arm_init','arm_init.c',n.PRIOR),
                            ('return','denali_return.inc',n.PRIOR),('startup','startup.c',n.PRIOR),
                            ('bsd_init','bsd_init.c',kpi.OLD), *extra_units]:
-        args=json.loads((base/(unit+'.argv.json')).read_bytes())
         obj=unit+'.o'
-        require(args[2:5]==[str(base/name),'-o',str(base/obj)], 'unexpected object input')
+        if unit=='dtrace_subr':
+            require(base == field.OBJ/'bsd/DEVELOPMENT', 'wrong DTrace object')
+            rec=json.loads((base/(obj+'.json')).read_text().strip().removesuffix(','))
+            args=[s.replace('/private/tmp/denali-xsn4s0os/out/tree/',str(field.TREE)+'/') for s in rec['arguments']]
+            original=field.TREE/'.cache/xnu-work/bsd/dev/dtrace'/name
+            require(args[1:6]==['-xc',str(original),'-o',obj,'-c'], 'wrong DTrace source')
+            args[2:5]=[str(dest/name),'-o',str(dest/obj)]
+            args+=['-iquote',str(original.parent),'-ffile-prefix-map='+str(work)+'=/denali/26C91']
+        else:
+            args=json.loads((base/(unit+'.argv.json')).read_bytes())
+            require(args[2:5]==[str(base/name),'-o',str(base/obj)], 'unexpected object input')
         if unit=='start':
             args[2:5]=[str(dest/name),'-o',str(dest/obj)]
         else:
@@ -442,7 +451,7 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_u
             for flag in ('XNU_OWNER_ROOT_AUDIT','XNU_OWNER_ROOT_TRUST'):
                 args[args.index(flag+'=0')]=flag+'=1'
         require(args[2:5]==[str(dest/name),'-o',str(dest/obj)], 'bad destination')
-        cwd='bsd/DEVELOPMENT' if unit=='bsd_init' else 'osfmk/DEVELOPMENT'
+        cwd='bsd/DEVELOPMENT' if unit in ('bsd_init','dtrace_subr') else 'osfmk/DEVELOPMENT'
         execute(dest,unit,args,field.OBJ/cwd,env)
         os.utime(args[4],(1577836800,1577836800))
         replacements[str(base/obj)]=args[4]

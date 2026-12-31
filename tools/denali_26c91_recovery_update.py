@@ -157,7 +157,7 @@ def update(settings, action):
             handoff['bundle'] == bundle and handoff['backup'] == sha(menu) == old[usb.ACTIVE], 'receipt mismatch')
     record(ROOT/f'evidence/denali-26c91-{tag.lower()}-usb.json',
            {'build': '26C91', 'release': '27.3.1', 'title': boot.TITLE.replace('Y91', tag),
-            'args': boot.ARGS, 'previous_receipt_sha256': pin, 'evidence_sha256': media.CHECK,
+            'args': boot.arguments(tag), 'previous_receipt_sha256': pin, 'evidence_sha256': media.CHECK,
             'bundle_sha256': bundle, 'files_sha256': checked, 'readback_sha256': sha(result),
             'shared_before_switch_sha256': {DISK: media.recovery.DIGEST},
             'paths_checked': len(expected), 'digests_reread': len(checked),
@@ -168,6 +168,9 @@ def update(settings, action):
 VERSIONS = {
     'Y92': ('Y92', Y91, FIRST, '191337ba17a086851978391d8a26c66d8e89c7ab5c7a5a9443b02b40bc595f91',
             'boot-2onffifk', 'b59a465183002a632cff048ac045869430fda7eae4b748a9bb845a22ecc3ce38'),
+    'Y93': ('Y93', ROOT/'evidence/denali-26c91-y92-usb.json', media.WORK/'boot-2onffifk/usb-readback.json',
+            '405a8f16087673631a446b86721764edfe081cb0d3064f9cc3570df6ad3cc310',
+            'boot-pvvddwxx', '6eb6271a2b406df0d182b3ca476dc4d07d72ef389600ee3d9da6c41c7e5369ba'),
 }
 
 

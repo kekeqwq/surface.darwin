@@ -180,9 +180,13 @@ def pinned(folder, generate=rk.sources):
     return image, report
 
 
-def variant(tag):
+def arguments(tag):
     require(re.fullmatch(r'Y9[1-9]', tag), 'recovery variant')
-    return menu().replace('Y91', tag).replace('y91-recovery', tag.lower()+'-recovery')
+    return ARGS if tag in ('Y91', 'Y92') else ARGS+' dtrace_kernel_symbol_mode=0'
+
+
+def variant(tag):
+    return menu().replace(ARGS, arguments(tag)).replace('Y91', tag).replace('y91-recovery', tag.lower()+'-recovery')
 
 
 def package(folder, generate=rk.sources, tag='Y91'):
@@ -199,6 +203,8 @@ def package(folder, generate=rk.sources, tag='Y91'):
     paths[TRUST].write_bytes(trust_cache(image.with_name('kernel.macho.trustcache')))
     shutil.copyfile(image, paths[STEM])
     src = source(paths, g, first)
+    if arguments(tag) != ARGS:
+        src = one(src, ARGS, arguments(tag))
     if tag != 'Y91':
         # Share the same verified Y91BASE.BIN, with distinct on-screen boot and driver names.
         header = (ROOT/'probe/denali_recovery_load.h').read_text().replace('L"Y91 ', 'L"'+tag+' ')

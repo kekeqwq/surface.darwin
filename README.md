@@ -1,8 +1,8 @@
 # Surface Pro 11 原生 macOS 27.3.1 · Denali 实机进展
 
-**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 目标为 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。[Y91 已在 Surface 到达 S226](evidence/denali-26c91-y91-live.json)。1,762 MiB 恢复卷读取、完整性校验通过。XNU 重新读到了 [SSD09](evidence/denali-ssd-r91-live.json) 恢复的 64 KiB 文件，计时器已有中断，BSD 已开始初始化。尚未观察到根卷挂载、恢复界面或桌面。Surface 保留原分区。
+**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 目标为 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。[Y91 在 Surface 到达 S226](evidence/denali-26c91-y91-live.json)。1,762 MiB 恢复卷读取、完整性校验通过。XNU 重新读到了 [SSD09](evidence/denali-ssd-r91-live.json) 恢复的 64 KiB 文件，计时器已有中断。[Y92](evidence/denali-26c91-y92-live.json) 显示 BSD 初始化到 `INIT SDT` 时发生异常。尚未观察到根卷挂载、恢复界面或桌面。Surface 保留原分区。
 
-**下一次实机启动选 [Y92 Recovery](RUNBOOK.md)。** [Apple 26C91 BaseSystem](evidence/denali-26c91-recovery.json) 含安装助理、磁盘工具和恢复环境。[新版 U 盘](evidence/denali-26c91-y92-usb.json) 在 S226 增加具体调用名称和阶段编号。手选第 1 项，按电源键确认，再按 M。三星内盘仍只读，优先观察恢复环境能否显示整块内盘。
+**下一次实机启动选 [Y93 Recovery](RUNBOOK.md)。** [Apple 26C91 BaseSystem](evidence/denali-26c91-recovery.json) 含安装助理、磁盘工具和恢复环境。[Y93](evidence/denali-26c91-y93-usb.json) 限制 DTrace 内核跟踪，增加异常位置显示。手选第 1 项，按电源键确认，再按 M。三星内盘仍只读，优先观察恢复环境能否显示整块内盘。
 
 **按 [Yoga Slim 7x 实测流程](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)制备系统盘。** 从 Apple 获取完整 26C91 恢复包，用 [VZMacOSInstaller](https://developer.apple.com/documentation/virtualization/vzmacosinstaller) 生成系统盘，再核对主 APFS、系统卷组、Preboot 和 iBootSystemContainer。Yoga 的维护者报告使用 26C60，最初从早期版本升级。直接安装 26C91 和 Surface 的启动、驱动、显示都要分别验证。详见[现场记录](RUNBOOK.md)。
 

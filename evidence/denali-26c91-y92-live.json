@@ -1,0 +1,57 @@
+{
+  "scope": "Y92. Last reported BSD pseudo-device is SDT. The exception PC was not captured.",
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Y92 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "405a8f16087673631a446b86721764edfe081cb0d3064f9cc3570df6ad3cc310",
+  "kernel_sha256": "1450023c7fdd12d028561179cabc0cdf6af2bb3c6da452e314b1b8e8c0520d7f",
+  "link_map_sha256": "4ca229f81fc77d2730f88eeb9439dc3469165bea68069e72f63e3ac796361069",
+  "decoder_sha256": "2674d84933a1c1f03382bfd40b82fe1075a532e3621d92f0ac5403b8827d56bb",
+  "IMG_0312": {
+    "bitmap_sha256": "ff5d8455fbdc46e554b999708245d96d51de9aba475bd0b039fc4f3fa5041e94",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        294,
+        882
+      ],
+      [
+        2079,
+        868
+      ],
+      [
+        3797,
+        858
+      ]
+    ],
+    "words": [
+      "d3800044",
+      "0000001a",
+      "ffe2aedd"
+    ],
+    "phase": 15,
+    "crc16": "aedd",
+    "step": 226,
+    "completions_mod_8388608": 68,
+    "timer_interrupt_seen": true,
+    "info_hex": "0000001a",
+    "source_sha256": "8fc1e55ee2fcab2cb6d31323cfa2783f298f8b5b399bb90a8d9b3706beeefb45"
+  },
+  "manual_transcription": {
+    "IMG_0311_sha256": "e955c1a3657eb9bcac02b7a15cac4113c6fb214bab8ea61b456cda87484da53e",
+    "both": "S226 INIT SDT PANIC CALL 052A9604",
+    "IMG_0312": "FORMAT 0022FD18 IO 00000044 IRQ 00000078 INFO 0000001A"
+  },
+  "last_checkpoint": "sdt_init",
+  "panic_reporter": "_panic_with_thread_kernel_state",
+  "report_call_offset_bytes": 480,
+  "fault_pc_verified": false,
+  "root_selection_observed": false,
+  "root_mount_observed": false,
+  "disk_utility_observed": false,
+  "installer_ui_observed": false,
+  "internal_media_write": false
+}
