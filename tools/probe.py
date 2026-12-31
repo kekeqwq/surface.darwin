@@ -66,9 +66,10 @@ def inspect(image):
             'sha256': hashlib.sha256(image).hexdigest()}
 
 
-def build(work):
+def build(work, *, cpu_features=False):
     work.mkdir()
-    subprocess.run([CC, *CROSS, SRC / 'entry.c', '-o', 'entry.obj'], cwd=work, check=True)
+    defines = ['-DDENALI_CPU_FEATURES=1'] if cpu_features else []
+    subprocess.run([CC, *CROSS, *defines, SRC / 'entry.c', '-o', 'entry.obj'], cwd=work, check=True)
     subprocess.run(['lld-link', *LINK], cwd=work, check=True)
     return (work / 'p0.efi').read_bytes()
 
@@ -91,7 +92,7 @@ def tcg_args(tmp, graphics, ram_mib=512):
     return args
 
 
-def smoke(tmp, image, graphics):
+def smoke(tmp, image, graphics, *, cpu_features=False):
     boot = tmp / 'synthetic/EFI/BOOT'
     boot.mkdir(parents=True)
     (boot / 'BOOTAA64.EFI').write_bytes(image)
@@ -113,6 +114,13 @@ def smoke(tmp, image, graphics):
     else:
         markers.extend(['GOP unsupported, locate=', 'HIGH not evaluated'])
     check(start >= 0 and all(s in console[start:] for s in markers), 'TCG smoke failed')
+    if cpu_features:
+        registers = ('ID_AA64PFR0_EL1', 'ID_AA64ISAR0_EL1', 'ID_AA64MMFR0_EL1')
+        block = '\n'.join([r'CPU FEATURES \(UEFI view\)', *(r + r'=0x[0-9a-f]{1,16}' for r in registers),
+                           'CPU FEATURES END'])
+        match = re.search(block, console[start:console.index('DENALI-P0 DONE', start)])
+        check(match is not None, 'missing or malformed CPU feature readout')
+        print(match.group(0))
     check('BdsDxe:' in console.split('DENALI-P0 DONE', 1)[1], 'no evidence of return to BDS')
     print('PASS: returned to generic firmware, not Surface acceptance')
 
@@ -120,6 +128,7 @@ def smoke(tmp, image, graphics):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tcg', action='store_true')
+    parser.add_argument('--cpu-features', action='store_true', help='build separate read-only UEFI CPU probe')
     parser.add_argument('--abi', action='store_true', help='also compare P0 fields against pinned Mu_Basecore')
     args = parser.parse_args()
     if args.abi:
@@ -131,24 +140,25 @@ def main():
         tmp = Path(work).resolve()
         subprocess.run([CC, *CFLAGS, SRC / 'test_map.c', '-o', 'test-map'], cwd=tmp, check=True)
         subprocess.run(['./test-map'], cwd=tmp, check=True)
-        first = build(tmp / 'a')
-        second = build(tmp / 'b')
+        first = build(tmp / 'a', cpu_features=args.cpu_features)
+        second = build(tmp / 'b', cpu_features=args.cpu_features)
         check(first == second, 'P0 rebuild mismatch')
         result = inspect(first)
         result['cc'] = subprocess.check_output([CC, '--version'], text=True).splitlines()[0]
         result['lld'] = subprocess.check_output(['lld-link', '--version'], text=True).strip()
         result['inputs'] = {name: hashlib.sha256((SRC / name).read_bytes()).hexdigest() for name in ('entry.c', 'map.h')}
         print(json.dumps(result, indent=2), flush=True)
-        check(OUT.resolve() == OUT, 'refuse redirected output')
-        OUT.mkdir(parents=True, exist_ok=True)
-        for name in ('p0.efi', 'p0.map', 'p0.json'):
-            check(not (OUT / name).is_symlink(), 'refuse symlink')
-        (OUT / 'p0.efi').write_bytes(first)
-        shutil.copyfile(tmp / 'a/p0.map', OUT / 'p0.map')
-        (OUT / 'p0.json').write_text(json.dumps(result, indent=2) + '\n')
         if args.tcg:
-            smoke(tmp / 'ramfb', first, True)
-            smoke(tmp / 'headless', first, False)
+            smoke(tmp / 'ramfb', first, True, cpu_features=args.cpu_features)
+            smoke(tmp / 'headless', first, False, cpu_features=args.cpu_features)
+        output = OUT.with_name('cpu-features-efi') if args.cpu_features else OUT
+        check(output.resolve() == output, 'refuse redirected output')
+        output.mkdir(parents=True, exist_ok=True)
+        for name in ('p0.efi', 'p0.map', 'p0.json'):
+            check(not (output / name).is_symlink(), 'refuse symlink')
+        (output / 'p0.efi').write_bytes(first)
+        shutil.copyfile(tmp / 'a/p0.map', output / 'p0.map')
+        (output / 'p0.json').write_text(json.dumps(result, indent=2) + '\n')
 
 
 if __name__ == '__main__':

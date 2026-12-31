@@ -1,0 +1,19 @@
+{
+  "scope": "Guarded CPU0 PPI27 IMASK marker staged on external USB only. Surface pulse not yet executed.",
+  "bundle_record": "evidence/denali-timer-imask-tcg.json",
+  "field_bundle": "build/timer-imask-bundle-gzmn4yhw",
+  "receipt": "build/timer-imask-bundle-gzmn4yhw/usb-readback.json",
+  "receipt_sha256": "b854066613f9cbcc4a471236531827f87a4496599a64673d7cdac926af709b3a",
+  "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+  "target": "External removable USB Cruzer Force 30765219840 bytes FAT32 DENALIP2; dynamically verified disk4s1 this time.",
+  "deployment": "tools/denali_timer_snapshot.py --imask --deploy: 39 files checked on read-only mount. Prior menu backed up locally and on USB, three payloads verified, menu switched last. Verified 43 files on read-only remount and ejected.",
+  "menu_sha256": "016fc1a20f672fe12c39fb65b98897303e531749477c69781e4006272c70f530",
+  "prior_menu_sha256": "8662433ed5a60e9271c7a9c985427dbe9587bdacf7c447e372520aaea5d147fc",
+  "rollback": "unixnu.before-imask.toml",
+  "files_verified": 43,
+  "usb_staged": true,
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false,
+  "operator": "Select Denali CPU0 PPI27 IMASK - terminal test. Confirm only if willing to temporarily mask an expired timer and attempt restoration. Press M once at MARKER LIVE within 30 seconds. Photograph all nine tiles and the PPI27 IMASK ARMED line together, then hold power to turn off. Do not repeat on failure."
+}

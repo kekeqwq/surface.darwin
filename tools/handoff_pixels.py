@@ -1,4 +1,5 @@
 """Independent TCG/ramfb check of a visible synthetic post-EBS marker. No XNU or physical media."""
+import argparse
 import hashlib
 import json
 import os
@@ -39,7 +40,7 @@ def pixels(data):
     return {'width': width, 'height': height, 'tile_sha256': hashlib.sha256(tile).hexdigest()}
 
 
-def capture(run):
+def capture(run, *, simd=False):
     src = check('DarwinBoot')/'Test'
     fixture = run/'fixture'
     fixture.mkdir()
@@ -49,6 +50,23 @@ def capture(run):
     anchor = '  adr x0, passed\n  b puts\n'
     require(asm.count(anchor) == 1, 'unexpected upstream success anchor')
     marker = (ROOT/'probe/tcg_handoff_pixels.inc').read_text()
+    if simd:
+        asm = (ROOT/'probe/simd_check.inc').read_text() + '\n' + asm
+        marker = '''  // Synthetic EL1 only. Restore CPACR before any visible success.
+  mrs x4, cpacr_el1
+  orr x5, x4, #(3 << 20)
+  msr cpacr_el1, x5
+  isb
+  simd_check .Lsimd_failed
+  msr cpacr_el1, x4
+  isb
+  b .Lsimd_ok
+.Lsimd_failed:
+  msr cpacr_el1, x4
+  isb
+  b failed
+.Lsimd_ok:
+''' + marker
     (fixture/'Kernel.S').write_text(asm.replace(anchor, marker+anchor))
     payload = handoff.stage(run, fixture, True)
     for module, digest in RELEASE.items():
@@ -100,11 +118,16 @@ def capture(run):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--simd', action='store_true', help='require AdvSIMD correct result before drawing')
+    options = parser.parse_args()
     require(os.geteuid() != 0 and shutil.disk_usage(ROOT).free > 11 << 30, 'non-root and >11 GiB required')
     os.umask(0o077)
     run = Path(tempfile.mkdtemp(prefix='handoff-pixels-', dir=ROOT/'build'))
     print('Private run:', run, flush=True)
-    print(json.dumps(capture(run), sort_keys=True))
+    report = capture(run, simd=options.simd)
+    report['simd_known_answer_required'] = options.simd
+    print(json.dumps(report, sort_keys=True))
 
 
 if __name__ == '__main__':

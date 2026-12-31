@@ -1,0 +1,16 @@
+{
+  "command": "python3 -Bu tools/probe.py --cpu-features --tcg",
+  "artifact": "build/cpu-features-efi/p0.efi",
+  "sha256": "1717087d42c922c2a1b3b1083a63a46cf0d1f95ebb92e2d6f6beff702013aab5",
+  "build": "Two byte-identical ARM64 EFI applications; Apple clang 21.0.0, LLD 21.1.8; PE entry, imports and relocations checked",
+  "tcg": "Cortex-A76, single core; separate RAMFB and headless runs, both report registers and return to EDK2 BDS. Synthetic ESP is read-only; firmware variables are disposable.",
+  "registers": {
+    "EL": "0x1",
+    "MIDR_EL1": "0x414fd0b1",
+    "ID_AA64PFR0_EL1": "0x1100000011110012",
+    "ID_AA64ISAR0_EL1": "0x100010211120",
+    "ID_AA64MMFR0_EL1": "0x101122"
+  },
+  "limits": "Firmware view only, before ExitBootServices. No Surface run or media staging; advertised features do not prove that individual instructions execute or explain S107/E014. No security-policy changes.",
+  "suite": "324 tests ran; one existing install-acceptance test failed because three required private verified.json artifacts were absent after earlier build cleanup. No install acceptance claimed."
+}

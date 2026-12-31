@@ -1,0 +1,30 @@
+{
+  "scope": "Single-core debugger request diagnostic staged; no execution claimed",
+  "candidate": "evidence/denali-debug-request-candidate.json",
+  "candidate_sha256": "af8e9220b4996400a1ae6c69dae942475faa925dfaed3fc81a9f5ab2371785bf",
+  "manifest_sha256": "e528b8bc9e94756e5ad3b3979e7762b04bc0733c5feb0036f2f4f7638570d547",
+  "receipt": "build/debug-request-bundle-ohc1sc41/usb-readback.json",
+  "receipt_sha256": "74f6767cfbdb375338355a85ce0aead63d99c93cf03bc510e73e51bf2562d50e",
+  "previous_receipt_sha256": "cfd6b4e9a4ac260baec4c3fd082e153f899e4917e764a6168a31b26a277b8aad",
+  "volume": "DENALIP2",
+  "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+  "whole_bytes": 30765219840,
+  "prior_count": 100,
+  "read_only_verified": 105,
+  "unchanged": 99,
+  "menu_backup": "EFI/UniXNU/unixnu.before-debug-request.toml",
+  "local_rollback": "build/debug-request-bundle-ohc1sc41/debug-request-usb-prior-237fq7gm/unixnu.before-debug-request.toml",
+  "prior_menu_sha256": "0ba3ed51f4c60b708b50e3bbc6c641fc27fa0f4c2dc1bdd9c23a5fa49790c2c9",
+  "new_sha256": {
+    "EFI/UniXNU/Payloads/DebugRequest.efi": "e0789b15862b8cf5b65040d948dee18707be069698459650b8551bb073ec67f5",
+    "EFI/UniXNU/Payloads/debug-request.macho": "375c1734bb9602aeb589a927734e46e17bf1c576439c4d4b5a5bd2e839be64d0",
+    "EFI/UniXNU/Payloads/debug-request.macho.adt": "820d0af2fcbe1e8badc90fa3613d943d4c93770e9a7a9a3a122a73552c722a73",
+    "EFI/UniXNU/Payloads/debug-request.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "EFI/UniXNU/unixnu.toml": "750b44ef7ab1dcac93cd980ddb7551e207459c87ec3f8a208dc7824267c150ca"
+  },
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

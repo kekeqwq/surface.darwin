@@ -1,0 +1,109 @@
+{
+  "scope": "CPU0 CNTV PAIR: two timer samples bracketing the accepted ExitBootServices callback in one boot. Synthetic only. QEMU EDK2 test application, deterministic host/TCG fixtures, and separate field menu rehearsal. No Surface execution claimed.",
+  "predecessor": "evidence/denali-timer-route-live.json",
+  "prior_receipt_sha256": "3f7ef56633238f7a4b164117b1369296f9f0a4b28268d57e3213487925714f41",
+  "prior_menu_sha256": "60d0dca148ed2aa8018df806144c09165e44af4e15dd0857a87e9791d41e6619",
+  "field_bundle": "build/timer-pair-bundle-wldtiqh_",
+  "manifest_sha256": "c2f73557dac628357809cfcb80f66a98a484f8b6368d56e7c7434a500fd2bcfd",
+  "tcg_capture": "build/timer-pair-tcg-9zf4cq_1",
+  "tcg_sha256": "9923beb10e0c3fb56999e12fb168cddec82de69308f3c53e162a7daebc093b1f",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "field_driver_sha256": "7ceeaf45d98dbbb8cb3911c7c0469f581f89a9d3c629e329bf911c5124e45e40",
+  "field_marker_sha256": "e47488f3ac20e1a392dc62c9aab2eefec5e33f32d0310deeaa73d004770e915e",
+  "field_menu_sha256": "79978be73dd98fe9379c413a458e42d2189b5fb18d06e89f3b6ba65953de4643",
+  "pair_header_sha256": "68b3b9eaaae522afdcec2b35c2db0a72038af95d6c94042cc2b20e59c05dbf72",
+  "gate_sha256": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6",
+  "objective": "Distinguish a timer already due at the pre-sample, an unchanged compare crossed between reads, and a change of control or compare. No use of prior-boot state as the pre-sample. No GIC access by the marker, no CNTV or IRQ enable writes.",
+  "sampling": "After final-map validation, VCT bracketed by CTL and CVAL pairs with ISBs. Pre is after M and before the callback. On EFI_SUCCESS, DAIFSet #15 precedes post. A stale key publishes nothing; only the accepted attempt is shown (1..3). Firmware is not modified by the observation; the callback itself may alter timers. No logging, allocation or other Boot Services call in this interval.",
+  "record": "64 bytes at 0x880007000, zero checked before and after EBS, within the validated loader allocation and zero padding between the 4 KiB Mach-O at 0x880004000 and boot_args at 0x880008000. Three 40-bit payloads, complements and final magic. No writes to the marker page or boot_args by the PAIR gate. DarwinEnter uses the same reviewed entry object and flushes the head before transfer.",
+  "rows": [
+    "Each row: 8 flags | low 16 | high 16, least significant bit first. 16x16 tiles, one blank column between groups; x=84,264,604 and y=0,20,40. Status at x=64 drawn last. White=1, blue=0.",
+    "PRE and POST flags: CTL ENABLE, IMASK, ISTATUS (zero placeholder when disabled), numeric unsigned count>=CVAL, CVAL zero, CVAL all ones, stable, magnitude > UINT32_MAX. Quantity = saturated absolute count-CVAL in ticks. If normalized CTL or CVAL differs within a sample its entire row is zero (invalid).",
+    "SPAN flags: attempt bits 0,1, both stable, equal 64-bit CVAL, equal writable CTL, nondecreasing count, strictly increasing count, saturated. Quantity = saturated nonnegative post_count-pre_count; zero on backward count. Equality tests require two stable samples."
+  ],
+  "colors": "Green: both register pairs stable and counter increased. Yellow: record intact but at least one unstable sample or non-advancing count. Red: record/context failure, no rows. A green pair is not a claim about due state or delivery.",
+  "controls": "11 host-generated inputs including stale-key retries, rearm, crossing, pre-expired, mask, disabled ISTATUS, high-half changes, saturation, instability, backward and equal count, plus four damaged records. Seven repeats. Sanitized callback assertions, bit-exact full frames, field page only differs at boot_args, payload base and framebuffer. Empty selected timer/IRQ/GIC event trace required for diskless renderer.",
+  "efi_application_sha256": "af7fc575ef6d09c816e775a461b3a150590f2dce86dc68ba446042db3474b02f",
+  "efi_runs": [
+    {
+      "name": "efi",
+      "accepted_attempt": 1,
+      "low_flags": [
+        "0x41",
+        "0x40",
+        "0x6d"
+      ],
+      "pre_count_minus_compare_ticks": -108846,
+      "post_count_minus_compare_ticks": -85327,
+      "counter_span_ticks": 23519,
+      "record_sha256": "66e269c604d7864845b20529b6a2536d50158b90ace9cd7d7d668526bdc1d621",
+      "frame_sha256": "05e3e469c9ffa6b3a03c79b5dd97ad88fddfb8a9a4fad46b9c5253e45a0e49c5"
+    },
+    {
+      "name": "efi-repeat",
+      "accepted_attempt": 1,
+      "low_flags": [
+        "0x49",
+        "0x48",
+        "0x6d"
+      ],
+      "pre_count_minus_compare_ticks": 63654,
+      "post_count_minus_compare_ticks": 87462,
+      "counter_span_ticks": 23808,
+      "record_sha256": "bc219342c0638a89560e41b840b70fbeaa6357c02cfcad195207aa4d52ee80ac",
+      "frame_sha256": "dd76a52cea02faf22bae3420ec6554b49fbf500405f15fc992f18b51c3a01833"
+    },
+    {
+      "name": "stale",
+      "accepted_attempt": 2,
+      "low_flags": [
+        "0x40",
+        "0x40",
+        "0x7e"
+      ],
+      "pre_count_minus_compare_ticks": -73423,
+      "post_count_minus_compare_ticks": -58038,
+      "counter_span_ticks": 15385,
+      "record_sha256": "d6dbcc159f6e81622b849834d15b9a645dbe7c06c1df89f420d84393f1f05b19",
+      "frame_sha256": "64e22a504f2cc675f24c2e08a1cda92f97b1c30c96fc7f0e1c029fc44ca28c4c"
+    },
+    {
+      "name": "stale-repeat",
+      "accepted_attempt": 2,
+      "low_flags": [
+        "0x40",
+        "0x40",
+        "0x7e"
+      ],
+      "pre_count_minus_compare_ticks": -55866,
+      "post_count_minus_compare_ticks": -34424,
+      "counter_span_ticks": 21442,
+      "record_sha256": "3256842db42dabf38168d3521e8ea03fc1a45f5444ab4d6fc08f6907a8152da2",
+      "frame_sha256": "8b611550a868137fb5795d5297d44d69011730ebdaded91a06255bef5b04d5f5"
+    }
+  ],
+  "efi_result": "Two ordinary QEMU EDK2 boots through GetMemoryMap/ExitBootServices, the same PAIR helper, RAM-backed boot_args and framebuffer, pinned DarwinEnter, and virt marker. Both accepted attempt 1 with normalized CTL 1 to 0, unchanged CVAL. In efi-repeat the numeric count already exceeded CVAL at PRE while both CTL samples reported ISTATUS=0. Keep the numeric and status observations separate; no cause inferred. Green checks repeated reads and a forward counter, not concordance with a timer model. Not an execution of Denali allocation checks on virt.",
+  "retry_application_sha256": "17b3f8173541e2b59c38980cc7134f98f5637f4bb368df7ad2e018ffd9b1d3a7",
+  "retry_control": "Two QEMU-only boots each changed the first key by XOR 1. The EFI test app retries only EFI_INVALID_PARAMETER and requires the mailbox still zero on retry. Both reported attempt 2, unchanged CVAL and disabled timer at both accepted samples. Neither first-attempt sample was published. The field gate never injects a stale key.",
+  "frequency_control": {
+    "result": "aborted, returned to BDS",
+    "sha256": {
+      "marker.text": "bfbfb6e9a38e4f506f6515a87aaef3590e47937307df377e53bd7d29b7d9de1a",
+      "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "p0.efi": "af7fc575ef6d09c816e775a461b3a150590f2dce86dc68ba446042db3474b02f",
+      "serial.log": "eea881e9d6de2c41d11e637c7f5123f9f6837fd2d5d4eb225989eae2737c8bc9"
+    },
+    "cntfrq": 20000000,
+    "method": "Same ordinary EFI app on a QEMU CPU with mismatching frequency. The selected boot option returned Aborted before the preparation witness and BDS started the internal shell. The early return status alone does not distinguish individual allocation refusals."
+  },
+  "superseded_controls": {
+    "field_bundle": "build/timer-pair-bundle-1goutfk1",
+    "manifest_sha256": "ce619dd17f97b5d638fb333370df4cdd16adb91b44678e229967b75d6faca8bf",
+    "tcg_capture": "build/timer-pair-tcg-p1bgvgs5",
+    "tcg_sha256": "41c917c359de1f20650ec17f065721633d087954941eb1a6c181ae2e20ebf3a2",
+    "reason": "Initial local test only, same four output files. Superseded before any USB deployment: now also require real stale-key and frequency controls."
+  },
+  "field_build": "Two raw links and GenFw conversions matched, SIMD reference conversion checked, gated EFI menu parked at the default cpu-features. Audited PAIR gate COFF reads, status branch, mask on successful exit, mailbox stores and callback count. Existing marker gate and ABI controls passed. Final EFI disassembly: two CTL/CVAL/count/CVAL/CTL sequences, one each side of the callback at RVA 0x1448. Nonzero callback status branches over DAIFSet, the POST reads and all record stores. No CNTV writes. Unchanged digests for PROBE, WAKE, CLEAR, CLEAR_ACTIVE, SNAPSHOT, IMASK, DWELL and ROUTE; no physical reruns.",
+  "limits": "Pre and post are sequential samples, not atomic snapshots. Equal endpoints do not rule out intervening changes. Span is a CNTVCT difference across the samples, not a calibrated EBS duration. No claim about later state after DarwinEnter, interrupt delivery or why earlier masked observations stayed pending. The accepted pre-sample of a retry may already include effects of a prior failed exit, not the state before the first attempt. Direct EL1 MRS instructions use the current firmware context: no custom fault vectors installed around firmware calls. Failure to reach a complete pair is not evidence of timer state.",
+  "field_runtime": false
+}

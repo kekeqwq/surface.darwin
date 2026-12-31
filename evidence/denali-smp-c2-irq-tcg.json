@@ -1,0 +1,12 @@
+{
+  "scope": "Passive QEMU virt GICv3 trace of the unmodified C2 XNU fileset; same-cluster dual-vCPU and single-vCPU control. No data disk or Surface execution.",
+  "command": "python3 -Bu tools/denali_smp_c2_tcg.py WORKSPACE --irq",
+  "fileset_sha256": "41ca64aa4822c0bfaa77c27bdee2003fb91fe081a41fba475f90e62a0ce0e13b",
+  "captures": [
+    {"path": "build/smp-c2-tcg-lt_nljkc", "single_cpu0_ppi27": 161, "dual_cpu1_ppi27": 45, "dual_cpu1_self_sgi0": 1, "dual_cpu0_to_cpu1_sgi0": 77, "dual_cpu1_to_cpu0_sgi0": 32},
+    {"path": "build/smp-c2-tcg-cvd0i9la", "single_cpu0_ppi27": 170, "dual_cpu1_ppi27": 56, "dual_cpu1_self_sgi0": 1, "dual_cpu0_to_cpu1_sgi0": 60, "dual_cpu1_to_cpu0_sgi0": 42}
+  ],
+  "witness": "In both dual runs the secondary processor object passed to processor_dostartup also reached processor_up after arm_init_cpu. GICv3 Group 1 IAR and EOI identify the destination CPU and INTID. SGI attribution requires a unique observed sender for that destination between acknowledgements. Neither single-vCPU control produced a CPU1 receipt. Counts are observations within a wall-clock window, not performance or exact event-count requirements.",
+  "limits": "The directions are separately observed native SGIs, not a correlated request/reply. processor_up is an entry witness, not a state readback or an explicit registration return code. No evidence for Denali SMC/affinity/GIC ownership; no field SMP enablement.",
+  "host_tests": {"passed": 331, "subtests_passed": 260}
+}

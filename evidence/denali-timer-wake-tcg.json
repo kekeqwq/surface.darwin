@@ -1,0 +1,9 @@
+{
+  "scope": "PPI27 wake-and-poll precondition probe, QEMU virt only; no physical hardware.",
+  "capture": "build/timer-wake-tcg-d0jcs7ga",
+  "field_bundle": "build/timer-probe-bundle-wtrdbxea",
+  "observation": "With the redistributor left busy (fixture did not clear WAKER), the wake variant cleared WAKER bits 0/1, polled up to 0x100000 reads for bits 1/2 to clear, then passed the same quiescent checks: green 0xff00ff00, frame byte-for-byte, no PPI27 level change and CNTV writes only from fixture setup. The only GIC write is the WAKER write in the wake attempt.",
+  "field_menu_sha256": "549b354a740260e3c12feb1095eb10b7e93dfdc8afb6d2987015aa5488299b18",
+  "prior_menu_sha256": "ea8da0511bece1cad76c3d40da8720a1b84deb717b2853d5c953fb0e9d2e1c0f",
+  "limits": "Green on hardware only proves WAKER cleared and the entry state was quiescent after one wake attempt; it does not arm the timer. Blue after the poll means WAKER was still busy after 0x100000 reads."
+}

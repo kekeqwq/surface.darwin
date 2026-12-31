@@ -165,7 +165,8 @@ def prefix_ops():
             [(2, i, min(256, END//512-i)) for i in range(FIRST, END//512, 256)])
 
 
-def bus(case, early, interval, late):
+def bus(case, early, interval, late, *, ticket=False):
+    require(type(ticket) is bool and not (ticket and case == 'bad-claim'), 'not a ticket readback arm')
     require(case in CASES and 'pci_nvme_' not in late and not any(k in early for k in ('pci_nvme_write', 'pci_nvme_flush')),
             'out-of-scope store I/O')
     firmware = re.findall(r'^pci_nvme_io_cmd .*? opc 0x([0-9a-f]+) ', early, re.MULTILINE)
@@ -189,8 +190,13 @@ def bus(case, early, interval, late):
     flush = (0, 0, 0)
     header = [(1, FIRST+8, 8), flush, (1, FIRST, 8), flush] if case == 'create' else [(2, FIRST+8, 8)]
     initial += initial[:2]+[read_header]+header+initial[:2]
-    require(ops[:len(initial)] == initial and ops[-1] == flush, 'overlay negotiation or final flush')
-    body = ops[len(initial):-1]
+    suffix = [flush]
+    if ticket:
+        # Two GPT reads and all 8194 pages, strictly after the last Flush.
+        suffix += prefix_ops()[:2]+prefix_ops()[35:]
+        require(len(suffix) == 260, 'unexpected final scan geometry')
+    require(ops[:len(initial)] == initial and ops[-len(suffix):] == suffix, 'overlay negotiation or final flush')
+    body = ops[len(initial):-len(suffix)]
     for op, first, n in body:
         require(op in (1, 2) and first % 8 == n % 8 == 0 and 0 < n <= 256 and FIRST+8 <= first <= END//512-n and
                 (first != FIRST+8 or (op, n) == (1, 8)), 'unexpected post-open transfer')
@@ -233,7 +239,10 @@ def marker_transfer(interval, pages, update):
     require(update or 'pci_nvme_write' not in interval, 'reopen modified marker during readback')
 
 
-def verify(case, cpu, symbols, observed, before, after, seed, marker_pages):
+def verify(case, cpu, symbols, observed, before, after, seed, marker_pages, *, el0=False, ticket=False, cold_loss=False):
+    require(type(cold_loss) is bool and (not cold_loss or (el0 is True and case == 'bad-claim' and ticket is False
+            and before[START:END] != bytes(WINDOW))), 'not a cold ticket-loss control')
+    require(not ticket or el0 is True, 'ticket requires normal EL0 detach')
     rows = data.records(cpu, symbols, apfs.EVENT)
     state = data.records(cpu, symbols, EVENT)
     print(case, 'APFS', rows, 'store', state)
@@ -249,15 +258,19 @@ def verify(case, cpu, symbols, observed, before, after, seed, marker_pages):
     watch = {symbols[s]: s for s in calls+['_sp11_nvme_probe_ecam', '_native_ufs_store_write_cached']}
     actual = [watch[x] for pc in re.findall(r'^ PC=(\w+)', cpu, re.MULTILINE) if (x := int(pc, 16)) in watch]
     require(actual == (calls[:4]+[STOP] if bad else calls), 'APFS or storage call path: '+str(actual[:24]))
+    # Legacy control always detaches before searching for init. Only the separate
+    # EL0 experiment keeps a qualified volume mounted for the init process.
+    phase = ['_load_init_program', BEGIN]
+    phase += (['_load_init_program_at_path', '_unmount', STOP] if el0 and not bad
+              else [STOP, '_load_init_program_at_path'])
     require(apfs.RAM in observed and '_vfs_fsadd' in observed and data.REQUEST in observed and
-            observed.index('_load_init_program') < observed.index(BEGIN) < observed.index(STOP) <
-            observed.index('_load_init_program_at_path'), 'unexpected init phase')
+            [name for name in observed if name in phase] == phase, 'unexpected init phase')
     early, interval = cpu.split(f' PC={symbols[BEGIN]:016x} ')
     interval, late = interval.rsplit(f' PC={symbols[EVENT]:016x} ', 1)
-    ops = bus(case, early, interval, late)
+    ops = bus(case, early, interval, late, ticket=ticket)
     writes = [(lba, n) for code, lba, n in ops if code == 1]
     flushes = sum(code == 0 for code, _, _ in ops)
-    require(state == [(1, 1 if create else 2, 15 if bad else 0, len(prefix_ops())),
+    require(state == [(1, 1 if create or cold_loss else 2, 15 if bad else 0, len(prefix_ops())),
                       (2, wanted, 0, sum(n//8 for _, n in writes)), (3, len(writes), flushes, 1)], 'store state vs bus')
     require([r[1:] for r in data.records(cpu, symbols, FENCE)] == [(7, 0, 1)]*(not bad) and
             [r[0] for r in data.records(cpu, symbols, '_native_ufs_store_open')] == [BLOCKS]*(not bad), 'write fence scope')

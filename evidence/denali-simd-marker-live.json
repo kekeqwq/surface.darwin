@@ -1,0 +1,7 @@
+{
+  "payload_record": "denali-simd-marker-usb.json",
+  "observation_source": "Operator photo IMG_0203.jpeg, visually reviewed; operator also reports a green dot on the right",
+  "observation": "The top-left 64x64 checkerboard is visible, with a distinct green 16x16 status tile abutting its right edge near the top. The driver's synthetic-only and checkerboard/status-tile text is visible. The reported additional right-side dot is not used to qualify the SIMD result.",
+  "result": "PASS for the explicitly enabled post-EBS EL1 AdvSIMD known-answer calculation on this Denali. The green tile is drawn only after verifying both 64-bit halves and executing the CPACR_EL1/VBAR_EL1 restore sequence.",
+  "limits": "Synthetic terminal payload only. Not a test of default/inherited CPACR settings, XNU runtime, AppleImage4, authenticated root, storage or userspace. No need to repeat this payload."
+}

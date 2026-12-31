@@ -1,0 +1,160 @@
+{
+  "scope": "Separate diskless single-CPU QEMU TCG guest. Same narrow GOP image and normalized EFI inputs as the previous window experiment. Only the PC filter argument was extended. Not the deployed fileset or a Surface trace.",
+  "ledger": "build/counts-window-_grndq4v/ledger-lockdown-pmho3kiy",
+  "verified_sha256": "1023a159473e439697598d310cf72c8565ef860ce16ad8bcd4cd65c75e8fd4e0",
+  "tool_sha256": "e12e08593694d02fc4564c28489ee0dbac997ec6d856486d4590f55b8534af21",
+  "map_sha256": "4a148b931994ce20d407ca322d357cb65c7fcdd7076f15379b9a0fd3d81642fd",
+  "prior_evidence_sha256": "d2197a2b9af481659b02d69a1f39b4c93a7dd987cac9068e26da9a1e3827e0eb",
+  "added_filters": 33,
+  "result": {
+    "baseline_sha256": "4eedd71d42857960db510896f6feeebc052508212aa05babf8d060f36e6fffa0",
+    "capture": {
+      "banks.bin": "d06b0a81a4ae1b1c2343ae163ad2c84beea222d1d60aff55fc1334245365de38",
+      "cpu.log": "2b61a153a7f1ed13677d96aefc1b311132477e3ba9de4001c463d9de5a930f20",
+      "qemu.log": "8011f79dc89c6c6b865656b886e5a74715b592b2e4532b4597a3831006bd4f5a",
+      "run.json": "eb5a105bc4a3e022f12a99cd81729ff5246b9e267283e316c4a9c6668d38ceb7",
+      "serial.log": "7ebbf5b5ea8e1ec39de5aea47fde221ba0683fee87736e7319cdb0cfb28c083c"
+    },
+    "filtered_records": 471,
+    "image": "9e34fe2985bf5e238657fb445fb0cf877ad861b071fe0de955ccaf294018a52f",
+    "interval": {
+      "display_returns": [
+        1,
+        1
+      ],
+      "events": [
+        "_OSKextRemoveKextBootstrap",
+        "_ml_static_mfree",
+        "_ml_static_mfree",
+        "_ml_static_mfree",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s48.return",
+        "_mbuf_tag_init",
+        "_pktsched_register_m_tag",
+        "_ip6_register_m_tag",
+        "_ipfilter_register_m_tag",
+        "_encap_register_m_tag",
+        "_ipsec_register_m_tag",
+        "_dummynet_register_m_tag",
+        "_pf_register_m_tag",
+        "_cfil_register_m_tag",
+        "mbuf.return",
+        "_kernel_debug_string_early",
+        "log.return",
+        "_machine_lockdown",
+        "_arm_vm_prot_finalize",
+        "_ml_static_mfree",
+        "prefix.return",
+        "_arm_vm_page_granular_prot",
+        "prelink.return",
+        "_arm_vm_page_granular_prot",
+        "plkdata.return",
+        "_cpu_stack_alloc",
+        "alloc.return",
+        "_arm64_replace_bootstack",
+        "stack.return",
+        "_ml_static_mfree",
+        "bootdata.return",
+        "_arm_vm_page_granular_prot",
+        "dataconst.return",
+        "finalize.return",
+        "_vm_page_free_list",
+        "deferred.return",
+        "lock.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "_denali_window_stop"
+      ],
+      "lock_return_pc_seen": true,
+      "prefix_bytes_requested": 0,
+      "regions_offset_size": {
+        "BOOTDATA": [
+          "0x8730000",
+          "0xd4000"
+        ],
+        "DATA_CONST": [
+          "0xdc0000",
+          "0x13c000"
+        ],
+        "KLD": [
+          "0x531c000",
+          "0x4000"
+        ],
+        "KLDDATA": [
+          "0x8728000",
+          "0x8000"
+        ],
+        "LINKEDIT": [
+          "0x5d3c000",
+          "0x2624000"
+        ],
+        "PLK_DATA_CONST": [
+          "0xf00000",
+          "0xbc8000"
+        ],
+        "PRELINK_TEXT": [
+          "0x8000",
+          "0xdb8000"
+        ]
+      },
+      "s48_return_pc_seen": true,
+      "s49_return_pc_seen": false,
+      "tag_registrations": 8
+    },
+    "normalized_efi": {
+      "BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+      "UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+      "UniXNU/Payloads/kernel.macho": "9e34fe2985bf5e238657fb445fb0cf877ad861b071fe0de955ccaf294018a52f",
+      "UniXNU/Payloads/kernel.macho.adt": "5b2c6e1fbe2e424172117578ff4ed10772e96b20fab5486c2f5c8f9389cd3aaf",
+      "UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+      "UniXNU/unixnu.toml": "822edaccfb52bb83a4ed51d19c2482c98e1a44956b1850d1197954ecce0c893c"
+    },
+    "qemu_pid": 75960,
+    "queries": [
+      [
+        46,
+        7,
+        7,
+        50
+      ],
+      [
+        47,
+        7,
+        7,
+        50
+      ],
+      [
+        48,
+        7,
+        7,
+        50
+      ],
+      [
+        49,
+        7,
+        0,
+        50
+      ]
+    ],
+    "retained_records": 250,
+    "verified_pixels": 11264
+  },
+  "interpretation": [
+    "After the S048 marker actually returns, mbuf_tag_init dispatches seven ordinary registration calls and a tail branch to cfil. Registration is unrelated to the eight security extension load-return tiles.",
+    "Matched direct calls, return PCs, caller frames, mode and DAIF. The boot exception stack replacement returns; this does not prove exception delivery or stack use on Surface.",
+    "PLK_DATA_CONST begins after the nested __LASTDATA_CONST, not after __DATA_CONST. ml_static_mfree call arguments describe release requests, not a count of physical pages freed.",
+    "Lockdown returns. Both VM marker results are 1. The S049 startup marker does not return: it reaches the intentional terminal before POST or general IOKit matching.",
+    "The guest uses 800x600 ramfb. It does not test the Surface 2880-wide packet, physical framebuffer or the reason why its last observed status was S048."
+  ],
+  "surface_executed": false,
+  "internal_media_modified": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

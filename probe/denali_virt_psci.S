@@ -78,17 +78,22 @@ _start:
     adr x0, self_ok
     bl puts
     /* Do not send cross-core SGI until the earlier self-SGI is consumed. */
+#ifndef SKIP_VIRT_REQUEST
+    adr x5, request_armed
+    mov x0, #1
+    stlr x0, [x5]
     mov x0, #2
     dsb ishst
     msr ICC_SGI1R_EL1, x0
     isb
+#endif
+    adr x5, peer_seen
+    bl wait_irq
+    adr x0, request_ok
+    bl puts
     adr x5, reply_seen
     bl wait_irq
-    adr x0, peer_seen
-    ldar x1, [x0]
-    cmp x1, #1
-    b.ne irq_fail
-    adr x0, ipi_ok
+    adr x0, reply_ok
 #endif
     b finish
 8:  adr x0, bad_secondary
@@ -199,12 +204,14 @@ wait_irq:
     cmp x1, x5
     adr x0, self_failed
     b.eq finish
-    adr x0, peer_seen
-    ldar x1, [x0]
-    cmp x1, #1
-    b.ne irq_fail
+    adr x1, peer_seen
+    cmp x1, x5
+    adr x0, request_failed
+    b.eq finish
+    adr x1, reply_seen
+    cmp x1, x5
     adr x0, reply_failed
-    b finish
+    b.eq finish
 irq_fail:
     adr x0, irq_failed
     b finish
@@ -264,7 +271,10 @@ irq_handler:
     cbnz x16, 4f
     stlr x15, [x14]
     eret
-4:  adr x14, peer_seen
+4:  adr x14, request_armed
+    ldar x16, [x14]
+    cbz x16, park
+    adr x14, peer_seen
     stlr x15, [x14]
 #ifndef SKIP_VIRT_REPLY
     dsb ishst
@@ -272,16 +282,21 @@ irq_handler:
     isb
 #endif
     eret
-3:  adr x14, reply_seen
+3:  adr x14, peer_seen
+    ldar x16, [x14]
+    cbz x16, park
+    adr x14, reply_seen
     stlr x15, [x14]
     eret
 
 timer_ok:   .asciz "VIRT IRQ CPU=1 PPI=27\n"
 self_ok:    .asciz "VIRT IRQ CPU=1 SELF SGI=0\n"
 self_failed: .asciz "VIRT FAIL SELF SGI\n"
-ipi_ok:     .asciz "VIRT IRQ CPU=1 SGI=0; CPU=0 SGI=0\n"
+request_ok: .asciz "VIRT IRQ CPU=1 REQUEST SGI=0\n"
+reply_ok:   .asciz "VIRT IRQ CPU=0 REPLY SGI=0\n"
 irq_failed: .asciz "VIRT FAIL IRQ\n"
-reply_failed: .asciz "VIRT FAIL RETURN SGI; CPU=1 RECEIVED SGI=0\n"
+request_failed: .asciz "VIRT FAIL REQUEST SGI\n"
+reply_failed:   .asciz "VIRT FAIL RETURN SGI\n"
 #endif
 
 invalid_ok:    .asciz "VIRT INVALID_AFFINITY REJECTED\n"
@@ -299,6 +314,7 @@ observed: .quad 0
 #ifdef PSCI_IRQ
 timer_seen: .quad 0
 self_seen:  .quad 0
+request_armed: .quad 0
 peer_seen:  .quad 0
 reply_seen: .quad 0
 #endif

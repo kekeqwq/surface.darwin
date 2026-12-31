@@ -1,0 +1,218 @@
+{
+  "scope": "Denali CPU0 debugger operation diagnostic, offline only",
+  "observed_predecessor_sha256": "152746035ba91d175b158264fa3faffa5c23b1fc06de686f4ecca2b114f76e88",
+  "previous_receipt_sha256": "cfd6b4e9a4ac260baec4c3fd082e153f899e4917e764a6168a31b26a277b8aad",
+  "previous_revision": {
+    "tools/denali_vm_live.py": "2d59a1a0a8a6734be1caacaef041249805d7229d0aa270acfb2555bc8af0cf02",
+    "tools/denali_vm_tcg.py": "01fe1c8e2afa0d5648b47d5c37e4b99148ee8baed0183a00ce7fe4940df7cea4",
+    "tools/denali_timer_clear_active_usb.py": "969a75a29cc3a53718e497b6c05fcc8c73ffe73649b0ef3155ea3bbc4917cb4e"
+  },
+  "inputs": {
+    "probe/denali_debug_request.h": "7b06b493ca0458e0f2508a3876afcf0d86386ceeeee06eaa14b4b13b088c019b",
+    "probe/denali_debug_request.inc": "f055f27acca78cb3cf51e8ad5fb9219261d601abade79bf2551630105200ec00",
+    "probe/test_debug_request.c": "696c2ae02762a328869ab5431756d8c2ea762f864226500d5fd0f12e9ac4901b",
+    "tools/denali_vm_tcg.py": "34c6533345ef41c9af173c1c642bccd4c54363eff7a65f85821d5d36f3dc84b8",
+    "tools/denali_vm_live.py": "044772da075b1bdc2b6d60b275c54898875bdc2eb22a41326e4e633571b5354d",
+    "tools/denali_timer_clear_active_usb.py": "225395c5c07bab6352a05694c443521f29d353a8f224349ac52f11aea73d33c6",
+    "tools/denali_request.py": "3ab725c908ff011b79cc6be032b6aaf38ee06f6a5aad5a7e439e74d43165d6b5",
+    "tools/denali_request_usb.py": "c39e60f2c6bc4032f848c97a8bfebe4097e2344472fd71fc594bcf83b5b38805",
+    "tools/denali_request_control.py": "b75611ef760267caf21bf9c8ad2c024dad977e7d17df4c687e353a6715865a28",
+    "tools/denali_request_bundle.py": "e81dcaedcc15de83c92228046c641bd98d87c53171cbcff1e42258fa43ea2f40",
+    "tools/denali_ec0_live.py": "1979a6ee89d464b7790da5eab22b9a47d2fa9ce8f42d3e062093d541af8c840d",
+    "tools/denali_ec0_photo.py": "47cef1db1aeee0ecb65af0d3d5b3927f0c102d1d067764b77e2b917704cc3e50"
+  },
+  "candidate_manifest": "e528b8bc9e94756e5ad3b3979e7762b04bc0733c5feb0036f2f4f7638570d547",
+  "bundle": "build/debug-request-bundle-ohc1sc41",
+  "changed_units": [
+    "osfmk/kern/debug.c",
+    "osfmk/arm/arm_init.c"
+  ],
+  "builds": [
+    "denali-request-imtl53kj",
+    "denali-request-9_o1tj8r"
+  ],
+  "fileset_sha256": "375c1734bb9602aeb589a927734e46e17bf1c576439c4d4b5a5bd2e839be64d0",
+  "trustcache_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "menu_sha256": "750b44ef7ab1dcac93cd980ddb7551e207459c87ec3f8a208dc7824267c150ca",
+  "driver_sha256": "e0789b15862b8cf5b65040d948dee18707be069698459650b8551bb073ec67f5",
+  "trap_offset": "0x49715e0",
+  "boot_gate": {
+    "fileset_sha256": "375c1734bb9602aeb589a927734e46e17bf1c576439c4d4b5a5bd2e839be64d0",
+    "filtered_pcs": [
+      "0x4cb97488",
+      "0x4cb99290",
+      "0x4cb996c0",
+      "0xfffffff00bb8b6cc",
+      "0xfffffff00bb8b6cc",
+      "0xfffffff00bb8b6cc",
+      "0xfffffff00bb8b6cc",
+      "0xfffffff00bb8b6cc",
+      "0xfffffff00bb8b6cc",
+      "0xfffffff00bb8b6cc",
+      "0xfffffff00c298550"
+    ],
+    "head_only_vm": true,
+    "narrow_bootstrap": true,
+    "scope": "TCG; arm_vm_init returned; TTBR1 and early allocation bounds matched",
+    "tile_rgb_sha256": "da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084"
+  },
+  "controls": {
+    "elf": "af6bd7deccbb04d30b55186c7f227f53647b260ab3af788fca127a43143d9726",
+    "cases": {
+      "none": {
+        "packet": [
+          3029800372,
+          3489660927,
+          3808466742
+        ],
+        "decoded": {
+          "operation": "none",
+          "phase": 3,
+          "primary_caller": false,
+          "caller_supplied": false,
+          "format_supplied": false,
+          "message_supplied": false,
+          "origin_offset": 77010356,
+          "text_offset": null
+        },
+        "bank_fnv32": 3007837069
+      },
+      "stackshot": {
+        "packet": [
+          3029800372,
+          3489660927,
+          3809514565
+        ],
+        "decoded": {
+          "operation": "stackshot",
+          "phase": 3,
+          "primary_caller": false,
+          "caller_supplied": false,
+          "format_supplied": false,
+          "message_supplied": false,
+          "origin_offset": 77010356,
+          "text_offset": null
+        },
+        "bank_fnv32": 2760653645
+      },
+      "reset-pgo": {
+        "packet": [
+          3029800372,
+          3489660927,
+          3810562512
+        ],
+        "decoded": {
+          "operation": "reset-pgo",
+          "phase": 3,
+          "primary_caller": false,
+          "caller_supplied": false,
+          "format_supplied": false,
+          "message_supplied": false,
+          "origin_offset": 77010356,
+          "text_offset": null
+        },
+        "bank_fnv32": 969231437
+      },
+      "panic": {
+        "packet": [
+          2971878760,
+          3222348339,
+          3812560673
+        ],
+        "decoded": {
+          "operation": "panic",
+          "phase": 3,
+          "primary_caller": true,
+          "caller_supplied": true,
+          "format_supplied": true,
+          "message_supplied": true,
+          "origin_offset": 19088744,
+          "text_offset": 1122867
+        },
+        "bank_fnv32": 4025164173
+      },
+      "debugger": {
+        "packet": [
+          3029800372,
+          3223536999,
+          3812739517
+        ],
+        "decoded": {
+          "operation": "debugger",
+          "phase": 3,
+          "primary_caller": false,
+          "caller_supplied": false,
+          "format_supplied": false,
+          "message_supplied": true,
+          "origin_offset": 77010356,
+          "text_offset": 2311527
+        },
+        "bank_fnv32": 2844747341
+      },
+      "breakpoint": {
+        "packet": [
+          3029800372,
+          3223536999,
+          3813788366
+        ],
+        "decoded": {
+          "operation": "breakpoint",
+          "phase": 3,
+          "primary_caller": false,
+          "caller_supplied": false,
+          "format_supplied": false,
+          "message_supplied": true,
+          "origin_offset": 77010356,
+          "text_offset": 2311527
+        },
+        "bank_fnv32": 3837453261
+      },
+      "idle": null,
+      "returned": null,
+      "slide": null,
+      "outside": {
+        "packet": [
+          3029800372,
+          3489660927,
+          3812035380
+        ],
+        "decoded": {
+          "operation": "panic",
+          "phase": 3,
+          "primary_caller": false,
+          "caller_supplied": true,
+          "format_supplied": true,
+          "message_supplied": true,
+          "origin_offset": 77010356,
+          "text_offset": null
+        },
+        "bank_fnv32": 1175638477
+      },
+      "invalid-return": {
+        "packet": [
+          3221225471,
+          3223536999,
+          3811653688
+        ],
+        "decoded": {
+          "operation": "panic",
+          "phase": 3,
+          "primary_caller": false,
+          "caller_supplied": false,
+          "format_supplied": false,
+          "message_supplied": true,
+          "origin_offset": null,
+          "text_offset": 2311527
+        },
+        "bank_fnv32": 194724557
+      },
+      "unknown-op": null
+    }
+  },
+  "controls_sha256": "0a558b11e38fdba710628b33b543f2aaabd1997a7ab380972acc8ac810ff1444",
+  "limits": "Single-core VM gate only. Standalone EL1 tests mock operation, numeric input values and display RAM. No external module changes or extra dereference. Upper packet reports operation, KC-relative primary caller or fallback and format or message location if representable. No arguments or text bytes. Original TRAP_DEBUGGER retained.",
+  "usb_staged": false,
+  "surface_executed": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

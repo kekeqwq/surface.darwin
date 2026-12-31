@@ -1,0 +1,131 @@
+{
+  "scope": "One 4032x3024 Denali photo. Last visible progress, not a sampled fault PC or proof of a hang.",
+  "manual_entry_seen": "Denali XNU lockdown interval - terminal test",
+  "photos": {
+    "source.jpg": "d36fe9bd7a1e927a463e0e5f4981190539a4a1976a119ee21d0dba75432b2f6f",
+    "display.bmp": "88e509292a18fe9979ab079e0a78e37fb286a5bb11e6652357bb1c919a2bbcb4"
+  },
+  "decoder_sha256": "48528c8fe1bc03862050d0e2190b4e48720054043c86cf341b31f45ea0970c7b",
+  "measurement_sha256": "9f9f4afd5c63c9dfb90d21b7de2328d0c971f4d480e6c65050b32e74b5b2215d",
+  "candidate_sha256": "8730fb8462c8bac9a2f57db9bb07c3d7516c2981b3fa16e69e346449ce7fb73e",
+  "usb_evidence_sha256": "5b43d145b5563d2a8e7863c0fa1f3374e82429b842e2ea563d1ee21c8e90c85d",
+  "receipt_sha256": "4a8edcf42dcde3adbd0d65ba32c70d9a2c14eafd6a30871b9da11ddaa90e4934",
+  "fileset_sha256": "ee56d3d42433107ac4840880b54c4660297dfc0d8ec14ee9c69455568ce885c4",
+  "glyph_radii": [
+    0,
+    1,
+    2
+  ],
+  "projection_radii": [
+    0,
+    2,
+    4
+  ],
+  "byte_radii": [
+    0,
+    2,
+    5
+  ],
+  "record": {
+    "step": 130,
+    "phase_on_return": 11,
+    "phase": 15,
+    "result_u32": 0,
+    "init": true,
+    "loaded": true,
+    "static": 2,
+    "engineering": 1,
+    "words": [
+      3535471105,
+      0,
+      4286736238
+    ],
+    "kind": "interval",
+    "label_matches": true,
+    "lower_42_to_49": [
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "dark"
+    ],
+    "lower_126_to_135": [
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "dark",
+      "dark",
+      "dark",
+      "dark",
+      "dark"
+    ],
+    "return_tiles": [
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan"
+    ],
+    "label": "S130",
+    "crc16": 26478,
+    "tag_rgb": [
+      [
+        39,
+        220,
+        88
+      ],
+      [
+        16,
+        225,
+        83
+      ],
+      [
+        38,
+        225,
+        81
+      ],
+      [
+        43,
+        220,
+        95
+      ]
+    ]
+  },
+  "static_only": {
+    "call_sites_kc_relative": [
+      "0x4b893f8",
+      "0x4b89418",
+      "0x4b8943c",
+      "0x4b89444"
+    ],
+    "targets": [
+      "_denali_startup_mark",
+      "_arm_vm_page_granular_prot",
+      "_arm_vm_page_granular_prot",
+      "_denali_startup_mark"
+    ],
+    "prelink_half_open": [
+      "0x8000",
+      "0xdc0000"
+    ],
+    "plk_data_const_half_open": [
+      "0xf00000",
+      "0x1ac8000"
+    ]
+  },
+  "s130_return_confirmed": false,
+  "protection_returns_confirmed": false,
+  "s131_visible": false,
+  "s049_visible": false,
+  "machine_lockdown_return_confirmed": false,
+  "fault_pc_known": false,
+  "install_ready": false
+}

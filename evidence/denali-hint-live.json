@@ -1,0 +1,129 @@
+{
+  "scope": "One Surface HEIC. Terminal stage after machine_lockdown. No sampled PC or device boot claim.",
+  "manual_entry_seen": "Denali XNU hint off - terminal test",
+  "menu_args_from_receipt": "window-auto=0 use_contiguous_hint=0",
+  "photos": {
+    "source.HEIC": "7a3d3f6182100ae346a11bc06ea36b638b41bb45b385a0c7c9ce9f528376a50a",
+    "display.bmp": "be9d8bdfcfed35836ef45b482eb95234319d429e0854bd1f7b76d13fd9aebd2b"
+  },
+  "measurement_sha256": "070c43289a8cd08a1525f7e88d291cf47e6267ac5b1b7161cd7c1ddc02ab1951",
+  "decoder_sha256": "48528c8fe1bc03862050d0e2190b4e48720054043c86cf341b31f45ea0970c7b",
+  "usb_evidence_sha256": "eea77194df2ec0983df28d212e7e426199695aaf3b45e74a006a3936deb6033d",
+  "receipt_sha256": "a8b9f58465e9a40d3af332d6b0e7876a4b0fd890f191181530113918b4c1794f",
+  "fileset_sha256": "ef7159edb3d07ae613bf88142f62f5935fdeb39c8e521a8e0f8b25cfc6ab6b2f",
+  "glyph_radii": [
+    0,
+    1,
+    2
+  ],
+  "projection_radii": [
+    0,
+    2,
+    4
+  ],
+  "byte_radii": [
+    0,
+    2,
+    5
+  ],
+  "record": {
+    "step": 49,
+    "phase_on_return": 11,
+    "phase": 15,
+    "result_u32": 0,
+    "init": true,
+    "loaded": true,
+    "static": 2,
+    "engineering": 1,
+    "words": [
+      3535471105,
+      0,
+      4281412656
+    ],
+    "kind": "counts",
+    "label_matches": true,
+    "lower_42_to_49": [
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white"
+    ],
+    "lower_126_to_135": [
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green"
+    ],
+    "return_tiles": [
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan"
+    ],
+    "label": "S049",
+    "crc16": 11312,
+    "glyph_dark_max_light_min": [
+      [
+        201,
+        212
+      ],
+      [
+        191,
+        216
+      ],
+      [
+        202,
+        216
+      ]
+    ],
+    "tag_rgb": [
+      [
+        120,
+        231,
+        150
+      ],
+      [
+        137,
+        231,
+        161
+      ],
+      [
+        138,
+        230,
+        163
+      ],
+      [
+        145,
+        231,
+        165
+      ]
+    ]
+  },
+  "static_bl_kc_offsets": {
+    "machine_lockdown": "0x5263e08",
+    "s049": "0x5263e10",
+    "list_tests": "0x5263e14",
+    "do_post": "0x5263e18"
+  },
+  "machine_lockdown_returned": true,
+  "s049_visible": true,
+  "s049_restore_observed": false,
+  "prior_s130_fault_pc_known": false,
+  "post_observed": false,
+  "matching_observed": false,
+  "install_ready": false
+}

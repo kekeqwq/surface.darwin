@@ -1,0 +1,240 @@
+{
+  "scope": "Diskless C2 phase build, three separate TCG guests. Not the Surface field fileset.",
+  "profile": "profiles/os/macos-27.3-26C5035r/profile.toml",
+  "profile_sha256": "c2b2b644f6b022190ceba6708e8810d4e11088632ececf8f17a21cd705d0cb21",
+  "key": "/chosen/crypto-hash-method",
+  "value_hex": "736861322d33383400",
+  "ledger": "build/denali-phase-sim-sucydl7j/ledger-method-iqer6my5",
+  "verified_sha256": "f7a23a780d75bf3113c08336195a8c3b389b334ed940f3bfaa5d21c6971b4c65",
+  "replay": "python3 -B tools/denali_method_tcg.py --replay build/denali-phase-sim-sucydl7j/ledger-method-iqer6my5",
+  "results": {
+    "appended": {
+      "capture": {
+        "cpu.log": "7d4f189fbe748bb77246487a9162df5a592d96ef7e2855046c29c039e473ae6b",
+        "qemu.log": "8620f1c3cea4af9a0c5e83bd236dda8e5ad178e71e4546e6ffb7eac62c606768",
+        "run.json": "c5351c2d0b08bada84e661b2d121113dea8e9a722749da63b15a1f3ddb882e43",
+        "serial.log": "9788b50d2ee436a037f8f0468563f59b027d8d0b31c444313900c93785e0aba8"
+      },
+      "endpoint": "bsd_init",
+      "files_normalized": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "633d7a42b9819723c1dab370bde7a43479a369287d33aaeef8c221b570d9eb3f",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+        "EFI/UniXNU/unixnu.toml": "4900aff0aef11dcd69cb92b8b1481fc3a5c760bb0612584a49dc8b5120097c0d"
+      },
+      "phase_events": [
+        [
+          0,
+          2,
+          0,
+          3
+        ],
+        [
+          1,
+          2,
+          0,
+          3
+        ],
+        [
+          2,
+          2,
+          0,
+          3
+        ],
+        [
+          3,
+          2,
+          0,
+          3
+        ]
+      ],
+      "qemu_pid": 71011,
+      "startup": [
+        "_arm_init",
+        "_arm_vm_init",
+        "_kernel_bootstrap_thread",
+        "_source_corecrypto14_bootstrap",
+        "_InitIOKit",
+        "_OSRuntimeInitializeCPP",
+        "_source_corecrypto14_start_once",
+        "_img4_interface_register",
+        "_image4_v2_interface_register",
+        "_amfi_interface_register",
+        "_trust_cache_runtime_init",
+        "_load_static_trust_cache",
+        "_machine_lockdown",
+        "_StartIOKitMatching",
+        "__ZN6ArmCpu5startEP9IOService",
+        "_bsd_init"
+      ]
+    },
+    "omitted": {
+      "caller_offset": "0x25a08d4",
+      "capture": {
+        "cpu.log": "0730af3eb956123e482c512e280496ea729023661b6cc3fa913aa0ad167a4797",
+        "qemu.log": "8620f1c3cea4af9a0c5e83bd236dda8e5ad178e71e4546e6ffb7eac62c606768",
+        "run.json": "a94e16c010e235177f0f232b6151f2616007d929a7559f6b662dcaaf4007db0a",
+        "serial.log": "7ec144346dd5f74927f9fbf2ffe924396cc1b1d8198ae90d635ba2b44b80b2e4"
+      },
+      "db_op": 3,
+      "endpoint": "panic",
+      "files_normalized": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "4a53a8d4a285eab5b3979dcfcb9386731f3e6508a3b3021eba368d326d9bb3a8",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+        "EFI/UniXNU/unixnu.toml": "4900aff0aef11dcd69cb92b8b1481fc3a5c760bb0612584a49dc8b5120097c0d"
+      },
+      "format_offset": "0x4e8489",
+      "formatted": "panic: non-sensical crypto hash method: ",
+      "phase_events": [
+        [
+          0,
+          2,
+          0,
+          3
+        ],
+        [
+          1,
+          2,
+          0,
+          3
+        ]
+      ],
+      "qemu_pid": 70682,
+      "startup": [
+        "_arm_init",
+        "_arm_vm_init",
+        "_kernel_bootstrap_thread",
+        "_source_corecrypto14_bootstrap",
+        "_InitIOKit",
+        "_OSRuntimeInitializeCPP",
+        "_source_corecrypto14_start_once",
+        "_img4_interface_register"
+      ],
+      "trap_offset": "0x49715a4"
+    },
+    "profile": {
+      "capture": {
+        "cpu.log": "4a269c28a7a70ae4aba7a4053823f9bac6725b1aaa48d31f90875cf954e46052",
+        "qemu.log": "8620f1c3cea4af9a0c5e83bd236dda8e5ad178e71e4546e6ffb7eac62c606768",
+        "run.json": "a6dec617b3f8fff1b4078056ce91e30d04baf940d97b7e643d5531a93010ea64",
+        "serial.log": "cccb0e7be8b4890d5ee018ca2a06b79ea52346c616894cacc8c81a931064d2d8"
+      },
+      "endpoint": "bsd_init",
+      "files_normalized": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+        "EFI/UniXNU/unixnu.toml": "4900aff0aef11dcd69cb92b8b1481fc3a5c760bb0612584a49dc8b5120097c0d"
+      },
+      "phase_events": [
+        [
+          0,
+          2,
+          0,
+          3
+        ],
+        [
+          1,
+          2,
+          0,
+          3
+        ],
+        [
+          2,
+          2,
+          0,
+          3
+        ],
+        [
+          3,
+          2,
+          0,
+          3
+        ]
+      ],
+      "qemu_pid": 70856,
+      "startup": [
+        "_arm_init",
+        "_arm_vm_init",
+        "_kernel_bootstrap_thread",
+        "_source_corecrypto14_bootstrap",
+        "_InitIOKit",
+        "_OSRuntimeInitializeCPP",
+        "_source_corecrypto14_start_once",
+        "_img4_interface_register",
+        "_image4_v2_interface_register",
+        "_amfi_interface_register",
+        "_trust_cache_runtime_init",
+        "_load_static_trust_cache",
+        "_machine_lockdown",
+        "_StartIOKitMatching",
+        "__ZN6ArmCpu5startEP9IOService",
+        "_bsd_init"
+      ]
+    }
+  },
+  "filtered_trace_indices_from_first_phase": {
+    "profile": {
+      "_denali_phase_point": [
+        0,
+        1,
+        3,
+        9
+      ],
+      "_img4_interface_register": [
+        2
+      ],
+      "_image4_v2_interface_register": [
+        32
+      ],
+      "_amfi_interface_register": [
+        44
+      ],
+      "_trust_cache_runtime_init": [
+        153
+      ],
+      "_load_static_trust_cache": [
+        154
+      ],
+      "_bsd_init": [
+        435
+      ]
+    },
+    "appended": {
+      "_denali_phase_point": [
+        0,
+        1,
+        3,
+        9
+      ],
+      "_img4_interface_register": [
+        2
+      ],
+      "_image4_v2_interface_register": [
+        32
+      ],
+      "_amfi_interface_register": [
+        44
+      ],
+      "_trust_cache_runtime_init": [
+        149
+      ],
+      "_load_static_trust_cache": [
+        150
+      ],
+      "_bsd_init": [
+        431
+      ]
+    }
+  },
+  "interpretation": "Phase event 2 observes the original startfunc return. Both positive arms return zero, then v2 and AMFI registration entry PCs are observed later. No BSD completion or user process tested.",
+  "install_ready": false,
+  "erase_authorized": false
+}

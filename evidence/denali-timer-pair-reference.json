@@ -1,0 +1,53 @@
+{
+  "scope": "Local source and arithmetic control only. This is not a firmware dump or a source attribution to Denali or to the QEMU EDK2 binary.",
+  "observation": "evidence/denali-timer-pair-live.json",
+  "tree": "r0/edk2",
+  "commit": "cfb93724a06ff86ff5ba971413368a7809ee42a5",
+  "sources": [
+    {
+      "file": "MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c",
+      "sha256": "3679d1a6fbf77411b6aec6d93ca33f92745a6c0e61c7ddd6192c3e42671332f9",
+      "lines": "778-840",
+      "finding": "CoreExitBootServices first signals the before-exit event group on its first call. It requests a timer period of zero before checking MapKey, and signals the exit event group on success. A retry need not start from untouched timer state."
+    },
+    {
+      "file": "ArmPkg/Drivers/TimerDxe/TimerDxe.c",
+      "sha256": "cc1fc7fce3b3849ca39c27a306179e4f0b579ae0f329e0f5ad7bcb81734dc90a",
+      "lines": "92-100, 132-175, 287-339, 420-440",
+      "finding": "SetTimerPeriod disables first. For nonzero periods it sets a fresh compare relative to current count and enables. The interrupt handler instead advances the old comparison by one or more mTimerTicks steps. An exit event calls DisableTimer."
+    },
+    {
+      "file": "ArmPkg/Library/ArmGenericTimerVirtCounterLib/ArmGenericTimerVirtCounterLib.c",
+      "sha256": "405bae9d1a0c98002150e9e89fee37130a13bf3da0ca1fdbd85abe1a0fb4c7fa",
+      "lines": "14-44, 80-126",
+      "finding": "If this library is selected, DisableTimer clears CNTV_CTL.ENABLE, SetCompareVal writes CNTV_CVAL, and ReenableTimer is empty. Not all platforms use the virtual timer implementation."
+    },
+    {
+      "file": "EmbeddedPkg/EmbeddedPkg.dec",
+      "sha256": "30650c91d4e0bb66cca5c17d07f2da7931d689df80f78b87a03121c53eeddc7a",
+      "lines": "129",
+      "finding": "The package default for PcdTimerPeriod is 100000 units of 100 ns, i.e. 10 ms. A package default is not the board setting."
+    }
+  ],
+  "conditional_model": "Assume no rollover, no rebasing to the current count, no changes of period and no other writes, only additive reloads from the previous CVAL by a fixed integer period P. Then even if ticks were missed the observed change must be a multiple of P.",
+  "compare_delta_ticks": 22564173,
+  "cntfrq_hz": 19200000,
+  "checks": [
+    {
+      "period_ms": 10,
+      "period_ticks": 192000,
+      "quotient": 117,
+      "remainder_ticks": 100173,
+      "origin": "package default example"
+    },
+    {
+      "period_ms": 5,
+      "period_ticks": 96000,
+      "quotient": 235,
+      "remainder_ticks": 4173,
+      "origin": "illustrative alternative only"
+    }
+  ],
+  "conclusion": "Neither fixed-step example alone accounts for the measured endpoints. Stable ENABLE=1 at POST also differs from an exit that simply disabled this timer and left it disabled. This does not identify the writer or exclude other periods, relative updates, a period change, or other mechanisms. In particular PRE remaining time is not a measured period.",
+  "next": "Compare successive CVAL observations in a bounded read-only window while UEFI is still running against the accepted exit pair on the same boot. Before the final memory map, no timer programming, interrupt enable changes, new firmware event handlers or GIC access. Do not infer a write count from sparse samples."
+}

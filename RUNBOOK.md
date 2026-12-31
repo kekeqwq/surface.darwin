@@ -1,6 +1,28 @@
 # Surface Pro 11 Denali — 现场联调
 
-**P2 实机观察及返回已确认。不要按旧版手册清盘、写 ESP、改启动变量或运行 drain。**
+## 当前现场 · SSD04
+
+[已回验并弹出](evidence/denali-ssd-xnu-usb.json)的 SanDisk 上有 168 项。该菜单仅保留读操作，SSD02 已移出菜单。内盘文件验证已完成，不需要再建文件。
+
+1. 从 U 盘启动，手选第 1 项 **SSD04 - XNU NVMe registers - read only**。默认 CPU features 不会自动进入 XNU。
+2. 按屏幕提示用电源键确认。见 `XNU ENTRY` 后 30 秒内按 **M**。若在固件页停下，保留完整错误文字。
+3. 停驻后拍一张横向清晰照片，保留菜单标题、左上 S 编号、从左至右两排完整色块及最右边缘。再长按电源关机。
+4. S151–159 表示逐步观察，S160–175 为停止原因。即使到 S159 也只确认寄存器可读。本版没有提交 NVMe 命令、写入媒体或安装系统。
+
+## 已完成 · SSD02、SSD03 和 S146
+
+见[文件和 FAT 回读](evidence/denali-ssd-file-live.json)及[单核映射](evidence/denali-match-map-live.json)。下列步骤对应历史菜单。
+
+[本版回执](evidence/denali-ssd-file-usb.json) 已确认 156 → 163 项并弹出。测试目标只有这台 Denali 上的三星 1 TB。机主允许实写与达标后的清盘安装。本版只在内置 EFI 分区根目录新建 `DNA4C75E.BIN`。原启动目录、系统分区和启动变量保持原样。测试项逐项手选，无倒计时。
+
+1. 从测试 U 盘启动。手选 **SSD02**，看到文件名后按屏幕提示确认。程序核定 PCI 地址、NS1、容量、主备 GPT、表 CRC `af746724` 和 ESP 的设备路径。它先检查文件不存在，再新建、写入 16 页、刷新文件及设备、关闭并重读 65,536 字节及 EOF。拍全页。遇到 STOP 时保留原状，不要重试写入或删除文件。
+2. 见到 **SSD02 NEW + FLUSH + REOPEN PASS** 后，等返回菜单，完全关机。重新从 U 盘启动，选 **SSD03**。拍全页，尤其是 MCFG、BAR0、首 LBA 和末行。文件匹配与额外的 FAT 区间核验分别报告。若已经写过，同一版本后续只选 SSD03。两次检查由固件完成。
+3. 返回菜单后，第 4 项 **Denali XNU CPU map** 是独立实验。确认退出 UEFI 后，出现 `XNU ENTRY: M within 30s` 才按 M。保留标题、S 编号和顶部双行色带，尤其最右端。停驻后长按电源关机。
+4. S141、S142 对应根注册和平台匹配函数返回。S143、S144 分别是 ArmCpu 进入和 PIDR2 读取前。S145 表示版本不符，S146 表示映射返回成功，S147 表示参数或映射失败。S149 为启动线程完成 VM 限制，S148 为该线程准备等待，S150 表示等待失败或意外唤醒。两个线程的标记可能交错，单凭编号大小不能排序。
+
+固件文件测试不启动 XNU。CPU map 不初始化中断分发器，也不接管 NVMe。清盘安装和启动系统需后续独立步骤。
+
+## 过往现场记录
 
 ## 已观察到的结果
 
@@ -10,9 +32,291 @@
 
 [DenaliShadow 尾部对照版](evidence/denali-shadow-field-tail-compare.json) 已在实机报告 `projection accepted; no EBS`，投影窗口 6 GiB，含 1,548,280 个尾部页。`Aborted` 是刻意保留固件的返回状态。机主另行确认等待结束后回到 UniXNU 菜单，随后强制关机才回到 NixOS；这不证明存在正常退出菜单的路径。旧严格版的 [stage=112 拒绝](evidence/denali-shadow-field-tail-counts.json) 仍保留。两者都未退出启动服务或运行 XNU。
 
-下一次由 Surface 上的 NixOS 更新外接 U 盘，Mac 保留构建产物。每次重新核对 USB 总线、可移除属性、Cruzer Force、30,765,219,840 字节、FAT32 卷 DENALIP2 和原 EFI 摘要；不固定设备名，缺失或不唯一时停止。只替换探针文件，卸载后只读回验。不写内置 NVMe。
+## 已完成 · SSD01 和 S140
 
-## 当前 U 盘：XNU VM stages - batch test
+[IMG_0296](evidence/denali-ssd-gpt-live.json) 为 `SSD01 READ PASS`，三星 NS1 的表 CRC32 为 `af746724`。[IMG_0297](evidence/denali-root-loop-live.json) 在 root loop 项显示 S140，顶行为 `d2bb0201 00000000 ff8c4461`。工作循环已创建，在根设备注册前停驻。下面保留当时的菜单说明，无需重复。
+
+[部署回执](evidence/denali-ssd-gpt-usb.json)已确认原 150 项、菜单备份和只读重挂后的 156 项。保留全部 149 个旧非菜单文件，正常弹出。
+
+1. 关机插入测试 SanDisk，按住音量减并点电源，启动画面出现后松开音量减。默认项是 CPU features，没有倒计时。
+2. 手选 **Denali SSD GPT - read only** 并确认。无需按 M。看到 `DENALI SSD 01` 后在 60 秒内拍下整页，保留表 CRC、最后一行 `SSD01 READ PASS` 或 `SSD01 STOP` 和错误码。
+3. `READ PASS` 表示本次固件两次读到相同的 67 个扇区，包含保护 MBR、主备 GPT 头与条目数组。界面上的 `reads (hex) 0A` 是 10 笔读取。即使显示 `Media RO flag = 0`，也没有写过内盘。遇到 STOP 先按画面判读，不修改分区。
+4. 若返回菜单，第二项 **Denali XNU root loop - terminal test** 是另一项独立实验。手选并按屏幕确认，见到 `XNU ENTRY: M within 30s` 才短按一次 M。拍下完整标题、左上 S 编号和两排色带。该项会停驻，结束后手动关机。S138 在根设备的工作循环工厂调用前，S139 表示返回空，S140 表示返回非空。三者都不能证明内盘已经由 XNU 管理。
+
+SSD01 不会修改 BIOS 设置、控制器配置或内盘。XNU 项另用原有单核配置。不要把两项的照片合并成一次 XNU 读盘记录。
+
+## 已观察 · Denali GIC ID
+
+[IMG_0294](evidence/denali-gic-id-live.json) 已核对三绿、绿色长条、互补色带及 `b9e9`。版本字 `0x30`，CTLR `0xd0`，TYPER `0x016b001f`。下面保留该版现场说明，当前无需复跑。
+
+[部署回执](evidence/denali-gic-id-usb.json) · [现场构建](evidence/denali-gic-id-candidate.json) · [30 次无盘对照](evidence/denali-gic-id-tcg.json)。这版只运行独立的单核诊断页，退出 UEFI 后读三次分发器寄存器并停驻。不会出现 XNU 的 S 编号。保留现有内盘、UEFI 启动项和 Secure Boot 设置。
+
+1. Surface 关机后插入测试 SanDisk。按住音量减，点一下电源，出现启动画面后松开音量减。
+2. 手选 **Denali GIC ID - read-only terminal test** 并按屏幕提示确认。默认项是只读 CPU features，没有倒计时。见到 `MARKER LIVE: M within 30s` 才短按一次 **M**。标题不同或被拒绝就拍下提示并停止。
+3. 画面稳定后拍一张清晰的整屏原图，保留菜单标题、左上黑白棋盘格、最左侧状态块以及两排色带的左右两端。任何颜色或缺格都按所见拍照。停驻后长按电源关机，把盘接回 Mac。无需重复运行。
+
+左侧三格依次代表版本、控制、容量。橙色表示读前标记，绿色表示读后的绘制完成。其下的长条全绿、左右定位色块完整且两排互补、CRC 一致时才解码。红条代表当前 EL 数据中止，品红条代表其他异常或内部检查失败。单凭橙格无法定位故障指令。读取使用 `python3 -B tools/denali_gic_id_photo.py 原图路径`，标题单独核查。另用 `python3 -B tools/denali_gic_id_receipt.py` 在 Mac 离线复核介质记录。
+
+原有 146 项在两次挂载中核验，保留 145 个非菜单文件。Mac 和盘上的 `EFI/UniXNU/unixnu.before-gic-id.toml` 各存一份旧菜单。最后切换菜单，写后和只读重挂均验 150 项。仅更新指定移动盘。
+
+## 已观察 · 单核 XNU pre-match（实机 S137）
+
+**[IMG_0292](evidence/denali-prematch-live.json) 已确认到达本版预定终点，无需重跑。** 左上角为 S137，顶行 `d2bb0201 00000000 ff89bb94`，下排八白、两枚新增绿格、原十枚绿格和八青均可读，最右端四枚标签为绿。第二行在本版已有十二个连续绿色窄格。S137 表示开始通用匹配前的主动停驻。
+
+### 此版操作及画面判读记录
+
+[本次 USB 回执](evidence/denali-prematch-usb.json) · [现场构建](evidence/denali-prematch-candidate.json) · [无盘对照](evidence/denali-prematch-tcg.json) · [显示对照](evidence/denali-prematch-wide-tcg.json)。仅手选 **pre-match**。保留局部文本映射修正和 `window-auto=0`。本轮把停止点移到 `StartIOKitMatching` 调用之前，目标是确认能否从 S049 继续到 S136 和 S137。
+
+1. Surface 关机后插入测试 SanDisk。按住音量减，按一下电源，出现启动画面后松开音量减。手选 **Denali XNU pre-match - terminal test**，按屏幕提示确认。默认项是只读 CPU features，没有倒计时。
+2. 看到 `XNU ENTRY: M within 30s` 后，在 30 秒内短按一次 **M**。标题不同或出现拒绝、退回菜单时，拍下提示并停止。保留现有启动设置。
+3. 画面稳定后拍一张未裁剪的全屏原图，包括菜单标题、左上角字模、顶部两排色块和最右边的标签。任一停点都有用。停驻时拍完长按电源关机，再把盘接回 Mac。无需重复启动。
+
+| 现场字模 | 到达该位置代表的进度 |
+| --- | --- |
+| S048 | `OSKextRemoveKextBootstrap` 返回 |
+| S126 / S127 / S128 | S048 观察器返回 / `mbuf_tag_init` 返回 / 启动日志调用完成 |
+| S129 / S130 | 进入 `arm_vm_prot_finalize` / 即将保护 PRELINK_TEXT |
+| S131 / S132 | PRELINK_TEXT 保护调用返回，即将处理 PLK_DATA_CONST / 第二次保护调用返回，尚未分配栈 |
+| S133 / S134 | 栈分配、切换及 BOOTDATA 释放返回，待保护最终 DATA_CONST / `arm_vm_prot_finalize` 返回 |
+| S135 / S049 | 延迟释放返回 / `machine_lockdown` 返回。S049 在本版是中途标记 |
+| S136 | POST 列表和执行包装函数均已返回。包装函数可跳过测试，单凭此格无法判断是否运行了测试 |
+| S137 | `zalloc_iokit_lockdown` 已返回，主动停驻在通用匹配之前。尚未启动系统 |
+
+**按表中顺序读。** 下排新增的 S136、S137 两个绿格分别位于 x=608–619 和 624–635，夹在 S049 白格与 S126–135 十个绿格之间。上排 D2 的 CRC 包括阶段，不覆盖左侧字模、下排和右端标签。文字可能覆盖旧格，缺格时按各区域可独立核对的内容记录。最后可见帧不能当作故障 PC。
+
+介质由 141 项变为 146 项。Mac 与盘上 `EFI/UniXNU/unixnu.before-pre-match.toml` 各留一份旧菜单。新增 `PreMatch.efi`、内核、设备树和原信任缓存，核验后才切换菜单。140 个旧非菜单文件未变，只读重挂回验 146 项并正常弹出。复核回执用 `python3 -B tools/denali_prematch_receipt.py`，只读本地记录，无需再写盘。
+
+本帧用 `python3 -B tools/denali_prematch_live.py` 结合本机私有原图和构建复验。普通照片用 `python3 -B tools/denali_frame_photo.py 原图路径`。字模受倾斜影响时可对原尺寸 BMP 另用 `python3 -B tools/denali_oblique_photo.py 原尺寸.bmp`。若上下排或字模冲突，按区域单列证据。只核对色带用[上排工具](tools/denali_wire_photo.py)。各工具不判定菜单标题，标题与部署回执须另行核对。
+
+## 已观察 · 单核 XNU text hint（实机 S049）
+
+[IMG_0290](evidence/denali-text-hint-live.json) 的菜单为 `Denali XNU text hint - terminal test`，已单独核查标题、字模、上下排和右端标签。D2 为 `d2bb0201 00000000 ff312c30`，CRC16 为 `2c30`。恢复全局默认值，仅调整内层 `__TEXT` 初始映射后同样到达 S049。该版主动停在此处，未测到 S049 观察器返回。
+
+[该轮 USB 回执](evidence/denali-text-hint-usb.json)记录 136→141 项。135 个旧非菜单文件未变，旧菜单另存 Mac 和盘上 `EFI/UniXNU/unixnu.before-text-hint.toml`。复核用 `python3 -B tools/denali_text_hint_receipt.py` 和 `python3 -B tools/denali_text_hint_live.py`。无需重跑。
+
+## 已观察 · 单核 XNU hint off（实机 S049）
+
+[本轮 USB 回执](evidence/denali-hint-usb.json) · [现场解码](evidence/denali-hint-live.json)。标题为 `Denali XNU hint off - terminal test`。沿用 protection split 的内核和 EFI，在菜单中追加 `use_contiguous_hint=0`。D2 为 `d2bb0201 00000000 ff312c30`，CRC16 为 `2c30`。S042–049 八格白、S126–135 十格绿、八个青格和四绿标签齐全。已经从 `machine_lockdown()` 返回并显示 S049，未确认 S049 观察器恢复、POST 或通用匹配。
+
+本次只读预检 135 项。旧菜单另存 Mac 和盘上 `EFI/UniXNU/unixnu.before-hint-off.toml`。原 EFI、内核、设备树、信任缓存等 134 个非菜单文件未变。只读重挂回验 136 项后正常弹出。复核用 `python3 -Bu tools/denali_hint_usb.py` 与 `python3 -B tools/denali_hint_receipt.py`，不重复部署。
+
+## 已观察 · 单核 XNU protection split（最后可见 S130）
+
+[部署](evidence/denali-protection-usb.json) · [同版实测](evidence/denali-protection-live.json)。照片同时可见 `protection split`、`XNU PROTECTION` 和 `window-auto=0`。独立测量字模和色块，同样读到 `d2bb0201 00000000 ff82676e`。本版 S131 在 PRELINK_TEXT 保护返回后绘制，S132 在 PLK_DATA_CONST 保护返回后、栈分配前绘制。新菜单仍用这套定义。模拟中已找到能产生相同终帧的断言，原图不提供实机异常 PC。
+
+该次 SanDisk 使用不同接口。按该端口重新绑定，设备序列号、厂商、型号、卷 UUID、容量和分区拓扑均与旧回执匹配。只读核验 130 项，旧菜单另存 Mac 和盘上 `EFI/UniXNU/unixnu.before-protection-split.toml`，载荷核对后才切换菜单。只读重挂核验 135 项，129 个旧非菜单文件未改。已正常弹出。仅本地复核用 `python3 -Bu tools/denali_protection_usb.py` 和 `python3 -B tools/denali_protection_receipt.py`，不重复部署。
+
+## 已观察 · 单核 XNU lockdown interval（最后可见 S130）
+
+[上一版回执](evidence/denali-lock-interval-usb.json) · [同版照片解码](evidence/denali-lock-interval-live.json)。4032×3024 原图中，字模 S130、两种几何读出的 `d2bb0201 00000000 ff82676e` 和累计格一致。S042–048 白，S126–130 绿，S049 与 S131–135 未亮。CRC16 `676e` 通过。上次 S131 位于两次保护调用之后，S132 位于换栈之后。下一步只能由新标题下的照片判读。
+
+## 已观察：单核 XNU cache counts（实机最后可见 S048）
+
+[现场候选与构建清单](evidence/denali-cache-counts-candidate.json) · [独立无盘模拟](evidence/denali-counts-tcg.json) · [实际部署回执](evidence/denali-cache-counts-usb.json) · [实机原图解码](evidence/denali-cache-counts-live.json)。**已取证，不重跑、不重复写盘。**
+
+这次的 4032×3024 原图显示 `Denali XNU cache counts - terminal test`。字模半径 0/1/2 均为 **S048**。上排三点透视半径 0/2/4、独立逐字节半径 0/2/5 一致：`d2bb0201 00000000 ff301f01`，CRC16 `1f01`。返回时阶段 `0xb`、绘制时 `0xf`，四个独立标签全绿，AppleImage4 返回 0。两个布尔量都为真，静态成功数 2、工程成功数 1。总数与原输入的三个模块一致，不是条目数。下排 S042–S048 七个白格、S049 对应采样区暗，另有八个青色返回格，不代表八个扩展均加载成功。
+
+**不能断言卡在 `machine_lockdown()`。** S048 在 `OSKextRemoveKextBootstrap()` 之后绘制，不证明 S048 标记函数已恢复 TTBR0 并返回。核对实际 fileset 后，标记调用在 KC+`0x5263db4`，下一条调用是 `mbuf_tag_init`，其后有启动日志、KC+`0x5263de4` 的 `machine_lockdown` 调用，再到 KC+`0x5263dec` 的 S049 标记。S049 也会在拒绝绘制时终止。照片没有提供异常 PC、完成时长或保护切换结果。[窄窗口模拟](evidence/denali-lockdown-tcg.json)另验返回路径，不能补全现场缺失阶段。
+
+- `python3 -Bu tools/denali_counts_usb.py` 只检查本地文件。实机版两次内核、两次 EFI 逐字节相同，手动菜单默认 CPU features、无超时自动启动。受检的 39 段代码包含原认证路径、计数显示、停点、保护切换和下一个未执行的驱动匹配入口。
+- 原 SanDisk 起初没有发布存储介质。单独重新枚举这只已弹出的设备后，核对了新连接、端口、型号、序列号、UUID、容量和拓扑。首次本地复核因 Mac 空间不足 12 GiB 停止，未进入设备查找或预留连接。空间恢复后，唯一一次 USB 事务先只读核验 120 项，在本地和盘上备份旧菜单，写载荷后切换菜单，只读回验 125 项并正常弹出。119 个旧非菜单文件未变。没有强卸、重置集线器或直接发 SCSI 命令。
+- `python3 -Bu tools/denali_counts_live.py` 用固定原图、同版双构建、USB 回执和原始模拟日志复核，标准输出是照片结果，标准错误是独立对照。只访问本地文件。字模、下排和右端标签都不在 CRC 范围内；不搜索 CRC 或修位。
+- S046 = `load_static_trust_cache()` 返回；S047 = 初始化到 `STARTUP_SUB_LOCKDOWN` 返回；S048 = `OSKextRemoveKextBootstrap()` 返回；S049 = `machine_lockdown()` 返回，停止在 `PE_lockdown_iokit()` 启动一般匹配前。没有有效显示也不会放行到后续阶段。
+- 早期 S111/S054/S059 仍是旧加载前后标志包。S046–049 改为成功计数包；首字第 20、21 位分别是原函数已调用和至少一个模块成功，静态、工程成功数分别在位 8–15、0–7，255 是饱和值。第二字仍是 AppleImage4 返回码。用 `denali_counts.decode()` 校验三种采样半径、标签及 CRC；不得根据旧 S046 或模拟结果补位。计数不足时无法单凭此包区分具体的提前返回、错误或跳过分支。
+- 现场 fileset 在 virt 仅执行至七格早期 VM。另一个 C2 客体用同一个观察对象验证 2880 像素宽的 RAM 色带和三个原始加载成功日志。独立窄窗口客体保留现场的 `start.o`、`arm_vm_init.o`、`machine_routines.o`，只替换两个启动观察单元；S049 时三张显示页表都能读、写地址转换不再匹配，50 页 800×600 GOP 显存仍可写。核对实际 S049 字模和四个下排阶段格共 11264 个像素。该客体不画 2880 宽的包，也不证明实机 OLED 已通过。
+
+- 本次重新枚举工具仅用于已核对的旧设备实例，现已失效。以后没有两个匹配的 `IOMedia` 时不得据旧盘号或型号操作。部署连接一经预留不可复用，异常即停。
+- [独立 C2 调度记录](evidence/denali-matching-tcg.json)显示 PE 返回不代表根设备已经匹配，BSD 入口也不代表 CPU 注册完成。不要仅把停点移到 S050 或 BSD；现场中断门控保持独立。
+
+## 已观察：单核 XNU return code（S046）
+
+[候选清单](evidence/denali-return-code-candidate.json) · [独立无盘 C2 对照](evidence/denali-return-tcg.json) · [新连接及部署回执](evidence/denali-return-code-usb.json)。已只读核验 115 项基线、双备份、先写载荷再切换菜单，重新只读挂载核验 120 项后正常弹出。114 个旧非菜单文件未变。不要重复部署。
+
+**已完成，不重测。** [本次实机照片](evidence/denali-return-code-live.json)同时显示 `Denali XNU return code - terminal test`、`S046` 和四个绿色标签。两种几何独立读取上排 `d1abffff 00000000 ff2e9250`，CRC16 `9250` 一致。原 AppleImage4 `startfunc` 返回码为 **0**。同一包保存的返回时阶段为 `0xb`，绘制时为 `0xf`，证实 v2 接口在原调用返回后赋值。不是由上次 S111 照片拼接而来。
+
+[第一次更新](evidence/denali-return-code-usb-attempt-1.json)在写入前被 macOS loginwindow 拒绝卸载。按机主单次授权[卸载并检查](evidence/denali-return-code-usb-detach.json)后正常弹出。没有物理拔插；Mac 只对这只已弹出的 SanDisk 重新枚举，建立新 USB 会话。存储接口重新配置后，查询身份和就绪状态均成功，无需发送 LOAD。恢复系统驱动后重新核对了序列号、端口、容量和卷 UUID。新会话的部署没有强制卸载。
+
+- `0xff/0xff` 和下排八个青格表示八个安全扩展（含 AMFI）的加载请求及返回均已观察到，并不记录各自的返回码。32 位返回码只属于 AppleImage4 的原启动函数。
+- S046 在 `trust_cache_runtime_init()` 和 `load_static_trust_cache()` 返回后、进入 lockdown 前。用原配方独立重编的 `kern_trustcache.o` 与两次链接所用对象逐字节一致：当前路径要求 Image4 和 AMFI 接口非空、AMFI 的 TrustCache 接口版本至少为 2。**这是由已通过的检查推断，不是直接记录注册调用或版本。** 静态加载函数有提前返回与跳过分支，不能从 S046 推断三个模块都已加载。
+- `python3 -B tools/denali_return_live.py` 只用本地照片、构建、回执和原始日志。字模用半径 0/1，过宽窗口会跨笔画；上排透视采样用 0/2/4，独立逐字节采样用 0/2/5。标签没有 CRC。独立 C2 重放输出到 stderr，不是实机跟踪。
+- 下一版用独立的成功计数包观察后续阶段，见上节。不要把这张照片按新包格式解码。
+
+## 已观察：单核 XNU method fix
+
+[候选与历史版本关联](evidence/denali-method-fix-candidate.json) · [原盘回验](evidence/denali-method-fix-usb.json) · [实机照片解码](evidence/denali-method-fix-live.json)。110→115 项只读回验、109 个非菜单旧路径不变。复用上一版内核、观察器及原始信任缓存；种子规范化后仅在 /chosen 末尾追加含 NUL 的 `crypto-hash-method = sha2-384`，加载器同步调整两个布局检查。
+
+`python3 -B tools/denali_method_live.py` 核验 **S111，绿绿红绿**：原 AppleImage4 启动调用已返回，第一接口已赋值；到该停点未见 v2 赋值。旧版 S111 只画标签，不含返回码或 CRC。两组[正常 C2 对照](evidence/denali-method-tcg.json)中 v2 注册入口均在原调用返回后出现，第三格红不能判定失败。实机未达到 BSD 或用户态。勿重跑。
+
+## 已观察：单核 XNU panic reason
+
+[模拟与双构建](evidence/denali-panic-reason-candidate.json) · [原盘回验](evidence/denali-panic-reason-usb.json) · [一次实测的两张照片](evidence/denali-panic-reason-live.json)。上排逐字模精确读取 `L:PANIC: NON-SENSICAL CRYPTO HASH METHOD:`，下排 CRC 通过，KC+0x49715f4 对应本版 XNU 调试器陷阱。原单核 ADT 缺少对应 OS profile 的属性。独立模拟删去该字段复现原 panic，原位保留或在末尾补回均到达 BSD 入口。此菜单已被 method fix 取代。
+
+只针对上轮已确认的调用者、格式位置及阶段。上行 `E:` 表示 XNU 早期 vsnprintf 的既有输出，`L:` 表示较晚的字符输出；只看首行，最多 108 格，字母大写化，数字及过长字母数字串遮蔽，末端紫色 T 表示截断。文字无 CRC，不猜测问号对应的原值。若无文字，则看上排调试请求色带；下排仍是 EC0 数据，新陷阱位置 `0x49715f4`。无输出不等同于无 panic。原有 AppleImage4 代码段、认证和 XNU 陷阱都保留。
+
+## 已观察：单核 XNU debug request
+
+[本轮实测](evidence/denali-debug-request-live.json) · `python3 -B tools/denali_request_live.py`。上下排各自 CRC 和独立逐字节采样通过。上排 `b25a08d4 c04e8489 e33faa07`：操作为 DBOP_PANIC，主调用者位置为 KC+0x25a08d4，属于 AppleImage4 的 __text；格式位置 KC+0x4e8489 在同组件的 __cstring，仅为 `%s`。下排 `a49715e0 e7ffdeff dfe44ddf` 在本轮 XNU 的 DebuggerTrapWithState+0x110。确认 panic 来自该组件，不知道字符串实参或具体失败原因。无需重跑。
+
+[双构建与模拟对照](evidence/denali-debug-request-candidate.json) · [部署回执](evidence/denali-debug-request-usb.json)。承接 EC0 版，原 100 项先验，备份旧菜单后新增四个文件，切换菜单；105 项只读回验，99 个旧非菜单项不变，已弹出。不再部署。默认仍是 CPU features，无倒计时。
+
+旧版 **Denali XNU debug request - terminal test** 已被 panic reason 取代。下排沿用 EC0，只有原复制成功且指令为 `0xe7ffdeff`、请求记录完整时才在上排显示另一份 96 位记录。上下排各自有起止标记和 CRC。上排报告操作类型、是否有调用者、首选或回退位置、格式或消息在集合中的位置；不解引用这些地址，不记录参数。偏移无效用 `0xfffffff`，不得当地址解释；回退位置不能当成 panic 原始调用者。新构建陷阱偏移为 `0x49715e0`，不能套用上次地址。
+
+## 已观察：单核 XNU EC0 记录
+
+[实机解码](evidence/denali-ec0-field-live.json) · `python3 -B tools/denali_ec0_live.py`。本次 S107/E004 两种几何取样和 CRC 一致：`a49715a4 e7ffdeff dfe492f0`，相对偏移 `0x49715a4` 指向这次部署的 XNU `_DebuggerTrapWithState+0xf0`，匹配 `debug.c:757 TRAP_DEBUGGER`。右端绿绿红红：武装、第一接口已赋值；未观察到 v2 赋值或返回。不是 SIMD 或 GIC 指令，不能从该指令确定 panic 或具体调用者。不可回填更早的 E014。无需重跑。
+
+[离线证据](evidence/denali-ec0-field-candidate.json) · `python3 -Bu tools/denali_ec0_usb.py` 默认只核对本地材料。两次内核构建一致；原始信任缓存不变。相同内核的 virt 路径在 `arm_vm_init` 返回后停下；另两次独立 EL1 小程序用模拟保存帧、复制结果和 RAM 显示区做正反例，**不是实机异常复现**。菜单演练停在默认 `cpu-features`，无倒计时。[本轮 USB 回执](evidence/denali-ec0-field-usb.json)已核验。不要使用旧版 VM 或 IIDR 菜单。
+
+原 SanDisk DENALIP2 已按 IIDR 95 文件回执只读核对、本地和盘上双份备份，添加独立驱动、内核、单核 ADT 和原信任缓存，最后切换菜单。100 项重新只读挂载回验，94 个非菜单旧路径不变，已弹出。未改内盘、ESP 或启动变量。不再运行 `--deploy`。
+
+旧菜单 **Denali XNU EC0 record - terminal test** 已被上面的 debug request 版取代。
+
+新版本的 EC0 粗标记为 **E004**，不是旧版 E014。只有原 COPYIN 成功且同帧、PC、PSTATE、KC 范围等检查通过，才输出下行绿起点、96 位及紫终点；无完整记录不得推断指令。右端四格分别表示已武装、第一接口赋值、v2 接口赋值、调用已返回，绿为是、红为否，独立于 CRC。已武装不证明已进入回调；S111 是原调用返回后的终止点，不代表返回成功。FPEN 是观察时采样。旧照片不适用此格式。
+
+## 已观察：CPU0 PPI27 IIDR
+
+[实机照片与解码](evidence/denali-timer-iidr-live.json) · [95 文件只读回验及弹出](evidence/denali-timer-iidr-usb.json) · [模拟、指令核对与双构建](evidence/denali-timer-iidr-tcg.json)。已确认 **Denali CPU0 PPI27 IIDR - terminal test** 对应的 ARMED、GTDT、棋盘格、绿色完成格及三排数据。无需重跑或重新部署。
+
+- 两种取样复核全部 96 位，三排为 `001fd055 / 47000070 / 47000070`。WETMSIPA 仍为 10101010：PPI27 电平、禁用、挂起、非激活，CNTV_CTL 低三位 5。这里不含 CPU 接口读数。
+- 两个不同地址的 32 位读数均与 [Qualcomm Gunyah 公开虚拟 GIC](https://github.com/quic/gunyah-hypervisor/blob/254727746fce809aba0e629a13711a954b246968/hyp/vm/vgic/src/vdevice.c#L32-L38) 完全吻合：Implementer=0x70、ProductID=0x47（字符 G），修订与变体为零。后续按虚拟接口评估兼容性；不推断物理 GIC 型号、固件修订或前两次异常原因。
+
+
+## 已观察：CPU0 PPI27 ECHO
+
+[实机照片与解码](evidence/denali-timer-echo-live.json) · [91 文件只读回验及弹出](evidence/denali-timer-echo-usb.json) · [模拟与双构建](evidence/denali-timer-echo-tcg.json)。版本和 GTDT 清楚，绿格，97 格九框及绿通道独立插值复核通过。无需重跑。
+
+- 三排 `001fd055 / 73fff800 / c1088400`，完成六项。第五项 `+0x418` 读 ICC_CTLR_EL1 到 x2，保留低 21 位 **0x88400**，重复打包的低两位相符。第六项 `+0x424` 读同一寄存器到 x3，**只显示低三位 0**，与第五项相符，不能推断全值相同。
+- 两版 4096 字节 Mach-O 仅文件偏移 0x624 不同：BPR 的 0x63 变为 0x83，仅改变 MRS 的 op2。第六项位置、x3 和打包路径并非必然失败。前两次异常根因仍未知；本次不读 BPR1、HPPIR 或 IAR。
+- PPI27 电平、挂起、禁用、非激活，组位 1、优先级 0，分发器组转发与 IGRPEN1 均关。PMR=0xf8，RPR=0xff。绿格不表示中断送达。
+
+## 已观察：CPU0 PPI27 BPR
+
+[实机照片与解码](evidence/denali-timer-bpr-live.json) · [87 文件只读回验及弹出](evidence/denali-timer-bpr-usb.json) · [模拟与双构建](evidence/denali-timer-bpr-tcg.json)。确认 BPR 版本、GTDT 和亮青格。97 格九个中心框均 625/625，另用绿通道插值复核 96 位。无需重跑。
+
+- 三排 `001fd055 / 02000000 / a173f840` 与 SYNDROME 完全相同，但两个版本的 ARMED 文字和实机页不同。本次完成五项，偏移 0x40 指向 `marker.text+0x424` 的 **`d538cc63: mrs x3, ICC_BPR1_EL1`**；上次是 `d538cc42: mrs x2, ICC_HPPIR1_EL1`。两次均为 EC=0、IL=1、ISS=0，不能据此认定两个寄存器都不支持或确定根因。
+- 本次 CTLR 在第五项已读完，青格只保留低两位 0；BPR1、扩展 CTLR、优先级字节、RPR 无可用值。PPI27 仍读到禁用、挂起、非激活，组转发和 IGRPEN1 关闭。参考 ArmCpu 初始化是**写** BPR1，不能由本次读取异常推断写入或 IRQ 结果。
+
+## 已观察：CPU0 PPI27 SYNDROME
+
+[实机照片与解码](evidence/denali-timer-syndrome-live.json) · [83 文件只读回验及弹出](evidence/denali-timer-syndrome-usb.json) · [模拟及双构建](evidence/denali-timer-syndrome-tcg.json)。GTDT、版本、青格、97 个格子中心及独立插值复核吻合。无需重跑。
+
+- 三排 `001fd055 / 02000000 / a173f840`。完成 5 项，ELR 偏移 **0x40**，指向 `marker.text+0x424`（Mach-O 文件偏移 0x624），对应 `d538cc42: mrs x2, ICC_HPPIR1_EL1`，不是后面的打包或加计数。**该次读取没有有效 INTID。**
+- ESR 低 32 位 `0x02000000`：EC=0（原因未知）、IL=1、ISS=0。与未定义访问相容，不是 EC=0x18，不能归因于某个高异常级、硬件缺失，也不能推断 IAR1 访问结果或解释 AppleImage4。
+- PPI27 禁用、挂起、非激活，组转发和 CPU 接口 Group 1 使能均关。SRE 低三位=7，PMR=0xf8，ICC_CTLR 低两位=0。青格不含优先级字节或 RPR。参考 ArmCpu 的 SGI 自检和睡眠等待有 HPPIR1 读取；正常 IRQ 入口读的是 IAR1。暂不采用前两条路径，不能把 IAR 当只读替代。
+
+## 已观察：CPU0 PPI27 ICC
+
+[实机照片与解码](evidence/denali-timer-icc-live.json) · [79 文件只读回验及弹出](evidence/denali-timer-icc-usb.json) · [23 个无盘模拟场景、10 次复跑、5 次独立 EFI 启动及双构建](evidence/denali-timer-icc-tcg.json)。同一张照片可核对 GTDT、`PPI27 ICC`、棋盘格、青格及三排 32 位数据。无需重跑。
+
+- 三排读数为 `001fd055 / 73fff800 / a1000000`。PPI27 电平、Group 1、挂起、禁用且非激活。优先级字节 0，GICD、GICR 的 RWP 均为 0。分发器组转发关闭。此次没有 PPI16–31 全位图。
+- PFR0.GIC=3，完成 5 项：SRE 低三位=7，PMR=0xf8，RPR=0xff，IGRPEN1=0，CTLR 低两位=0。PPI27 单独使能、分发器组转发和 CPU 接口 Group 1 使能分别读到关闭，不能据此推断交接前状态。
+- **青格 + 完成数 5**：本地同步异常落在第六项范围，起始指令是 `mrs x2, ICC_HPPIR1_EL1`。该项没有可信读数，不能把 24 个零解释为 INTID 0。这版只显示完成计数，不能断言具体异常指令或异常类别；未确认、清除或投递中断。
+
+## 已观察：CPU0 PPI27 STATUS
+
+[实机照片与解码](evidence/denali-timer-status-live.json) · [75 文件只读回验及弹出](evidence/denali-timer-status-usb.json) · [模拟及构建](evidence/denali-timer-status-tcg.json)。[首次卸载遭拒](evidence/denali-timer-status-readiness.json)与成功部署是两次接入。同一张照片包含 GTDT、五行完整数字、`PPI27 STATUS + ROUTE`、绿格及 96 个数据格。顺序校验字 `D23F59E0` 通过，无需重跑。
+
+- v1 定位成功。按 26、27、29、30、27、27 调用六次，均返回 **`0x8000000000000003`（EFI_UNSUPPORTED）**。PPI27 的输出初值分别为 FF、00、01，最终字节各等于其初值，均未成功；单改初值未解决问题。这不表示 PPI27 硬件不受支持。
+- v2 定位返回 **`0x800000000000000E`（EFI_NOT_FOUND）**。未调用 v2 getter，A2、B2 全零只是占位。两个协议均没有给出交接前的使能状态。此版本 A/B 是每种接口的两组三次查询，不是 SOURCE 的采样窗口前后。
+- GTDT 仍为 virtual=27、flags=0x4、physical=30、rev=2。交接后 WETMSIPA=10101010、CTLR=0xd0、TYPER 低半=0x001f；PPI16–31 挂起/激活/分组/使能为 0800/0000/ffff/0000。与此前两次独立 ROUTE、SOURCE 启动的可见位一致，不确定 pending 来源或中断投递。
+
+## 已观察：CPU0 PPI27 SOURCE
+
+[实机照片与解码](evidence/denali-timer-source-live.json) · [71 文件只读回验及弹出](evidence/denali-timer-source-usb.json) · [模拟、双构建及菜单](evidence/denali-timer-source-tcg.json)。同一张照片可确认 GTDT、四行数字、`PPI27 SOURCE + ROUTE`、绿格和 96 个数据格。两套校验均通过。无需重跑。
+
+- GTDT 报告虚拟 27、flags 0x4、非安全物理 30、rev 2。1.65 秒前后 DXE 均报告 10 ms。165 次 CVAL 变化在 192,021–192,025 ticks，合计 31,683,684。相对偏移区间 [191,612, 192,022] 包含 192,000。
+- I 行按窗口前 v1/v2、窗口后 v1/v2 排列；每字四个字节依次对应 26、27、29、30。实测 **06060606 / 03030303 / 06060606 / 03030303**：v1 成功定位，但八次 getter 都没有返回 EFI_SUCCESS；v2 的两次定位均不成功。06/03 是探针分类，**不是原始 EFI_STATUS，也不是禁用**。没有交接前使能读数。
+- 交接后绿格、WETMSIPA=10101010、CTLR=0xd0、TYPER 低半=0x001f。PPI16–31 的挂起/激活/分组/使能为 0800/0000/ffff/0000。仅 27 挂起，Group 1，禁用、未激活。与独立的 ROUTE 启动一致，不能证明曾投递或由谁置位。这次未采 PAIR。
+- QEMU 四次成功启动的两个接口都报告四源启用，两组查询之间仅见固件确认 27；这与本机协议返回不同，不能代填。
+
+## 已观察：CPU0 CNTV PERIOD
+
+[实机照片与解码](evidence/denali-timer-period-live.json) · [67 文件只读回验及弹出](evidence/denali-timer-period-usb.json) · [39 组宿主对照、5 次 QEMU EFI 启动、双构建及菜单](evidence/denali-timer-period-tcg.json)。照片中 `CNTV PERIOD + PAIR`、三行文字、绿格及全部 120 个数据格可核对。19 字校验和正确，无需重跑。
+
+- 1.65 秒窗口两侧的 DXE 查询均成功，均为 **10 ms**（100,000 个 100 ns，即 192,000 ticks）。165 次变化的步长为 192,021–192,024，合计 31,683,642 ticks，与首尾领先量之差 89,783−86,141 加上 31,680,000 相符。
+- 若每次新 CVAL 等于相邻有效读取间的某个计数加固定偏移，偏移必须落在 **[191,610, 192,022]**，包含 192,000。QEMU 四次成功启动的交集均为空。这不证明实机由 DXE 写入，也不把 21–24 ticks 的差当成实测中断延迟。
+- 同次首次 EBS 成功，CTL=1→5，复读稳定且未饱和。CVAL 净增 **30,465,346 − 57,864 − 7,650,177 = 22,757,305 ticks**；118 步最多 22,658,832，119 步至少 22,850,499。排除只累加参考步长，但不能推出改成 5 ms。举例：每次到期后等 22 ticks 再按当时计数加 192,000，做 117 次；再等到期后 98,731 ticks 同样重设一次，随后不再更新，也能重现相同端点。这是算术反例，并非中间过程的观测。
+- [退出通知对照](evidence/denali-timer-notify-tcg.json) **仅 QEMU**：正常时 PRE / BEFORE / EXIT / POST 的 CTL 均呈 1 / 1 / 0 / 0。错误首键下，两次尝试各有一次 BEFORE，只有第二次有 EXIT 和 POST。不跨尝试拼接，不假设本机固件通知顺序相同。实机不注册回调。
+
+## 已观察：CPU0 CNTV TRACK
+
+[实机照片与解码](evidence/denali-timer-track-live.json) · [63 文件回验](evidence/denali-timer-track-usb.json) · [模拟及菜单](evidence/denali-timer-track-tcg.json)。全景中 `CNTV TRACK + PAIR`、三行文字、绿格及 120 个数据格均可核对，19 个十六进制数的校验和正确。无需重跑。
+
+- UEFI 仍在运行时，在 31,680,001 ticks（约 1.65 秒）内观测到 165 次 CVAL 变化。增量 **192,021 / 192,022 / 192,023 / 192,024** ticks 分别出现 **29 / 65 / 65 / 6** 次。屏幕只列出后三种；余下 29 次的总和正好是最小值的 29 倍。相邻增量有 7 对相等，不是严格交替。相邻有效读取最大间隔约 4.049 ms，丢弃 164 次复读不一致的样本。不是逐次写入记录。
+- 同次首次 EBS 成功，两侧复读稳定，CTL=1→5，未饱和。计数增加 29,990,602 ticks，PRE 距比较值 129,247，POST 超出 7,874,863（410.149 ms）。**CVAL 净增 21,986,492 ticks**。即使允许上述范围内的步长任意排列，114 步最多 21,890,736，115 步至少 22,082,415，仍不相容。
+- 退出净增量约为窗口平均增量的 114.499686 倍。接近半步不是改成 5 ms 的证据。两个窗口间有打印与地图处理，未采样 EBS 内部，不知道谁改写过定时器，未访问 GIC。
+
+## 已观察：CPU0 CNTV CADENCE
+
+[实机全景、近照与解码](evidence/denali-timer-cadence-live.json) · [59 文件回验](evidence/denali-timer-cadence-usb.json) · [模拟及菜单](evidence/denali-timer-cadence-tcg.json)。两张照片按一次启动计。全景有 `CNTV CADENCE + PAIR`、三行数字和完整色格；近照的数字和每排前 30 位均吻合。无需重跑。
+
+- M 后、最终地图前，选中样本跨度 970,702 ticks（50.557 ms），最大相邻有效读取间隔 31,683 ticks，跳过 6 次复读不一致，初始 DAIF=0x300。六个 CVAL 增量为 **192,023 和 192,022 交替三轮**，平均 10.001172 ms。七个 `L=CVAL−CNTVCT` 均正，S=0。`D[i]+L[i]−L[i+1]` 还原的是**计数读取间隔**，相加与 DT 相符。
+- 同次启动首次 EBS 成功，绿色、三项未饱和。CTL=1→5，PRE 还差 159,409 ticks，POST 已超 7,743,055 ticks（403.284 ms），计数增加 31,045,936 ticks（1,616.976 ms）。**CVAL 净增 31,045,936 − 159,409 − 7,743,055 = 23,143,472 ticks**。
+- 两个步长并非整数倍关系，不套用单一步长检验。即使允许任意排列，120 步最多 23,042,760，121 步至少 23,234,662；实测在两者之间。排除无回绕、无重设且只累加这两种步长的模型，不能据此认定由谁、何时、如何改写。每次变化可能包含多次更新；两个窗口之间有打印和地图处理。未访问 GIC，不说明 PPI27 来源。
+
+## 已观察：CPU0 CNTV PAIR
+
+**本次退出 UEFI 前，虚拟定时器还没到期；退出返回时，它已经到期，且比较值变了。** [实机照片与解码](evidence/denali-timer-pair-live.json) · [55 文件部署回执](evidence/denali-timer-pair-usb.json) · [模拟与菜单](evidence/denali-timer-pair-tcg.json)。已确认 `MARKER ARMED: ... CNTV PAIR: PRE / POST / SPAN`、棋盘格、绿色完成格和三排各 40 位。无需重跑。这是合成诊断，不是 XNU 启动。
+
+| 同一次启动，首次 EBS 调用成功 | 标志（低位在左） | 实测读数，时间按 19.2 MHz 换算 |
+| --- | --- | --- |
+| PRE | `10000010`（0x41） | CTL=1，已启用、未屏蔽、未到期；计数器距当时的比较值还差 94,020 ticks（4.897 ms） |
+| POST | `10110010`（0x4d） | CTL=5，已启用、未屏蔽、已到期；计数器已超过此时的比较值 7,738,088 ticks（403.025 ms） |
+| SPAN | `10101110`（0x75） | 两侧各自复读一致，控制位 ENABLE/IMASK 相同，64 位 CVAL 不同；计数器增加 30,396,281 ticks（1,583.140 ms） |
+
+三个数均未饱和。由两个端点的 `CNTVCT − CVAL` 和计数增量可得 **CVAL 净增加 30,396,281 − 94,020 − 7,738,088 = 22,564,173 ticks**（约 1,175.217 ms）。如果比较值没有移动，POST 应超出 30,302,261 ticks。[离线回放](evidence/denali-timer-pair-replay-tcg.json)中，两种输入都是绿格且 CTL 都为 1→5，但固定比较值的画面有 16 位与照片不符。绿格本身不能区分这两种情况。
+
+PRE 在最后地图检查后、调用前；POST 在成功返回并屏蔽 DAIF 后、进入 `DarwinEnter` 之前。探针不写定时器、不访问 GIC。两次计数读数之差不是精确的 EBS 耗时；比较值的净变化不说明谁改过、改了几次、何时改的，也不证明中间控制位未变。本次没有 PPI27 读数，不能把此前 DWELL 的持续挂起归因于这次的到期状态。
+
+[本地 EDK2 源码对照](evidence/denali-timer-pair-reference.json)中，仅按固定 10 ms 或 5 ms 从旧 CVAL 累加无法得到本次差值；该源码不是本机固件。后续 CADENCE 用同一次启动、最终地图之前的短窗口只读采样，比较 UEFI 仍在运行时的 CVAL 变化与交接两端的差异。不清 pending，不开放 IRQ。
+
+## 已观察：CPU0 PPI27 ROUTE
+
+**本机固件声明的 EL1 虚拟定时器确为 INTID 27。** [实机照片解码](evidence/denali-timer-route-live.json) · [51 文件部署回执](evidence/denali-timer-route-usb.json) · [模拟与菜单](evidence/denali-timer-route-tcg.json)。已见 `GTDT: virtual=27 flags=0x4 physical=30 rev=2`、`PPI27 ROUTE: entry CTLR TYPER`、棋盘格和绿色完成格。无需重跑。GTDT 在 M 之前读，三排色格为同一次启动退出 UEFI 后的顺序采样；合成探针不是 XNU。
+
+| 原图白＝1、蓝＝0；各组低位在左 | 读数 | 含义 |
+| --- | --- | --- |
+| 入口 WETMSIPA | `10101010` | 唤醒写与屏障返回；PPI27 电平；CNTV 启用、未屏蔽、到期；中断未使能、挂起、非激活 |
+| GICD_CTLR 低 8 位 / GICD_TYPER 低 16 位 | `0xd0` / `0x001f` | SecurityExtn=0，符合单安全状态视图，DS=1、ARE=1；Group 0 和 Group 1 转发使能均为 0 |
+| PPI16–31 pending / active | `0x0800` / `0x0000` | 只有 INTID 27 读到挂起；该范围未见激活 |
+| PPI16–31 IGROUPR0 / enable | `0xffff` / `0x0000` | 全部读作 Group 1，均未单独使能；不是分组寄存器全零的情形 |
+
+每个 PPI 位图是寄存器高 16 位右移后的值，位 11 对应 INTID 27。首排 I/P/A 复用了位图对应的读数，不是独立的第二轮采样。PPI27 的单独使能和分发器组转发开关都读到关闭；挂起不等于投递。未读 RWP、CPU 接口组使能或优先级，未开放 IRQ，未清中断、改 CNTV 或写内盘。
+
+[新增 Group 0/1 对照](evidence/denali-timer-group-tcg.json)：只在 QEMU 夹具内更换 PPI 分组，保留组转发和 PPI 禁用。两组都在仅有到期源时得到屏蔽期八次全低，有额外软件挂起时八次全高。模拟器与实机的 CTLR、TYPER 并非全值相同。**不能把本次分组倒推到早前 DWELL，也不能由同色判断软件锁存。** 后续 PAIR 已独立观察交接两端的 CNTV，未延长屏蔽或清位。
+
+[第三方 Surface Pro 11 X1E80100 GTDT](https://raw.githubusercontent.com/aarch64-laptops/build/53f0518d694fadacaaad40a30ac65c31784459f2/misc/microsoft-surface-pro-11/acpi/gtdt.dsl) 声明 virtual=27、flags=0x4、physical=30、rev=2。156 字节校验和通过；平台计时器数为零，尾部另有 ACPICA 零长度警告，仅读固定字段，不遍历子表。**这不是本机固件读数**。Linux DT 的低有效与该表的高有效标签不同，但 Linux GICv3 的 PPI 配置在两种电平模式下均清 edge 位，不能据此判定反相或走线错误。见[原始表字节、核验与规范出处](evidence/denali-timer-route-reference.json)。
+
+## 已观察：CPU0 PPI27 DWELL
+
+[实机照片](evidence/denali-timer-dwell-live.json) · [部署](evidence/denali-timer-dwell-usb.json) · [计时对照](evidence/denali-timer-dwell-tcg.json)。首格黄、入口 `10101010`，第二排 `11111111`，第三排 `0000000000000000`。按 19.2 MHz CNTVCT，八次采样至少跨 153600 ticks（8 ms）。每次 PPI27 pending 都是 1，均通过 CTL=7、比较值未变检查；恢复后 CTL=5，比较值未变，PPI27 电平、未使能、非激活，读到挂起。第三排全蓝只说明没有一个 PPI 在入口、屏蔽末次、恢复核对三个读点呈 `1→0→1`，**不是全部未挂起**。不证明采样之间没有下降，也不能按 QEMU 同色判定软件锁存。无需重跑。
+
+[Arm 定时器](https://developer.arm.com/documentation/ddi0601/latest/AArch64-Registers/CNTV-CTL-EL0--Counter-timer-Virtual-Timer-Control-Register)明确 IMASK 不改变 ISTATUS；[GIC 规范](https://developer.arm.com/documentation/ihi0069/latest/)中的 ISPENDR0 和 ICPENDR0 均读挂起状态，不能将后者当作软件锁存专用读口。[本机 Linux DT](evidence/surface-host.txt) 与 [X1E80100 DTS](https://github.com/torvalds/linux/blob/v6.18/arch/arm64/boot/dts/qcom/x1e80100.dtsi) 和 [绑定顺序](https://github.com/torvalds/linux/blob/v6.18/Documentation/devicetree/bindings/timer/arm,arch_timer.yaml)一致：第三项 EL1 virtual 为 PPI 相对编号 11，即 INTID 27。
+
+## 已观察：CPU0 PPI27 IMASK
+
+[本次实机照片](evidence/denali-timer-imask-live.json) · [部署](evidence/denali-timer-imask-usb.json) · [模拟](evidence/denali-timer-imask-tcg.json)。首格黄、入口 `10101010`。根据 IMASK 版分支，CTL 读回为 5→7→5，屏蔽期间连续 64 次读 PPI27 pending 都为 1，恢复后比较值与入口一致，PPI27 仍是电平、未使能、非激活且读到挂起。没有写 PPI 或开放 IRQ。与 QEMU 额外软件挂起对照同色，但这些读取没有计时，不能认定锁存、持续高电平或具体来源。无需重跑。
+
+## 已观察：CPU0 PPI27 snapshot
+
+[本轮照片](evidence/denali-timer-snapshot-live.json) · [快照部署](evidence/denali-timer-snapshot-usb.json) · [模拟](evidence/denali-timer-snapshot-tcg.json)。绿格表示采样完成。白＝1、蓝＝0，**W E T M S I P A = 1 0 1 0 1 0 1 0**：WAKER 唤醒写与屏障返回，PPI27 电平触发；CNTV 已启用、未屏蔽、已到期；PPI27 未使能、已挂起、未激活。快照没有改 CNTV 或 PPI。顺序采样与到期输出维持 pending 相符，但不能排除独立软件挂起，也不能据此推断其他启动的状态。
+
+## 已观察：CPU0 PPI27 clear-active v2
+
+[IMG_0239](evidence/denali-timer-clear-active-live.json) 的横排三格为紫、蓝、蓝；[当次部署](evidence/denali-timer-clear-active-usb.json) · [模拟对照](evidence/denali-timer-clear-active-tcg.json)。首格更接近代码 7（CNTV 已启用），相机色差不足以完全排除代码 6（沿触发）。两个蓝格表示没有清 pending 或 active 的写入回执，不能据此判断两位是 0 还是 1。不重跑此版。
+
+**历史判读**：[定时器信号](evidence/denali-timer-field-live.json)蓝 → [只读预检](evidence/denali-timer-preflight-live.json) WAKER 忙 → [唤醒版](evidence/denali-timer-wake-live.json)见 pending → [旧 clear 版](evidence/denali-timer-clear-live.json)见 active。这些是不同启动，不能拼成一次状态变化。旧 clear 的条件写偏移错为 `+0x600`，未部署的旧 clear-active 还误用 `+0x700`，均已停用，**不要执行备份菜单的旧探针**。v2 使用 SGI/PPI 帧的 `ICPENDR0 +0x280` 和 `ICACTIVER0 +0x380`，只写位 27。
+
+## 已完成实机：单核只读 GIC 调查
+
+**DENALIP2 已只读回验；Surface 本轮实测通过，无需复跑。** [照片判读](evidence/denali-gic-field-live.json)：三条色带与绿格齐全，两个 redistributor 的 affinity 为 `0x0` / `0x100`。 [部署回执](evidence/denali-gic-field-usb.json)记录 15 个文件；[本地验收清单](evidence/denali-gic-field-readiness.json)绑定 `build/gic-field-bundle-9t3rccpz/overlay/` 四个文件、回滚菜单和两种受控异常的模拟结果。现场只读三处 GIC 类型寄存器；不开次核、不编程 timer、不发 SGI、不写 GIC，也不接管 NVMe。
+
+1. **写前**：只识别 USB 总线、可移除的 `USB Cruzer Force`，整盘精确 `30,765,219,840` 字节，FAT32 卷名 `DENALIP2`。动态核对整盘和分区，不假设 `disk4s1`；缺失、不唯一或任何信息不一致就停止。先只读挂载，核对现行 `EFI/UniXNU/unixnu.toml` 为清单的 `prior_menu_sha256`，以及 fallback、`SimdMarker.efi`、原 Mach-O/ADT、`CpuFeatures.efi`。不符合预期不要替换菜单。
+2. **部署与回滚**：把原活动菜单逐字节备份到本机和 `EFI/UniXNU/unixnu.before-gic.toml`；若介质上已有该名而内容不同则停止。先复制三个新 payload，回验后最后切换 `unixnu.toml`。不动旧载荷、fallback 或固件变量。卸载，再只读挂载，逐项核对 `verified.json` 的四个摘要、回滚菜单和旧载荷，确认旧字节未改再弹出。回验不过不插 Surface；只能在同样识别、回验的 U 盘上恢复旧菜单。
+3. **Surface 操作**（仅部署回验后）：从 USB 冷启动，手动选 **Denali GIC survey - read-only terminal test**，确认；只有看到 `MARKER LIVE: M within 30s` 才短按 **M**。不要选默认的 CPU features。画面稳定后拍**一张全屏照**（左上棋盘格、右侧三条色带和最下方状态格要清晰），不用数格。停驻后长按电源关机。若拒绝、黑屏或只有棋盘格，也拍全屏，不重复试、不改 Secure Boot。
+4. **解读**：三条色带依次编码 `GICD_TYPER`、redistributor 基址的 `GICR_TYPER`、基址加一个 stride 的 `GICR_TYPER`，白=1、蓝=0，从最高位起。绿格只说明三条读指令均返回；红是当前 EL 数据中止，紫是其他异常。无状态格不归因，只记录最后一条完整色带。读到有效 affinity 不代表可用 IRQ、路线归属或双核就绪。本轮未授权内盘写入或实机双核。
+
+## 历史 U 盘：XNU VM stages - batch test
 
 [批量短码版](evidence/denali-status-batch-usb.json) 已在 Mac 更新并只读回验，未改内盘。选择该菜单项，确认后见 `XNU ENTRY: M within 30s` 再短按 M。画面稳定后只拍一张全屏照，不数格：左上短码 `Snnn` 是最后成功画出的阶段（按执行时序），`Ennn` 是独立保留的首次同步异常分类。短码不亮也拍全屏，旧方格仅供回验。当前七格 TCG 回归不是短码的实机验收。停驻后长按电源关机。
 

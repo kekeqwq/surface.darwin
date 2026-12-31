@@ -1,7 +1,8 @@
 {
  "scope": "A single private synthetic GPT disk used first as a read-only QEMU NVMe and then as a read-only macOS disk image",
  "command": "python3 -Bu tools/install_nvme_group_rehearsal.py",
- "build": "build/install-nvme-group-qbti_yi5",
+ "build": "build/install-nvme-group-u5c_opx6",
+ "prior_fixture": {"build": "build/install-nvme-group-qbti_yi5", "esp_sha256": "4237affb46224c022809705007a9338b9f5304e4a04437e1fcfd2d9f9c017b4c", "status": "local artifact absent after cleanup"},
  "prior_run": "build/install-nvme-group-ozuljrqh",
  "geometry": {
   "sectors": 2000409264,
@@ -18,7 +19,7 @@
    ]
   ]
  },
- "esp_sha256": "4237affb46224c022809705007a9338b9f5304e4a04437e1fcfd2d9f9c017b4c",
+ "esp_sha256": "75c32060cc5e43f126671f5b62c2153a960b2036e12046109d7d2f30fb5f5c81",
  "apfs_fixture_bytes": 4085211136,
  "apfs_fixture_sha256": "2fa181eab80a4077913c374407e247b9d5888518a9b3218e7eeba724b546cb43",
  "transaction_sha256": "019fe127321d526b7e223143e75db3fa62cba39a4c2d9eca6b86b270382c73db",

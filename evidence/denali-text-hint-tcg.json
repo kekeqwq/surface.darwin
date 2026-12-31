@@ -1,0 +1,51 @@
+{
+  "scope": "Field image early VM only. Separate narrow guests reached S049. No hardware execution.",
+  "field": {
+    "image": "7f3e2c65b4cc76492564c5135b64aad55eed2882b2233ef2c9a7639f2793f9f5",
+    "filtered_pcs": [
+      "0x4cb97488",
+      "0x4cb99290",
+      "0x4cb996c0",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00c299194"
+    ],
+    "capture": {
+      "frame.ppm": "175f7ba453424e365ecb7ab1def95aaa90fd4df1354101e0361f46341db7561f",
+      "qemu.log": "4b5cc2e47bade5d76cf7189c67af4a231694d05d26f28c524add2453605191ea",
+      "run.json": "9d2771bb22af5e9c6456b30e5590a6d11758b05b1936e90673441751c9ada29a",
+      "serial.log": "7ebbf5b5ea8e1ec39de5aea47fde221ba0683fee87736e7319cdb0cfb28c083c",
+      "trace.log": "145822efe35a1f02510eaad26c32332b708131c99ec935cc732c68bbb3184987"
+    },
+    "tile_rgb_sha256": "da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084"
+  },
+  "narrow_evidence_sha256": "cba9ee07bc6bc2cbac5b8727cea3f6b362638fee9bbf5ae852c1aeb5a4b6bb8d",
+  "twice_each_el1_control_cases": {
+    "counts": 15,
+    "interval": 18
+  },
+  "control_sha256": "06dc33efe52a13d272f6450e8de50dd52af236d5c3eedf93de21d599ede8e1a7",
+  "layout": {
+    "field": "7f3e2c65b4cc76492564c5135b64aad55eed2882b2233ef2c9a7639f2793f9f5",
+    "native": "204a0f259498184d13f105893cb504c00b0cda1dd258e045721f8ab5abf9d90b",
+    "object": "ef7b9f339d01a31c374ced13ddcb6ee57e8344eae7d54c732a699ef74d4ac0a7",
+    "members": "e456175d45024ffd242d4b1ddf93eeb2414ed0808cc10ff161d5d9698648e94f",
+    "baseline_field": "ef7159edb3d07ae613bf88142f62f5935fdeb39c8e521a8e0f8b25cfc6ab6b2f",
+    "map_rows": 128271,
+    "unchanged_efi_bodies": 55,
+    "added_efi_body": [
+      "0x4b88c38",
+      1844,
+      "611a887c1568a8a08e73e0fd4fa046588a271d1750b62b2afae58378632f9af4"
+    ],
+    "only_inner_text_exec_word_at": "0x4b89024",
+    "sibling_tcg": "cba9ee07bc6bc2cbac5b8727cea3f6b362638fee9bbf5ae852c1aeb5a4b6bb8d",
+    "hint_off_observation": "0bf2725aadaf0052b9371d239055b891ff14306caa69da27b752d9f700716f64"
+  },
+  "physical_execution": false
+}

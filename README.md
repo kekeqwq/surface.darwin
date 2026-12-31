@@ -1,10 +1,42 @@
-# Surface Pro 11 原生 macOS：可行性与首版计划
+# Surface Pro 11 原生 macOS 27.3.1 · Denali 实机进展
 
-**2026-12-21｜非 5G Denali OLED，X1E-80-100，16 GiB，三星 1 TB。** 机主自用的 XNU 研究分支。已在 Mac 上构建 ARM64 EFI、arm64e XNU 和内核集合。单核 QEMU TCG 经 UniXNU → DarwinBoot → XNU，在[三卷只读模拟盘](evidence/triad-tcg.json)上按 UUID 选中了真实 OS 并挂成根卷。挂载设备与已验证的块提供者一致，但**文件系统根认证返回 `EAUTH=80`，启动在这里被拒绝**。只改动 App 校验表的最后一位，三个卷就全部撤回，未发布设备。**未进入用户空间，未在 Surface 上启动，没有安装器。** Surface 最近只读核验为 NixOS Gen 55。
+**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 安装目标锁定 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。已有 [Apple 系统输入及兼容性记录](evidence/denali-26c91.json)。新版本预链接仍缺 5 处引用，尚未生成可启动内核集合。内盘保留原分区，未安装 macOS。
+
+**[Surface 单核 XNU 已到 S146](evidence/denali-match-map-live.json)。** [S140](evidence/denali-root-loop-live.json) 之后，根服务注册、平台匹配函数均已返回，ArmCpu 映射 GIC 成功。IRQ 交付、BSD、XNU 挂载内盘和用户态仍待验证。此处沿用 26C5035r 硬件诊断版。
+
+**[内盘固件读写通过](evidence/denali-ssd-file-live.json)。** [两遍读取 GPT](evidence/denali-ssd-gpt-live.json) 后，SSD02 在内置 ESP 新建 64 KiB 文件，刷新文件及设备，再次打开核对成功。SSD03 按文件和 FAT 链读回同一批数据，128 个扇区全匹配。照片不能独立证明两次之间完全断电。
+
+**[当前 U 盘 SSD04](evidence/denali-ssd-xnu-usb.json)** 已回验 168 项并正常弹出。[现场步骤](RUNBOOK.md)用于确认退出 UEFI 后 XNU 能否访问 NVMe 寄存器。此版不提交媒体命令。旧版[三卷模拟记录](evidence/triad-tcg.json)中根认证返回 `EAUTH=80`，不能据此推断 26C91 实机结果。
+
+[前两次](evidence/denali-lock-interval-live.json)[实测](evidence/denali-protection-live.json)都显示 S130。[无盘复现](evidence/denali-hint-tcg.json)发现内层 `__TEXT` 连续页提示位与后续保护调用冲突。保留原内核和 EFI，在[菜单中追加](evidence/denali-hint-usb.json) `use_contiguous_hint=0` 后实机到达 S049。照片无法反推出前两次的故障 PC。
+
+[局部修正版](evidence/denali-text-hint-candidate.json)已[回验 141 项并弹出](evidence/denali-text-hint-usb.json)。[IMG_0290](evidence/denali-text-hint-live.json) 已确认 `text hint` 同样到达 S049。仅调整内层 `__TEXT` 的初始映射，恢复全局缺省值。[无盘逐页核对](evidence/denali-hint-walk-tcg.json)显示三组客体在四个区间内的 9,400 页地址与权限一致。
+
+[pre-match 现场版](evidence/denali-prematch-usb.json)只读回验 146 项后正常弹出，实机到达了[模拟中验证的停点](evidence/denali-prematch-tcg.json)。无需重复运行。后续要先分开核对 ArmCpu 的版本读取与[控制器写入范围](evidence/denali-armcpu-gic-tcg.json)。见[现场记录](RUNBOOK.md)。
+
+**另一路模拟已进入用户态。** 在已备缓存的 Mac 上运行 `bash tools/darwin.sh`，等待 `denali>`，输入 `help`、`df`、`job`、`data`；`:quit` 停止 QEMU。[双核客体实际屏幕](evidence/darwin-screen-tcg.png)来自 `bash tools/darwin.sh --capture`，13 帧中 PID 1 的每行都和串口输出逐像素相符。[Darwin 25.5.0 串口实验](evidence/darwin-console-tcg.json)使用自编 PID 1、只读 HFS+ RAM 根和易失 APFS 测试卷，单核和双核都能交互。不是 Apple launchd 或 macOS 桌面，不能部署。见 [复跑方法](R0.md#可交互-darwin--本机-qemu不能部署)。
+
+**合成盘的持久化。** [隔离存储实验](evidence/darwin-store-tcg.json)已从自编 PID 1 在合成 NVMe 上保存 4096 字节，正常卸载后由新进程读回；错误介质声明零写入。[另一次连续实验](evidence/darwin-cycle-tcg.json)验证了删除后重挂、客体正常关机和同一进程热重启。重启后旧介质声明失效，系统只从 RAM 根运行。另一次[同进程三次热重启](evidence/darwin-roll-tcg.json)中，宿主在每次重启前核验介质并刷新模拟声明，四次都能挂载可写 APFS、运行子进程，最后由客体关机。新一组[同进程可写热重启](evidence/darwin-ticket-tcg.json)改用模拟 PCI 易失 RAM 传递上轮已核验的摘要，无需宿主重写启动文件；[丢失交接状态后](evidence/darwin-ticket-loss-tcg.json)，新进程保留已写盘、拒绝挂载。
+
+**写错与恢复。** [改名后中断](evidence/darwin-barrier-tcg.json)再用新客体[只读重挂](evidence/darwin-recover-ro-tcg.json)，只有额外做过 F_FULLFSYNC 或全局 sync 的两组能按文件名读回内容。另行注入[单次检查点写错误](evidence/darwin-checkpoint-io-tcg.json)后，这两个调用仍返回 0，但[新客体只读挂载](evidence/darwin-checkpoint-ro-tcg.json)都选了旧检查点，找不到文件。
+
+[正常卸载时的写错对照](evidence/darwin-detach-tcg.json)也发现：健康盘和故障盘的卸载都返回 0，控制器都停下了。用新客体只读挂载，只有健康盘能读回文件。[独立模拟版的 PID 1](evidence/darwin-feedback-tcg.json) 现在会另查只读存储状态：健康组读回核验通过，故障组明确提示“持久化未确认”。原卸载返回值未改。**未确认不等于文件已丢失。** [仅最后一次读回失败](evidence/darwin-last-read-tcg.json)时，PID 1 也报告未确认，但新客体能按保存名读回全部 4096 字节和 EOF。
+
+**重启前的检查。** [模拟请求重启](evidence/darwin-restart-gate-tcg.json)时，检查点写错或末次读错都阻止了写权限交接和 RESET，健康组才发出 RESET。另一次[末次 Flush 失败](evidence/darwin-last-flush-tcg.json)后，控制器跳过读回，PID 1 未确认；新客体仍能读出整个文件。[另用原 PID 1 在 Flush 失败后请求重启](evidence/darwin-flush-restart-tcg.json)，XNU 阻止了写权限交接和 RESET，但此时已无法回到控制台。[新版重启预检](evidence/darwin-preflight-tcg.json)在关机前两次拒绝重启，每次之后都能执行 `df`；健康组请求了 RESET，未启动下一轮固件。[另一次连续四轮的原版实验](evidence/darwin-handoff-warm-tcg.json)跟踪了三次热重启后的实际接管。[宿主中断对照](evidence/darwin-handoff-cut-host.json)说明，仅凭交接记录和 PCI 配置无法证明已发出 RESET。这不是掉电测试。**还不能独立冷启恢复可写卷**。
+
+**交接记录和实际重启是两回事。** [无盘 ARM64 实验](evidence/darwin-handoff-el1-tcg.json)在 32 个位置分别停住客体。其中两次 `FINISH` 已返回成功，但都没发出 RESET。另两个客体运行同一份 ELF，都发出 RESET，只有允许复位的那一个再次进入 EL1。[独立的 UEFI → XNU → 合成 NVMe 对照](evidence/darwin-handoff-xnu-tcg.json)也验证了这个区别：两个客体都正常卸载、读回、发布交接记录并进入 HVC 包装函数。一个在最终 HVC 指令执行前中断，另一个才发出 RESET；两者都没有启动下一轮固件。
+
+**重启后是否真的写了盘？** [两份连续双启动记录](evidence/darwin-handoff-chain-get-tcg.json)中，每个 QEMU 进程都完成了一次 RESET，第二轮固件重新启动，XNU 通过 292 次资格读和写围栏。只执行 `df`、`job` 的对照组虽显示 APFS 可写，却没有发出写命令。另一组用 `get` 读回原文件的 4096 字节和 EOF，**首次写发生在随后的卸载中**。这是合成盘热重启，不是冷恢复或实机写入。
+
+**交接状态丢失后，文件仍可能可读。** [六次独立冷启动](evidence/darwin-handoff-cold-tcg.json)覆盖 HVC 前中断、发出 RESET 后未再启动、挂载后未停控制器三种情况。原预检版都拒绝挂载和重启，控制台仍可用。另用宿主提供的匹配声明和只读客体，三次都按文件名读回 4096 字节及 EOF。全程只用合成盘只读副本，未证明能独立恢复写权限。
+
+**旧交接页不能当作冷启动写许可。** [宿主离线对照](evidence/darwin-handoff-retained-host.json)用原日志重建了三个发布时的交接页。即使上次没有发出 RESET，或把已消费的页恢复到消费前，原热启动代码在内存模型中仍会打开写围栏。独立只读版只把摘要用于核对盘面，三次都没有打开围栏。这里没有启动新客体，也没有从断电后读到真实交接页。
+
+[每次启动的熵实验](evidence/darwin-rng-tcg.json)中，模拟 UEFI 随机源在内存中填 256 B 种子，XNU 复制并清零，同进程热重启时无需改 FAT；四种坏输入都在交接前回到菜单。
 
 [系统卷](evidence/OS-volume.json)和 [App、SystemOS](evidence/cryptex.json) 的 4,263,936 个原始块已在宿主验证。OS 的[恢复清单比对](evidence/OS-canonical.json)覆盖 523,781 个目录项和 254,306 个外部文件流，2,038,430 条摘要全部匹配；根目录三项时间不同。OS 仍是未封印的恢复输入，没有快照或卷组。两个辅助卷另有 477,728 条文件哈希通过。独立模拟实验分别读出了 SystemOS 的 dyld 主缓存及 JavaScriptCore plist，并在新进程中读回了正常卸载前写入合成 APFS Data 的文件。尚未把三卷、持久 Data 和用户空间联成正式启动链。
 
-[启动编译与目录核对](evidence/boot-layout.json)确认三个卷的 UUID 正确，内核有 union、firmlink、bindfs 支持，但把它们接入启动的调用未编入。OS 和 SystemOS 有 30 对同路径普通文件，7 对内容不同，包括 3 个 `libsystem_*` 动态库。**选对卷还要选对查找顺序。** 这是宿主内存模型，不是真正的联合挂载。
+[启动编译与目录核对](evidence/boot-layout.json)确认三个卷的 UUID 正确，内核有 union、firmlink、bindfs 支持，但把它们接入启动的调用未编入。OS 和 SystemOS 有 30 对同路径普通文件，7 对内容不同，包括 3 个 `libsystem_*` 动态库。**选对卷还要选对查找顺序。** 三卷数据来自宿主内存模型。另用[无盘 QEMU 实测联合挂载](evidence/darwin-view-tcg.json)：三个同名库路径上的合成标记都取自上层，只有底层存在的静态程序仍能运行。根 union 下，`statfs64` 把底层文件也报作上层 APFS，不能只靠它判断内容来源。[另一组 Preboot 查找](evidence/darwin-bind-tcg.json)还验证了相对链接、外层联合挂载与内层只读绑定：根上能回退的下层文件，经内层 `/usr` 绑定却返回 ENOENT。两组都没有执行真实库或 dyld。
 
 [单核 EFI 交接](evidence/span-tcg.json)已完成正式采集、独立重放和第二次新跑：三种模拟配置经过 EBS 到达 XNU 根搜索，坏 ADT 在 EBS 前被拒绝并回到无倒计时的 UniXNU 菜单。逐页核对内存排除和静态回收；不是 Surface 的 6 GiB 申请、DMA 或根挂载证据。
 
@@ -12,7 +44,7 @@
 
 ## 先说结论
 
-**内核和模拟根挂载已经验证，[构建与执行证据](evidence/xnu.json)不能据此放行抹盘。** 不必从零写整个内核和驱动。同款 Surface 已有[作者报告的内置盘独立桌面](https://github.com/Snapintosh/Snapintosh/pull/17)，甚至 NVMe 的型号字符串都与本机一致。但没找到第二台同配置的独立复现；公开默认配置仍是早期控制台，**不是**作者声称的那套桌面配置。现盘不作安装目标；正式迁移时由机主清表重建 GPT，单系统用全盘，不保留原 LUKS/ZFS。
+**目标是从这台测试机的内盘启动真实 macOS。** 机主允许对 Surface 三星内盘测试读写，读写正常后清盘安装。原有 NixOS、LUKS 和 ZFS 届时不保留。各项进度以这台 Surface 的实测为准。[同款机器的作者报告](https://github.com/Snapintosh/Snapintosh/pull/17)及[旧的构建与模拟结果](evidence/xnu.json)只供移植参考。
 
 最有用的组合是：
 
@@ -24,7 +56,7 @@
 
 目标启动链：**关机 → 原厂 Surface UEFI → 内置 ESP 上的 ARM64 EFI 加载器 → 本机 XNU → 内置 NVMe 上的 macOS 系统和可写 Data → 本地登录、可操作桌面**。全盘由这一套系统及其必要引导、恢复空间使用，不保留 Windows/Linux 日常启动依赖。允许拔掉的救援介质和同一系统的上一版引导文件，不需要 Mac、网络、外接系统盘或启动代理在场。
 
-- **按机主最新要求，验证阶段可以用当前 Surface NixOS 做虚拟化测试**，但不是必须，也不算原生成果。目前没有 `/dev/kvm`。先用宿主单元测试，必要时只模拟通用 ARM64 固件交接和假盘；不为此改日用内核。外置盘原生启动也只是中间里程碑。
+- 本轮按机主要求只在 Surface 上验证。Mac 用于交叉编译、准备介质、读取实机照片和必要的部署校验。
 - 最终不接受 Linux/KVM、QEMU、HLE、额外常驻 EL2 监控器、每次用 USB 主机送内核或把虚拟机镜像当作原生安装证明。原厂固件很可能保留 Gunyah；这与人为另起虚拟机不同，但也不能宣称“整个机器不存在 hypervisor”。若要求连原厂 EL2 都不得存在，目前没有证据表明原厂 UEFI 能同时满足。详见[本机边界](DENALI.md)。
 - **许可与技术分开判断。** [Apple macOS Golden Gate 许可](https://www.apple.com/legal/sla/docs/macOSGoldenGate.pdf)第 2B(iii)、2J 条的普通许可不允许在 Surface 上安装或运行完整 macOS，虚拟化也不是例外。[开源 XNU](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/APPLE_LICENSE)不包含完整 macOS 的使用权。没有适用授权时，限于许可允许的开源组件、通用 EFI、模拟数据与设计研究；下面的完整系统目标是技术评估，不表示已获授权。
 

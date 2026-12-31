@@ -1,0 +1,309 @@
+{
+  "scope": "Independent QEMU virt EFI apps only, not a board driver, menu or USB input. Reads PRE and POST in the app plus active-attempt notifications for BEFORE_EXIT_BOOT_SERVICES and EXIT_BOOT_SERVICES. QMP inspects separate slots, not the PAIR screen alone.",
+  "tcg_capture": "build/timer-notify-tcg-r85dplor",
+  "tcg_sha256": "fa5ab2d86ec1a0f9adb2f9b34131d2f41a22bfbb24939f656afed3049df112dd",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "pair_header_sha256": "68b3b9eaaae522afdcec2b35c2db0a72038af95d6c94042cc2b20e59c05dbf72",
+  "notify_header_sha256": "60c8e6fd6aef7360d87e62cc1767a61bbd4f54a792a3c071ba4e2f9425cd8583",
+  "event_group_sha256": "82bcece35b58915dffacb051a146b4a7de30ce63c6b405f7c8ff0bbf6e46aab8",
+  "efi": {
+    "efi": {
+      "color": "0xff00ff00",
+      "rows": [
+        "1000001001011100010100001000000000000000",
+        "0000001010111001110000110000000000000000",
+        "1011011010111001011000100000000000000000"
+      ],
+      "sha256": {
+        "marker.text": "bfbfb6e9a38e4f506f6515a87aaef3590e47937307df377e53bd7d29b7d9de1a",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "p0.efi": "2e28abc453108b887dc16ff4c4303ea3b9f527e42f9fce0fc0949c3a45a98769",
+        "serial.log": "bf5125dd2ba951faec3c74ba187de6944ec3b2135b4467e83c214a2fcc4e8761",
+        "loaded.macho": "194653219106431f3e546a33b5e337f9c0dfae3f7c88fee32b3b3d49748766c6",
+        "frame.raw": "e680c4d3e63555f077b9a5deb479122ef8dcababe26483ad24220be1fe99d297",
+        "pair.bin": "bb014f5a97dd903453b68c1d22c3d8a35f35b9fd94fed660eb6e976a73e0b701"
+      },
+      "accepted_attempt": 1,
+      "attempts": [
+        {
+          "PRE": [
+            1,
+            106160038,
+            106091884,
+            106160038,
+            1
+          ],
+          "BEFORE": [
+            1,
+            106160038,
+            106093384,
+            106160038,
+            1
+          ],
+          "EXIT": [
+            0,
+            106160038,
+            106096019,
+            106160038,
+            0
+          ],
+          "POST": [
+            0,
+            106160038,
+            106109961,
+            106160038,
+            0
+          ]
+        }
+      ],
+      "first_attempt_segments": [
+        {
+          "from": "PRE",
+          "to": "BEFORE",
+          "count_ticks": 1500,
+          "compare_ticks": 0
+        },
+        {
+          "from": "BEFORE",
+          "to": "EXIT",
+          "count_ticks": 2635,
+          "compare_ticks": 0
+        },
+        {
+          "from": "EXIT",
+          "to": "POST",
+          "count_ticks": 13942,
+          "compare_ticks": 0
+        }
+      ],
+      "notify_sha256": "fa22ebb7d6ff673cd63ca0d3db76df7f6ec076ef74d14d325bdb886873134365",
+      "object_sha256": "5ca5321909631d4a5c601d4dc1dfa057cea456a76437d18d79905e059283bb27"
+    },
+    "efi-repeat": {
+      "color": "0xff00ff00",
+      "rows": [
+        "1000001010101001011101110000000000000000",
+        "0000001011011100000000010000000000000000",
+        "1011011001011010011101100000000000000000"
+      ],
+      "sha256": {
+        "marker.text": "bfbfb6e9a38e4f506f6515a87aaef3590e47937307df377e53bd7d29b7d9de1a",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "p0.efi": "2e28abc453108b887dc16ff4c4303ea3b9f527e42f9fce0fc0949c3a45a98769",
+        "serial.log": "bf5125dd2ba951faec3c74ba187de6944ec3b2135b4467e83c214a2fcc4e8761",
+        "loaded.macho": "194653219106431f3e546a33b5e337f9c0dfae3f7c88fee32b3b3d49748766c6",
+        "frame.raw": "dc7f34480780105db5da4c4d089f55b4a272c962ae7ddcd48ba997185ddb8cbd",
+        "pair.bin": "97b39752a035544d301626f6039a2ff58d7e7f6b3d3e451e60c5da52a659fc88"
+      },
+      "accepted_attempt": 1,
+      "attempts": [
+        {
+          "PRE": [
+            1,
+            105803096,
+            105742019,
+            105803096,
+            1
+          ],
+          "BEFORE": [
+            1,
+            105803096,
+            105744442,
+            105803096,
+            1
+          ],
+          "EXIT": [
+            0,
+            105803096,
+            105749019,
+            105803096,
+            0
+          ],
+          "POST": [
+            0,
+            105803096,
+            105770269,
+            105803096,
+            0
+          ]
+        }
+      ],
+      "first_attempt_segments": [
+        {
+          "from": "PRE",
+          "to": "BEFORE",
+          "count_ticks": 2423,
+          "compare_ticks": 0
+        },
+        {
+          "from": "BEFORE",
+          "to": "EXIT",
+          "count_ticks": 4577,
+          "compare_ticks": 0
+        },
+        {
+          "from": "EXIT",
+          "to": "POST",
+          "count_ticks": 21250,
+          "compare_ticks": 0
+        }
+      ],
+      "notify_sha256": "d7ccc723b693cdf0196edf7de89b524dce8efd0d3b6bd1b485693ec4bc37fb07",
+      "object_sha256": "15c3aca23219e5561e9e0a48d8d5df0a9a4c4a0dc9f12119d86ce568282a2e7d"
+    },
+    "stale": {
+      "color": "0xff00ff00",
+      "rows": [
+        "0001001001001110010111100000000000000000",
+        "0001001000101110101111010000000000000000",
+        "0111111001000000110000100000000000000000"
+      ],
+      "sha256": {
+        "marker.text": "bfbfb6e9a38e4f506f6515a87aaef3590e47937307df377e53bd7d29b7d9de1a",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "p0.efi": "93a15f6b658e11346b1dfccb8123be419e0196d632726b425ae035db444a3a0d",
+        "serial.log": "bf5125dd2ba951faec3c74ba187de6944ec3b2135b4467e83c214a2fcc4e8761",
+        "loaded.macho": "194653219106431f3e546a33b5e337f9c0dfae3f7c88fee32b3b3d49748766c6",
+        "frame.raw": "bc2e8c51939ef474a01b05fbba4b8ca5754ab202da31a0f5baf91bd3f1b92751",
+        "pair.bin": "3451fde59757be36769f19aab488caba49d76637e4b961fdf4d2468b7d0ff67b"
+      },
+      "accepted_attempt": 2,
+      "attempts": [
+        {
+          "PRE": [
+            1,
+            106325115,
+            106352000,
+            106325115,
+            1
+          ],
+          "BEFORE": [
+            1,
+            106325115,
+            106353769,
+            106325115,
+            1
+          ]
+        },
+        {
+          "PRE": [
+            0,
+            106325115,
+            106356461,
+            106325115,
+            0
+          ],
+          "BEFORE": [
+            0,
+            106325115,
+            106356615,
+            106325115,
+            0
+          ],
+          "EXIT": [
+            0,
+            106325115,
+            106358038,
+            106325115,
+            0
+          ],
+          "POST": [
+            0,
+            106325115,
+            106373615,
+            106325115,
+            0
+          ]
+        }
+      ],
+      "first_attempt_segments": null,
+      "notify_sha256": "070f801845fd558a8a0d9cd1074b4bfde6503b4865a9d446742944630e3c1b62",
+      "object_sha256": "318cbf2df27b33c2f31659439eca1ae43cb41171d340ebcdfa3a93f0245b0f0e"
+    },
+    "stale-repeat": {
+      "color": "0xff00ff00",
+      "rows": [
+        "0000001001101000101111101000000000000000",
+        "0000001001001101011010001000000000000000",
+        "0111111000100110011001100000000000000000"
+      ],
+      "sha256": {
+        "marker.text": "bfbfb6e9a38e4f506f6515a87aaef3590e47937307df377e53bd7d29b7d9de1a",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "p0.efi": "93a15f6b658e11346b1dfccb8123be419e0196d632726b425ae035db444a3a0d",
+        "serial.log": "bf5125dd2ba951faec3c74ba187de6944ec3b2135b4467e83c214a2fcc4e8761",
+        "loaded.macho": "194653219106431f3e546a33b5e337f9c0dfae3f7c88fee32b3b3d49748766c6",
+        "frame.raw": "6f70a1b5d8759fea787cd9a29b7ff9ef17958949956f9760cb8ebc516991e6ea",
+        "pair.bin": "1b931b95e26ed463479c523fe58648404cff40f92fa794c2d1b9c82e84f53a64"
+      },
+      "accepted_attempt": 2,
+      "attempts": [
+        {
+          "PRE": [
+            1,
+            106544519,
+            106440192,
+            106544519,
+            1
+          ],
+          "BEFORE": [
+            1,
+            106544519,
+            106442692,
+            106544519,
+            1
+          ]
+        },
+        {
+          "PRE": [
+            0,
+            106544519,
+            106446961,
+            106544519,
+            0
+          ],
+          "BEFORE": [
+            0,
+            106544519,
+            106447230,
+            106544519,
+            0
+          ],
+          "EXIT": [
+            0,
+            106544519,
+            106449442,
+            106544519,
+            0
+          ],
+          "POST": [
+            0,
+            106544519,
+            106473173,
+            106544519,
+            0
+          ]
+        }
+      ],
+      "first_attempt_segments": null,
+      "notify_sha256": "68c1bded34e00cc522f5e3b11f3403d38a7202d9146e87ca4fb1aa2b94edbc71",
+      "object_sha256": "678885beb0a8e523a46cba3d82a7408d866d2dafb161671b50eec42ef3cf02dd"
+    },
+    "wrong-frequency": {
+      "result": "aborted, returned to BDS",
+      "sha256": {
+        "marker.text": "bfbfb6e9a38e4f506f6515a87aaef3590e47937307df377e53bd7d29b7d9de1a",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "p0.efi": "2e28abc453108b887dc16ff4c4303ea3b9f527e42f9fce0fc0949c3a45a98769",
+        "serial.log": "eea881e9d6de2c41d11e637c7f5123f9f6837fd2d5d4eb225989eae2737c8bc9"
+      }
+    }
+  },
+  "observations": [
+    "Normal attempts: PRE/BEFORE/EXIT/POST all observed, CTL 1/1/0/0, CVAL unchanged, no firmware-specific timing requirement inferred.",
+    "Bad first key: PRE/BEFORE, then PRE/BEFORE/EXIT/POST on retry. CTL 1/1 then 0/0/0/0 in both runs. Unlike the local EDK2 source reference, this guest firmware signalled BEFORE a second time. Accepted PAIR uses only the second attempt. No splicing or first-attempt comparison.",
+    "Wrong frequency: refusal before registration, BDS resumes. Callback helper paths audited for reads only, no firmware calls or system writes. Registration itself can affect exit timing. No implication about Denali."
+  ],
+  "hardware_execution": false,
+  "usb_staged": false
+}

@@ -1,0 +1,365 @@
+{
+  "scope": "Single-CPU QEMU virt post-handoff register view, independent virt EFI application and local Denali IIDR build/menu rehearsal only. Not an owner observation, physical implementation identification, interrupt delivery, or XNU boot.",
+  "status": "tcg_verified",
+  "predecessor": "evidence/denali-timer-echo-live.json",
+  "predecessor_sha256": "421d7df436cb74a289dc3cc80415685e946d1c7a386286fbe60c72578b88ba0e",
+  "commands": [
+    "python3 -Bu tools/denali_timer_iidr_tcg.py",
+    "python3 -Bu tools/denali_timer_snapshot.py --iidr --build build/GenFw-local build/timer-iidr-tcg-arf_j5rh",
+    "python3 -Bu tools/denali_timer_snapshot.py --iidr"
+  ],
+  "tcg_capture": "build/timer-iidr-tcg-arf_j5rh",
+  "tcg_sha256": "0d9f7f14ed1643d2ed776b718da2702036c2c4f2bd4ccd8197c67bb837e6f1e8",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "headers": {
+    "timer_preflight.inc": "48ebe4e58537e5f7d3b95aab4f954cacb659403d75acfff35e80c6c31e751bec",
+    "denali_timer_gtdt.h": "b53089ee69e7f130dabbb6f797bc8d84aa60d2dc4da03dc40fff30a3d9a0d2a0",
+    "denali_marker_gate.c": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6",
+    "test_timer_pair_efi.c": "d80db72c59fa858c464186e54eb58353cb6e2c4c54df0210531cc88d26b9dd83"
+  },
+  "diskless_cases": [
+    "idle",
+    "wake",
+    "edge",
+    "timer",
+    "masked-due",
+    "asserted",
+    "enabled",
+    "pending",
+    "active",
+    "combined",
+    "context",
+    "due",
+    "sticky",
+    "matrix",
+    "two-state",
+    "fault-d",
+    "fault-r",
+    "fault-after",
+    "high-d",
+    "high-r",
+    "zero"
+  ],
+  "repeated_cases": [
+    "due",
+    "sticky",
+    "matrix",
+    "two-state",
+    "fault-d",
+    "fault-r",
+    "fault-after",
+    "high-d",
+    "high-r",
+    "zero"
+  ],
+  "controls": {
+    "idle": [
+      "G00010000000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "wake": [
+      "G10010000000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "edge": [
+      "G01010000000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "timer": [
+      "G00100000000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "masked-due": [
+      "G00111000000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "asserted": [
+      "G00101010000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "enabled": [
+      "G00010100000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "pending": [
+      "G00010010000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "active": [
+      "G00010001000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "combined": [
+      "G11100011000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "context": null,
+    "due": [
+      "G10101010000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "sticky": [
+      "G10101010000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "matrix": [
+      "G10101010000010100001000000000000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "two-state": [
+      "G00101010000010000001000000100000",
+      "11011100001000000000000000000000",
+      "11011100001000000000000000000000"
+    ],
+    "fault-d": null,
+    "fault-r": null,
+    "fault-after": null,
+    "high-d": [
+      "G10101010000010100001000000000000",
+      "00000000000000001110000010100101",
+      "01000010011011010000000000000000"
+    ],
+    "high-r": [
+      "G10101010000010100001000000000000",
+      "11000100100011000000000000000000",
+      "00000000000000001011000000111110"
+    ],
+    "zero": [
+      "G10101010000010100001000000000000",
+      "00000000000000000000000000000000",
+      "00000000000000000000000000000000"
+    ]
+  },
+  "efi_runs": [
+    {
+      "name": "efi",
+      "acpi": "on",
+      "attempt": 1,
+      "console": [],
+      "sha256": {
+        "marker.text": "9f1ba97384ec89c49feea62d8846ccbe7bca4fa7881a1f8afb33506e3e18bfa8",
+        "p0.efi": "6e0ce8c5b7c7983179d57ba5c0f021887c58cc3ae87de571fe8cb4d19abf85f4",
+        "serial.log": "aa102faf3d454b75fd273bb17320c207cb77fbc19393b71628120a5f35bfa0b7",
+        "qemu.log": "d05a6b1f423fb7b242bc188158e0d40fe289be2943b58041480dd2bdad576742",
+        "attempt.bin": "16abab341fb7f370e27e4dadcf81766dd0dfd0ae64469477bb2cf6614938b2af",
+        "frame.raw": "26112840f822a569e011c8b5ec0a73a962618216d588a343b42d7a402170928b",
+        "loaded.macho": "fd386a304ca7a75d0fb8b25781fb8968accf82b36e445341a25bceedb1c1966e"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "11011100001000000000000000000000",
+        "11011100001000000000000000000000"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "GICD_IIDR": {
+          "raw": 1083,
+          "Implementer": 1083,
+          "Revision": 0,
+          "Variant": 0,
+          "bits_23_20": 0,
+          "ProductID": 0
+        },
+        "GICR_IIDR": {
+          "raw": 1083,
+          "Implementer": 1083,
+          "Revision": 0,
+          "Variant": 0,
+          "bits_23_20": 0,
+          "ProductID": 0
+        }
+      }
+    },
+    {
+      "name": "efi-repeat",
+      "acpi": "off",
+      "attempt": 1,
+      "console": [],
+      "sha256": {
+        "marker.text": "9f1ba97384ec89c49feea62d8846ccbe7bca4fa7881a1f8afb33506e3e18bfa8",
+        "p0.efi": "6e0ce8c5b7c7983179d57ba5c0f021887c58cc3ae87de571fe8cb4d19abf85f4",
+        "serial.log": "608b177a4ce39268b9c671c678627a122f21d32575ebed80d38590a5a93c741a",
+        "qemu.log": "d10bd3f7fd69b77739c0cde47210b7a9e85bc0f8f7cfc197a19e81cd2be9b09f",
+        "attempt.bin": "16abab341fb7f370e27e4dadcf81766dd0dfd0ae64469477bb2cf6614938b2af",
+        "frame.raw": "26112840f822a569e011c8b5ec0a73a962618216d588a343b42d7a402170928b",
+        "loaded.macho": "fd386a304ca7a75d0fb8b25781fb8968accf82b36e445341a25bceedb1c1966e"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "11011100001000000000000000000000",
+        "11011100001000000000000000000000"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "GICD_IIDR": {
+          "raw": 1083,
+          "Implementer": 1083,
+          "Revision": 0,
+          "Variant": 0,
+          "bits_23_20": 0,
+          "ProductID": 0
+        },
+        "GICR_IIDR": {
+          "raw": 1083,
+          "Implementer": 1083,
+          "Revision": 0,
+          "Variant": 0,
+          "bits_23_20": 0,
+          "ProductID": 0
+        }
+      }
+    },
+    {
+      "name": "stale",
+      "acpi": "on",
+      "attempt": 2,
+      "console": [],
+      "sha256": {
+        "marker.text": "9f1ba97384ec89c49feea62d8846ccbe7bca4fa7881a1f8afb33506e3e18bfa8",
+        "p0.efi": "221ebe40e4fc1546cc8c72ffd6b36e62278eb9702ce8da88078809de5669ab36",
+        "serial.log": "aa102faf3d454b75fd273bb17320c207cb77fbc19393b71628120a5f35bfa0b7",
+        "qemu.log": "bbd2ce63afc658738edcbc6e4fca474389a77c20ea5a5f8186dd0ee568fa5ff4",
+        "attempt.bin": "8a023a9e4affbb255a6b48ae85cc4a7d1a1b9e8e6809fe9e48535c01c1fc071a",
+        "frame.raw": "26112840f822a569e011c8b5ec0a73a962618216d588a343b42d7a402170928b",
+        "loaded.macho": "fd386a304ca7a75d0fb8b25781fb8968accf82b36e445341a25bceedb1c1966e"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "11011100001000000000000000000000",
+        "11011100001000000000000000000000"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "GICD_IIDR": {
+          "raw": 1083,
+          "Implementer": 1083,
+          "Revision": 0,
+          "Variant": 0,
+          "bits_23_20": 0,
+          "ProductID": 0
+        },
+        "GICR_IIDR": {
+          "raw": 1083,
+          "Implementer": 1083,
+          "Revision": 0,
+          "Variant": 0,
+          "bits_23_20": 0,
+          "ProductID": 0
+        }
+      }
+    },
+    {
+      "name": "stale-repeat",
+      "acpi": "off",
+      "attempt": 2,
+      "console": [],
+      "sha256": {
+        "marker.text": "9f1ba97384ec89c49feea62d8846ccbe7bca4fa7881a1f8afb33506e3e18bfa8",
+        "p0.efi": "221ebe40e4fc1546cc8c72ffd6b36e62278eb9702ce8da88078809de5669ab36",
+        "serial.log": "608b177a4ce39268b9c671c678627a122f21d32575ebed80d38590a5a93c741a",
+        "qemu.log": "afc84fd0d7481a8329db5ecf0c42cf7383a14d66928564bd7742fa6414a38843",
+        "attempt.bin": "8a023a9e4affbb255a6b48ae85cc4a7d1a1b9e8e6809fe9e48535c01c1fc071a",
+        "frame.raw": "26112840f822a569e011c8b5ec0a73a962618216d588a343b42d7a402170928b",
+        "loaded.macho": "fd386a304ca7a75d0fb8b25781fb8968accf82b36e445341a25bceedb1c1966e"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "11011100001000000000000000000000",
+        "11011100001000000000000000000000"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "GICD_IIDR": {
+          "raw": 1083,
+          "Implementer": 1083,
+          "Revision": 0,
+          "Variant": 0,
+          "bits_23_20": 0,
+          "ProductID": 0
+        },
+        "GICR_IIDR": {
+          "raw": 1083,
+          "Implementer": 1083,
+          "Revision": 0,
+          "Variant": 0,
+          "bits_23_20": 0,
+          "ProductID": 0
+        }
+      }
+    },
+    {
+      "name": "wrong-frequency",
+      "acpi": "on",
+      "result": "wrong frequency; aborted and returned to BDS",
+      "sha256": {
+        "marker.text": "9f1ba97384ec89c49feea62d8846ccbe7bca4fa7881a1f8afb33506e3e18bfa8",
+        "p0.efi": "6e0ce8c5b7c7983179d57ba5c0f021887c58cc3ae87de571fe8cb4d19abf85f4",
+        "serial.log": "376d962c2ebc3bfd8bae7da2111ea19f82e9f299350a358c7c8b7cf0fed0d274",
+        "qemu.log": "9f5a4d87c59fba740e5e2787733b0b6294021f5f433fb78dd6eed40fe289bced"
+      }
+    }
+  ],
+  "analysis": [
+    "All 15 ordinary diskless cases have the same top band as ROUTE. Context rejection (20 MHz) stops before WAKER. In the other 14 traces, the only change is two 32-bit IIDR loads instead of the group read. Also checked the two-security-state fixture. No ICC access in the marker.",
+    "Both IIDRs are 0x0000043b in pinned virt. Diskless-only MOVZ substitutions high-d and high-r distinguish upper/lower halves, order and bit 31. Zero is displayed, not treated as refusal. UDF in place of either load or immediately after the pair produces the same dark cyan status only, no rows or retry. The pictures of those errors would not identify a particular instruction.",
+    "Independent IIDR_TEST EFI application, not the board driver. Normal ACPI on/off attempts 1/1, stale 2/2. Each successful trace ends in the same twelve marker transactions following virtual firmware shutdown. Wrong frequency returns to BDS. Attempts are QMP-only witnesses."
+  ],
+  "format": {
+    "armed": "PPI27 IIDR: entry CTLR TYPER / GICD_IIDR / GICR_IIDR on CPU 0.",
+    "first": "Green then WETMSIPA / GICD_CTLR[7:0] / GICD_TYPER[15:0]. No IGROUPR0, ICC or PAIR information.",
+    "second": "GICD_IIDR [31:0], 32-bit load from 0x17000008, marker.text+0x350.",
+    "third": "CPU0 GICR_IIDR [31:0], 32-bit load from 0x17080004 (RD, not SGI/PPI), marker.text+0x354.",
+    "decoder": "denali_timer_iidr_tcg.decode(rows), only with ARMED IIDR, green and three complete rows of 32 bits each. Bit zero at left, retain both raw words independently including zeros.",
+    "limits": "Visible component IDs for comparison to published controller documentation and Linux quirk matches only. Not positive identification of physical silicon, virtualization, support for other registers or cause of the earlier ICC exceptions."
+  },
+  "field_bundle": "build/timer-iidr-bundle-k0j_zijw",
+  "manifest_sha256": "4f1bfb4d5c467920282445779ecd5f816f61880133f9fd4efbf7cbb778802ad9",
+  "field_raw_link_sha256": "6ffa2272bfdd6bd7322dbd823093d068833025c57e654da06238a71fcad819b5",
+  "field_source_sha256": "f81bee44cf05239707558724cf3615363a1e37c7ef661a44b9a0b9f736313dd6",
+  "field_menu_sha256": "c4e1bdb233f9d275fa9594f6e2065ba40f9dbc66ea6dfb5e18c14351b0881b13",
+  "field_driver_sha256": "beba6b5ed715612880056b88565cca251b2802b9b80b106d533e9de8a3e9f6a9",
+  "field_marker_sha256": "4a15d84524333d602adc11fdf02207617c48dbf25437f6e051828a79d920445c",
+  "field_adt_sha256": "7a58e1e6234b3bfc3d8e038fecef7e355c48dafd32a33c063927f66a96bb5b52",
+  "prior_menu_sha256": "7ab21504fbe691d89f97d904cad804217fddc6194224fe6004f4dc3d110df162",
+  "prior_receipt_sha256": "7ed407e37108fa5757319857cffb3c482ec168cceaafb09238d5ab83e5d35595",
+  "genfw_sha256": "e7be589f85db32ec1e12219eed2cac302aa89abc5eeabc99d4fc44e72e642b5a",
+  "menu_serial_sha256": "4599483c7e68eab8b25fe429ef60859752c085671c27e65fe780c26d18f6c355",
+  "text_sha256": "d029df2bf07e3862368673223d7b758c3cb7df61f3aa309b07f9319ce3a3fd4f",
+  "gate_sha256": "b3df1116cc0d5bef8d81efbc592b0ff9e3b6605e9ff56ecee1eac588ad90f4c6",
+  "marker_text_sha256": "22fb2da8558c451facca841fe890bf8ef1b5a5a552a19829bcea5a00e76d7f7e",
+  "field_checks": [
+    "Compared to the 4096-byte ROUTE page, only marker.text+0x34c/+0x350/+0x354 change: MOV x3,#0x17000000; LDR w5,[x3,#8]; LDR w4,[x0,#4]. Both reads precede GICD_CTLR and GICD_TYPER, despite their display order.",
+    "ECHO to IIDR raw and GenFw drivers differ only in the embedded marker and two equal-length console labels. Same executable and EBS gate. Two identical raw links and two identical conversions, GenFw SIMD control and UniXNU menu run with actual driver; no automatic selection. GTDT before manual M, no protocol observer or exit notification.",
+    "After handoff only: local VBAR guard and conditional CPU0 WAKER wake as in ROUTE. No timer or ICC writes, no PPI clear or enable, no IAR/EOI/DIR, SGI, interrupt unmask, or secondary CPU. No ID-derived accesses."
+  ],
+  "references": {
+    "spec": "Arm IHI 0069H.b, GICD_IIDR and GICR_IIDR; register definitions checked via mirror and offsets cross-checked with Linux.",
+    "arm": "https://documentation-service.arm.com/static/67eaa4d098aa3c3b6eea7351",
+    "mirror": "https://www.scribd.com/document/932999851/IHI0069H-b-Gic-Architecture-Specification",
+    "offsets": "https://raw.githubusercontent.com/torvalds/linux/v6.18/include/linux/irqchip/arm-gic-v3.h",
+    "quirks": "https://raw.githubusercontent.com/torvalds/linux/v6.18/drivers/irqchip/irq-gic-v3.c"
+  },
+  "usb_staged": false,
+  "hardware_execution": false
+}

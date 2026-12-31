@@ -1,0 +1,9 @@
+{
+  "command": "python3 -B tools/virt_simd.py (with pinned Darwin QEMU 11.1.2 on PATH)",
+  "build": "build/virt-simd-3d6kkv0n/verified.json",
+  "scope": "Diskless single-core QEMU virt, Cortex-A76, direct ELF boot at EL1; no UEFI, EBS, XNU, Surface or boot policy changes.",
+  "enabled": "Two independent runs matched: 16 byte lanes add 7+9; both 64-bit halves equal 0x1010101010101010.",
+  "disabled": "Two independent runs matched: EC 0x07 with saved PC equal to the first SIMD instruction. Reports and exits without resuming after the exception.",
+  "reuse": "The arithmetic and saved-PC/class assertions are portable as a diagnostic design. The virt UART and PSCI shutdown path are not portable and must not be staged on hardware. A Denali handoff variant needs its own output and terminal path.",
+  "limits": "Not an explanation of S107/E014, not scalar FP coverage, and not proof of post-EBS AdvSIMD execution on Surface. No media staged."
+}

@@ -1,0 +1,240 @@
+{
+  "scope": "CPU0 CADENCE, 6 forward UEFI CNTV comparison changes before the final map, then the PAIR exit samples. Host controls, separate QEMU-only EFI exits on virt, and a separate actual driver menu rehearsal. No Surface execution inferred.",
+  "predecessor": "evidence/denali-timer-pair-live.json",
+  "prior_receipt_sha256": "358da9a0209a32d7b105f61bca5730c670b82c0f299af9d52cfe94a8f3d56d84",
+  "prior_menu_sha256": "79978be73dd98fe9379c413a458e42d2189b5fb18d06e89f3b6ba65953de4643",
+  "field_bundle": "build/timer-cadence-bundle-rzlpgvup",
+  "manifest_sha256": "30951a3e3c89a7f30e8632fb648c591cf13f60cb659ff487a31c559ca4e9835e",
+  "tcg_capture": "build/timer-cadence-tcg-ihg3hv3q",
+  "tcg_sha256": "cd41779bb9e58e37697cc81b04747c5bf59983f01b9b1a008c75bea609dab015",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "cadence_header_sha256": "02d378cf541a0ce988fb90b60f6d230ed74caa09d39bf9787793760e41e0fee3",
+  "field_driver_sha256": "e95394b8fe7e222311d3b3c215af170ec1940c489ac8814bc0c329c7723e59b1",
+  "field_marker_sha256": "e47488f3ac20e1a392dc62c9aab2eefec5e33f32d0310deeaa73d004770e915e",
+  "field_menu_sha256": "d7c084f5094710db8fdf975d3a70f3634c555c9c54cc644dcd228c1adb11155c",
+  "field_raw_link_sha256": "1905a6d371e1366299cd73e65f403bbefdaadbcc42ad9c760486510ed04420cb",
+  "field_build": "Two raw links and two GenFw conversions matched. SIMD driver control matched. The two-entry menu parked at CPU features, timeout=-1. Distinct CadenceMarker driver and ARMED text, same exact marker page, ADT and first 0x644 bytes of linked .text at RVA 0x1000 (PAIR gate, SHA-256 280f52639cde3c14ea4a233f131df60cbaa5187fe3431ceab9e1a03d32ba3819). Includes no synthetic stale key injection.",
+  "sampling": "Field: one call after a fresh M and before ARMED and all final maps. EL1, affinity zero, CNTFRQ 19200000 before and after. CTL/CVAL/count/CVAL/CTL with ISBs and no service calls in the loop. Firmware interrupt masks left alone, initial DAIF recorded. Only enabled, unmasked samples; discard torn comparison or ISTATUS. Deadline 2304000 ticks (120 ms), plus 4194304 polls if the counter stalls. This does not bound firmware interrupt time or console output in wall time. Refuse on error before EBS. No timer or GIC programming, no new vectors, no added calls inside the PAIR gate.",
+  "console": [
+    "Three lines of fixed-width hexadecimal. CADENCE HEX DT GAP SKIP DAIF S = total count ticks between the selected endpoints, largest gap between consecutive coherent reads, discarded samples, initial DAIF & 0x3c0, ISTATUS mask for 7 selected reads from bit 0.",
+    "CADENCE D = six successive observed CVAL increases. CADENCE L = seven signed 32-bit CVAL minus CNTVCT leads (two’s complement), baseline then one per change. Count interval i is D[i]+L[i]-L[i+1], strictly positive; sum must equal DT.",
+    "CADENCE STOP instead of a full report: 1 context, 2 disabled/masked, 3 count reversal, 4 tick limit, 5 poll budget, 6 non-forward comparison/time or oversized change, 7 sentinel or lead out of range. Console failures can leave incomplete lines; require the matching ARMED text and PAIR result."
+  ],
+  "controls": [
+    "fixed",
+    "variable",
+    "multiple",
+    "torn",
+    "limit",
+    "context",
+    "changed-context",
+    "disabled",
+    "masked",
+    "control-flip",
+    "backward",
+    "timeout",
+    "stalled",
+    "decreasing",
+    "wide",
+    "no-time",
+    "range",
+    "sentinel",
+    "output-1",
+    "output-2",
+    "output-3"
+  ],
+  "efi_runs": [
+    {
+      "name": "efi",
+      "application_sha256": "a5cb18f2ed2c37caf29e8637877ba03731cae96ca1d39c539ab55aba4be6331f",
+      "serial_sha256": "dedde1df038c0daa873ef211767657d35c07994d02fb34e431f150036d1e53cb",
+      "ticks": 1139692,
+      "largest_coherent_gap": 65500,
+      "skipped": 6,
+      "initial_daif": 512,
+      "istatus_bits": 0,
+      "compare_steps": [
+        192000,
+        192000,
+        192000,
+        192000,
+        192000,
+        192000
+      ],
+      "leads": [
+        126500,
+        139116,
+        137769,
+        135577,
+        94058,
+        164308,
+        138808
+      ],
+      "count_intervals": [
+        179384,
+        193347,
+        194192,
+        233519,
+        121750,
+        217500
+      ],
+      "all_steps_equal": true,
+      "multiples_of_min": true,
+      "accepted_exit_attempt": 1,
+      "exit_normalized_ctl": [
+        1,
+        0
+      ],
+      "exit_same_cval": true,
+      "exit_span_ticks": 14942,
+      "frame_sha256": "fac63472b47847d5320d5583f08f4c9fcaeec32eb3fe194e14a0b1f3ef9918c1"
+    },
+    {
+      "name": "efi-repeat",
+      "application_sha256": "a5cb18f2ed2c37caf29e8637877ba03731cae96ca1d39c539ab55aba4be6331f",
+      "serial_sha256": "f0da305155e67725ca98894db08554e76c42079b3407d808db51dc3a5efbb7c8",
+      "ticks": 1033789,
+      "largest_coherent_gap": 40423,
+      "skipped": 5,
+      "initial_daif": 512,
+      "istatus_bits": 0,
+      "compare_steps": [
+        192000,
+        192000,
+        192000,
+        192000,
+        192000,
+        192000
+      ],
+      "leads": [
+        13520,
+        143596,
+        142943,
+        145154,
+        144520,
+        181423,
+        131731
+      ],
+      "count_intervals": [
+        61924,
+        192653,
+        189789,
+        192634,
+        155097,
+        241692
+      ],
+      "all_steps_equal": true,
+      "multiples_of_min": true,
+      "accepted_exit_attempt": 1,
+      "exit_normalized_ctl": [
+        1,
+        0
+      ],
+      "exit_same_cval": true,
+      "exit_span_ticks": 15827,
+      "frame_sha256": "10c2b1f1543159f1423bfe3417b3a63fb0e54fb2a57d9c93f0f6f337b9f9f298"
+    },
+    {
+      "name": "stale",
+      "application_sha256": "d94a61375752405d37c8b3f646f49437d2c4ef94988731ed67e8739eeca7f867",
+      "serial_sha256": "9474a6e812bbebd131cf1f5555fef9f97087582be32515ec4bb7b7224184ad5a",
+      "ticks": 1066327,
+      "largest_coherent_gap": 22885,
+      "skipped": 5,
+      "initial_daif": 512,
+      "istatus_bits": 0,
+      "compare_steps": [
+        192000,
+        192000,
+        192000,
+        192000,
+        192000,
+        192000
+      ],
+      "leads": [
+        59481,
+        176423,
+        127308,
+        148712,
+        147943,
+        145943,
+        145154
+      ],
+      "count_intervals": [
+        75058,
+        241115,
+        170596,
+        192769,
+        194000,
+        192789
+      ],
+      "all_steps_equal": true,
+      "multiples_of_min": true,
+      "accepted_exit_attempt": 2,
+      "exit_normalized_ctl": [
+        0,
+        0
+      ],
+      "exit_same_cval": true,
+      "exit_span_ticks": 17769,
+      "frame_sha256": "4a39059f0b55ec0f79668d5dd90d772ddfa99bbedb0d3a0d03e354173a3596d0"
+    },
+    {
+      "name": "stale-repeat",
+      "application_sha256": "d94a61375752405d37c8b3f646f49437d2c4ef94988731ed67e8739eeca7f867",
+      "serial_sha256": "0bdf5933c4eba7d398dcba19037548c3fe4b277ac6a96600e1e4b8e75f630c36",
+      "ticks": 1124846,
+      "largest_coherent_gap": 19981,
+      "skipped": 5,
+      "initial_daif": 512,
+      "istatus_bits": 0,
+      "compare_steps": [
+        192000,
+        192000,
+        192000,
+        192000,
+        192000,
+        192000
+      ],
+      "leads": [
+        110230,
+        166961,
+        141404,
+        143788,
+        163423,
+        138634,
+        137384
+      ],
+      "count_intervals": [
+        135269,
+        217557,
+        189616,
+        172365,
+        216789,
+        193250
+      ],
+      "all_steps_equal": true,
+      "multiples_of_min": true,
+      "accepted_exit_attempt": 2,
+      "exit_normalized_ctl": [
+        0,
+        0
+      ],
+      "exit_same_cval": true,
+      "exit_span_ticks": 16289,
+      "frame_sha256": "29b76bdb6f7c159b248c0a3a7b65bf2f1c42277ddf3c21494a1174573a840f2e"
+    }
+  ],
+  "frequency_control": {
+    "result": "aborted, returned to BDS",
+    "sha256": {
+      "marker.text": "bfbfb6e9a38e4f506f6515a87aaef3590e47937307df377e53bd7d29b7d9de1a",
+      "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "p0.efi": "a5cb18f2ed2c37caf29e8637877ba03731cae96ca1d39c539ab55aba4be6331f",
+      "serial.log": "c73a11e76a1c05ad1d2bde1e1fc3d6ac5a280ed5aafb9426b78b45e742f09b47"
+    }
+  },
+  "efi_result": "Only QEMU: four independent 19.2 MHz boots, each with six observed 192000-tick comparison increments (10 ms) despite unequal read intervals. Two regular exits accepted attempt 1, normalized CTL 1 to 0 and unchanged CVAL. Two stale-key controls accepted attempt 2, normalized CTL 0 to 0; do not compare these to the pre-map cadence as an uninterrupted exit. 20 MHz control: CADENCE STOP 00000001 and BDS return, no PAIR. Host controls include variable steps at fixed read spacing. All full frames checked against in-RAM records and loaded marker pages.",
+  "limits": "One observed increase can cover multiple updates. A common step does not establish cadence beyond this observation window. Test divisibility of an exact, unsaturated, first-attempt exit delta by the minimum observed step only if all steps are multiples of that minimum. A zero delta does not demonstrate continued updates. Console output and map work lie between the observation window and PAIR PRE; absolute values are not transmitted. No timestamp of a firmware write, delivery or PPI state, and no claim that Denali uses the QEMU timer driver. UEFI app uses the same header before its own virt allocations, not the actual board map or manual gate.",
+  "field_runtime": false
+}

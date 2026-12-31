@@ -1,0 +1,46 @@
+{
+  "scope": "SanDisk media only. SSD and XNU have separate manual entries and results.",
+  "manifest_sha256": "d21834ee0bdf4ee15bddb18d0d9b6d600dd8369ad668d480cf149c3fe0889f28",
+  "ssd_efi_sha256": "e1f04944bc9f71dcc84248480c71977abd2f4b2d88ed3e495bc8b267dcc3696d",
+  "xnu_candidate_sha256": "4a20acc4697637552776ab46df48b04f3a92bf651549211f7c1cedc636870e67",
+  "deployment_tool_sha256": "64c052c59cd28def27d20dcc3a38d00dbfeae8a9c864bb10debeb2618785e3ba",
+  "prior_live_sha256": "640303b11bcdb53f255f9bdf546f5c2b64e874dd1633991802b1c963e69fc885",
+  "prior_usb_sha256": "4a5ba122f761d66ee6c8b9eb54330b72bc75d5f17f3c87ea86b11b6d05cc5b66",
+  "prior_receipt_sha256": "5feee8401a1cdf7e1085285be5f443bc89a58f56c55c06f908df96110fb1dab8",
+  "receipt_sha256": "538f80469eaf84d9cc49958441012665afce46ae0a29aa77e6c45e878ccd6e82",
+  "deployment_log_sha256": "393be93ff383f729696adb337006c6e99a26d514490d39cccfe2eecad4cfd58d",
+  "attachment": {
+    "attachment_sha256": "5dca66a1c8250886129a3beeb2fe5568ebb1d982ad33146193f4d4d9f2aaee54",
+    "new_session": true,
+    "new_interface_and_media": true,
+    "same_serial_vendor_product_and_topology": true,
+    "same_pinned_port": true,
+    "forced_unmount": false,
+    "usb_reset": false
+  },
+  "preflight_files": 150,
+  "read_only_remount_files": 156,
+  "prior_non_menu_files_preserved": 149,
+  "rollback": "EFI/UniXNU/unixnu.before-ssd-gpt.toml",
+  "rollback_sha256": "39e2b7eefe740425943b4e2d7705206c5c7082323604f0c318bf3409e40690a9",
+  "overlay_sha256": {
+    "EFI/UniXNU/Payloads/RootLoop.efi": "951eeea716c8f7f922244a4c1a0b19b54d7a5a13555ea6e872d236dda7c2f103",
+    "EFI/UniXNU/Payloads/SsdGpt.efi": "e1f04944bc9f71dcc84248480c71977abd2f4b2d88ed3e495bc8b267dcc3696d",
+    "EFI/UniXNU/Payloads/root-loop.macho": "73078546feb748aa591dd3429213f5ff85b723fcafe6de68cc58f5bac8c09162",
+    "EFI/UniXNU/Payloads/root-loop.macho.adt": "f8432dad21791f840c942275b0ef114796fdb0381be5eeb4f9b5379241dc0301",
+    "EFI/UniXNU/Payloads/root-loop.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "EFI/UniXNU/unixnu.toml": "47dc92d7241a44190c65c28922f6cbf417d8d643ec300260282aeda35959ab18"
+  },
+  "manual_entries": [
+    "Denali SSD GPT - read only",
+    "Denali XNU root loop - terminal test",
+    "CPU features - read-only EFI"
+  ],
+  "default": "cpu-features",
+  "timeout": -1,
+  "ejected": true,
+  "internal_media_modified": false,
+  "ssd_write_path": false,
+  "hardware_execution": false,
+  "install_ready": false
+}

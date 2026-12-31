@@ -1,0 +1,13 @@
+{
+  "payload_record": "denali-simd-marker-build.json",
+  "build": "build/marker-live-hrw8iu_k",
+  "files": {
+    "SimdMarker.efi": "11482fd16e4015afb314d4a431c08bc122ba333d29cc5fd83876302a5edb16cb",
+    "simd-marker.macho": "d6774c0c7f05fc942a3afcfe17fb6013294941c5cc57eb7ed8c7651963a5bea9",
+    "simd-marker.macho.adt": "7a58e1e6234b3bfc3d8e038fecef7e355c48dafd32a33c063927f66a96bb5b52",
+    "unixnu.simd.toml": "73bd072a796ca0ff568a67dfec0bff93288e60685e2142b4883b5c06c27d0653"
+  },
+  "verification": "Two raw driver builds and two GenFw UEFI_DRIVER conversions matched. Same GenFw invocation reproduced the historical MarkerLive.efi byte-for-byte. Final ARM64 PE driver validation passed; embedded Mach-O matches the candidate, and the driver checks both supplied and copied bytes before EBS. Prior synthetic marker ADT byte-for-byte. Two shadow-stage tests pass.",
+  "config": "Manual selection; only SimdMarker.efi loaded as the boot driver. Retains CPU features EFI menu item. Back up the prior active unixnu.toml before installing this separate menu; don't combine two DarwinBoot providers. No need to remove prior files.",
+  "limits": "Prepared locally only. No external disk attached to the Mac at check; not staged, not executed. No disk, firmware variable or security policy changes."
+}

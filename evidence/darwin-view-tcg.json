@@ -1,0 +1,976 @@
+{
+  "scope": "Single-core QEMU TCG. Real XNU VFS lookup and static custom EL0, HFS+ md0 and synthetic APFS (TCGData, role=0); no NVMe. No system programs, real library bytes, dyld loading, root auth or install test.",
+  "ledger": "build/darwin-view-2e_d4z5a/ledger-0k7n8658",
+  "verified_sha256": "b0e5d325a6dc8afc59e617ff77afb26b1b7ab37f9d7da7f264a0082f3a978fa2",
+  "order": [
+    "base",
+    "cover",
+    "merge",
+    "root"
+  ],
+  "layers": {
+    "R": "md0 at /",
+    "D": "md0 at /view",
+    "U": "read-only APFS",
+    "-": "ENOENT"
+  },
+  "paths_at_root_and_view": [
+    "/usr/lib/system/libsystem_kernel.dylib",
+    "/usr/lib/system/libsystem_platform.dylib",
+    "/usr/lib/system/libsystem_pthread.dylib",
+    "/System/Library/dyld/dyld_shared_cache_arm64e",
+    "/usr/lib/system/denali-lower",
+    "/usr/lib/system/denali-absent"
+  ],
+  "columns": [
+    "sentinel",
+    "native_union_identity input",
+    "native_union_visflags input",
+    "statfs64 flags masked by 0x21",
+    "lookup_traverse_union calls in file operation"
+  ],
+  "sentinel_sha256": {
+    "R0": "af610d9226e06716d992de56872418e0c97961ab9e9a2d8ed1eeca735f7cbf42",
+    "R1": "3b4f5fdece4701f9eed2963e82ebd566f86f4be11be3e3f3c41b96cde7401cde",
+    "R2": "3c855bd5aff46c4fd64ab7ad19788aeee415ec822758beff028b74a7a5c9e27b",
+    "R4": "14e694ac397dc359ea348aa5b62fd692d67e96750f8569d2f5aa8fa440a3cbcc",
+    "D0": "31e4915c66237fd493a2fb2c49cc9bbc58d4cb679f1e6105da975110d2c2611d",
+    "D1": "c300345bcb382ef6b17d52d00b2d1cc876f208f4c22cfe9a989bd08e7a4bec39",
+    "D2": "dd46dc4e02a206bf36cae26fde448c89083a4b85078c348f36e30b9bef543c21",
+    "D4": "e9c8d1fd08c9dcd1e173ee8f038ca0677167c2ee06139c45cdcf0e23acc98313",
+    "U0": "b1d31c1a66c19a2c6c2902fb7fa563d4299ca30ec46940d588d13aa01bb97b9d",
+    "U1": "599bca07a85b8bc80566c2f2f2e017d5170a2730414a19e666a23a2be3a80215",
+    "U2": "852020f893a179658d48a84ac19d2a643a0659e187d8517a57e69ea4e0603203",
+    "U3": "84bcaf257f86ac2af6a448192f627760c9c500565d6fa6d393fe4bec12c838a9"
+  },
+  "programs": {
+    "init": {
+      "path": "/usr/appleinternal/sbin/launchd.denali",
+      "sha256": "dc73574bc4fef03fcb2e2373d5e7a760af384e91fa626f281319ab31a1b36ccf",
+      "cdhash": "aaf8fc0a5261c198f80ff83aeb873bf5b31e6d87"
+    },
+    "job": {
+      "path": "/bin/denali-job",
+      "sha256": "aebe0766e057d9be5a25b47c225aaca46f3fb806d284e361ca85ee25116b9df1",
+      "cdhash": "2fa5fe813bfec6e10a7b21cb1a61d0c35c2e287c"
+    }
+  },
+  "sources": {
+    "virt_init.c": "73eb1149ae806713c7bc93c3faf947a7218848410eaadf5317bdd68b38a17ac5",
+    "virt_user.S": "c3116bc06d8b2696dce9ae087d651efca900307b854d17d770e50d63d33721a0",
+    "virt_view.inc": "819f883b70e228edf99f6ea2ccdb89fe3b12f48e93184075303a08e33f815088",
+    "virt_view_mount.inc": "aecfbaa2e051841462c08876ae79af172a237908018f6300d28dd63f6dd1bd64",
+    "apfs_mount.c": "dd6a80a7c9fbf829ce95723697c8032e68dcc32280267ad80d5b8cb03d1c21ad"
+  },
+  "seed": {
+    "containers": 5,
+    "volumes": 3,
+    "uuid": "730774FD-CDD1-4E15-B246-97579CE781D1",
+    "bytes": 33554432,
+    "sha256": "4760135140482da1c60d5fdf0eefee6c5e6e6dfd437eefd33736c3eda9dc4cb5",
+    "encoded_bytes": 233552,
+    "encoded_sha256": "dd77981569bfe87ee41527183a6855556a23a67d545297ce40141f2f84058602",
+    "packed": true,
+    "root_sha256": "b3eca22532e459307bfa19d2fadc6af4eab0a70aa1cf35bb859cf2fea71b765d"
+  },
+  "results": {
+    "base": {
+      "adt": "6ac8709e3c3fb3b042c66564608d3fa3eff30d6fb6931acc31219102edbe7d85",
+      "el0": 66,
+      "fallbacks_during_exec": [
+        0,
+        0,
+        0
+      ],
+      "fallbacks_per_path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "b262083a5f4f0af1bbdb77f5d5b1807bee25e08118d440d02a1e556eb3f7240f",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "00fe17c8925a12c824678a8b8c66ceef3dae5010b923bcea95d3138ea295440e",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "097cc91c86635cef604e94f89f1032d9acea9c83999aa22ab93fdf5afbfe1abe",
+        "EFI/UniXNU/Payloads/scratch.bin": "db3ff31361df59660c4ea05deb4b342451f99c107e7da1af261d000aef2a8706",
+        "EFI/UniXNU/unixnu.toml": "21549d1057a41493f1a75b01b8159433340e2d9a3a464f901a19fcd4155ae51d"
+      },
+      "layers": "RRR-R- DDD-D-",
+      "logs": {
+        "cpu.log": "a5757d7a4a076f99e58adeb741b823e27ad82134980fd654425d88e9fdf66977",
+        "run.json": "c9b67f2b1622a745c4cb7c8352222f0b54a6b09c20d73824b698f2d32251a8c9",
+        "serial.log": "b2f2af838996ec6030ae94c5f919c87f51d6c616a4f15c7d3df2dd12a6941214"
+      },
+      "mount_events": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          144,
+          144,
+          1
+        ],
+        [
+          3,
+          16777216,
+          33554432,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          20,
+          1,
+          0,
+          0
+        ]
+      ],
+      "qemu_pid": 62037,
+      "reported_fsids": {
+        "hfs": 107424514048
+      },
+      "seed": "cbfee540d3020358be751771ed25306e16315e061048039a9e9e35506b2291b8",
+      "ticks": [
+        1,
+        5
+      ],
+      "total_traversals": 0,
+      "user_ramblock_requests": 0
+    },
+    "cover": {
+      "adt": "87364a930f49d0dbbeaef4fd343ef05d2c2a46f887cfc5db940b6355b728a1cf",
+      "el0": 66,
+      "fallbacks_during_exec": [
+        0,
+        0,
+        0
+      ],
+      "fallbacks_per_path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "b262083a5f4f0af1bbdb77f5d5b1807bee25e08118d440d02a1e556eb3f7240f",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "00fe17c8925a12c824678a8b8c66ceef3dae5010b923bcea95d3138ea295440e",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "097cc91c86635cef604e94f89f1032d9acea9c83999aa22ab93fdf5afbfe1abe",
+        "EFI/UniXNU/Payloads/scratch.bin": "db3ff31361df59660c4ea05deb4b342451f99c107e7da1af261d000aef2a8706",
+        "EFI/UniXNU/unixnu.toml": "e7cbd2957f067998e0bba2fde16e4637d3776082ec8d9a1c75284390ed6ff1ff"
+      },
+      "layers": "RRR-R- UUUU--",
+      "logs": {
+        "cpu.log": "a3435a85bf0fc8ab3544a0c668ae3031ed6c777f4547f021dd98db1976446ba4",
+        "run.json": "6282f1d0756c93e4e39337e71362e00254d2b0107195b51129e7cfd2a77a8a11",
+        "serial.log": "35ef2f33a0a8cb199113154de19f1ca15d37a4da0a90bddf1595d5238da59fce"
+      },
+      "mount_events": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          144,
+          144,
+          1
+        ],
+        [
+          3,
+          16777216,
+          33554432,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          20,
+          2,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0,
+          1
+        ],
+        [
+          22,
+          1,
+          1,
+          0
+        ],
+        [
+          23,
+          1,
+          1,
+          1
+        ],
+        [
+          24,
+          1,
+          0,
+          0
+        ]
+      ],
+      "qemu_pid": 62311,
+      "reported_fsids": {
+        "apfs": 111685926914,
+        "hfs": 107424514048
+      },
+      "seed": "a668dce89c47cc0b86935899bbd150b56a0e9f39d34e1d4726f3b90b2d972497",
+      "ticks": [
+        1,
+        5
+      ],
+      "total_traversals": 0,
+      "user_ramblock_requests": 4
+    },
+    "merge": {
+      "adt": "e77500752a5a6c828875565481c083018b0f51d137f75f2dd7c48ee914915707",
+      "el0": 66,
+      "fallbacks_during_exec": [
+        0,
+        0,
+        0
+      ],
+      "fallbacks_per_path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1
+      ],
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "b262083a5f4f0af1bbdb77f5d5b1807bee25e08118d440d02a1e556eb3f7240f",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "00fe17c8925a12c824678a8b8c66ceef3dae5010b923bcea95d3138ea295440e",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "097cc91c86635cef604e94f89f1032d9acea9c83999aa22ab93fdf5afbfe1abe",
+        "EFI/UniXNU/Payloads/scratch.bin": "db3ff31361df59660c4ea05deb4b342451f99c107e7da1af261d000aef2a8706",
+        "EFI/UniXNU/unixnu.toml": "d7f896b7647929b1f2e4a4de66a050411f21e3ae9b78476c8fe0752d7d5b1f04"
+      },
+      "layers": "RRR-R- UUUUD-",
+      "logs": {
+        "cpu.log": "e7bd023aafe14f65cb0fde209c664e0c79b5fa8a4f13dd9c410877e14f724424",
+        "run.json": "aeef63375fc34695345760dc28a315c08e65b2a9aebf3f5f9e8ba2bd1a8853d5",
+        "serial.log": "16415ee2b6c89626e443848aa42056801c25cb9dc99dd01dc002371eceff0a14"
+      },
+      "mount_events": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          144,
+          144,
+          1
+        ],
+        [
+          3,
+          16777216,
+          33554432,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          20,
+          3,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0,
+          33
+        ],
+        [
+          22,
+          1,
+          1,
+          0
+        ],
+        [
+          23,
+          33,
+          33,
+          1
+        ],
+        [
+          24,
+          1,
+          0,
+          0
+        ]
+      ],
+      "qemu_pid": 62871,
+      "reported_fsids": {
+        "apfs": 111685926914,
+        "hfs": 107424514048
+      },
+      "seed": "481c60a27d306b4b34951fcea54a45099aa410e7ca175f46dd23433b76235b1b",
+      "ticks": [
+        1,
+        5
+      ],
+      "total_traversals": 6,
+      "user_ramblock_requests": 4
+    },
+    "root": {
+      "adt": "2f54f5e973cee09501bca24d4c39ef9e264677d5f958408f79aa9c57a73e599c",
+      "el0": 66,
+      "fallbacks_during_exec": [
+        1,
+        1,
+        1
+      ],
+      "fallbacks_per_path": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1
+      ],
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "b262083a5f4f0af1bbdb77f5d5b1807bee25e08118d440d02a1e556eb3f7240f",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "00fe17c8925a12c824678a8b8c66ceef3dae5010b923bcea95d3138ea295440e",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "097cc91c86635cef604e94f89f1032d9acea9c83999aa22ab93fdf5afbfe1abe",
+        "EFI/UniXNU/Payloads/scratch.bin": "db3ff31361df59660c4ea05deb4b342451f99c107e7da1af261d000aef2a8706",
+        "EFI/UniXNU/unixnu.toml": "c680faecbd6b5ec9fdc575765664b029f2672d0a3a4303f11802c40d1714ef0a"
+      },
+      "layers": "UUUUR- DDD-D-",
+      "logs": {
+        "cpu.log": "95cd215a444bf63a47d5ce9c47c60932a85fba853512b0a8dd5630fd4db2d9e5",
+        "run.json": "b02462fc9ae4e87883b8b3ce93d4caf5ee29d71a1fabe02938a17446286642f5",
+        "serial.log": "ad198dafa042387eb56d6ce685508a4289ae690fa9034cf1ad45affc2b1650d9"
+      },
+      "mount_events": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          144,
+          144,
+          1
+        ],
+        [
+          3,
+          16777216,
+          33554432,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          20,
+          4,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0,
+          33
+        ],
+        [
+          22,
+          1,
+          1,
+          1
+        ],
+        [
+          23,
+          33,
+          1,
+          0
+        ],
+        [
+          24,
+          1,
+          0,
+          0
+        ]
+      ],
+      "qemu_pid": 63311,
+      "reported_fsids": {
+        "apfs": 111685926914
+      },
+      "seed": "fa7eced3bed2923ccd4f958c10ea145c94101b8eb08b926cf8d724ad0288ef33",
+      "ticks": [
+        1,
+        5
+      ],
+      "total_traversals": 33,
+      "user_ramblock_requests": 4
+    }
+  },
+  "observations": {
+    "base": {
+      "columns": [
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          0
+        ],
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          0
+        ],
+        [
+          "D",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "D",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "D",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          0
+        ],
+        [
+          "D",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          0
+        ]
+      ],
+      "passes": 2,
+      "console": [
+        "",
+        "Denali / Darwin   |   TCG guest, volatile RAM root",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> ticks",
+        "completed sleeps: 1",
+        "denali> view",
+        "/ + /view: RRR-R- DDD-D-",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> view",
+        "/ + /view: RRR-R- DDD-D-",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> "
+      ],
+      "mode": "tcgview=1"
+    },
+    "cover": {
+      "columns": [
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          0
+        ],
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          0
+        ],
+        [
+          "U",
+          "apfs",
+          "apfs",
+          1,
+          0
+        ],
+        [
+          "U",
+          "apfs",
+          "apfs",
+          1,
+          0
+        ],
+        [
+          "U",
+          "apfs",
+          "apfs",
+          1,
+          0
+        ],
+        [
+          "U",
+          "apfs",
+          "apfs",
+          1,
+          0
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          0
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          0
+        ]
+      ],
+      "passes": 2,
+      "console": [
+        "",
+        "Denali / Darwin   |   TCG guest, volatile RAM root",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> ticks",
+        "completed sleeps: 1",
+        "denali> view",
+        "/ + /view: RRR-R- UUUU--",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> view",
+        "/ + /view: RRR-R- UUUU--",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> "
+      ],
+      "mode": "tcgview=2"
+    },
+    "merge": {
+      "columns": [
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          0
+        ],
+        [
+          "R",
+          "hfs",
+          "hfs",
+          1,
+          0
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          0
+        ],
+        [
+          "U",
+          "apfs",
+          "apfs",
+          33,
+          0
+        ],
+        [
+          "U",
+          "apfs",
+          "apfs",
+          33,
+          0
+        ],
+        [
+          "U",
+          "apfs",
+          "apfs",
+          33,
+          0
+        ],
+        [
+          "U",
+          "apfs",
+          "apfs",
+          33,
+          0
+        ],
+        [
+          "D",
+          "hfs",
+          "hfs",
+          1,
+          2
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          1
+        ]
+      ],
+      "passes": 2,
+      "console": [
+        "",
+        "Denali / Darwin   |   TCG guest, volatile RAM root",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> ticks",
+        "completed sleeps: 1",
+        "denali> view",
+        "/ + /view: RRR-R- UUUUD-",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> view",
+        "/ + /view: RRR-R- UUUUD-",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> "
+      ],
+      "mode": "tcgview=3"
+    },
+    "root": {
+      "columns": [
+        [
+          "U",
+          "apfs",
+          "apfs",
+          33,
+          0
+        ],
+        [
+          "U",
+          "apfs",
+          "apfs",
+          33,
+          0
+        ],
+        [
+          "U",
+          "apfs",
+          "apfs",
+          33,
+          0
+        ],
+        [
+          "U",
+          "apfs",
+          "apfs",
+          33,
+          0
+        ],
+        [
+          "R",
+          "hfs",
+          "apfs",
+          33,
+          2
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          1
+        ],
+        [
+          "D",
+          "hfs",
+          "apfs",
+          33,
+          2
+        ],
+        [
+          "D",
+          "hfs",
+          "apfs",
+          33,
+          2
+        ],
+        [
+          "D",
+          "hfs",
+          "apfs",
+          33,
+          2
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          1
+        ],
+        [
+          "D",
+          "hfs",
+          "apfs",
+          33,
+          2
+        ],
+        [
+          "-",
+          null,
+          null,
+          null,
+          1
+        ]
+      ],
+      "passes": 2,
+      "console": [
+        "",
+        "Denali / Darwin   |   TCG guest, volatile RAM root",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> ticks",
+        "completed sleeps: 1",
+        "denali> view",
+        "/ + /view: UUUUR- DDD-D-",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> view",
+        "/ + /view: UUUUR- DDD-D-",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> "
+      ],
+      "mode": "tcgview=4"
+    }
+  },
+  "timing": "-icount shift=3,align=off,sleep=on only for the four lookup arms. No timing or performance claim.",
+  "excluded": [
+    "darwin-view-vgn1oly1/ledger-_i31juas base: timer interrupt between two stats identity samples; rejected.",
+    "darwin-view-vgn1oly1/ledger-f2n5kouo merge: timer interrupt between two identical EL0 samples; rejected."
+  ],
+  "limits": [
+    "The three names on both volumes and the cache pathname denote inert 16-byte files only. Auth for real OS remains EAUTH=80. No SystemOS or App attached here.",
+    "statfs64 and kext-facing flags alone do not identify the source. Check unique content and both mount arguments independently.",
+    "Host stopped each VM after dialogue. No shutdown or persistence inference."
+  ],
+  "surface_executed": false,
+  "usb_staged": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

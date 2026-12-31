@@ -1,0 +1,191 @@
+{
+  "scope": "Three diskless narrow TCG siblings, EL1 observations at S049. No Surface page tables.",
+  "baseline_sha256": "1e9ddfad0a504bab718582715e6bdd3bf478a3c2e04f7ec005afbb7b00c40039",
+  "baseline_image": "91b01f388c9c7490aae75bb47171971648ef7836560a79454232a617bec999ef",
+  "local_twins": "08b381884fb86ac9badb7e39ad7e5a35b4cb741a0d9b3f2aa40046c4c0b3dae2",
+  "local_object": "ef7b9f339d01a31c374ced13ddcb6ee57e8344eae7d54c732a699ef74d4ac0a7",
+  "local_members": "15709167e0093d7ba7da5d0921fb19eaef0ec2dc7045a751c0025ff1e06e7ba0",
+  "only_inner_text_exec_word_at": "0x4b88c98",
+  "physical_base": "0x48004000",
+  "ranges": {
+    "prelink": [
+      "0x8000",
+      "0xdc0000"
+    ],
+    "const": [
+      "0xdc0000",
+      "0xefc000"
+    ],
+    "plk_const": [
+      "0xf00000",
+      "0x1ac8000"
+    ],
+    "exec": [
+      "0x4920000",
+      "0x531c000"
+    ]
+  },
+  "guests": {
+    "local": {
+      "distinct_l3": 1724,
+      "identical_adjacent_records": [],
+      "changed_hint_bits": 0,
+      "table_words": 2253,
+      "global_hint": true,
+      "regions": {
+        "prelink": {
+          "pages_4k": 3512,
+          "in_2m_blocks": 2560,
+          "hinted_pages": 0,
+          "hint_groups": 0,
+          "leaf_attributes_without_hint_or_type": "0x60000000000680"
+        },
+        "const": {
+          "pages_4k": 316,
+          "in_2m_blocks": 0,
+          "hinted_pages": 0,
+          "hint_groups": 0,
+          "leaf_attributes_without_hint_or_type": "0x60000000000680"
+        },
+        "plk_const": {
+          "pages_4k": 3016,
+          "in_2m_blocks": 2560,
+          "hinted_pages": 0,
+          "hint_groups": 0,
+          "leaf_attributes_without_hint_or_type": "0x60000000000680"
+        },
+        "exec": {
+          "pages_4k": 2556,
+          "in_2m_blocks": 2048,
+          "hinted_pages": 496,
+          "hint_groups": 31,
+          "leaf_attributes_without_hint_or_type": "0x40000000000680"
+        }
+      },
+      "va_pa_attributes_without_hint_sha256": "3159c71f6b0ea1746b120b20a0d45124dd870f1d44191da83b4c750b6d12e898",
+      "args": "-v -noprogress serial=0 vc-text=1 timebase-hz=19200000 debug=0x14e cpus=1 smp=0 armcpu-spi-ipi=0 armcpu-self-ipi=0 window-auto=0 ml-timeout-global-scale=100 memory-outside=0 outside-bs=0 payload-disk-outside=0 outside-splash-tail=0",
+      "filtered_records": 2312,
+      "verified_pixels": 16384,
+      "s049_stop": true,
+      "logs": {
+        "cpu.log": "271dbbe983f2c67f5a5a5badc2f72c36a9e494d8a5fc49b3877e597f4dc9d914",
+        "serial.log": "dd7ece818b2d9d704f014431e74553583f10f5ea4612eb71ddd60fbcc6f06250",
+        "banks.bin": "af3e8ace052fdf79ee8e06e358a0fb3e4d762c62422734aa5030ca48bcc3f631",
+        "qemu.log": "8f3a2f819a3a1f624f0405b78ff5b6e7fd72a485de4b20746ab0f0ef139a5dc9",
+        "run.json": "b5526cc729e945c2d52f7deb88ea14a4bfba53f1e78137b05b36f157ea081897",
+        "walk.json": "119d1168f37ea225f788e3f07b5902e61e111dabd84f22c309626d10dd1d1869"
+      }
+    },
+    "global": {
+      "distinct_l3": 1724,
+      "identical_adjacent_records": [
+        1434
+      ],
+      "changed_hint_bits": 0,
+      "table_words": 2253,
+      "global_hint": false,
+      "regions": {
+        "prelink": {
+          "pages_4k": 3512,
+          "in_2m_blocks": 2560,
+          "hinted_pages": 0,
+          "hint_groups": 0,
+          "leaf_attributes_without_hint_or_type": "0x60000000000680"
+        },
+        "const": {
+          "pages_4k": 316,
+          "in_2m_blocks": 0,
+          "hinted_pages": 0,
+          "hint_groups": 0,
+          "leaf_attributes_without_hint_or_type": "0x60000000000680"
+        },
+        "plk_const": {
+          "pages_4k": 3016,
+          "in_2m_blocks": 2560,
+          "hinted_pages": 0,
+          "hint_groups": 0,
+          "leaf_attributes_without_hint_or_type": "0x60000000000680"
+        },
+        "exec": {
+          "pages_4k": 2556,
+          "in_2m_blocks": 2048,
+          "hinted_pages": 0,
+          "hint_groups": 0,
+          "leaf_attributes_without_hint_or_type": "0x40000000000680"
+        }
+      },
+      "va_pa_attributes_without_hint_sha256": "3159c71f6b0ea1746b120b20a0d45124dd870f1d44191da83b4c750b6d12e898",
+      "args": "-v -noprogress serial=0 vc-text=1 timebase-hz=19200000 debug=0x14e cpus=1 smp=0 armcpu-spi-ipi=0 armcpu-self-ipi=0 window-auto=0 use_contiguous_hint=0 ml-timeout-global-scale=100 memory-outside=0 outside-bs=0 payload-disk-outside=0 outside-splash-tail=0",
+      "filtered_records": 2313,
+      "verified_pixels": 16384,
+      "s049_stop": true,
+      "logs": {
+        "cpu.log": "e14be61f1a3bd0cbc26470bfdff5a01fa0f382bc019fc7f277a7a9e3644ccdb9",
+        "serial.log": "7ebbf5b5ea8e1ec39de5aea47fde221ba0683fee87736e7319cdb0cfb28c083c",
+        "banks.bin": "af3e8ace052fdf79ee8e06e358a0fb3e4d762c62422734aa5030ca48bcc3f631",
+        "qemu.log": "8f3a2f819a3a1f624f0405b78ff5b6e7fd72a485de4b20746ab0f0ef139a5dc9",
+        "run.json": "e853ab5f5988d27dad5af0d3e9f9b68d789d3ffb8e51f885e69e34bee341aab2",
+        "walk.json": "b290d0a44dba5e6fe8d3a259df61eba130c7a1d554844e63ac704d3ed7c4e4ed"
+      }
+    },
+    "explicit": {
+      "distinct_l3": 1724,
+      "identical_adjacent_records": [
+        1434
+      ],
+      "changed_hint_bits": 0,
+      "table_words": 2253,
+      "global_hint": true,
+      "regions": {
+        "prelink": {
+          "pages_4k": 3512,
+          "in_2m_blocks": 2560,
+          "hinted_pages": 0,
+          "hint_groups": 0,
+          "leaf_attributes_without_hint_or_type": "0x60000000000680"
+        },
+        "const": {
+          "pages_4k": 316,
+          "in_2m_blocks": 0,
+          "hinted_pages": 0,
+          "hint_groups": 0,
+          "leaf_attributes_without_hint_or_type": "0x60000000000680"
+        },
+        "plk_const": {
+          "pages_4k": 3016,
+          "in_2m_blocks": 2560,
+          "hinted_pages": 0,
+          "hint_groups": 0,
+          "leaf_attributes_without_hint_or_type": "0x60000000000680"
+        },
+        "exec": {
+          "pages_4k": 2556,
+          "in_2m_blocks": 2048,
+          "hinted_pages": 496,
+          "hint_groups": 31,
+          "leaf_attributes_without_hint_or_type": "0x40000000000680"
+        }
+      },
+      "va_pa_attributes_without_hint_sha256": "3159c71f6b0ea1746b120b20a0d45124dd870f1d44191da83b4c750b6d12e898",
+      "args": "-v -noprogress serial=0 vc-text=1 timebase-hz=19200000 debug=0x14e cpus=1 smp=0 armcpu-spi-ipi=0 armcpu-self-ipi=0 window-auto=0 use_contiguous_hint=1 ml-timeout-global-scale=100 memory-outside=0 outside-bs=0 payload-disk-outside=0 outside-splash-tail=0",
+      "filtered_records": 2313,
+      "verified_pixels": 16384,
+      "s049_stop": true,
+      "logs": {
+        "cpu.log": "09bc40bee33a7d32e0facd9866f8c13310ceacc37b6650fc0b44febf491d209c",
+        "serial.log": "b20ba00d74d4cf86f3a84e68eaed5228f781466932de05d8f656418859fa7f86",
+        "banks.bin": "af3e8ace052fdf79ee8e06e358a0fb3e4d762c62422734aa5030ca48bcc3f631",
+        "qemu.log": "8f3a2f819a3a1f624f0405b78ff5b6e7fd72a485de4b20746ab0f0ef139a5dc9",
+        "run.json": "42d04245d701aa28e103b95d3a660ae33cd84fa8361a66394cdbee18e9b0501f",
+        "walk.json": "119d1168f37ea225f788e3f07b5902e61e111dabd84f22c309626d10dd1d1869"
+      }
+    }
+  },
+  "inputs": {
+    "tools/denali_hint_local.py": "42eb78a354098dea3285730c501840697999f5d91305a3d0fe6dd2adf8451170",
+    "tools/denali_hint_walk.py": "eaab0f8aaa97eaacf210eb9321f65ec4e14faeb82bb4a3bb02df340648fe2995",
+    "tools/denali_hint_walk_verify.py": "8d7102955dc4d030f97feb35fa82cef45a13315cffdec724800b0f509274f2bb",
+    "tools/denali_hint_tcg.py": "b9cab707aa5bbefd54983d2e86c20beeeb269718ffc6a2fead4d13eb0b368e33",
+    "tools/denali_hint_verify.py": "38e42f30d48e61c664925054f9a1fd8d2506fbbd772c33783a7ea9c6a7404fe7"
+  }
+}

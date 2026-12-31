@@ -1,0 +1,21 @@
+{
+  "scope": "Diskless QEMU virt GICv3 IMASK controls and a separate synthetic EFI menu rehearsal. No physical pulse observed.",
+  "field_bundle": "build/timer-imask-bundle-gzmn4yhw",
+  "manifest_sha256": "b55dc15c75a364ec8c56e8abe7679686d9761f948934805ba9fc5a0a6416ae6c",
+  "tcg_capture": "build/timer-imask-tcg-0ob0jiru",
+  "tcg_sha256": "1f97345c724d4b34db4d1d3bb4bdd003d18bf6f2f0e325acfe020f18a289e97b",
+  "field_marker_sha256": "89227390a30a0a890239eb24717491db4ca65f22b2854d24a982b707f06b60a9",
+  "field_driver_sha256": "db6900651afced32c013cce5cf4545ae0a35c8df3fa5f61970a1a1b77ee2999f",
+  "field_menu_sha256": "016fc1a20f672fe12c39fb65b98897303e531749477c69781e4006272c70f530",
+  "prior_menu_sha256": "8662433ed5a60e9271c7a9c985427dbe9587bdacf7c447e372520aaea5d147fc",
+  "prior_receipt_sha256": "ef111c896e09e2b46304260bcf71813fc98332c7a5ae0358635957c876a44d77",
+  "field_guard": "Only an exact WETMSIPA=10101010 sample (evidence/denali-timer-snapshot-live.json) and fresh CNTV_CTL_EL0=5 read permit a write. Only mask an expired source: write control 3, then 1. No CVAL, PPI, IRQ enable, acknowledge or EOI writes. The same guarded WAKER wake as the previous probe is allowed.",
+  "baseline": "Same wrapper, previous snapshot payload: 10101010. Distinct from the IMASK test; the ARMED line is essential to distinguish their green frames.",
+  "source": "Ordinary timer, no synthetic pending latch. Timer line and pending bit both 1 -> 0 -> 1. Masked CTL read 7, restored CTL read 5. Unchanged comparator, PPI disabled, level, inactive. Green.",
+  "sticky": "Identical visible entry bits with an extra software pending bit seeded only by the QEMU fixture. Timer output still 1 -> 0 -> 1 but 64 pending reads stayed high during the mask. Yellow, control and compare readback verified.",
+  "refusals": "active, enabled, edge, masked, future, disabled, awake, wrong frequency: no marker CNTV stores.",
+  "faults": "Injected QEMU-only alignment faults before the first write (magenta), after mask with verified restoration (cyan), and during cleanup after the restore write without a verified readback (red). No injected fault in the field page.",
+  "checks": "14 full frame + ordered trace cases. source, sticky and three faults repeated with identical ELF, trace and frame digests. Field driver and page built twice, reference conversion matched, menu default remains cpu-features with timeout disabled and explicit confirmation plus M gate.",
+  "limits": "A fall and reassertion is a masked-source line test, not IRQ handler delivery. A high pending sample throughout the bounded poll alone does not identify a latch. A red result or interruption must not be treated as successful restoration.",
+  "field_runtime": false
+}

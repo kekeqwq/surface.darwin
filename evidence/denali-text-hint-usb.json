@@ -1,0 +1,39 @@
+{
+  "scope": "One manual terminal diagnostic on the designated removable test disk. No Surface execution inferred.",
+  "candidate_sha256": "2eba6842cd024a98cb4c4668c3a34ff10a46da01be7c5b64a9aa628a38e86d58",
+  "manifest_sha256": "6fbf2ddb2630a59b846a3be8b41e322757051dd4b5cc114b39ea7d92902b1da4",
+  "deployment_tool_sha256": "2b5ec0a81bef7d11dc828fef5425629f8339f07f15b2c099553538400259185c",
+  "prior_usb_sha256": "eea77194df2ec0983df28d212e7e426199695aaf3b45e74a006a3936deb6033d",
+  "prior_receipt_sha256": "a8b9f58465e9a40d3af332d6b0e7876a4b0fd890f191181530113918b4c1794f",
+  "prior_live_sha256": "0bf2725aadaf0052b9371d239055b891ff14306caa69da27b752d9f700716f64",
+  "receipt_sha256": "45b0261e0f850caa0433a18393e793ef19453129427c75eb62f8894514861a94",
+  "deployment_log_sha256": "b86b7dff041b093b48e13c516840ca647527fa627626b20d2f2b3837488b3c02",
+  "attachment": {
+    "attachment_sha256": "aad38b666ad6e7b5dcb926e88e3dd5a7ec1fbcaad5f334211cd37f95fbe049d5",
+    "new_session": true,
+    "new_interface_and_media": true,
+    "same_serial_vendor_product_and_topology": true,
+    "same_pinned_port": true,
+    "forced_unmount": false,
+    "usb_reset": false
+  },
+  "preflight_files": 136,
+  "read_only_remount_files": 141,
+  "prior_non_menu_files_preserved": 135,
+  "rollback": "EFI/UniXNU/unixnu.before-text-hint.toml",
+  "rollback_sha256": "c41bbc8365ef72e064f2249116c4fac386dad968008ef8133b455fb550f71707",
+  "overlay_sha256": {
+    "EFI/UniXNU/Payloads/TextHint.efi": "28669b3b7f8cda7e5a738939a4a500c51b9d65344c1a55c69bd13361f574e24a",
+    "EFI/UniXNU/Payloads/text-hint.macho": "7f3e2c65b4cc76492564c5135b64aad55eed2882b2233ef2c9a7639f2793f9f5",
+    "EFI/UniXNU/Payloads/text-hint.macho.adt": "e08ab68ad01d8a83acc632d33067590790dfce07ed16665a73edbf951f7a8f1c",
+    "EFI/UniXNU/Payloads/text-hint.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "EFI/UniXNU/unixnu.toml": "5fb463887cb0e0c8978a8585ae725184185403acdf943aa76397174c27b74eca"
+  },
+  "manual_entry": "Denali XNU text hint - terminal test",
+  "args": "window-auto=0",
+  "stop": "S049",
+  "ejected": true,
+  "internal_media_modified": false,
+  "hardware_execution": false,
+  "install_ready": false
+}

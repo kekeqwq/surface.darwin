@@ -85,6 +85,20 @@ U64 efi_main(void *image, System *st) {
     field(out, " CNTFRQ=", frequency);
     field(out, " MIDR=", midr);
     text(out, "\r\n");
+#ifdef DENALI_CPU_FEATURES
+    text(out, "CPU FEATURES (UEFI view)\r\n");
+#define REPORT_ID(reg) do { \
+        U64 value; \
+        __asm__ volatile("mrs %0, " #reg : "=r"(value)); \
+        field(out, #reg "=", value); \
+        text(out, "\r\n"); \
+    } while (0)
+    REPORT_ID(ID_AA64PFR0_EL1);
+    REPORT_ID(ID_AA64ISAR0_EL1);
+    REPORT_ID(ID_AA64MMFR0_EL1);
+#undef REPORT_ID
+    text(out, "CPU FEATURES END\r\n");
+#endif
     void *protocol = NULL;
     U64 status = b->locate(&graphics, NULL, &protocol);
     Mode *m = (!status && protocol) ? ((Gop *)protocol)->mode : NULL;

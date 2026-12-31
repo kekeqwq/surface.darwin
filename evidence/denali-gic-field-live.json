@@ -1,0 +1,17 @@
+{
+  "scope": "Owner photo evidence from the single-core post-ExitBootServices GIC type survey on Surface Pro 11 Denali. The payload is synthetic, not XNU.",
+  "usb_record": "evidence/denali-gic-field-usb.json",
+  "marker_sha256": "e89a0f1c14efc391dd0635b1b9f158fecc2eb9a7e422c6f8e60c71867a3c646c",
+  "photos": [
+    {"file": "rex-clipboard-78d4498f-2960-43a9-a135-9364c7d81034.jpg", "sha256": "3c8691562e17a025cf97c4f0084c40d6a7cab06fe63222521b602ede278c0c92", "preview_sha256": "cafbc17eed4e559a7ed3fd311fd1fb222f89c75fbdec84e8a7ef26da503710ef", "witness": "GIC-specific MARKER ARMED line, post-EBS checkerboard, three complete stripes and green terminal tile."},
+    {"file": "rex-clipboard-8e51aecf-daa2-41f5-a987-239c3face4f7.jpg", "sha256": "02aa144a853a09285b529ce4bb3ba9563393e1051b60837669a6e597e1334333", "preview_sha256": "169819c08e2cf3df96f6b786de45cd0d31a797f25d30ec1f14d6b2be96ed9851", "witness": "Separate photograph of the lower-right handoff square; not used for register decode."}
+  ],
+  "decode": "In the 2000x1500 upper-left photo, sample the center of each MSB-first cell from left x=680 to right x=904,1124,1124 with row centers y=675,701,728 at x=680 and slope -0.035. Classify by the 3x3 median of min(R,G), white >115. Offsets -4, 0, +4 pixels for every row gave identical values; observed white minima >=200, blue maxima <=88. Independently re-decoded the original 4032x3024 JPEG using the same coordinates scaled by 2.016 and a 5x5 median: all three values matched at each offset (white >=202, blue <=72); the terminal tile sampled green.",
+  "reads": [
+    {"register": "GICD_TYPER", "address": "0x17000004", "value": "0x016b001f", "ITLinesNumber": 31},
+    {"register": "GICR_TYPER", "address": "0x17080008", "value": "0x0000000000000001", "Affinity_Value": "0x00000000"},
+    {"register": "GICR_TYPER", "address": "0x170c0008", "value": "0x0000010000000101", "Affinity_Value": "0x00000100"}
+  ],
+  "finding": "The three reads returned at the tested handoff. The two redistributor affinities match the known CPU0 and same-cluster CPU1 affinities at the 0x40000 stride. Affinity visibility is not a CPU1 execution witness. The ITLinesNumber field agrees with the previous Linux normal-SPI ceiling of INTID 1019, not with ownership or availability of any INTID.",
+  "limits": "No write to the GIC, no IAR read, no timer IRQ, no SMC CPU_ON, no SGI or SMP activation, and no internal disk operation in this probe. Hardware double-core release gate remains closed."
+}

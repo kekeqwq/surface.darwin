@@ -20,6 +20,16 @@
 #define FB UINT64_C(0xe4800000)
 #define MAX_MAP (128u << 10)
 
+#ifdef DENALI_TIMER_PAIR
+#if defined(DENALI_FIRST_CPU_ONLY) || !defined(DENALI_FIELD_HEAD) || !defined(DENALI_FIELD_TAIL)
+#error The PAIR mailbox is exclusive to the synthetic one-page Denali marker
+#endif
+#include "denali_timer_pair.h"
+#define PAIR_OFFSET 0x3000
+_Static_assert(PAIR_OFFSET >= 4096 && PAIR_OFFSET + sizeof(struct pair_record) <= ARGS_OFFSET &&
+               ARGS_OFFSET - PAIR_OFFSET == 4096, "PAIR must be in alignment padding");
+#endif
+
 static int layout(const struct marker_request *r) {
     const DARWIN_BOOT_ARGS *a = r->args;
     const struct denali_gop_snapshot *g = &r->gop;
@@ -60,7 +70,14 @@ enum marker_action denali_marker_gate(const struct marker_request *r) {
         EFI_STATUS status = r->get_map(&size, r->map, &key, &stride, &version);
         if (status != EFI_SUCCESS || !layout(r) || !final_head(r, size, stride, version))
             return attempt ? MARKER_PARK : MARKER_REFUSE;
+#ifdef DENALI_TIMER_PAIR
+        volatile struct pair_record *slot = (volatile struct pair_record *)(UINTN)(BASE + PAIR_OFFSET);
+        if ((UINTN)r->args != r->args_pa || !pair_ready(slot))
+            return attempt ? MARKER_PARK : MARKER_REFUSE;
+        status = pair_leave(r->leave, r->image, key, slot, attempt + 1);
+#else
         status = r->leave(r->image, key);
+#endif
         if (status == EFI_SUCCESS) return MARKER_ENTER;
         if (status != EFI_INVALID_PARAMETER) return MARKER_PARK;
     }

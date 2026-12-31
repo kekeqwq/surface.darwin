@@ -1,0 +1,19 @@
+{
+  "scope": "Verified external USB staging only, not Surface execution.",
+  "bundle_record": "evidence/denali-timer-snapshot-tcg.json",
+  "field_bundle": "build/timer-snapshot-bundle-bc782byw",
+  "receipt": "build/timer-snapshot-bundle-bc782byw/usb-readback.json",
+  "receipt_sha256": "ef111c896e09e2b46304260bcf71813fc98332c7a5ae0358635957c876a44d77",
+  "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+  "target": "USB Cruzer Force 30765219840 bytes, FAT32 DENALIP2. disk4s1 at deployment, identified dynamically.",
+  "deployment": "tools/denali_timer_snapshot.py --deploy: read-only preflight against 35 prior files, preserve prior menu on host and USB, verify three new payloads before switching menu, then read-only remount and verify 39 files and eject.",
+  "menu_sha256": "8662433ed5a60e9271c7a9c985427dbe9587bdacf7c447e372520aaea5d147fc",
+  "prior_menu_sha256": "c3cafcb69c919e8bc42f1aeb8d5212d3fd7431aac98895d155d8afb7e81d5e5d",
+  "rollback": "unixnu.before-snapshot.toml",
+  "files_verified": 39,
+  "usb_staged": true,
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false,
+  "operator": "Select Denali CPU0 PPI27 snapshot - terminal test. Confirm; press M once within 30 seconds only at MARKER LIVE. Photograph the full display with the checkerboard and all nine adjacent tiles; hold power to turn off."
+}

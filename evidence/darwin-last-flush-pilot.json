@@ -1,0 +1,280 @@
+{
+  "capture_exit": 1,
+  "capture_files": {
+    "record.py": "b21413ad476be0a0872fd1670462f095a33e109dd5be146aa92f44fc0fbf9e33",
+    "writer.json": "d64613dd73f5dd8f505561587febc4eda8b4a9e0c090714192119545f91d8922",
+    "writer.log": "d1eba242c2550a132153c3d9cd6566ba3a033c72dc28f52dcee543c42dfd82c4"
+  },
+  "cold_reader_run": false,
+  "control_prefix": {
+    "completed": false,
+    "controller_flushes_in_prefix": 0,
+    "controller_reads_in_prefix": 153,
+    "controller_writes_in_prefix": 0,
+    "last_pc": "_sp11_nvme_read",
+    "last_traced_completion_cid": 157,
+    "reached_prompt": false,
+    "run_receipt_present": false,
+    "snapshot_matches_seed": true
+  },
+  "erase_authorized": false,
+  "error_record_nsid": 0,
+  "finding": [
+    "All 34 writes completed successfully. Explicit Flushes 301 and 303 succeeded; Flush 338 failed.",
+    "Submission and flush_ns identify namespace 1. QEMU err_req_status reports nsid 0 on this opcode.",
+    "The driver returned -7. STOP skipped all verification reads and emitted no candidate digest.",
+    "No generic QEMU aio diagnostic appeared on serial. PID 1 still reported persistence NOT confirmed.",
+    "The control capture stopped in initial qualification; it cannot establish a healthy guest outcome."
+  ],
+  "flush": {
+    "block0": {
+      "catalog_page": 178,
+      "catalog_xid": 5,
+      "extents": [
+        [
+          165,
+          1,
+          17
+        ],
+        [
+          176,
+          1,
+          18
+        ]
+      ],
+      "records": 17,
+      "saved": true,
+      "temporary": false,
+      "xid": 6
+    },
+    "bus_master_disabled": true,
+    "cid296_status": 0,
+    "cid338_signed_w0": -7,
+    "cid338_status": 640,
+    "cid597_signed_w0": null,
+    "cid597_status": null,
+    "commands": 334,
+    "completed_writes_ok": 34,
+    "confirmation_after_stop": true,
+    "controller_stopped": true,
+    "copyout_sizes": [
+      4,
+      4,
+      4
+    ],
+    "cpu_rows": 1752,
+    "direct_returns": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "driver_returns": 333,
+    "el0": 25,
+    "entry_sp_mod16": [
+      8,
+      8,
+      8
+    ],
+    "file_page": 176,
+    "final_reads": 0,
+    "final_reads_ok": 0,
+    "firmware_reads": 136,
+    "flushes": 3,
+    "flushes_ok": 2,
+    "inline_header_cid": 7,
+    "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+    "job_exit_after_stop": 23,
+    "map_xid": 5,
+    "marker_page": 165,
+    "md0_restored": true,
+    "nxsb_page2_xid": 5,
+    "out_digest": false,
+    "output": "6f3077a5df0b1907c298596e3cfa5c6de2c51647d589ce3c13e7db901960b2d0",
+    "overlay_pages": 31,
+    "query_results": [
+      1,
+      3,
+      3
+    ],
+    "query_returns": [
+      0,
+      0,
+      0
+    ],
+    "ramblock_errors": 0,
+    "reads": 297,
+    "reads_ok": 297,
+    "rechecked_after_job": true,
+    "reported_checked": false,
+    "rng": {
+      "adt_cleared": true,
+      "pe_receipt": [
+        1,
+        256,
+        256,
+        15
+      ],
+      "verified_copy": true,
+      "virtio_pushed_bytes": [
+        4,
+        4,
+        4,
+        4,
+        256
+      ]
+    },
+    "status_message": "store: I/O failure; persistence NOT confirmed",
+    "store_events": [
+      [
+        1,
+        1,
+        0,
+        292
+      ],
+      [
+        2,
+        3,
+        1,
+        49
+      ],
+      [
+        3,
+        34,
+        2,
+        1
+      ]
+    ],
+    "submitted_writes": 34,
+    "successor_published": false,
+    "syscall": 159,
+    "sysctl": 274,
+    "ticket_events": [
+      [
+        1,
+        0,
+        1,
+        292
+      ]
+    ],
+    "ticks": 5,
+    "transitions": [
+      [
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        5,
+        1
+      ],
+      [
+        3,
+        5,
+        3,
+        3
+      ]
+    ],
+    "unmount_flags": 0,
+    "vfs_projection": 226,
+    "vfs_returns": {
+      "_VFS_SYNC": 0,
+      "_VFS_UNMOUNT": 0,
+      "_mac_mount_check_umount": 0,
+      "_safedounmount": 0,
+      "_unmount": 0,
+      "_vflush": 0
+    },
+    "wait_mode": 1,
+    "withref": 1
+  },
+  "flush_ns": 1,
+  "guest_recipe_rebuilt": false,
+  "hardware_execution": false,
+  "host_command_exit_codes": {
+    "control": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "flush": [
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "host_prefix_write_flush_counts": [
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      34,
+      2
+    ],
+    [
+      34,
+      3
+    ]
+  ],
+  "injection": "[set-state]\nevent = \"flush_to_disk\"\nstate = \"1\"\nnew_state = \"2\"\n[set-state]\nevent = \"flush_to_disk\"\nstate = \"2\"\nnew_state = \"3\"\n[inject-error]\nevent = \"flush_to_disk\"\nstate = \"3\"\niotype = \"flush\"\nerrno = \"5\"\nonce = \"on\"\n",
+  "install_ready": false,
+  "ledger": "build/darwin-feedback-vpixnmjb/ledger-last-flush-8bhza767",
+  "logs": {
+    "control": {
+      "checkpoint.conf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cpu.log": "aa76fec58ad6391693aa7c8cd71a0a0de69679f1298152b145e3143a97371c77",
+      "serial.log": "22a153d1c99ecbd12609ae3baf8c93417d8fabd826fd94314b7a4679dc82429c",
+      "snapshot.zlib": "32c5e7741428fdcbc500243e967d87fc11677132fd40876ac13c2f0ab6e62dbe"
+    },
+    "flush": {
+      "checkpoint.conf": "3dac3c6ee0be15a0578de9f8248ac48f09818783379cd625714663ec3603225d",
+      "cpu.log": "cd1cd9fea6aafda32ee9102af23c2d8f8cf7077cb5bb3d5da2f5b883b012933e",
+      "run.json": "f6bb9843b0e28a56c596fe290d9752b305c6f323ba2835b4f09d75c2cd6ea2c4",
+      "serial.log": "4338d28a0c4f1a5de589a9e42a600c57edf526fc30ad0caf1906e745f7279a06",
+      "snapshot.zlib": "f84a62a422d0241a48ec392399fb65001ce272557a040289a7ef3e505f855ae6"
+    }
+  },
+  "old_guest_substituted": false,
+  "opcode": 0,
+  "paired_verification": false,
+  "power_loss_test": false,
+  "prior_recipe_only": "3527e3bbfa58015ffc76173a0b28438a0c08dca7e1202956ed60fac761209e37",
+  "qemu_io_sha256": "4b7c38831e4ed85027737aad5d69559e36ce5af3b4c97ef491b07a013bdaba3c",
+  "saved_file_verified_by_mount": false,
+  "scope": "Interrupted QEMU TCG pilot; one complete feedback guest, not a qualified pair or a cold mount.",
+  "sources": {
+    "tools/commit.py": "4a0923a73f4d4967152e1e41a061e53a34548efb0b8b2a106cbecc8d3b07e8a4",
+    "tools/virt_detach_io.py": "11991d64757d530da01af2fdc9266bce51f8135fbd4cc335fc0800e44f88074b",
+    "tools/virt_detach_trace.py": "08ae933bbca9943ae54d23aa379d9fcf46ea9f39bcba551b2222e0231154f2a7",
+    "tools/virt_feedback_trace.py": "3ddfd0832b9d76044bf9b5e691b6ce90fd6900165ab58db5bac715160f75d93d",
+    "tools/virt_flush_detach.py": "a0ce9defbb925336030909b2413dcc4b4a0dd35b4f17a3d93ab6e39395bc50fb",
+    "tools/virt_flush_io.py": "e6ab7b2716dbf72d31c902a90b045a46268de032cccb0e4a2a366c5c7c695afa",
+    "tools/virt_flush_trace.py": "581d3b535b237b89ad5c97b270ac38112ba15c5c05e9e6d50b8f520e3eebc837",
+    "tools/virt_flush_verify.py": "955d49234c335a4ab854a2128d2f96a3cb35b5f948708476646b83de2d324c37",
+    "tools/virt_late_trace.py": "e73f2d2c70680df45faab9d95e4f2cc0a4fe88233c586651c05c9b8cac5efb7c"
+  },
+  "submitted_nsid": 1,
+  "terminal_bus_sha256": "646cf160f107cd138fd784bc005666ab4bf88ab4acf976ca1c50e91c18d54766",
+  "terminal_cid": 338,
+  "usb_staged": false
+}

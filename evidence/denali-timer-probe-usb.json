@@ -1,0 +1,14 @@
+{
+  "bundle_record": "evidence/denali-timer-preflight-tcg.json",
+  "bundle": "build/timer-probe-bundle-x_x297js",
+  "receipt": "build/timer-probe-bundle-x_x297js/usb-readback.json",
+  "target": "External removable USB SanDisk Cruzer Force, 30,765,219,840 bytes, FAT32 DENALIP2, UUID 26DAAD03-FA85-3B91-8017-5CDD1C7624DD.",
+  "deployment": "tools/denali_timer_probe_usb.py --deploy: read-only preflight against the 19-file timer readback, save prior menu to unixnu.before-probe.toml, write ProbeMarker.efi/timer-probe.macho/.adt, switch menu last, read-only remount verify all files, eject.",
+  "active_menu_sha256": "ea8da0511bece1cad76c3d40da8720a1b84deb717b2853d5c953fb0e9d2e1c0f",
+  "rollback_menu_sha256": "4626f0328d1feb337edb9e7b57a52e55677cbf4fb4cc2908275b32c8029e88da",
+  "operator": "On Surface select Denali CPU0 PPI27 precondition - terminal test, confirm, press M only at MARKER LIVE. Photograph the full screen including the top-left checkerboard and adjacent status tile. Colors: green quiescent, gray bad context, blue WAKER busy, yellow PPI27 enabled, red pending, cyan active, magenta edge-triggered, purple CNTV already enabled. Long-press power to park. Do not change Secure Boot.",
+  "usb_staged": true,
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false
+}

@@ -1,0 +1,741 @@
+{
+  "cold_mount_tested": false,
+  "erase_authorized": false,
+  "extra_nvme_flushes": 0,
+  "extra_page_ranges": [
+    [
+      151,
+      2
+    ],
+    [
+      177,
+      4
+    ],
+    [
+      181,
+      3
+    ],
+    [
+      23,
+      4
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      137,
+      1
+    ],
+    [
+      2,
+      1
+    ]
+  ],
+  "hardware_execution": false,
+  "init": [
+    "8d44e496e8165201f0b89d066ae04ce423909dd4f25ed4359a338421c9d27ca0",
+    "fce9a498ae5756176f8b0dfc647298029a2bf70b",
+    "/usr/appleinternal/sbin/launchd.denali"
+  ],
+  "install_ready": false,
+  "interpretation": "block0 resolves the old graph. written_pair validates only the new descriptor pair at pages 1 and 2, not mount-time selection. No search, image edits, or inference of authorization.",
+  "job": [
+    "aebe0766e057d9be5a25b47c225aaca46f3fb806d284e361ca85ee25116b9df1",
+    "2fa5fe813bfec6e10a7b21cb1a61d0c35c2e287c",
+    "/bin/denali-job"
+  ],
+  "operations": [
+    "getpid()-1",
+    "fsync",
+    "fcntl(F_FULLFSYNC)",
+    "sync"
+  ],
+  "order": [
+    "control",
+    "file",
+    "full",
+    "global"
+  ],
+  "physical_power_loss": false,
+  "runs": [
+    {
+      "ledger": "build/darwin-barrier-a14c41ci/ledger-barrier-p3ej3167",
+      "results": {
+        "boots": {
+          "control": {
+            "block0": {
+              "catalog_page": 167,
+              "catalog_xid": 3,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ]
+              ],
+              "records": 13,
+              "saved": false,
+              "temporary": false,
+              "xid": 4
+            },
+            "commands": 305,
+            "controller_stopped": false,
+            "el0": 14,
+            "flushes": 2,
+            "host_signal": "SIGKILL",
+            "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+            "ioctls": [],
+            "logs": {
+              "cpu.log": "83a77b1b1add1dac84cbec29f441e579849abaa9a17bbf6d2550adb8cec9179d",
+              "run.json": "2d2e9eee728b5c24cc6ee0a9f257501b1315ae0264c4f65d60e22b720fbcb3af",
+              "serial.log": "7a84c0b7556067fe66ce299ad5e4e2b2414d16c834fc53fb539770d64fd007d6",
+              "snapshot.zlib": "fc97b162b1ecf0f6c4962260056141d19557b2814139bc0b84ea49f2e4f7d84c"
+            },
+            "output": "5082368e8bacc6c991b8eb7d3217db52f82b620d3d13bfa168bd7b7af963f1bb",
+            "overlay_pages": 2,
+            "page": 176,
+            "qemu_pid": 92517,
+            "receipts": [
+              [
+                102,
+                0,
+                1,
+                1
+              ],
+              [
+                103,
+                0,
+                1,
+                0
+              ]
+            ],
+            "rng": {
+              "adt_cleared": true,
+              "pe_receipt": [
+                1,
+                256,
+                256,
+                15
+              ],
+              "verified_copy": true,
+              "virtio_pushed_bytes": [
+                4,
+                4,
+                4,
+                4,
+                256
+              ]
+            },
+            "successor_published": false,
+            "unmount_entered": false,
+            "writes": 6,
+            "written_pair": null
+          },
+          "file": {
+            "block0": {
+              "catalog_page": 167,
+              "catalog_xid": 3,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ]
+              ],
+              "records": 13,
+              "saved": false,
+              "temporary": false,
+              "xid": 4
+            },
+            "commands": 305,
+            "controller_stopped": false,
+            "el0": 14,
+            "flushes": 2,
+            "host_signal": "SIGKILL",
+            "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+            "ioctls": [],
+            "logs": {
+              "cpu.log": "675f16d3246e7d686f9bca5dca0dde99a3beb9cb8240a7b1ed318cdf3c609320",
+              "run.json": "d1209cc00cd6fa3f5fbdf1913ead867fb8755b7b2ab1c8218cd299f9aeaaa83f",
+              "serial.log": "6673b2343bf4c882e26cf5d4395a5d6bb80898ab5c8942a53013c975aa83a48b",
+              "snapshot.zlib": "fc97b162b1ecf0f6c4962260056141d19557b2814139bc0b84ea49f2e4f7d84c"
+            },
+            "output": "5082368e8bacc6c991b8eb7d3217db52f82b620d3d13bfa168bd7b7af963f1bb",
+            "overlay_pages": 2,
+            "page": 176,
+            "qemu_pid": 93958,
+            "receipts": [
+              [
+                102,
+                1,
+                1,
+                1
+              ],
+              [
+                103,
+                1,
+                1,
+                0
+              ]
+            ],
+            "rng": {
+              "adt_cleared": true,
+              "pe_receipt": [
+                1,
+                256,
+                256,
+                15
+              ],
+              "verified_copy": true,
+              "virtio_pushed_bytes": [
+                4,
+                4,
+                4,
+                4,
+                256
+              ]
+            },
+            "successor_published": false,
+            "unmount_entered": false,
+            "writes": 6,
+            "written_pair": null
+          },
+          "full": {
+            "block0": {
+              "catalog_page": 167,
+              "catalog_xid": 3,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ]
+              ],
+              "records": 13,
+              "saved": false,
+              "temporary": false,
+              "xid": 4
+            },
+            "commands": 319,
+            "controller_stopped": false,
+            "el0": 14,
+            "flushes": 2,
+            "host_signal": "SIGKILL",
+            "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+            "ioctls": [
+              51,
+              2149082134,
+              2149082134
+            ],
+            "logs": {
+              "cpu.log": "2436af75ff921724622260a5dfc67cfb2125130f33979436f65ddb5cc0038330",
+              "run.json": "9c85efafcb818a731392dc8dba256e5d1918de6345f29cdf931f3f7e52e7cc6c",
+              "serial.log": "5088de74a7100cdaba6e14cc21725191bfad785a9c0960c1db39f9c13025aa0f",
+              "snapshot.zlib": "fdb0809d3dd1cc8288da7b7a5f18851b05d9269dc73a945801cf2838936a8cee"
+            },
+            "output": "e13a448360e723470961c0b216b2ec5e481507ba3675062f5e1b5b9cceb00649",
+            "overlay_pages": 18,
+            "page": 176,
+            "qemu_pid": 95380,
+            "receipts": [
+              [
+                102,
+                2,
+                1,
+                1
+              ],
+              [
+                103,
+                2,
+                1,
+                0
+              ]
+            ],
+            "rng": {
+              "adt_cleared": true,
+              "pe_receipt": [
+                1,
+                256,
+                256,
+                15
+              ],
+              "verified_copy": true,
+              "virtio_pushed_bytes": [
+                4,
+                4,
+                4,
+                4,
+                256
+              ]
+            },
+            "successor_published": false,
+            "unmount_entered": false,
+            "writes": 20,
+            "written_pair": {
+              "catalog_page": 178,
+              "catalog_xid": 5,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ],
+                [
+                  176,
+                  1,
+                  18
+                ]
+              ],
+              "records": 17,
+              "saved": true,
+              "temporary": false,
+              "xid": 5
+            }
+          },
+          "global": {
+            "block0": {
+              "catalog_page": 167,
+              "catalog_xid": 3,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ]
+              ],
+              "records": 13,
+              "saved": false,
+              "temporary": false,
+              "xid": 4
+            },
+            "commands": 319,
+            "controller_stopped": false,
+            "el0": 14,
+            "flushes": 2,
+            "host_signal": "SIGKILL",
+            "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+            "ioctls": [
+              2149082134,
+              2149082134
+            ],
+            "logs": {
+              "cpu.log": "5804c921451725bc43a98a26ad8c06ce1d599d1b8f88243f249f240cd0c52c5c",
+              "run.json": "77ec45dc9dab1628a380dc6d7870919ad23598a1c2f2d0d0e82170c267cfe5b5",
+              "serial.log": "c36f2750c4a670bf6e5f3262c61cd0d9084aafe6839433024b2b26ab603f8777",
+              "snapshot.zlib": "67d2c1c3183150f24732aafec5a82472ae39c9f1f439288886c1710843b653eb"
+            },
+            "output": "8791f5a83c04f0f37f90e924d0be7d11f3600376c79135a02128595f69381936",
+            "overlay_pages": 18,
+            "page": 176,
+            "qemu_pid": 96840,
+            "receipts": [
+              [
+                102,
+                3,
+                1,
+                1
+              ],
+              [
+                103,
+                3,
+                1,
+                0
+              ]
+            ],
+            "rng": {
+              "adt_cleared": true,
+              "pe_receipt": [
+                1,
+                256,
+                256,
+                15
+              ],
+              "verified_copy": true,
+              "virtio_pushed_bytes": [
+                4,
+                4,
+                4,
+                4,
+                256
+              ]
+            },
+            "successor_published": false,
+            "unmount_entered": false,
+            "writes": 20,
+            "written_pair": {
+              "catalog_page": 178,
+              "catalog_xid": 5,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ],
+                [
+                  176,
+                  1,
+                  18
+                ]
+              ],
+              "records": 17,
+              "saved": true,
+              "temporary": false,
+              "xid": 5
+            }
+          }
+        },
+        "efi": {
+          "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+          "EFI/UniXNU/Payloads/DarwinBoot.efi": "07bf39638a6346670a9eb0ed568a32789a958d4a097882f68c78744f4535fc16",
+          "EFI/UniXNU/Payloads/kernel.macho": "22dc5bfd8917f57162539b50d82c9c2023824ab492e3c6573221cacc1d01d267",
+          "EFI/UniXNU/Payloads/kernel.macho.adt": "a02aea82b92e83f6a53e215eb37bb7f1c6d9f49d6b209db5ee1ea9975c31d3b2",
+          "EFI/UniXNU/Payloads/kernel.macho.trustcache": "bbdad72ef870ded6dfbf8f1f5d2471d2eb1432068df3dcd8a7b08c036c4ddc91",
+          "EFI/UniXNU/Payloads/scratch.bin": "6568dc3b2a3e7fe5fcc5610d58427c59224ad7bd3df357d842ad0bb9d441af2f",
+          "EFI/UniXNU/unixnu.toml": "496545ae400d1fc70d12e2be2bee3a7ce446d42749b65dd7daabcb77e82f4de9"
+        }
+      },
+      "verified_sha256": "6addfa114b452cc7403aa17aa5f82f127654a2a70d53c0ea77cb3d1d29dedff3"
+    },
+    {
+      "ledger": "build/darwin-barrier-hhzqsuj7/ledger-barrier-fkvcln20",
+      "results": {
+        "boots": {
+          "control": {
+            "block0": {
+              "catalog_page": 167,
+              "catalog_xid": 3,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ]
+              ],
+              "records": 13,
+              "saved": false,
+              "temporary": false,
+              "xid": 4
+            },
+            "commands": 305,
+            "controller_stopped": false,
+            "el0": 14,
+            "flushes": 2,
+            "host_signal": "SIGKILL",
+            "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+            "ioctls": [],
+            "logs": {
+              "cpu.log": "1985274a2a7b2404901b05e0ec9094df4180f5df8a2f83c3cd79c54eb9728af0",
+              "run.json": "a48535b0353ca0a29cdcc59c7ad3d1b7670e854b9d0c06c2eaf2a96ea3968c2e",
+              "serial.log": "807f2c4d6e495a2343af1991c804b772e293fe505005ca6583855c3813af5109",
+              "snapshot.zlib": "4afdfe0dc976a2ab05e0ac5ea62e959c366be24f8442aee8f4b81277de695b57"
+            },
+            "output": "fbbb3ea090d60843fe353a644564d641d152b2919bea692c1ee968807c3c529b",
+            "overlay_pages": 2,
+            "page": 176,
+            "qemu_pid": 85996,
+            "receipts": [
+              [
+                102,
+                0,
+                1,
+                1
+              ],
+              [
+                103,
+                0,
+                1,
+                0
+              ]
+            ],
+            "rng": {
+              "adt_cleared": true,
+              "pe_receipt": [
+                1,
+                256,
+                256,
+                15
+              ],
+              "verified_copy": true,
+              "virtio_pushed_bytes": [
+                4,
+                4,
+                4,
+                4,
+                256
+              ]
+            },
+            "successor_published": false,
+            "unmount_entered": false,
+            "writes": 6,
+            "written_pair": null
+          },
+          "file": {
+            "block0": {
+              "catalog_page": 167,
+              "catalog_xid": 3,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ]
+              ],
+              "records": 13,
+              "saved": false,
+              "temporary": false,
+              "xid": 4
+            },
+            "commands": 305,
+            "controller_stopped": false,
+            "el0": 14,
+            "flushes": 2,
+            "host_signal": "SIGKILL",
+            "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+            "ioctls": [],
+            "logs": {
+              "cpu.log": "a3672902eb5b677acbc9fbcc862dbb89f360e8ae0afd7531aeceffdf434d9b38",
+              "run.json": "42bb62d15016fcd8e2c9950c0dca0716119c9ced35296452fd9c480d312f055e",
+              "serial.log": "f28d0391ca6739f7cc0ebfc17094bc249ea82b694b1f82e4fd96297f3925abda",
+              "snapshot.zlib": "4afdfe0dc976a2ab05e0ac5ea62e959c366be24f8442aee8f4b81277de695b57"
+            },
+            "output": "fbbb3ea090d60843fe353a644564d641d152b2919bea692c1ee968807c3c529b",
+            "overlay_pages": 2,
+            "page": 176,
+            "qemu_pid": 86324,
+            "receipts": [
+              [
+                102,
+                1,
+                1,
+                1
+              ],
+              [
+                103,
+                1,
+                1,
+                0
+              ]
+            ],
+            "rng": {
+              "adt_cleared": true,
+              "pe_receipt": [
+                1,
+                256,
+                256,
+                15
+              ],
+              "verified_copy": true,
+              "virtio_pushed_bytes": [
+                4,
+                4,
+                4,
+                4,
+                256
+              ]
+            },
+            "successor_published": false,
+            "unmount_entered": false,
+            "writes": 6,
+            "written_pair": null
+          },
+          "full": {
+            "block0": {
+              "catalog_page": 167,
+              "catalog_xid": 3,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ]
+              ],
+              "records": 13,
+              "saved": false,
+              "temporary": false,
+              "xid": 4
+            },
+            "commands": 319,
+            "controller_stopped": false,
+            "el0": 14,
+            "flushes": 2,
+            "host_signal": "SIGKILL",
+            "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+            "ioctls": [
+              51,
+              2149082134,
+              2149082134
+            ],
+            "logs": {
+              "cpu.log": "793e9e691cfef0d4e36fc961e63d14eaa6434d1b504af8cacfe906f3f43991de",
+              "run.json": "5e4f60d7ebf2a1fb5b1a102d5b7995803a82c80f89c2edde4d91a0bdc5e83b5a",
+              "serial.log": "1ba1ee7a15fd13499d992914f332835c355e0ab7478d4fa1e7891becf761d68b",
+              "snapshot.zlib": "5f7afe390d12e5530abbf387404760f6db3bf2a7017728e55ee3eb66d76e911e"
+            },
+            "output": "1156b00546e4834b816a09ee74183ceef9fc3c6bf3ac2588b1d143770c1b614c",
+            "overlay_pages": 18,
+            "page": 176,
+            "qemu_pid": 86976,
+            "receipts": [
+              [
+                102,
+                2,
+                1,
+                1
+              ],
+              [
+                103,
+                2,
+                1,
+                0
+              ]
+            ],
+            "rng": {
+              "adt_cleared": true,
+              "pe_receipt": [
+                1,
+                256,
+                256,
+                15
+              ],
+              "verified_copy": true,
+              "virtio_pushed_bytes": [
+                4,
+                4,
+                4,
+                4,
+                256
+              ]
+            },
+            "successor_published": false,
+            "unmount_entered": false,
+            "writes": 20,
+            "written_pair": {
+              "catalog_page": 178,
+              "catalog_xid": 5,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ],
+                [
+                  176,
+                  1,
+                  18
+                ]
+              ],
+              "records": 17,
+              "saved": true,
+              "temporary": false,
+              "xid": 5
+            }
+          },
+          "global": {
+            "block0": {
+              "catalog_page": 167,
+              "catalog_xid": 3,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ]
+              ],
+              "records": 13,
+              "saved": false,
+              "temporary": false,
+              "xid": 4
+            },
+            "commands": 319,
+            "controller_stopped": false,
+            "el0": 14,
+            "flushes": 2,
+            "host_signal": "SIGKILL",
+            "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+            "ioctls": [
+              2149082134,
+              2149082134
+            ],
+            "logs": {
+              "cpu.log": "3604995b92695aa5a4e51a8f69a273e30c1c4a47f6709c2658f4aa6e808303c6",
+              "run.json": "8213564d7c3f3ac6b5ac65ae1e5a30488c3085e7a2655e86601963a4d7f5a62c",
+              "serial.log": "f0d5c7d01466f405b16811c89f465c07d314b4a1647679d7a3ceff89b53d26e8",
+              "snapshot.zlib": "2d8d28b9fe746c550c375545ff65d27afee1882b778613df185433c1e0c094b2"
+            },
+            "output": "689d5e89af27d2dd0e5d6050b7db2127383e33bcd56632de69a9069d66684a3d",
+            "overlay_pages": 18,
+            "page": 176,
+            "qemu_pid": 87451,
+            "receipts": [
+              [
+                102,
+                3,
+                1,
+                1
+              ],
+              [
+                103,
+                3,
+                1,
+                0
+              ]
+            ],
+            "rng": {
+              "adt_cleared": true,
+              "pe_receipt": [
+                1,
+                256,
+                256,
+                15
+              ],
+              "verified_copy": true,
+              "virtio_pushed_bytes": [
+                4,
+                4,
+                4,
+                4,
+                256
+              ]
+            },
+            "successor_published": false,
+            "unmount_entered": false,
+            "writes": 20,
+            "written_pair": {
+              "catalog_page": 178,
+              "catalog_xid": 5,
+              "extents": [
+                [
+                  165,
+                  1,
+                  17
+                ],
+                [
+                  176,
+                  1,
+                  18
+                ]
+              ],
+              "records": 17,
+              "saved": true,
+              "temporary": false,
+              "xid": 5
+            }
+          }
+        },
+        "efi": {
+          "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+          "EFI/UniXNU/Payloads/DarwinBoot.efi": "07bf39638a6346670a9eb0ed568a32789a958d4a097882f68c78744f4535fc16",
+          "EFI/UniXNU/Payloads/kernel.macho": "fb47e3769b261198a84fbc8d7b2f30f0cc61c58a272b326ec53b892994714f86",
+          "EFI/UniXNU/Payloads/kernel.macho.adt": "a02aea82b92e83f6a53e215eb37bb7f1c6d9f49d6b209db5ee1ea9975c31d3b2",
+          "EFI/UniXNU/Payloads/kernel.macho.trustcache": "bbdad72ef870ded6dfbf8f1f5d2471d2eb1432068df3dcd8a7b08c036c4ddc91",
+          "EFI/UniXNU/Payloads/scratch.bin": "8a36ed8647023b7997cb488bff5428a5af37740bf1819833c94ba46d2cfeefa6",
+          "EFI/UniXNU/unixnu.toml": "496545ae400d1fc70d12e2be2bee3a7ce446d42749b65dd7daabcb77e82f4de9"
+        }
+      },
+      "verified_sha256": "65518f8afb14d03720b7c52a8aac519e50d124b523170c84fb7edb0b3cdbab0a"
+    }
+  ],
+  "scope": "Two independent sets of four single-CPU TCG guests. Fresh synthetic disk per arm; one serial-only challenge per set. Same seven EFI files within each set, not across sets.",
+  "write_resume": false
+}

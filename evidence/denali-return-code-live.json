@@ -1,0 +1,236 @@
+{
+  "scope": "One Surface Pro 11 Denali photograph, 4032x3024. Single-core return-code diagnostic, not the older S111 halt and not a QEMU trace.",
+  "candidate_sha256": "9706a2e45e07df18bf098a44cc5e208cee16704d408b4a32a7c2de7f2aa886ff",
+  "usb_evidence_sha256": "fbe435bcce4fb4c7738b122cbf35282140a1144f419ccc62e02c6c4ab0a88871",
+  "decode_sha256": "6d403066a731f869ccf9ffe953d10c1621b02ae6dc3222533efccd61362ee991",
+  "decoder_sha256": "7c8fb38c4e2b1ef97714c796d6e433c7038871e08bc55db45835ab720a31b697",
+  "record": {
+    "step": 46,
+    "phase_on_return": 11,
+    "phase": 15,
+    "result_u32": 0,
+    "load_requests": 255,
+    "load_returns": 255,
+    "words": [
+      3517710335,
+      0,
+      4281242192
+    ],
+    "label_matches": true,
+    "label": "S046",
+    "crc16": 37456,
+    "cyan_tiles": 8,
+    "tag_rgb": [
+      [
+        0,
+        234,
+        0
+      ],
+      [
+        0,
+        233,
+        20
+      ],
+      [
+        0,
+        235,
+        12
+      ],
+      [
+        0,
+        228,
+        0
+      ]
+    ],
+    "photos": {
+      "source.jpg": "651d344e3b025c2953fb8a6e8a38f4ed46a861811e1ac0769bf0b09827a78fcd",
+      "display.bmp": "00de499b7deed0850d2396923582c08113b6257493900adbd71012c76c1aef5b"
+    },
+    "receipt_sha256": "2ee04147a9509d048a1c3126f0ec94ed253e76ae9c881f16744cb2968637f1f0",
+    "fileset_sha256": "612d5d2eb6aef56c1b66309b01e5fbf6cd01ca824fd87675c8736af1f3c461e8",
+    "stock_trustcache_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "load_ids_lsb_first": [
+      "com.apple.security.AppleImage4",
+      "com.apple.driver.AppleMobileFileIntegrity",
+      "com.apple.AppleSystemPolicy",
+      "com.apple.kext.CoreTrust",
+      "com.apple.iokit.EndpointSecurity",
+      "com.apple.security.Image4",
+      "com.apple.security.quarantine",
+      "com.apple.security.sandbox"
+    ],
+    "runtime_rebuild_sha256": "aed7e720aba9901ea8ca4d2470bfbc9c78a3cb1c99bd399550d8f0a3a5f661a3",
+    "individual_load_results": null,
+    "static_cache_modules_loaded": null,
+    "observed_amfi_register_call": false
+  },
+  "measurement": {
+    "glyph_centers": [
+      [
+        58,
+        1132
+      ],
+      [
+        89,
+        1133
+      ],
+      [
+        120,
+        1133
+      ],
+      [
+        151,
+        1133
+      ]
+    ],
+    "glyph_radius": [
+      0,
+      1
+    ],
+    "glyph_pitch": [
+      5.2,
+      5.4
+    ],
+    "glyph_limits": "Exact glyphs for 1x1 and 3x3 samples. Wider 5x5 windows span adjacent strokes and do not agree. Status text and edge tags are not checksummed.",
+    "projection_anchors": [
+      [
+        223,
+        1134
+      ],
+      [
+        2001,
+        1147
+      ],
+      [
+        3791,
+        1161
+      ]
+    ],
+    "projection_radius": [
+      0,
+      2,
+      4
+    ],
+    "independent_byte_endpoints": [
+      [
+        255,
+        471,
+        1134
+      ],
+      [
+        535,
+        754,
+        1136
+      ],
+      [
+        818,
+        1039,
+        1138
+      ],
+      [
+        1102,
+        1326,
+        1141
+      ],
+      [
+        1421,
+        1646,
+        1143
+      ],
+      [
+        1710,
+        1937,
+        1146
+      ],
+      [
+        2001,
+        2231,
+        1148
+      ],
+      [
+        2295,
+        2525,
+        1150
+      ],
+      [
+        2625,
+        2856,
+        1153
+      ],
+      [
+        2923,
+        3155,
+        1155
+      ],
+      [
+        3221,
+        3456,
+        1157
+      ],
+      [
+        3524,
+        3757,
+        1160
+      ]
+    ],
+    "byte_radius": [
+      0,
+      2,
+      5
+    ],
+    "tag_centers": [
+      [
+        3833,
+        1162
+      ],
+      [
+        3861,
+        1162
+      ],
+      [
+        3889,
+        1162
+      ],
+      [
+        3917,
+        1162
+      ]
+    ],
+    "lower_cyan_centers_x": [
+      2797,
+      2885,
+      2974,
+      3062,
+      3151,
+      3240,
+      3329,
+      3419
+    ],
+    "crc_input": "two little-endian words then the little-endian high half of word three; CRC16/CCITT-FALSE, init ffff",
+    "bit_repair": false
+  },
+  "matched_builds": [
+    "denali-return-nozon9ot",
+    "denali-return-zr5ijzie"
+  ],
+  "link_lists_sha256": [
+    "68ef52ee1a83f64b848ba49d57801745b31071a10f893ad5080ba257f91db987",
+    "4b3462dbb11ae5007b19cde6d1726dbe316faf8a2724daecbbca490c33a83516"
+  ],
+  "trust_runtime_source_sha256": "999e056b1091a7193c4c4bc1174e055d9c7df978bc6381d35a1b39582f0924ce",
+  "trust_runtime_recipe_sha256": "88876c1735e088a5a7e3428448062e13241892285fbd96e467ca13535119e93e",
+  "observations": [
+    "S046 and four green phase tags. CRC16 0x9250. The original AppleImage4 startfunc result was 0. The saved phase was 0xb, then 0xf in this same packet: v2 assignment after the return.",
+    "Eight before and eight after markers for loadKextWithIdentifier including AMFI. They are not OSReturn values.",
+    "The marker follows trust_cache_runtime_init and load_static_trust_cache, before the next startup phase. S046 is the planned terminal diagnostic."
+  ],
+  "source_inference": "A byte-identical rebuild of the linked kern_trustcache.o confirms the selected runtime requires non-null img4if and AMFI and TrustCache.version >= 2. Those guards were passed on this path. The registration call and exact version were not sampled.",
+  "limits": [
+    "The static loader has early returns and skip paths; this capture does not count accepted modules or establish root authentication.",
+    "No conclusion about execution beyond the displayed marker, IRQ delivery, driver matching, BSD, an installed OS or a desktop."
+  ],
+  "surface_executed": true,
+  "system_booted": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

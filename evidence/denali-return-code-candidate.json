@@ -1,0 +1,168 @@
+{
+  "scope": "Single-core terminal diagnostic S046. Only manual selection and M can enter the field kernel. No field execution claimed.",
+  "inputs": {
+    "tools/denali_c2_dry.py": "b7d1d41ceb03b9d733e494f78aece5a84836430138687af53d6436bfeb808bee",
+    "tools/denali_entry_live.py": "81d2b92973ba78cadae300fa03720dc87fc5c954874cd579332d9efe8d646011",
+    "tools/denali_method_bundle.py": "9a4d8e449462cd799bf87354fb12ee4abeb92c07e75e221dc9242a0bfd817c1f",
+    "tools/denali_method_tcg.py": "ac79b3cbef6ad9e27da7a43d06cc4ff180efd4f49b018264d2575aa7ce13a3f5",
+    "tools/denali_method_usb.py": "c9d263a88a7d5c8cd73fea74a2cee5ad7fde0f062c6a0ac7bf741ed366ad97d3",
+    "tools/denali_reason_live.py": "812318bcb8f5c3efc570ee047afc10793e2e4fbfd644a6e3cd4d07e4b9c47624",
+    "tools/denali_timer_clear_active_usb.py": "9a08c71cbcdd4fe9259c5287a7186d7a1bd4e27b28599f63cabd4e97106907f9",
+    "tools/denali_vm_live.py": "50572e23e7eb1f672a10209e888a8636a92a8f806b07684e5d23cb2dd7c70c05",
+    "tools/denali_vm_tcg.py": "a2d49e454337873596244e03834e72a7fe7f3c20e982b91b5259af3e359c72d8",
+    "probe/denali_status_text.h": "18d564dafc8d5a0843d4cb1e7f5c73a2838a37f89466b9a7ded3b64b337385d3",
+    "tools/denali_return.py": "a9d797c61aac1da2be3d24579bd52b210a9d5729349ce069cdad9a1ff0eef2fd",
+    "tools/denali_return_bundle.py": "668e2fc4a0ad851d8ae47347edb56f0275e24f84c0f96046d078772800b8d141",
+    "tools/denali_return_control.py": "88d594775effa0444c685022baecb4774b559d16871997a08bdd1b6c11baf90e",
+    "tools/denali_return_pins.py": "8b124d0aa7ceec4bab84752c848eee48b9fae997f127e70baffae23ed5407c4a",
+    "tools/denali_return_record.py": "e9876ce3ff3ac053537515c499a14869ff4012ba527d2aed8e24ae3ab5411ad5",
+    "tools/denali_return_tcg.py": "afc351f8409a147a79ef73a05becde42fe7bf17d4a24a951d3f2cf5b9ebd52df",
+    "tools/denali_return_usb.py": "44e86ca88e150b7efa9d16ce12d74fceeb78b25ecde839136ae2accb19d525b5",
+    "tools/denali_method_live.py": "6d76d5b2f7dba92ea58f9188680ccd6e021c78b52081e75d471b8acfe3ee49a4",
+    "probe/denali_return.h": "ca9f792dea6d890819628c54c6fedf7bd084a83197ee0293533e8c1a6270bd91",
+    "probe/denali_return.inc": "b99bfef6b51426fdfdd03d60e1e4c3ef959e51f4999ddbac4a496a8e2a7a505e",
+    "probe/denali_return_sim.inc": "bc0f81ea8fedbd89b7c6e4e4f747b7e7e35d7a2b5a4be5d1491b7e388e875be4",
+    "probe/test_return.c": "636da1aaf91469996e821daea13688796ca4c433de960fe8a7781e2c38283d24"
+  },
+  "previous_revision": {
+    "tools/denali_c2_dry.py": "e175048b2e7ad6b750b73891c0851984d8d4e6aa4ab183f27af9ecde6a53f619",
+    "tools/denali_entry_live.py": "248ebf9ba59eda81065371bc328252a98808a0ce01d59a5b103363292761f02d",
+    "tools/denali_method_bundle.py": "ea858fe3d77bdfafc429914fcc495a2091846857df9eca27a583dd2b57501fae",
+    "tools/denali_method_tcg.py": "f6e48a4903096e74d0f8e4d0cd193e184e31305d751b5a0aa06a7da2652479aa",
+    "tools/denali_method_usb.py": "a02d0715c7e099c87557e1880c70846faa92c6486b3367fe859714e0f4fbba08",
+    "tools/denali_reason_live.py": "812318bcb8f5c3efc570ee047afc10793e2e4fbfd644a6e3cd4d07e4b9c47624",
+    "tools/denali_timer_clear_active_usb.py": "72ab9951013e019c6999932754aa9b1e1335bdea17ed55c9d2a510ac5927df3d",
+    "tools/denali_vm_live.py": "279df1e3cad2fae9310c36e3af52c0d7f09ea4aa73f03654aecf3c6e79353df7",
+    "tools/denali_vm_tcg.py": "cbc2e289097d8172f8cf5425dfec42551e6c12099acad38bf76a87e7f09ba95f",
+    "probe/denali_status_text.h": "18d564dafc8d5a0843d4cb1e7f5c73a2838a37f89466b9a7ded3b64b337385d3"
+  },
+  "observed_predecessor_sha256": "c2c83611a0eaf2cf67db2fd17e4cd9341eb55cc09dff32aac7ff11caae74b3a8",
+  "previous_receipt_sha256": "9fe05dcbfbfb008a9a098008830f50f46224aaff02cab45fdb1794ac3f46d401",
+  "bundle": "build/return-code-bundle-zf6vj9y4",
+  "manifest_sha256": "1f1616bdd1d5d7e60349359bcd4e8fa5029ce2c6f8ad1e9d8d2181d9180e7576",
+  "manifest": {
+    "builds": [
+      "denali-return-nozon9ot",
+      "denali-return-zr5ijzie"
+    ],
+    "files": {
+      "EFI/UniXNU/Payloads/ReturnCode.efi": "2ae258d597ee1b2c10258c5319dd10d3b9549d0853c6fe595efbd8e80fdb9d43",
+      "EFI/UniXNU/Payloads/return-code.macho": "612d5d2eb6aef56c1b66309b01e5fbf6cd01ca824fd87675c8736af1f3c461e8",
+      "EFI/UniXNU/Payloads/return-code.macho.adt": "152588d9684b315e91b4b84860aec8b29bb0805326c2e52577537f09a747d740",
+      "EFI/UniXNU/Payloads/return-code.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+      "EFI/UniXNU/unixnu.toml": "b939ce3e85d54c026ae239c8e72682e15f5957cc42ef1d38532893f43eb1194e"
+    },
+    "prior": "9fe05dcbfbfb008a9a098008830f50f46224aaff02cab45fdb1794ac3f46d401",
+    "control": "7ea9531f347f3ed85e0456babd6cee1bd51434a1ae8f0af08f5b2b28efaa7410",
+    "early_vm": "6aade966d3808d0c41127f1425bc03efaad08ad848241e5f4767c1a7e0966ed9",
+    "sim": "25cbb03f17b83ec16794b0c7fbdc267b990721ec5ef0d432fb936a4f1bfeb8db",
+    "raw": "f3c700de188299cf805377c72f32c69b2533e5f73f882631b14532bd0248f421",
+    "loader_source": "cf19812cc365ca70051b402092c896c667dcf14f4600dcb31f4df7e74790ed1b",
+    "menu_log": "8248176f235be4a7d32432e83422f00243dc3243da8311276e95648a7a5a06d9",
+    "usb_staged": false,
+    "field_runtime": false,
+    "install_ready": false,
+    "erase_authorized": false
+  },
+  "early_vm": {
+    "fileset_sha256": "612d5d2eb6aef56c1b66309b01e5fbf6cd01ca824fd87675c8736af1f3c461e8",
+    "filtered_pcs": [
+      "0x4cb97488",
+      "0x4cb99290",
+      "0x4cb996c0",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00c299024"
+    ],
+    "head_only_vm": true,
+    "narrow_bootstrap": true,
+    "scope": "TCG; arm_vm_init returned; TTBR1 and early allocation bounds matched",
+    "tile_rgb_sha256": "da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084"
+  },
+  "code_blocks": 31,
+  "first_cpu_sha256": "4d7e5319183a07a9b9131cec2e348dfc9ab026afe29f1e69b4dda495fd2858b6",
+  "control": {
+    "elf": "45bb294b3d678d73831bd33125bdc17eaa9437aaad779e65ae5608f72ebc28ef",
+    "cases": {
+      "zero": {
+        "step": 111,
+        "phase_on_return": 11,
+        "phase": 11,
+        "result_u32": 0,
+        "load_requests": 1,
+        "load_returns": 0,
+        "words": [
+          3517644801,
+          0,
+          4218380885
+        ],
+        "bank_fnv32": 3087284557
+      },
+      "error": {
+        "step": 54,
+        "phase_on_return": 11,
+        "phase": 15,
+        "result_u32": 3691020311,
+        "load_requests": 1,
+        "load_returns": 1,
+        "words": [
+          3517645057,
+          3691020311,
+          4281769269
+        ],
+        "bank_fnv32": 1186388557
+      },
+      "max": {
+        "step": 59,
+        "phase_on_return": 11,
+        "phase": 15,
+        "result_u32": 4294967295,
+        "load_requests": 1,
+        "load_returns": 1,
+        "words": [
+          3517645057,
+          4294967295,
+          4282089817
+        ],
+        "bank_fnv32": 2417973837
+      },
+      "keep-first": {
+        "step": 46,
+        "phase_on_return": 11,
+        "phase": 15,
+        "result_u32": 1,
+        "load_requests": 1,
+        "load_returns": 1,
+        "words": [
+          3517645057,
+          1,
+          4281250479
+        ],
+        "bank_fnv32": 2327193933
+      },
+      "absent": null,
+      "not-returned": null,
+      "regression": null,
+      "unpaired": null,
+      "other-step": null,
+      "changed-at-111": null,
+      "unknown-saved-bit": null,
+      "unknown-current-bit": null
+    }
+  },
+  "tcg_sha256": "d4bea8274e206afa9a98ef1b3a43a8102db50682bf9ba8bbd17ffff31d30e08b",
+  "method_profile_preserved": true,
+  "stop": "after load_static_trust_cache returns and DAIF restoration, before kernel_startup_initialize_upto(STARTUP_SUB_LOCKDOWN)",
+  "record": "Upper packet first word: D1A, phase on return, 8 after and 8 before load markers. Second: raw original AppleImage4 startfunc result (u32). Third: F, current phase, step byte, CRC16. Redraw at 111/54/59/46. Independent right edge tags must agree.",
+  "limits": [
+    "No change to original policy decisions or trust inputs. S046 by itself does not prove successful trust loading.",
+    "No ArmCpu matching, board IRQ test, second CPU, disk access from the probe, BSD entry or OS installation intended."
+  ],
+  "install_ready": false,
+  "erase_authorized": false
+}

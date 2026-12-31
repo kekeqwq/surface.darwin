@@ -1,0 +1,520 @@
+{
+  "scope": "Manual single-CPU pre-match candidate, prepared offline. No claim of deployment or hardware execution.",
+  "bundle": "build/prematch-bundle-sxsltswn",
+  "manifest_sha256": "e4541932be726b28ac384884a71b99ff2586d6a57a188bddab95a55f4cc6aa2a",
+  "manifest": {
+    "builds": [
+      "prematch-field-4o05d6sv",
+      "prematch-field-_j6pk1my"
+    ],
+    "narrow_builds": [
+      "prematch-window-7icolr81",
+      "prematch-window-3njyzueu"
+    ],
+    "wide_builds": [
+      "prematch-wide-pr876jie",
+      "prematch-wide-_8sb7val"
+    ],
+    "files": {
+      "EFI/UniXNU/Payloads/PreMatch.efi": "c361c2b36749dc0b62793c0e4771e9b061d409de09cba45b42882c7fa08f91d0",
+      "EFI/UniXNU/Payloads/pre-match.macho": "1b07ac5f65ade9f0e9cf1478f463baa6727df565a22fa0948eb66fc61b111959",
+      "EFI/UniXNU/Payloads/pre-match.macho.adt": "dcadcef3c9b6ec11d973f6c38a0193b596c69d62fea4819dd3178ed2c6724235",
+      "EFI/UniXNU/Payloads/pre-match.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+      "EFI/UniXNU/unixnu.toml": "fb33454088f14bcf41676434f04c14570d219bbb45b1cdb1ea1f975c2e091afb"
+    },
+    "prior_receipt": "45b0261e0f850caa0433a18393e793ef19453129427c75eb62f8894514861a94",
+    "prior_usb": "83fd8a98584c158c6fc3befaeeb4fe4f02a82daf7cb66f6415f176dbb177254b",
+    "narrow_and_early": "cc63a53c52b94b6b23dd44f0f92142a1c2a236c05093cea5038c9fe2ac7066eb",
+    "wide": "79332525e1f8636a234c0ad546e13a6ada80597427fc747aa7d6a8bdca594723",
+    "layout": {
+      "field": "1b07ac5f65ade9f0e9cf1478f463baa6727df565a22fa0948eb66fc61b111959",
+      "bodies": 61,
+      "before_release_only": "__ZN12KLDBootstrap22loadSecurityExtensionsEv",
+      "body_manifest_sha256": "712ecb14e256e8555670ac8f38d74cd444de448b195a9fcb92fe43daec6df966",
+      "first_cpu_sha256": "33f7580530807dac5ea889835bfe3e29551c230b91965cf5b83d01fbeb5f8fdc",
+      "retained": {
+        "_BootArgs": [
+          "__DATA_CONST",
+          "0xdd5820",
+          8
+        ],
+        "_DebuggerTrapWithState": [
+          "__TEXT_EXEC",
+          "0x49714d0",
+          440
+        ],
+        "_OSKextRemoveKextBootstrap": [
+          "__TEXT_EXEC",
+          "0x50b84a0",
+          8
+        ],
+        "_PE_lockdown_iokit": [
+          "__TEXT_EXEC",
+          "0x51ee170",
+          48
+        ],
+        "_PE_state": [
+          "__DATA_CONST",
+          "0xe8c830",
+          176
+        ],
+        "_StartIOKitMatching": [
+          "__TEXT_EXEC",
+          "0x50e9770",
+          172
+        ],
+        "__ZN6OSKext19removeKextBootstrapEv": [
+          "__TEXT_EXEC",
+          "0x5084ad0",
+          940
+        ],
+        "__ZN6OSKext5startEb": [
+          "__TEXT_EXEC",
+          "0x5092fd4",
+          2096
+        ],
+        "_arm64_replace_bootstack": [
+          "__TEXT_EXEC",
+          "0x4b9bc00",
+          52
+        ],
+        "_arm_init": [
+          "__TEXT_EXEC",
+          "0x529431c",
+          3792
+        ],
+        "_arm_vm_init": [
+          "__TEXT_EXEC",
+          "0x4b894f0",
+          7756
+        ],
+        "_arm_vm_page_granular_helper": [
+          "__TEXT_EXEC",
+          "0x4b8b67c",
+          888
+        ],
+        "_arm_vm_page_granular_helper.cold.6": [
+          "__TEXT_EXEC",
+          "0x529588c",
+          16
+        ],
+        "_arm_vm_page_granular_prot": [
+          "__TEXT_EXEC",
+          "0x4b8b3bc",
+          704
+        ],
+        "_arm_vm_prot_finalize": [
+          "__TEXT_EXEC",
+          "0x4b89378",
+          376
+        ],
+        "_arm_vm_prot_init": [
+          "__TEXT_EXEC",
+          "0x4b88c44",
+          1844
+        ],
+        "_bootstrap_pagetables": [
+          "__DATA_CONST",
+          "0xdd7000",
+          65536
+        ],
+        "_cfil_register_m_tag": [
+          "__TEXT_EXEC",
+          "0x4d643d0",
+          84
+        ],
+        "_const_boot_args": [
+          "__DATA_CONST",
+          "0xdd53a0",
+          1152
+        ],
+        "_cpu_stack_alloc": [
+          "__TEXT_EXEC",
+          "0x4b83fd8",
+          220
+        ],
+        "_denali_dispatch_arm": [
+          "__TEXT_EXEC",
+          "0x49c0b54",
+          80
+        ],
+        "_denali_dispatch_disarm": [
+          "__TEXT_EXEC",
+          "0x49c0ba4",
+          48
+        ],
+        "_denali_field_copied": [
+          "__TEXT_EXEC",
+          "0x4b92094",
+          584
+        ],
+        "_denali_field_mark": [
+          "__TEXT_EXEC",
+          "0x4b92068",
+          44
+        ],
+        "_denali_field_observe": [
+          "__TEXT_EXEC",
+          "0x4b90098",
+          260
+        ],
+        "_denali_field_phase": [
+          "__DATA",
+          "0x58d67c0",
+          4
+        ],
+        "_denali_field_render": [
+          "__TEXT_EXEC",
+          "0x4b87f10",
+          656
+        ],
+        "_denali_reason_begin": [
+          "__TEXT_EXEC",
+          "0x52129bc",
+          216
+        ],
+        "_denali_reason_draw": [
+          "__TEXT_EXEC",
+          "0x521241c",
+          572
+        ],
+        "_denali_reason_early": [
+          "__TEXT_EXEC",
+          "0x5212658",
+          540
+        ],
+        "_denali_reason_end": [
+          "__TEXT_EXEC",
+          "0x5212a94",
+          84
+        ],
+        "_denali_reason_putc": [
+          "__TEXT_EXEC",
+          "0x5212874",
+          328
+        ],
+        "_denali_request_observe": [
+          "__TEXT_EXEC",
+          "0x4971688",
+          556
+        ],
+        "_denali_return_draw": [
+          "__TEXT_EXEC",
+          "0x5212b40",
+          1288
+        ],
+        "_denali_return_note": [
+          "__TEXT_EXEC",
+          "0x5212b14",
+          44
+        ],
+        "_denali_return_save": [
+          "__TEXT_EXEC",
+          "0x5212ae8",
+          44
+        ],
+        "_denali_startup_mark": [
+          "__TEXT_EXEC",
+          "0x49c0a84",
+          208
+        ],
+        "_denali_status_draw": [
+          "__TEXT_EXEC",
+          "0x4b87d40",
+          464
+        ],
+        "_denali_status_glyph.glyphs": [
+          "__TEXT",
+          "0x19d734",
+          91
+        ],
+        "_denali_vm_mark": [
+          "__TEXT_EXEC",
+          "0x4b8774c",
+          1524
+        ],
+        "_dummynet_register_m_tag": [
+          "__TEXT_EXEC",
+          "0x4dad47c",
+          84
+        ],
+        "_encap_register_m_tag": [
+          "__TEXT_EXEC",
+          "0x4df5888",
+          84
+        ],
+        "_image4_v2_interface_register": [
+          "__TEXT_EXEC",
+          "0x50d1618",
+          64
+        ],
+        "_img4_interface_register": [
+          "__TEXT_EXEC",
+          "0x50d1594",
+          64
+        ],
+        "_invalid_ttep": [
+          "__DATA_CONST",
+          "0xdd5238",
+          8
+        ],
+        "_ip6_register_m_tag": [
+          "__TEXT_EXEC",
+          "0x4e440c8",
+          84
+        ],
+        "_ipfilter_register_m_tag": [
+          "__TEXT_EXEC",
+          "0x4df67a8",
+          84
+        ],
+        "_ipsec_register_m_tag": [
+          "__TEXT_EXEC",
+          "0x4e2d41c",
+          84
+        ],
+        "_kernel_bootstrap_thread": [
+          "__TEXT_EXEC",
+          "0x52639f8",
+          1332
+        ],
+        "_kernel_debug_string_early": [
+          "__TEXT_EXEC",
+          "0x4eaedd8",
+          120
+        ],
+        "_kernel_do_post": [
+          "__TEXT_EXEC",
+          "0x4a1d29c",
+          44
+        ],
+        "_kernel_list_tests": [
+          "__TEXT_EXEC",
+          "0x4a1d284",
+          24
+        ],
+        "_kernel_startup_initialize_upto": [
+          "__TEXT_EXEC",
+          "0x52635e4",
+          304
+        ],
+        "_load_static_trust_cache": [
+          "__TEXT_EXEC",
+          "0x4f39400",
+          1152
+        ],
+        "_mac_policy_initmach": [
+          "__TEXT_EXEC",
+          "0x51f0e18",
+          88
+        ],
+        "_machine_lockdown": [
+          "__TEXT_EXEC",
+          "0x4b97ef4",
+          120
+        ],
+        "_mbuf_tag_init": [
+          "__TEXT_EXEC",
+          "0x4f6e360",
+          268
+        ],
+        "_ml_static_mfree": [
+          "__TEXT_EXEC",
+          "0x4b9a19c",
+          736
+        ],
+        "_num_engineering_trust_caches": [
+          "__DATA_CONST",
+          "0xe15f74",
+          4
+        ],
+        "_num_static_trust_caches": [
+          "__DATA_CONST",
+          "0xe15f70",
+          4
+        ],
+        "_pf_register_m_tag": [
+          "__TEXT_EXEC",
+          "0x4d42e74",
+          84
+        ],
+        "_pktsched_register_m_tag": [
+          "__TEXT_EXEC",
+          "0x4d7efd4",
+          84
+        ],
+        "_set_mmu_ttb_alternate": [
+          "__TEXT_EXEC",
+          "0x4b9b5d8",
+          16
+        ],
+        "_sleh_synchronous": [
+          "__TEXT_EXEC",
+          "0x5296068",
+          2992
+        ],
+        "_stored_phase": [
+          "__DATA",
+          "0x59d88d0",
+          4
+        ],
+        "_stored_result": [
+          "__DATA",
+          "0x59d88d4",
+          4
+        ],
+        "_trust_cache_runtime_init": [
+          "__TEXT_EXEC",
+          "0x4f38a94",
+          168
+        ],
+        "_trust_cache_static_init": [
+          "__DATA_CONST",
+          "0xe160f8",
+          1
+        ],
+        "_trust_cache_static_loaded": [
+          "__DATA_CONST",
+          "0xe160f9",
+          7
+        ],
+        "_vm_page_free_list": [
+          "__TEXT_EXEC",
+          "0x4ae4b90",
+          452
+        ],
+        "_xnupost_list_tests": [
+          "__TEXT_EXEC",
+          "0x4a1ce10",
+          552
+        ],
+        "_xnupost_run_tests": [
+          "__TEXT_EXEC",
+          "0x4a1d038",
+          564
+        ],
+        "_zalloc_iokit_lockdown": [
+          "__TEXT_EXEC",
+          "0x4a0082c",
+          20
+        ]
+      },
+      "stop": {
+        "continuations_not_execution": {
+          "s48.return": "0x5263dcc",
+          "s126.return": "0x5263dd4",
+          "s127.return": "0x5263de0",
+          "s128.return": "0x5263e10",
+          "s49.return": "0x5263e1c",
+          "s129.return": "0x4b89398",
+          "s130.return": "0x4b89408",
+          "s131.return": "0x4b89430",
+          "s132.return": "0x4b8945c",
+          "s133.return": "0x4b894a4",
+          "s134.return": "0x4b97f1c",
+          "s135.return": "0x4b97f40",
+          "mbuf.return": "0x5263dd8",
+          "log.return": "0x5263e08",
+          "lock.return": "0x5263e14",
+          "finalize.return": "0x4b97f14",
+          "deferred.return": "0x4b97f2c",
+          "prefix.return": "0x4b893bc",
+          "prelink.return": "0x4b89428",
+          "plkdata.return": "0x4b89454",
+          "alloc.return": "0x4b8946c",
+          "stack.return": "0x4b89474",
+          "bootdata.return": "0x4b8949c",
+          "dataconst.return": "0x4b894cc",
+          "list.return": "0x5263e20",
+          "post.return": "0x5263e24",
+          "postlog.return": "0x5263e50",
+          "pelog.return": "0x5263e78",
+          "s136.return": "0x5263e80",
+          "pe.return": "0x5263e84",
+          "zalloc.return": "0x51ee180",
+          "s137.return": "0x51ee188",
+          "run.return": "0x4a1d2bc",
+          "draw.return": "0x49c0afc"
+        },
+        "hint_arg": "0x4b89030",
+        "matching_tail_branch": "0x51ee19c",
+        "matching_entry": "0x50e9770",
+        "terminal_stage": 137,
+        "wfe_sites": [
+          "0x49c0b20",
+          "0x49c0b28",
+          "0x49c0b38"
+        ]
+      }
+    },
+    "raw": "f776fc2f8c40336db2420d59f299f8dcd5651506eb0b6d573e8c3f2025412050",
+    "loader_source": "499d8a4ccf47e5afc1bd518aaf157ac714994e79ce665ebda7c40fa27b4f56c3",
+    "menu_log": "2461e5ac0eaa5824294c989ebad1e77fe60a6e969301330bb9122e5e2581eedd",
+    "usb_staged": false,
+    "field_runtime": false,
+    "install_ready": false,
+    "erase_authorized": false
+  },
+  "tcg_sha256": "cc63a53c52b94b6b23dd44f0f92142a1c2a236c05093cea5038c9fe2ac7066eb",
+  "wide_tcg_sha256": "79332525e1f8636a234c0ad546e13a6ada80597427fc747aa7d6a8bdca594723",
+  "inputs": {
+    "tools/denali_prematch.py": "e1500b1abc1d9da66c989a7d8e81880779fcf810ea989d8f54ab865a386c8add",
+    "tools/denali_prematch_tcg.py": "3cb852f2c6430d3fcb5d18d68359015ca26a0cb88b76690b24a6afe618e4dcac",
+    "tools/denali_prematch_post.py": "bf647da5333c6a203f5129be32cbcffddcd18ab6ed3b450720900ad7a5ab77e7",
+    "tools/denali_prematch_verify.py": "9db633a3678ac4b2d1831bbd90ebe04111cd1e41240717912d2ab7b9449249a2",
+    "tools/denali_prematch_control.py": "7457b0613a751f8a76f3d25a962ca2eddfde474ceef7cb416a9669f27903853d",
+    "tools/denali_prematch_layout.py": "29cb6146b03ba9f21613f08af66e8d70abb03ac38745fafe471f5449afbdcc56",
+    "tools/denali_prematch_wide.py": "d1a2c033aead628813b0e78dfae140f52d39115c257ea6d9a0eaae99af6c2620",
+    "tools/denali_prematch_wide_tcg.py": "6f2a6ba3ed75545fdf7bd8b91c4004482c2f8fe1150c6ecc14d1fccaf8fc133c",
+    "tools/denali_prematch_wide_verify.py": "a00e910a09dc52314323d6afc0156bafbdf86e142762aba53a90a15bfceb8438",
+    "tools/denali_prematch_console.py": "d81366045bb4bc1f126ce89fbadc6abf38cdf50653d5d7d4be04b5f69953da00",
+    "tools/denali_prematch_pixels.py": "7e1a354c7fbbb0f2ae50319939d8b672697f1bb409348456f3e9c58925234728",
+    "tools/denali_prematch_bundle.py": "dee190b44d10ba4a40ba1687110789220f0f151d86e87d340ed5d1aacbf2153f",
+    "tools/denali_prematch_evidence.py": "7b05962e6b9eca9f907b7d2f10798c7b19c5b7c57b6cd91bdffaf3a4958b1270",
+    "tools/denali_text_hint_tcg.py": "427802974713e4de2860d2ff84b5f7c0ebd3a7bf6fac28b41cfdee9268dbc2b1",
+    "tools/denali_text_hint_bundle.py": "e70ddf7737695dc9b85bd60f0f5aa6baf632dfabbf606f16e3443f183b8281c5",
+    "tools/denali_text_hint_usb.py": "2b5ec0a81bef7d11dc828fef5425629f8339f07f15b2c099553538400259185c",
+    "tools/denali_text_hint_receipt.py": "adfde7ec3614d36f5c78bb8a4f87419f3ac3eec25ede0f2de957e2357ffe8fde",
+    "tools/denali_interval_layout.py": "5c98e08742cabb9870c3cb6b121528e9ba109ce2da525d9a59265f2440c9f96d",
+    "tools/denali_interval_loader.py": "256dbad82262204b2d1481b6e03a600a32013ec936c4f9c267289113230e7e2b",
+    "tools/denali_interval_bundle.py": "47567e5a9e76b73cc3a7be0062c2bffc7866bfcb83fa50e99cb0c0c155d481f7",
+    "tools/denali_interval_usb.py": "dc1df00509765dcab54cdaa1c1bee3a11b8ad5ed9af209d94603ec1de4a685bd",
+    "tools/denali_interval_stream.py": "17ad75a5e58cf2eabb084ed3e7fe71068fa168c4d45bfba4bfb1bd9d9dd3c0da",
+    "tools/denali_interval_console.py": "3f95e897a6a82d4701919d18bf23aaa7d1541108b7255ca2aacbcb1cac0f442f",
+    "tools/denali_interval_pixels.py": "c23241c6414a4bfb03bac683db02efc02003a243a38695f3093f3f575c7df4fa",
+    "tools/denali_interval_photo.py": "48528c8fe1bc03862050d0e2190b4e48720054043c86cf341b31f45ea0970c7b",
+    "tools/denali_interval_wide.py": "d653f82d611800e5234f280e5a3e3c1cdf3242ceda2dacf0d41f6502401c474f",
+    "tools/denali_interval_wide_tcg.py": "0ba687fb4bc7c56cc705ccf9fafc90112131969bebe2765c40011895737419e0",
+    "tools/denali_protection_tcg.py": "e5ec92ca114efbfafe0ccd6187d5cc78f6782dca0c7a6975231a4433969b47cb",
+    "tools/denali_protection_evidence.py": "f1609cc7df60481895e45b575771154f6f7018e26aae4bee92598921a988e1d5",
+    "probe/denali_prematch.h": "638258a2cfab647f26b46af84843f5f5959248f49cd3de0aa11102e7f49167c6",
+    "probe/test_prematch.c": "e03c6f39632b2bc5937e87521aae25d708c47f85f79149825eb5a20a53390ec8",
+    "probe/denali_marker_dispatch.c": "c1772111ca00ee8e063ff53e13db7e3f5870e9d2b16330de96bdded12a73dce7",
+    "probe/denali_marker_gate.c": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6",
+    "probe/denali_interval_wide.inc": "5d3118e6b51d223fe0945c6d24071b4fd7ad7c1ab208a46108dfd52c1fc78d5c",
+    "tests/test_denali_prematch.py": "c6e31a67df2642f51e2d390bd3aba3fceed06f485e942addba2eddfc9e59a6db"
+  },
+  "manual_entry": "Denali XNU pre-match - terminal test",
+  "default": "cpu-features",
+  "timeout_ms": -1,
+  "autoload": false,
+  "required_key": "M",
+  "args": "window-auto=0",
+  "stop": "S137",
+  "comparison_bodies": 61,
+  "steps": {
+    "S049": "machine_lockdown returned",
+    "S136": "POST wrappers returned, before PE_lockdown_iokit",
+    "S137": "zalloc_iokit_lockdown returned, terminal before StartIOKitMatching"
+  },
+  "rehearsal": {
+    "prior": 141,
+    "after": 146,
+    "backup": "EFI/UniXNU/unixnu.before-pre-match.toml",
+    "prior_payloads": "placeholders",
+    "prior_menu_and_new_files": "real"
+  },
+  "field_validation_in_tcg": "early VM only",
+  "surface_execution": false,
+  "install_ready": false
+}

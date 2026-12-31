@@ -1,0 +1,8 @@
+{
+  "command": "python3 -B tools/denali_handoff_marker.py --simd",
+  "artifact": "build/denali-handoff-marker-df2ozyxz/simd-marker.macho",
+  "sha256": "d6774c0c7f05fc942a3afcfe17fb6013294941c5cc57eb7ed8c7651963a5bea9",
+  "checks": "Two independent builds byte-identical. Relocation-free; exact Denali OLED geometry guard; allowed register accesses and framebuffer stores audited in linked object disassembly. Verified 2 KiB vector-table alignment, all 16 branch slots and terminal containment. Built the original mode separately and obtained the unchanged historical marker digest 3a9a8841e762680b11de73cc7d0b98cd72b7bffd6360aba1ec1953a96db31af2.",
+  "display_contract": "Old 64x64 checkerboard precedes SIMD setup. Adjacent 16x16 tile: green correct result after restoring CPACR and VBAR, magenta wrong result, red EC=07 at first SIMD instruction, blue other exception. No tile does not locate a fault. Exceptions are terminal: no retry, no resume, no claimed register restoration on the fault path.",
+  "limits": "Unbundled artifact only; no EFI loader built around it, no media updated, no execution of this exact hardware payload. The separately tested TCG handoff mode is evidence for the shared known-answer calculation, not for the Denali OLED or vector path. Does not identify the underlying S107/E014 cause."
+}

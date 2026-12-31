@@ -1,0 +1,14 @@
+{
+  "scope": "Physical Denali CPU0 timer-line terminal test, single photograph of the top-left screen area.",
+  "photo": "Private Surface photograph, original path withheld",
+  "deployment": "evidence/denali-timer-field-usb.json",
+  "bundle": "build/timer-field-bundle-srkcei3p",
+  "observed": "Top-left checkerboard is visible. Immediately to its right is a solid blue 16x16 status tile. Screen text reads DARWINBOOT video base=0xE4800000 display=1 row=11520 width=2880 height=1920 depth=32, command line window-auto=0, MARKER LIVE: synthetic only, NOT XNU, M within 30s, and MARKER ARMED: final checks, then EBS. Expected: top-left checkerboard and timer-line status tile.",
+  "result_code": 2,
+  "result_color": "blue",
+  "interpretation": "probe/timer_line_check.inc returns 2 from .Lbusy before arming the timer. The photographed tile therefore means one entry precondition was not quiescent: GICR_WAKER bits 1/2 set, PPI27 bit 27 set in ISENABLER0, ISPENDR0 or ISACTIVER0, ICFGR1 bit 23 set (edge-triggered instead of level), or CNTV_CTL_EL0 enable bit 0 already set. The photograph does not identify which sub-condition fired, and no timer comparator was armed on this path.",
+  "not_proven": "PPI27 pending/clear transition, CNTV restoration, IRQ handler entry, SMP, or any GIC write. This is not a green result and not a pass of the timer line.",
+  "next": "Add a read-only precondition dump (WAKER, PPI27 enable/pending/active, ICFGR1, CNTV_CTL) before deciding whether firmware or an earlier driver left PPI27 busy. Do not repeat blindly, do not unmask DAIF, and do not change Secure Boot or GIC settings to chase green.",
+  "hardware_execution": true,
+  "internal_media_modified": false
+}

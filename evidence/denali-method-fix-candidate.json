@@ -1,0 +1,56 @@
+{
+  "scope": "Retrospective linkage of deployed method fix to its own private manifest. Old USB evidence candidate names the reused observer only.",
+  "observed_predecessor_sha256": "2f291d9bf7eada5700bc6c4f2c0c248db1b38ebef72fb666c36ad4eeed64f61d",
+  "previous_receipt_sha256": "1785a8533a6fdaec41417574005cb151b55af8ee0ea843af26d17b1a71a059dd",
+  "previous_revision": {
+    "tools/denali_entry_live.py": "e379d4b739df280872f756c85c22db6c3a38010272f6a59aa902fbe5d4996e88",
+    "tools/denali_timer_clear_active_usb.py": "6aa739a0c7e2b244618d0473c4a1936c41b3b3070c508a2ab436f69f83b26541",
+    "tools/denali_vm_live.py": "056428a4f16c480c3aa47f9f41fd501f6eaf9a9f45798aa4ef46059d0b3e66d4",
+    "tools/denali_vm_tcg.py": "cbc2e289097d8172f8cf5425dfec42551e6c12099acad38bf76a87e7f09ba95f"
+  },
+  "inputs": {
+    "tools/denali_c2_dry.py": "e175048b2e7ad6b750b73891c0851984d8d4e6aa4ab183f27af9ecde6a53f619",
+    "tools/denali_entry_live.py": "248ebf9ba59eda81065371bc328252a98808a0ce01d59a5b103363292761f02d",
+    "tools/denali_method_bundle.py": "ea858fe3d77bdfafc429914fcc495a2091846857df9eca27a583dd2b57501fae",
+    "tools/denali_method_tcg.py": "f6e48a4903096e74d0f8e4d0cd193e184e31305d751b5a0aa06a7da2652479aa",
+    "tools/denali_method_usb.py": "a02d0715c7e099c87557e1880c70846faa92c6486b3367fe859714e0f4fbba08",
+    "tools/denali_reason_live.py": "812318bcb8f5c3efc570ee047afc10793e2e4fbfd644a6e3cd4d07e4b9c47624",
+    "tools/denali_timer_clear_active_usb.py": "72ab9951013e019c6999932754aa9b1e1335bdea17ed55c9d2a510ac5927df3d",
+    "tools/denali_vm_live.py": "279df1e3cad2fae9310c36e3af52c0d7f09ea4aa73f03654aecf3c6e79353df7",
+    "tools/denali_vm_tcg.py": "cbc2e289097d8172f8cf5425dfec42551e6c12099acad38bf76a87e7f09ba95f",
+    "probe/denali_status_text.h": "18d564dafc8d5a0843d4cb1e7f5c73a2838a37f89466b9a7ded3b64b337385d3"
+  },
+  "bundle": "build/method-fix-bundle-fd0nm9cb",
+  "manifest_sha256": "4c167cdc1e86c80ff452c86b2a8830aa920513ed02a343dad4ccd5ad68fc1be8",
+  "files": {
+    "EFI/UniXNU/Payloads/MethodFix.efi": "46380c2b880d8ae46f1aca06a275df965479ec059c974cfd42818b9f995b7eeb",
+    "EFI/UniXNU/Payloads/method-fix.macho": "d166ee64df6f24c6abc535229dcf8b102fdef748d2e831b45db279a8b726a83a",
+    "EFI/UniXNU/Payloads/method-fix.macho.adt": "3237a665964dded115faaa6e5998400029666987c1746dd513d720abb352bd2b",
+    "EFI/UniXNU/Payloads/method-fix.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "EFI/UniXNU/unixnu.toml": "40d147b79ea4aeff550982ae1a56d7db9e005076aa900e00113ca738c0c30556"
+  },
+  "menu_serial_sha256": "6901c5432c0294eb6781940ad2f28888a6457bf2dbf0bdb819a1403699c244d8",
+  "raw_sha256": "9cd3360ed73b1fed08b5cbcf7c5d19e05faa65a896e681714e419601c4d60894",
+  "generated_loader_sha256": "ff1f601209d6d1746ccebe1ce5f21a37797d23d5674d2659c8f2814bfba645da",
+  "independent_loader_rebuilds": 2,
+  "normalized_delta": {
+    "append": "/chosen/crypto-hash-method",
+    "value_hex": "736861322d33383400",
+    "value_offset": 10240,
+    "tree_length": [
+      11544,
+      11592
+    ],
+    "trust_value_offset": [
+      10296,
+      10344
+    ],
+    "trust_start_relative_to_tree": 12288
+  },
+  "unchanged_fileset_sha256": "d166ee64df6f24c6abc535229dcf8b102fdef748d2e831b45db279a8b726a83a",
+  "original_trustcache_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "tcg_comparison_sha256": "b87d05b48ed993efb8ed8b18d9efb5515f81a7710df2291720d2eff0df538411",
+  "limits": "The same field kernel was gated through early VM only. Rehearsal stops at the menu. A fresh per-boot seed differs outside the normalized comparison.",
+  "install_ready": false,
+  "erase_authorized": false
+}

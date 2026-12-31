@@ -1,0 +1,632 @@
+{
+  "scope": "SOURCE = pre-map firmware protocol queries, then the existing post-EBS ROUTE marker on the same boot. Host tests, QEMU virt (including actual ExitBootServices in independent EFI apps), field driver build and menu rehearsal only. Not Denali execution.",
+  "status": "verified_source_tcg",
+  "predecessor": "evidence/denali-timer-period-live.json",
+  "commands": [
+    "python3 -Bu tools/denali_timer_source_tcg.py",
+    "python3 -Bu tools/denali_timer_snapshot.py --source --build build/GenFw-local build/timer-source-tcg-cbya9ekt"
+  ],
+  "tcg_capture": "build/timer-source-tcg-cbya9ekt",
+  "tcg_sha256": "f7574d22af3f5efd50ce64aa391b702d86481313d5235721f29f5fe6bc00d438",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "headers": {
+    "denali_timer_track.h": "da8c3924e63d2a60f6a8d0900371f080bbb7707326154096fa1e8a480618b3d2",
+    "denali_timer_cadence.h": "02d378cf541a0ce988fb90b60f6d230ed74caa09d39bf9787793760e41e0fee3",
+    "denali_timer_pair.h": "68b3b9eaaae522afdcec2b35c2db0a72038af95d6c94042cc2b20e59c05dbf72",
+    "denali_marker_gate.c": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6",
+    "denali_timer_period.h": "a23f5a7a3935d885a011835d93cc8bf80e213b7897466ad02c1131dd5fc81832",
+    "denali_timer_source.h": "ce66605c9466d778f4e0310f010a7e34042f82c8cddf4b25edfacdfe63d96a04",
+    "denali_timer_gtdt.h": "b53089ee69e7f130dabbb6f797bc8d84aa60d2dc4da03dc40fff30a3d9a0d2a0"
+  },
+  "irq_headers": {
+    "HardwareInterrupt.h": "02e53f93db0fb97eb5aaffd6b4ef544e6d47b6d67498b62c3a92ecdddb6b673d",
+    "HardwareInterrupt2.h": "8f84fe9e10f0ec143f92a81101c3e6266cc15ba6e74c7b6d511e52c8c27bf777"
+  },
+  "timer_protocol_sha256": "bb7f8e25df36f8b80ba8cbf82817affd70f27089ea1f77ebc3c21174e1b0129a",
+  "controls": [
+    "fixed",
+    "alternating",
+    "broken",
+    "multiple",
+    "irregular",
+    "unchanged",
+    "torn",
+    "initial-torn",
+    "limit",
+    "context",
+    "changed-context",
+    "disabled",
+    "masked",
+    "control-flip",
+    "backward",
+    "timeout",
+    "stalled",
+    "decreasing",
+    "no-time",
+    "overflow",
+    "range",
+    "sentinel",
+    "output-1",
+    "output-2",
+    "output-3",
+    "before-loop",
+    "after-queries",
+    "output-4",
+    "empty",
+    "no-locate",
+    "not-found",
+    "null",
+    "misaligned",
+    "no-get",
+    "get-error",
+    "untouched",
+    "invalid",
+    "disagree",
+    "lost-v1",
+    "no-v2",
+    "no-timer"
+  ],
+  "diskless_cases": [
+    "idle",
+    "wake",
+    "edge",
+    "timer",
+    "masked-due",
+    "asserted",
+    "enabled",
+    "pending",
+    "active",
+    "combined",
+    "context",
+    "due",
+    "sticky",
+    "matrix",
+    "two-state",
+    "fault"
+  ],
+  "repeated_cases": [
+    "due",
+    "sticky",
+    "matrix",
+    "two-state",
+    "fault"
+  ],
+  "efi_runs": [
+    {
+      "name": "efi",
+      "acpi": "on",
+      "attempt": 1,
+      "console": [
+        "SOURCE T DT GAP SKIP DAIF N 01E36600 0000CF55 00000079 00000200 000000A4",
+        "SOURCE D 01E07800 0002EE00 0002EE00 000238BC FFFF4ABC 0002DB4B 0001EA62",
+        "SOURCE P 00000000 000186A0 00000000 00000000 000186A0 00000000 FC2C1D29",
+        "SOURCE I 26 27 29 30 A1 A2 B1 B2 01010101 01010101 01010101 01010101 EC8334E5"
+      ],
+      "observation": {
+        "ticks": 31680000,
+        "largest_coherent_gap": 53077,
+        "skipped": 121,
+        "initial_daif": 512,
+        "changes": 164,
+        "compare_sum": 31488000,
+        "step_min": 192000,
+        "step_max": 192000,
+        "leads": [
+          145596,
+          -46404
+        ],
+        "offset_bounds": [187211, 125538],
+        "getter_status": [0, 0],
+        "period_100ns": [100000, 100000],
+        "interrupt_codes": {
+          "A1": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "A2": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "B1": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "B2": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "firmware_trace": {
+        "assertions": 164,
+        "ack_eoi_cval": 164
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000000000000000000000000000000",
+        "11111111111111110000000000000000"
+      ],
+      "comparison": {
+        "26": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "27": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "29": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "30": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        }
+      },
+      "sha256": {
+        "marker.text": "3962d5229c95111fc8c5c998af522991fcaca8a203b866ed22031de4dc528c16",
+        "p0.efi": "2952f14e36e3adee9005543aa0b22448e29ca4bd5c1fcfda2ef748755a8a287a",
+        "serial.log": "30211812790eb7511f337012cc75f403b00911ad52b02a067c70fb563d8ae621",
+        "qemu.log": "8ae7f2b2062b52971849149b072002414a42e42e877ad7187e7dd60ca8a578e1",
+        "attempt.bin": "16abab341fb7f370e27e4dadcf81766dd0dfd0ae64469477bb2cf6614938b2af",
+        "frame.raw": "963d879542e09357ac5ff645424837de3c6834f396ce621d1dc591ec2ce0f6d2",
+        "loaded.macho": "bcbf6dbcd542a5ba97f83ab7e7af70a90ef87c1d3180d7085592d60c025e2acb"
+      }
+    },
+    {
+      "name": "efi-repeat",
+      "acpi": "off",
+      "attempt": 1,
+      "console": [
+        "SOURCE T DT GAP SKIP DAIF N 01E36600 00012D62 0000007E 00000200 000000A5",
+        "SOURCE D 01E36600 0002EE00 0002EE00 0000B771 0000B771 0002E703 0001EBA9",
+        "SOURCE P 00000000 000186A0 00000000 00000000 000186A0 00000000 FC28D8AD",
+        "SOURCE I 26 27 29 30 A1 A2 B1 B2 01010101 01010101 01010101 01010101 CBBA1269"
+      ],
+      "observation": {
+        "ticks": 31680000,
+        "largest_coherent_gap": 77154,
+        "skipped": 126,
+        "initial_daif": 512,
+        "changes": 165,
+        "compare_sum": 31680000,
+        "step_min": 192000,
+        "step_max": 192000,
+        "leads": [46961, 46961],
+        "offset_bounds": [190211, 125865],
+        "getter_status": [0, 0],
+        "period_100ns": [100000, 100000],
+        "interrupt_codes": {
+          "A1": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "A2": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "B1": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "B2": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "firmware_trace": {
+        "assertions": 165,
+        "ack_eoi_cval": 165
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000000000000000000000000000000",
+        "11111111111111110000000000000000"
+      ],
+      "comparison": {
+        "26": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "27": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "29": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "30": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        }
+      },
+      "sha256": {
+        "marker.text": "3962d5229c95111fc8c5c998af522991fcaca8a203b866ed22031de4dc528c16",
+        "p0.efi": "2952f14e36e3adee9005543aa0b22448e29ca4bd5c1fcfda2ef748755a8a287a",
+        "serial.log": "be4d5061b950787e81445fbc6a11ab855cf9b1893571c8264d7d0696c28085cc",
+        "qemu.log": "8d7eb855e6605b82b921edd85d702b0861e430165d2d2185ab0f92eb4b9a5cbc",
+        "attempt.bin": "16abab341fb7f370e27e4dadcf81766dd0dfd0ae64469477bb2cf6614938b2af",
+        "frame.raw": "963d879542e09357ac5ff645424837de3c6834f396ce621d1dc591ec2ce0f6d2",
+        "loaded.macho": "bcbf6dbcd542a5ba97f83ab7e7af70a90ef87c1d3180d7085592d60c025e2acb"
+      }
+    },
+    {
+      "name": "stale",
+      "acpi": "on",
+      "attempt": 2,
+      "console": [
+        "SOURCE T DT GAP SKIP DAIF N 01E36600 00005DE7 0000007A 00000200 000000A5",
+        "SOURCE D 01E36600 0002EE00 0002EE00 000164BF 000164BF 0002D355 0001E4FA",
+        "SOURCE P 00000000 000186A0 00000000 00000000 000186A0 00000000 FC2867ED",
+        "SOURCE I 26 27 29 30 A1 A2 B1 B2 01010101 01010101 01010101 01010101 D36F41A9"
+      ],
+      "observation": {
+        "ticks": 31680000,
+        "largest_coherent_gap": 24039,
+        "skipped": 122,
+        "initial_daif": 512,
+        "changes": 165,
+        "compare_sum": 31680000,
+        "step_min": 192000,
+        "step_max": 192000,
+        "leads": [91327, 91327],
+        "offset_bounds": [185173, 124154],
+        "getter_status": [0, 0],
+        "period_100ns": [100000, 100000],
+        "interrupt_codes": {
+          "A1": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "A2": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "B1": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "B2": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "firmware_trace": {
+        "assertions": 165,
+        "ack_eoi_cval": 165
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000000000000000000000000000000",
+        "11111111111111110000000000000000"
+      ],
+      "comparison": {
+        "26": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "27": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "29": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "30": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        }
+      },
+      "sha256": {
+        "marker.text": "3962d5229c95111fc8c5c998af522991fcaca8a203b866ed22031de4dc528c16",
+        "p0.efi": "f9e9f9903a1fa5c752d67bd521b10b5b7007bb6d974ff6f6142980d020e56dd2",
+        "serial.log": "68a2dd0d2bf036794793f7028c0e40c67d169769bbf2eacc61904b3daadb9cf8",
+        "qemu.log": "e5d6fb1db621f34563057b735194f9bfd525f319a42fffb7b7b0fa2eb8b6963a",
+        "attempt.bin": "8a023a9e4affbb255a6b48ae85cc4a7d1a1b9e8e6809fe9e48535c01c1fc071a",
+        "frame.raw": "963d879542e09357ac5ff645424837de3c6834f396ce621d1dc591ec2ce0f6d2",
+        "loaded.macho": "bcbf6dbcd542a5ba97f83ab7e7af70a90ef87c1d3180d7085592d60c025e2acb"
+      }
+    },
+    {
+      "name": "stale-repeat",
+      "acpi": "off",
+      "attempt": 2,
+      "console": [
+        "SOURCE T DT GAP SKIP DAIF N 01E36600 000055DD 0000008B 00000200 000000A5",
+        "SOURCE D 01E36600 0002EE00 0002EE00 0001457F 0001457F 0002DF80 0001E8BB",
+        "SOURCE P 00000000 000186A0 00000000 00000000 000186A0 00000000 FC289E7A",
+        "SOURCE I 26 27 29 30 A1 A2 B1 B2 01010101 01010101 01010101 01010101 AE91F6B6"
+      ],
+      "observation": {
+        "ticks": 31680000,
+        "largest_coherent_gap": 21981,
+        "skipped": 139,
+        "initial_daif": 512,
+        "changes": 165,
+        "compare_sum": 31680000,
+        "step_min": 192000,
+        "step_max": 192000,
+        "leads": [83327, 83327],
+        "offset_bounds": [188288, 125115],
+        "getter_status": [0, 0],
+        "period_100ns": [100000, 100000],
+        "interrupt_codes": {
+          "A1": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "A2": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "B1": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "B2": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "firmware_trace": {
+        "assertions": 165,
+        "ack_eoi_cval": 165
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000000000000000000000000000000",
+        "11111111111111110000000000000000"
+      ],
+      "comparison": {
+        "26": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "27": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "29": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        },
+        "30": {
+          "firmware_enabled": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "post_enable": 0,
+          "post_pending": 0,
+          "post_active": 0,
+          "post_group_bit": 1
+        }
+      },
+      "sha256": {
+        "marker.text": "3962d5229c95111fc8c5c998af522991fcaca8a203b866ed22031de4dc528c16",
+        "p0.efi": "f9e9f9903a1fa5c752d67bd521b10b5b7007bb6d974ff6f6142980d020e56dd2",
+        "serial.log": "7e8b0ffe2b4af2e9ed022087516c5ae9d2a2f0f48c78820167631b8be5b2eca3",
+        "qemu.log": "d2f961987b83f2bed27827c2f162716233405dc59eb2597596f6fd56b01e73bf",
+        "attempt.bin": "8a023a9e4affbb255a6b48ae85cc4a7d1a1b9e8e6809fe9e48535c01c1fc071a",
+        "frame.raw": "963d879542e09357ac5ff645424837de3c6834f396ce621d1dc591ec2ce0f6d2",
+        "loaded.macho": "bcbf6dbcd542a5ba97f83ab7e7af70a90ef87c1d3180d7085592d60c025e2acb"
+      }
+    },
+    {
+      "name": "wrong-frequency",
+      "acpi": "on",
+      "result": "wrong frequency; aborted and returned to BDS",
+      "sha256": {
+        "marker.text": "3962d5229c95111fc8c5c998af522991fcaca8a203b866ed22031de4dc528c16",
+        "p0.efi": "2952f14e36e3adee9005543aa0b22448e29ca4bd5c1fcfda2ef748755a8a287a",
+        "serial.log": "81f3a10ea51f00ccec39a346d91f257407c3a5fdeda451efec8e53268a9d3603",
+        "qemu.log": "986207adcd8d15fc7ca727ea0c84368e2c90b8ffe8d1b3d84f291646f847638a"
+      }
+    }
+  ],
+  "analysis": [
+    "41 ASan/UBSan scripted runs include every source result code, both interfaces disagreeing, v1 lost, v2 absent, no timer interface, all four output failures, changed contexts, and duration, range and poll limits. Mocks validate instance, GUID, call order, fixed source numbers, getter output sentinel and absence of calls in the measurement loop.",
+    "16 diskless ROUTE cases and five repeats check the full frame and trace, including due and sticky, non-symmetric maps, failure and two-state controls. Only boot arguments, base, framebuffer, GICR and GICD addresses relocate from the reviewed field page.",
+    "Independent EFI app uses QEMU RAM and the reviewed DarwinEnter object. Real virt ACPI on/off with normal and stale first keys. Four green runs; attempted exit number from a QMP-only sentinel, not a field result. 20 MHz rejected before source queries or exit; BDS resumed. No board-specific map acceptance simulated.",
+    "On these virt boots the valid GTDT or explicit missing-ACPI report precedes SOURCE. Both protocols, both sides: all four sources reported enabled; sixteen ISENABLER0 reads at 0x6c000000. In the trace between the two groups, CPU0 IAR1/EOIR1 pairs identify only INTID 27. These are the guest firmware's operations, not instructions added to the probe.",
+    "After the reads, firmware programs individual ICENABLER0 bits and disables the distributor. After that last disable the traced accesses are the eleven ROUTE transactions, including WAKER read/write/read. WETMSIPA=10000000, CTLR low byte 0x50, TYPER low half 0x0008, P/A/G/I masks 0/0/ffff/0, same full 64-row frame in all four cases. Not a prediction about Surface pending or delivery."
+  ],
+  "extra_trace_control": {
+    "scope": "Separate guest from the initial incomplete batch; not a field prerequisite. Demonstrates why trace validation must allow more than one ACK/EOI/CVAL triple within a high level.",
+    "directory": "build/timer-source-tcg-s58dt8p8/stale",
+    "qemu_log_sha256": "486edb7d4e3911ebccc281baffabe36ca19d641ee3460d7f5e699cc9ccfcae5a",
+    "serial_sha256": "71bdebd8abec62e60ca69241867141a6e6f58ecf4962df6317a0f8540c95fb35",
+    "assertions": 158,
+    "ack_eoi_cval": 159,
+    "coherent_changes": 158
+  },
+  "local_source_reference": {
+    "edk2_commit": "cfb93724a06ff86ff5ba971413368a7809ee42a5",
+    "timer": "ArmPkg/Drivers/TimerDxe/TimerDxe.c:373-440 registers handlers for multiple timer PPIs (hypervisor when nonzero).",
+    "timer_sha256": "cc1fc7fce3b3849ca39c27a306179e4f0b579ae0f329e0f5ad7bcb81734dc90a",
+    "gic": "ArmPkg/Drivers/ArmGicDxe/GicV3/ArmGicV3Dxe.c:267-278,395-408,717-740: enable read and exit disables. These files are not identified as either firmware binary.",
+    "gic_sha256": "3db3e849bee5176eab182e9051690a34a3ffc3f3fac29cc161ca21c25606c1dc"
+  },
+  "field_bundle": "build/timer-source-bundle-6mar9dhp",
+  "manifest_sha256": "275dfdbf9a09a7a927a1dca2478d2dadcf17c7537b5fe50d641d31ef2fa927ba",
+  "field_raw_link_sha256": "890c1fd7d19c3c51b7a6239705391500ae3888ea4528a56e48c6d641bbbf86ed",
+  "field_source_sha256": "6f2ff47116f2955c1c4a8463b9d4122568e87d7072f5957237c09ad871a30c6f",
+  "field_menu_sha256": "1c9f9e45ac4bc8e7eedc587c88584365532b9db53460820763f6d4b4d08dad10",
+  "field_driver_sha256": "42231ae99277021c4982a4c1ce29686e7c01007ede2fffff3ceb7cadbd878603",
+  "field_marker_sha256": "dfc1575ab7fe433f6e752cb67879f601aeba4548d767cc1ca7bcbe1195d62dbe",
+  "field_adt_sha256": "7a58e1e6234b3bfc3d8e038fecef7e355c48dafd32a33c063927f66a96bb5b52",
+  "prior_menu_sha256": "e59ac8e70be19ecd74504647b6e9f2fb0784ddc957f89a98d4d520566531714d",
+  "prior_receipt_sha256": "4e4615d9a80d5d15e3a4c2b44df7875e60c5155fbdd113d4d47a616094c93f63",
+  "genfw_sha256": "e7be589f85db32ec1e12219eed2cac302aa89abc5eeabc99d4fc44e72e642b5a",
+  "menu_serial_sha256": "4c22585ce3d3c10974dfd145dee4389fed7e8c717f54a6c1c61b4c58edc505ad",
+  "text_sha256": "85f8546253e10127bc015aecfcef5131d4c292e627b94721809976bb408693a4",
+  "gate_sha256": "b3df1116cc0d5bef8d81efbc592b0ff9e3b6605e9ff56ecee1eac588ad90f4c6",
+  "getter_sha256": "5d56b20ad03b380fa9a0fcc620a2ec246d633bd279ac9dbf49ccb58c6e1450ad",
+  "collector_sha256": "599f5978ed4b2f62fb9cadd5c62a595d928e9d90af5e6749983a9eb72554ae32",
+  "field_checks": [
+    "Two raw links match, two GenFw outputs match, SIMD control unchanged. Actual field EFI driver installed by UniXNU in the menu rehearsal. No automatic selection or execution.",
+    "Linked PE RVA [0x1000,0x1368) matches ROUTE gate, [0x5918,0x5b18) matches PERIOD collector. In [0x5800,0x5918) only LocateProtocol and GetInterruptSourceState via +0x140 and +0x18. Timer.GetTimerPeriod via +0x10. No registration, setters, trigger requests, IRQ/FIQ unmask, ACK/EOI/DIR, clearing, secondary CPU or disk commands by this probe.",
+    "GTDT metadata before M. All added getters after M and before ARMED and final map acquisition. Four SOURCE lines; ordered bytes 26/27/29/30 in each word A1,A2,B1,B2. Failures are not false. No PAIR exit samples or EBS notification callbacks. After successful EBS the unchanged ROUTE marker temporarily sets local vectors and may wake the redistributor if needed. It does not measure delivery."
+  ],
+  "usb_staged": false,
+  "hardware_execution": false
+}

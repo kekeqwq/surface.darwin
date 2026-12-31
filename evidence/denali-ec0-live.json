@@ -1,0 +1,8 @@
+{
+  "payload_record": "denali-ec0-usb.json",
+  "observation_source": "Operator photo IMG_0201.jpeg, visually reviewed",
+  "onscreen": ["S107", "E014"],
+  "green_handoff": true,
+  "interpretation": "S107 is after successful C++ initialization and before module dispatch. The E014 label maps to step 125, emitted after the armed EC 0x00 observer read the saved PC word and classified bits 31:29 as 0b111. The after-call S111 marker is not visible.",
+  "limits": "This does not identify an instruction, its location, whether the callback itself was entered, or why the exception occurred. The menu remains visible as background; the photo does not establish a return to firmware. No new root, storage, interrupt or userspace result. No need to repeat this payload."
+}

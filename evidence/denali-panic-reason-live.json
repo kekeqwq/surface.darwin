@@ -1,0 +1,43 @@
+{
+  "scope": "Single-core panic reason diagnostic, photographed on Surface",
+  "record": {
+    "kc_offset": 77010420,
+    "word": 3892305663,
+    "esr": 33554432,
+    "saved_mode_daif": 964,
+    "observer_fpen": 3,
+    "pc": 18446744005184542196,
+    "words": [
+      2761364980,
+      3892305663,
+      3756291196
+    ],
+    "tags_without_crc": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "visible": "L:PANIC: NON-SENSICAL CRYPTO HASH METHOD:",
+    "truncation_marker": false,
+    "text_crc": false,
+    "fileset_sha256": "d166ee64df6f24c6abc535229dcf8b102fdef748d2e831b45db279a8b726a83a",
+    "map_sha256": "e308e933c96d454f42c2f8b0126241518738aff4bfe36fd9cb515428b1546b51",
+    "receipt_sha256": "1785a8533a6fdaec41417574005cb151b55af8ee0ea843af26d17b1a71a059dd",
+    "symbol": "_DebuggerTrapWithState+0x124",
+    "method_present": false,
+    "photos": {
+      "close.jpg": "cf8b483141e9601b4b61e0bbfea0ee986839937a0fafa194aff7a86bd9643de7",
+      "close.bmp": "f5ef04b1b6bcdd21a9f0fdadf1cf0ce2db62c57f302a18c6c6b6381faf29fed2",
+      "wide.jpg": "b43e04ab584e5bceba38f26de6bbcc9563a2e582e1503c9ad7105d11e486ade6",
+      "wide.bmp": "3751654772eec84638a108b611ade23bec53b39f6f93c2c84408bcfdd6b3ac14"
+    }
+  },
+  "source_script": "tools/denali_reason_live.py",
+  "root_cause_hypothesis": "AppleImage4 requires /chosen/crypto-hash-method (sha2-384). The single-CPU diagnostic ADT is the C2 dry projection and lacks that property; XNU panics with \"non-sensical crypto hash method\".",
+  "reproduced_tcg": "build/denali-phase-sim-sucydl7j/ledger-method-iqer6my5",
+  "candidate_sha256": "c72c42bbf07e1ffcea4c0a341f5343016e2a3c2f74ae8e4f0cce8679926d63f4",
+  "usb_sha256": "a41c03ec947bbfdb4bf10ac3d487e2f9ed47d47b820ddcc867e71ae7284d452d",
+  "install_ready": false,
+  "erase_authorized": false
+}

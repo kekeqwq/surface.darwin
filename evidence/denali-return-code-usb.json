@@ -1,0 +1,63 @@
+{
+  "scope": "Manual single-CPU return-code diagnostic staged on DENALIP2. This is a deployment record, not a Surface boot.",
+  "candidate": "evidence/denali-return-code-candidate.json",
+  "candidate_sha256": "9706a2e45e07df18bf098a44cc5e208cee16704d408b4a32a7c2de7f2aa886ff",
+  "manifest_sha256": "1f1616bdd1d5d7e60349359bcd4e8fa5029ce2c6f8ad1e9d8d2181d9180e7576",
+  "prior_usb_sha256": "08564cfe5ee266a40968c9e81d52149fa6c1ce21f632b05275fe7d18c30fb87b",
+  "prior_receipt_sha256": "9fe05dcbfbfb008a9a098008830f50f46224aaff02cab45fdb1794ac3f46d401",
+  "detach_sha256": "a39e4fb4ec80ab3e84ba6ceac182de72fb53b6733bcf8ca686e47d305c7de7eb",
+  "reconnect": {
+    "physical_replug_claimed": false,
+    "device_only_reenumeration": true,
+    "new_usb_session": true,
+    "same_serial_vendor_product_and_port": true,
+    "io_storage_driver_rescan": "unsupported",
+    "first_interface_open": "failed before sending commands; normal matching restored",
+    "fresh_interface_commands": [
+      "SCSI opcode 12, receive 36, status 0",
+      "SCSI opcode 00, receive 0, status 0"
+    ],
+    "load_medium_sent": false,
+    "normal_driver_matching_restored": true,
+    "whole_hub_reset": false,
+    "root_or_sudo_for_reconnect": false,
+    "private_logs": "build/return-reconnect-hE5NONNa",
+    "log_sha256": {
+      "reattach.log": "e902b0f6ae2a4eafc84408a076174dbdd0fb732af04c20fddcdc97005c363160",
+      "reload.log": "6e9a71cd8c00189130d92b90002bca3068086cbe8f8d7fe7ea880e6dc45eac82",
+      "activate.log": "81247988cd5fc01b2d322ea23b301fa1e08a58f71beff35e909370cb813c5102",
+      "deploy.log": "a5eac449529a688f63a7d07db222e074c3d3aa81ff17fcff1fc6a20289daaf5d"
+    }
+  },
+  "receipt": "build/return-code-bundle-zf6vj9y4/usb-readback.json",
+  "receipt_sha256": "2ee04147a9509d048a1c3126f0ec94ed253e76ae9c881f16744cb2968637f1f0",
+  "volume": "DENALIP2",
+  "prior_count": 115,
+  "read_only_verified": 120,
+  "unchanged_nonmenu": 114,
+  "overlay_sha256": {
+    "EFI/UniXNU/Payloads/ReturnCode.efi": "2ae258d597ee1b2c10258c5319dd10d3b9549d0853c6fe595efbd8e80fdb9d43",
+    "EFI/UniXNU/Payloads/return-code.macho": "612d5d2eb6aef56c1b66309b01e5fbf6cd01ca824fd87675c8736af1f3c461e8",
+    "EFI/UniXNU/Payloads/return-code.macho.adt": "152588d9684b315e91b4b84860aec8b29bb0805326c2e52577537f09a747d740",
+    "EFI/UniXNU/Payloads/return-code.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "EFI/UniXNU/unixnu.toml": "b939ce3e85d54c026ae239c8e72682e15f5957cc42ef1d38532893f43eb1194e"
+  },
+  "usb_rollback": "EFI/UniXNU/unixnu.before-return-code.toml",
+  "rollback_sha256": "40d147b79ea4aeff550982ae1a56d7db9e005076aa900e00113ca738c0c30556",
+  "receipt_fields": {
+    "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+    "whole_bytes": 30765219840,
+    "disk_at_deployment": "disk4",
+    "partition_at_deployment": "disk4s1",
+    "local_rollback": "build/return-code-bundle-zf6vj9y4/return-code-usb-prior-agw_6a8x/unixnu.before-return-code.toml",
+    "ejected": true,
+    "hardware_execution": false,
+    "internal_media_modified": false
+  },
+  "manual_entry": "Denali XNU return code - terminal test",
+  "hardware_execution": false,
+  "internal_media_modified": false,
+  "ejected": true,
+  "install_ready": false,
+  "erase_authorized": false
+}

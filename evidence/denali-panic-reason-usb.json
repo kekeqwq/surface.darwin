@@ -1,0 +1,30 @@
+{
+  "scope": "Single-core panic reason diagnostic staged; no execution claimed",
+  "candidate": "evidence/denali-panic-reason-candidate.json",
+  "candidate_sha256": "c72c42bbf07e1ffcea4c0a341f5343016e2a3c2f74ae8e4f0cce8679926d63f4",
+  "manifest_sha256": "420f47f6dc3f4ba2388c8ac8bbf7e0f263b9be1da764b74e8ac12a5d79cb7449",
+  "receipt": "build/panic-reason-bundle-g9djz95u/usb-readback.json",
+  "receipt_sha256": "1785a8533a6fdaec41417574005cb151b55af8ee0ea843af26d17b1a71a059dd",
+  "previous_receipt_sha256": "74f6767cfbdb375338355a85ce0aead63d99c93cf03bc510e73e51bf2562d50e",
+  "volume": "DENALIP2",
+  "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+  "whole_bytes": 30765219840,
+  "prior_count": 105,
+  "read_only_verified": 110,
+  "unchanged": 104,
+  "menu_backup": "EFI/UniXNU/unixnu.before-panic-reason.toml",
+  "local_rollback": "build/panic-reason-bundle-g9djz95u/panic-reason-usb-prior-oqv6fafo/unixnu.before-panic-reason.toml",
+  "prior_menu_sha256": "750b44ef7ab1dcac93cd980ddb7551e207459c87ec3f8a208dc7824267c150ca",
+  "new_sha256": {
+    "EFI/UniXNU/Payloads/PanicReason.efi": "0c3e49cd4ac35920ceb620443f9a30f50838d28621ca602c258b1e61eb546b0f",
+    "EFI/UniXNU/Payloads/panic-reason.macho": "d166ee64df6f24c6abc535229dcf8b102fdef748d2e831b45db279a8b726a83a",
+    "EFI/UniXNU/Payloads/panic-reason.macho.adt": "09298db78914ec69e26ded327b922cef3896a769b0cab4dc840fd14c2d511a93",
+    "EFI/UniXNU/Payloads/panic-reason.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "EFI/UniXNU/unixnu.toml": "ca1b84a3de4a154a1cf83f17414c6c69c9ac2c6809a1b03164b796123398be97"
+  },
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

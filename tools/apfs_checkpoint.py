@@ -68,8 +68,13 @@ def parse_nx(page, size):
 def checkpoint(read, blocks):
     require(type(blocks) is int and 0 < blocks < BLOCK_LIMIT, 'APFS partition block count')
     nx = parse_nx(read(0), blocks)
+    return checkpoint_objects(read, blocks, nx)
+
+
+def checkpoint_objects(read, blocks, nx):
+    """Check a parsed NXSB's own object graph; never choose a checkpoint here."""
     descriptors = active(nx.descriptors)
-    require(parse_nx(read(descriptors[-1]), blocks) == nx, 'current checkpoint NXSB differs from base NXSB')
+    require(parse_nx(read(descriptors[-1]), blocks) == nx, 'checkpoint NXSB differs from supplied NXSB')
     allowed = set(active(nx.data))
     seen = {}
     used = set()

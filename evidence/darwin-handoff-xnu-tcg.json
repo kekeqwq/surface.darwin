@@ -1,0 +1,658 @@
+{
+  "capture_driver_sha256": "1bea5791e42f8feb0b7fff6198ac267ccfcbaf9b2e37e2e12a90488cbf07cf7f",
+  "capture_sha256": "66ba18b3ae4939f7f89beefa850fdf99dfac8457275b6587038092e44ca8f5d4",
+  "cold_mount_tested": false,
+  "cut": "The QEMU instruction execution callback exits this child with 86 before executing the final HVC.",
+  "erase_authorized": false,
+  "generation": 0,
+  "guest_efi_unchanged": true,
+  "guest_reboot_completed": false,
+  "hardware_execution": false,
+  "install_ready": false,
+  "next_generation_takeover": false,
+  "no_reboot": true,
+  "observer_builds_per_rehearsal": 2,
+  "physical_power_loss": false,
+  "pid1_executed": true,
+  "preflight_reference_sha256": "3a7f8c05ce89179ca3d4feb295c1a9abfcff1d4bdd8f0215321de298b7b43c16",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "qualification_driver_sha256": "434fd8964d51034a6aa75fa9bd9a4a0ee0e61ea869fdb87694dd3c6b197e1cb5",
+  "request": "Same callback returns; QEMU logs PSCI SYSTEM_RESET. -no-reboot ends this child with 0.",
+  "results": {
+    "argv_sha256": {
+      "cut": "2890ebb2aaa294af17e2a0130899123042f204121879b13343cc4e3134b84c78",
+      "request": "81017109732e2873f66c95544f92e75eeac3ec758ef3c15d4806fadc7ea9b178"
+    },
+    "boots": {
+      "cut": {
+        "allowed": true,
+        "attempts": 1,
+        "block0": {
+          "catalog_page": 178,
+          "catalog_xid": 5,
+          "extents": [
+            [
+              165,
+              1,
+              17
+            ],
+            [
+              176,
+              1,
+              18
+            ]
+          ],
+          "records": 17,
+          "saved": true,
+          "temporary": false,
+          "xid": 6
+        },
+        "bus_master_disabled": true,
+        "callback_path": [
+          "gate.type",
+          "gate.ram",
+          "gate.ready",
+          "gate.allow"
+        ],
+        "cid322_status": 0,
+        "cid338_signed_w0": 0,
+        "cid338_status": 0,
+        "cid597_status": 0,
+        "command_readback": 0,
+        "commands": 593,
+        "completed_writes_ok": 34,
+        "confirmation_after_stop": true,
+        "controller_stopped": true,
+        "copyout_sizes": [
+          4,
+          4,
+          4
+        ],
+        "cpu_rows": 2376,
+        "df_after_refusals": 0,
+        "direct_returns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "driver_returns": 592,
+        "el0_before_shutdown": 28,
+        "entry_sp_mod16": [
+          8,
+          8,
+          8
+        ],
+        "event_sequence": [
+          "finish",
+          "store",
+          "valid_dsb",
+          "compare",
+          "close",
+          "close_dsb",
+          "closed",
+          "publish_call",
+          "returned",
+          "wrapper",
+          "hvc"
+        ],
+        "execution": {
+          "host_signal": null,
+          "qemu_exit": 86,
+          "qemu_pid": 19142,
+          "sent": 6
+        },
+        "file_page": 176,
+        "final_readback": 259,
+        "finish_return_w0": 1,
+        "firmware_reads": 136,
+        "flushes": 3,
+        "flushes_ok": 3,
+        "global_forced_mounts": 2,
+        "global_shutdown": true,
+        "heartbeats": 6,
+        "how": 0,
+        "hvc_instruction_callback": true,
+        "inline_header_cid": 7,
+        "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+        "job_exit_after_stop": 23,
+        "logs": {
+          "checkpoint.conf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "cpu.log": "ae6a3a1d4223f3ce8d5ed222304223a364d354d255a0a0c528f60ed79993231e",
+          "run.json": "19746616a8f3fb3b42ec0d2b96719062f1a2f4c51c89e7371b486e41af8c81f7",
+          "serial.log": "e8c6dc2936d2996752679175db2f29f39b5f881df50e84e7e6bea20e93b41754",
+          "snapshot.zlib": "bea4ff72894cfdd129b59ce4a8c2f2444bb14489b86d09a34309b9278139e659"
+        },
+        "map_xid": 5,
+        "marker_page": 165,
+        "md0_restored": true,
+        "mse_disabled_before_stop_receipt": false,
+        "normal_sync": true,
+        "nxsb_page2_xid": 5,
+        "out_digest": true,
+        "output": "c292d4decd3d6e6e4579e19144623740fb5baf5d628ca2461adfc3b7e4ef2333",
+        "overlay_pages": 31,
+        "preflight_copyout_sizes": [
+          4
+        ],
+        "preflight_returns": [
+          0
+        ],
+        "preflight_status": [
+          2
+        ],
+        "psci_calls": 5,
+        "psci_reset_requested": false,
+        "qemu_pid": 19142,
+        "query_results": [
+          1,
+          2,
+          2
+        ],
+        "query_returns": [
+          0,
+          0,
+          0
+        ],
+        "ramblock_errors": 0,
+        "raw_duplicates": 0,
+        "reads": 556,
+        "ready_at_gate": 1,
+        "reboot_calls": 1,
+        "receipt_queries": 4,
+        "rechecked_after_job": true,
+        "release_events": [],
+        "reported_checked": true,
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "scratch_forced": false,
+        "statfs_calls": 7,
+        "store_events": [
+          [
+            1,
+            1,
+            0,
+            292
+          ],
+          [
+            2,
+            3,
+            0,
+            49
+          ],
+          [
+            3,
+            34,
+            3,
+            1
+          ]
+        ],
+        "submitted_writes": 34,
+        "successor_published": true,
+        "syscall": 159,
+        "syscall_reboot": 55,
+        "sysctl": 274,
+        "ticket_before_request": [
+          [
+            1,
+            0,
+            1,
+            292
+          ],
+          [
+            2,
+            0,
+            8194,
+            556
+          ]
+        ],
+        "ticket_events": [
+          [
+            1,
+            0,
+            1,
+            292
+          ],
+          [
+            2,
+            0,
+            8194,
+            556
+          ],
+          [
+            3,
+            0,
+            1,
+            1
+          ]
+        ],
+        "ticket_finish_called": true,
+        "ticket_mse_cleared_at_dispatch": true,
+        "ticks": 5,
+        "transitions": [
+          [
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            2,
+            1,
+            4,
+            1
+          ],
+          [
+            3,
+            4,
+            2,
+            2
+          ]
+        ],
+        "unix_dispatches": 152,
+        "unmount_flags": 0,
+        "valid_word_readback": true,
+        "vfs_projection": 487,
+        "vfs_returns": {
+          "_VFS_SYNC": 0,
+          "_VFS_UNMOUNT": 0,
+          "_mac_mount_check_umount": 0,
+          "_safedounmount": 0,
+          "_unmount": 0,
+          "_vflush": 0
+        },
+        "wait_mode": 1,
+        "withref": 1
+      },
+      "request": {
+        "allowed": true,
+        "attempts": 1,
+        "block0": {
+          "catalog_page": 178,
+          "catalog_xid": 5,
+          "extents": [
+            [
+              165,
+              1,
+              17
+            ],
+            [
+              176,
+              1,
+              18
+            ]
+          ],
+          "records": 17,
+          "saved": true,
+          "temporary": false,
+          "xid": 6
+        },
+        "bus_master_disabled": true,
+        "callback_path": [
+          "gate.type",
+          "gate.ram",
+          "gate.ready",
+          "gate.allow"
+        ],
+        "cid322_status": 0,
+        "cid338_signed_w0": 0,
+        "cid338_status": 0,
+        "cid597_status": 0,
+        "command_readback": 0,
+        "commands": 593,
+        "completed_writes_ok": 34,
+        "confirmation_after_stop": true,
+        "controller_stopped": true,
+        "copyout_sizes": [
+          4,
+          4,
+          4
+        ],
+        "cpu_rows": 2376,
+        "df_after_refusals": 0,
+        "direct_returns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "driver_returns": 592,
+        "el0_before_shutdown": 28,
+        "entry_sp_mod16": [
+          8,
+          8,
+          8
+        ],
+        "event_sequence": [
+          "finish",
+          "store",
+          "valid_dsb",
+          "compare",
+          "close",
+          "close_dsb",
+          "closed",
+          "publish_call",
+          "returned",
+          "wrapper",
+          "hvc"
+        ],
+        "execution": {
+          "host_signal": null,
+          "qemu_exit": 0,
+          "qemu_pid": 20007,
+          "sent": 6
+        },
+        "file_page": 176,
+        "final_readback": 259,
+        "finish_return_w0": 1,
+        "firmware_reads": 136,
+        "flushes": 3,
+        "flushes_ok": 3,
+        "global_forced_mounts": 2,
+        "global_shutdown": true,
+        "heartbeats": 6,
+        "how": 0,
+        "hvc_instruction_callback": true,
+        "inline_header_cid": 7,
+        "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+        "job_exit_after_stop": 23,
+        "logs": {
+          "checkpoint.conf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "cpu.log": "ccad86c9bb95afbdc2b65aabb9ec245c851bb888f2ebad7e9c782f4fd306d742",
+          "run.json": "fdc9ce0e836c0e9403c3b05518e2b2d2af25744170c504dd7caad0221ab74caa",
+          "serial.log": "15c6193a3eda3358daf082e448683de4875b8bf29650c4c0ddcebd89d85458d5",
+          "snapshot.zlib": "5916b86c42838a5112ff69b77c2f0daa625de099841e51dea79390dcab63be1f"
+        },
+        "map_xid": 5,
+        "marker_page": 165,
+        "md0_restored": true,
+        "mse_disabled_before_stop_receipt": false,
+        "normal_sync": true,
+        "nxsb_page2_xid": 5,
+        "out_digest": true,
+        "output": "57f63dee6180df0b837e662051665aabdb7fd8af00ef0c75d28a76bb8940bdfa",
+        "overlay_pages": 31,
+        "preflight_copyout_sizes": [
+          4
+        ],
+        "preflight_returns": [
+          0
+        ],
+        "preflight_status": [
+          2
+        ],
+        "psci_calls": 6,
+        "psci_reset_requested": true,
+        "qemu_pid": 20007,
+        "query_results": [
+          1,
+          2,
+          2
+        ],
+        "query_returns": [
+          0,
+          0,
+          0
+        ],
+        "ramblock_errors": 0,
+        "raw_duplicates": 0,
+        "reads": 556,
+        "ready_at_gate": 1,
+        "reboot_calls": 1,
+        "receipt_queries": 4,
+        "rechecked_after_job": true,
+        "release_events": [],
+        "reported_checked": true,
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "scratch_forced": false,
+        "statfs_calls": 7,
+        "store_events": [
+          [
+            1,
+            1,
+            0,
+            292
+          ],
+          [
+            2,
+            3,
+            0,
+            49
+          ],
+          [
+            3,
+            34,
+            3,
+            1
+          ]
+        ],
+        "submitted_writes": 34,
+        "successor_published": true,
+        "syscall": 159,
+        "syscall_reboot": 55,
+        "sysctl": 274,
+        "ticket_before_request": [
+          [
+            1,
+            0,
+            1,
+            292
+          ],
+          [
+            2,
+            0,
+            8194,
+            556
+          ]
+        ],
+        "ticket_events": [
+          [
+            1,
+            0,
+            1,
+            292
+          ],
+          [
+            2,
+            0,
+            8194,
+            556
+          ],
+          [
+            3,
+            0,
+            1,
+            1
+          ]
+        ],
+        "ticket_finish_called": true,
+        "ticket_mse_cleared_at_dispatch": true,
+        "ticks": 5,
+        "transitions": [
+          [
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            2,
+            1,
+            4,
+            1
+          ],
+          [
+            3,
+            4,
+            2,
+            2
+          ]
+        ],
+        "unix_dispatches": 152,
+        "unmount_flags": 0,
+        "valid_word_readback": true,
+        "vfs_projection": 487,
+        "vfs_returns": {
+          "_VFS_SYNC": 0,
+          "_VFS_UNMOUNT": 0,
+          "_mac_mount_check_umount": 0,
+          "_safedounmount": 0,
+          "_unmount": 0,
+          "_vflush": 0
+        },
+        "wait_mode": 1,
+        "withref": 1
+      }
+    },
+    "comparison": {
+      "changed_logical_pages": [
+        178,
+        181,
+        184
+      ],
+      "metadata": {
+        "178": {
+          "checksum_bytes": 8,
+          "different_bytes": 62,
+          "outside_live_records": 24,
+          "time_field_bytes": 30
+        },
+        "181": {
+          "checksum_bytes": 7,
+          "different_bytes": 10,
+          "outside_live_records": 0,
+          "time_field_bytes": 3
+        },
+        "184": {
+          "checksum_bytes": 8,
+          "different_bytes": 19,
+          "outside_live_records": 0,
+          "time_field_bytes": 11
+        }
+      },
+      "user_page_identical": true
+    },
+    "extra_return_pc": "0xfffffff00beef7f4",
+    "guest_efi": {
+      "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+      "EFI/UniXNU/Payloads/DarwinBoot.efi": "07bf39638a6346670a9eb0ed568a32789a958d4a097882f68c78744f4535fc16",
+      "EFI/UniXNU/Payloads/kernel.macho": "3fbbcb36841bbdeee570050b58778c5672ecf9f4c92d9cb38ea2abd6defc455f",
+      "EFI/UniXNU/Payloads/kernel.macho.adt": "a02aea82b92e83f6a53e215eb37bb7f1c6d9f49d6b209db5ee1ea9975c31d3b2",
+      "EFI/UniXNU/Payloads/kernel.macho.trustcache": "c85f9d34d43f36962c5d1632c1fb78ac8f381f1ee2765ed42d40c56b766c6dd4",
+      "EFI/UniXNU/Payloads/scratch.bin": "2d5a0e467364809c1ccac8afa38dc0195bb6d1082b24908d116e79c49fef1049",
+      "EFI/UniXNU/unixnu.toml": "496545ae400d1fc70d12e2be2bee3a7ce446d42749b65dd7daabcb77e82f4de9"
+    },
+    "manifest": "205304a3f4d4eeb73b4f52309e24e8ad6afcbf4531cf7284c2a401e8c26aab4a",
+    "observer_sha256": "8d1e0ef911e66fee44268d1d9a67f7857c501e828088df22f0f57a4f42adcb38",
+    "original_sites": "24c049ec4bd4ac25701896d56bce2de5cd984a3e34a6139319525f8b7f8d2cbd",
+    "rehearsal_sha256": "3312d06a52bf6b6923cbea3417db3b3cefce52c313469499a496407fb036eb92"
+  },
+  "sampling": "Read the original VALID comparison operand and Command readback, not a new copy of the BAR page.",
+  "scope": "Two independent single-core QEMU virt preflight guests on private 64 MiB synthetic NVMe media.",
+  "second_firmware_boot": false,
+  "sources": {
+    "probe/virt_handoff_xnu.c": "fe320ee39331d22c2e0bc13839f587ba2c3382642359caaf43fb81cb561da59c",
+    "probe/virt_restart_preflight.inc": "2fb2ced73e7198e285dc00c597df380d57c8c0cad2009bc8eb98e0fb40f3d0be",
+    "probe/virt_ticket_revoke.inc": "5bdc0121b0bea78af14b6f4ae275cd2d5b7243f93745b2c40a2151ad71acb128",
+    "tools/commit.py": "4a0923a73f4d4967152e1e41a061e53a34548efb0b8b2a106cbecc8d3b07e8a4",
+    "tools/darwin-store.sh": "fd93cc1f37c61ceeb29f38d0fc374c1b87b7ce65fd85fa6b1778976ab5161036",
+    "tools/span_image.py": "1bd1c654565ec0348a6d729234b7a3b3cf8d4cda7b16085bae86a6157ac43b1c",
+    "tools/virt_darwin_power.py": "57c4f021eb61099c26e8f39cbce0455dc7e89123df1c2e0a29f12bfecbab7696",
+    "tools/virt_darwin_store.py": "122a62bf1e98264abd1ad629b53e7fff0206c605c119c3e581edc9bf43fd7fbf",
+    "tools/virt_detach_io.py": "11991d64757d530da01af2fdc9266bce51f8135fbd4cc335fc0800e44f88074b",
+    "tools/virt_detach_trace.py": "08ae933bbca9943ae54d23aa379d9fcf46ea9f39bcba551b2222e0231154f2a7",
+    "tools/virt_feedback_io.py": "0f848cdc8ec9e51b644533dd8d64cf42d2b2c7422496f95d0e17ebbf103e71da",
+    "tools/virt_feedback_trace.py": "3ddfd0832b9d76044bf9b5e691b6ce90fd6900165ab58db5bac715160f75d93d",
+    "tools/virt_flush_io.py": "e6ab7b2716dbf72d31c902a90b045a46268de032cccb0e4a2a366c5c7c695afa",
+    "tools/virt_flush_restart_io.py": "ddf91329388cdbed2d76196a8794f7c78c72127e73310aa99173ff62009ea06e",
+    "tools/virt_flush_restart_trace.py": "fd10bdf600d0f4251ffa71a06a6cf74c58e835291c932c987c3e34c6b97f4a88",
+    "tools/virt_handoff_xnu_evidence.py": "01fa6bde4d2853ac0144305484aba59d4cb965455fe4806e57973af03d2f914c",
+    "tools/virt_handoff_xnu_io.py": "addf016a60fb23b211022c14a1bae55eba339f860f0b1bd7d5e3bd196a0d5ee6",
+    "tools/virt_handoff_xnu_trace.py": "bb76715279bd1aa17bb31c786316035a85a83dba1ea7c49193eca5dbb6fa975d",
+    "tools/virt_handoff_xnu_verify.py": "3e282c26a94ddb0faccd95a3d1a0d3cbcd46b2be6d6323241194fc55f27eafa6",
+    "tools/virt_late_trace.py": "e73f2d2c70680df45faab9d95e4f2cc0a4fe88233c586651c05c9b8cac5efb7c",
+    "tools/virt_late_verify.py": "f8dd6e7a90de382b8a539da3ad8a8d72b04386cc6bb3e042e7c59a99d42359cb",
+    "tools/virt_preflight.py": "69d64915c72d780ba4e3ae3f69ce02fcde74cc9231d0f4ce038bb60228ef0dd0",
+    "tools/virt_preflight_build.py": "2f6128e31a530657d4f58ad65ca1e144d549d13c13cc1034e7aa867c692ba2e9",
+    "tools/virt_preflight_capture.py": "24d4c97c4df28b148ea9d63652869d5ade93bf9ef84cf7c8e5e5225f4fc04d2e",
+    "tools/virt_preflight_evidence.py": "af1929dc15cd7da548d8e8262a0ee2f7a47e7348528e2086a8d7527b07cf57cc",
+    "tools/virt_preflight_io.py": "5756bd642745c35abe753d8e0efb27135316a76179c2b4bb009f2554fb52efd0",
+    "tools/virt_preflight_layout.py": "45f554fbe6a9beb0a0b1d282468f8672b9f15a31fde8725aaebb21553d53b119",
+    "tools/virt_preflight_trace.py": "5bc9dbabe4638a1c6ac9c54c76c126e1efb2ea3641aacfaff11bf982612e8f0e",
+    "tools/virt_preflight_verify.py": "2ea259c7abd9811ea23c3211f28ffa9fddb320bd7b9d7d54a5e800f6ee8d8107",
+    "tools/virt_reset_io.py": "849e1a5e38617b9c3a8eb7294323ac3e182238e719c058435387696437fa7f17",
+    "tools/virt_reset_power.py": "277ef692985208ea62f167ca4969b5c40f7e9f6c27863e3960a88631baf6dad4",
+    "tools/virt_rng.py": "7e3a64e371f48a966a6f5ae7b99763ae012447a49c2f98edb27756e4d1c47577",
+    "tools/virt_ticket.py": "ceb1a7034e6972cab409b9506f9147c2f4e69019221d4356dbd61cf9a3e8167f"
+  },
+  "stop_executed_in_each_guest": true,
+  "terminal": {
+    "from_finish_through_pre_hvc_bytes_each": 3497,
+    "identical_plugin_and_pci_line_bytes": 553,
+    "plugin_and_pci_sha256": "2bb2b4afa9d01e2059d8e5c9182ef918b7a21b769d7627ffdd6c881530b6f167",
+    "raw_cpu_prefix_identical": false,
+    "request_only_extra_psci_bytes": 122,
+    "unequal_bytes_including_registers": 192
+  },
+  "usb_staged": false,
+  "verified_sha256": "12b1575bde0edfd0fb24f1eeb979d39ef989c7cdfe65a70df262208919e57c7b",
+  "writable_cold_resume": false,
+  "xnu_executed": true,
+  "xnu_sources": {
+    "bsd/dev/arm/systemcalls.c": "7eb44232e6da37c8e6f5d2317ed5cf1d55d02032410b0ddf7007e4ca7b495df4",
+    "bsd/kern/kern_shutdown.c": "da2bd5c24e0729eca4663870ed0af4c5ff048961011c2aadecf5e1d44f827127",
+    "iokit/Kernel/IOPlatformExpert.cpp": "2dff047ecfb18cdedcdc6f9f97c8fa6f730e088176598865c586b91545f74a56",
+    "osfmk/arm64/machine_routines.c": "412d6c3f6e7aa99b4168bb559302feb1c9ad3d2889238d5f2a85f290c03400b5"
+  }
+}

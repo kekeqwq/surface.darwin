@@ -1,0 +1,179 @@
+{
+  "scope": "Denali CPU0 diagnostic candidate; offline controls and unselected EFI menu only",
+  "inputs": {
+    "probe/denali_ec0_field.inc": "1592ea4fd5aea2a1746685b82ab99938968fb8392c73503f6aa1037637001a89",
+    "probe/denali_ec0_field_display.h": "797ab422959d1991937b5d0d9350208bb6b602af06accbd708470d06a8c5e86a",
+    "probe/denali_dispatch_fault.h": "4038cdcd87d89a167311e136613404e601aeccf9fbc1daa42ffce650b031c3e3",
+    "probe/denali_ec0_packet.h": "d5b0f60dadba9a99192bd070af4bf3d91c6043d9fce771307c011636d34d5379",
+    "probe/test_ec0_field.c": "d5109787cb5cfb390222bc5e65ad7f0e376d8bac5e9276b2c1c119139ce093e3",
+    "probe/denali_marker_gate.c": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6",
+    "probe/denali_marker_dispatch.c": "c1772111ca00ee8e063ff53e13db7e3f5870e9d2b16330de96bdded12a73dce7",
+    "probe/denali_marker_confirm.h": "5a690f768369f5a9075fe4113cb92eb20e2fe9828a6ae2b185e775c64fadbd42",
+    "tools/denali_ec0_field.py": "591d4d2ee2348010ae00efe665a929ca46b2010a2eae6a022f3443080cc86482",
+    "tools/denali_ec0_control.py": "9e5f47e99f7421b6eb01b545c7777eab8902f289bd56d37f8c14327e60cefad3",
+    "tools/denali_ec0_bundle.py": "70871369a977cb3ae1bd31af82fadb937d1251343d175e313262313ddca4ea91",
+    "tools/denali_ec0_usb.py": "4d0bfef1daccf5e17b618919a66d1c14d2004845d2f12c3f752bd6b6656a08c8",
+    "tools/denali_entry_live.py": "608e62fffe160a070fa9e829809dc0420d478f8986255c39c1f0aac3eecaaf13",
+    "tools/denali_vm_live.py": "2d59a1a0a8a6734be1caacaef041249805d7229d0aa270acfb2555bc8af0cf02",
+    "tools/denali_vm_tcg.py": "01fe1c8e2afa0d5648b47d5c37e4b99148ee8baed0183a00ce7fe4940df7cea4",
+    "tools/denali_timer_clear_active_usb.py": "969a75a29cc3a53718e497b6c05fcc8c73ffe73649b0ef3155ea3bbc4917cb4e"
+  },
+  "private_bundle": "build/ec0-record-bundle-_icy43v6",
+  "manifest_sha256": "99a75e368ca6a499d4a2ec07b6ce1cc3c2a59573b3e78d2d63d05ae5d7f348d4",
+  "previous_usb_receipt_sha256": "ef3cd9e70cc0844ad532b3abee929bfc461854a93681424acc7ba36e9724c39e",
+  "builds": [
+    "denali-ec0-field-xv5ea7mt",
+    "denali-ec0-field-c7bpfry7"
+  ],
+  "fileset_sha256": "609b3a15a91a89ba565aea341b25f9cb4a62cda27be295dbf33d22301c374787",
+  "stock_trustcache_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "fileset_bytes": 142622720,
+  "changed_units": [
+    "startup",
+    "arm_init",
+    "sleh",
+    "interface",
+    "image4_v2"
+  ],
+  "new_driver_sha256": "838d73841a09c3dd51d8798c99a19bf24fc4f28c215d3130be5a2970c53e9817",
+  "menu_sha256": "0ba3ed51f4c60b708b50e3bbc6c641fc27fa0f4c2dc1bdd9c23a5fa49790c2c9",
+  "new_entry": "Denali XNU EC0 record - terminal test",
+  "default": "cpu-features",
+  "timeout": -1,
+  "autoload": false,
+  "arm": "manual menu confirmation, then M within 30s; other key cancels",
+  "limits": "Split TCG stops after arm_vm_init, not the dispatch. EL1 controls use mock frames and a RAM bank, not Surface or callbacks. S111 is a terminal return marker, not a success code. E004 alone lacks a verified COPYIN record. No change to exception decision or trust inputs.",
+  "tcg_boot": {
+    "fileset_sha256": "609b3a15a91a89ba565aea341b25f9cb4a62cda27be295dbf33d22301c374787",
+    "filtered_pcs": [
+      "0x4cb97488",
+      "0x4cb99290",
+      "0x4cb996c0",
+      "0xfffffff00bb8b44c",
+      "0xfffffff00bb8b44c",
+      "0xfffffff00bb8b44c",
+      "0xfffffff00bb8b44c",
+      "0xfffffff00bb8b44c",
+      "0xfffffff00bb8b44c",
+      "0xfffffff00bb8b44c",
+      "0xfffffff00c298550"
+    ],
+    "head_only_vm": true,
+    "narrow_bootstrap": true,
+    "scope": "TCG; arm_vm_init returned; TTBR1 and early allocation bounds matched",
+    "tile_rgb_sha256": "da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084"
+  },
+  "control_sha256": "25d77ccab6d2269072102d1e8a53479cba8383be500bf0898857706fb40b906a",
+  "control": {
+    "elf": "a222f13e423133ee652d48cc6914e02ce19b7916dba7667142e26e45855d25ef",
+    "cases": {
+      "high": {
+        "marks": 2,
+        "last": 115,
+        "packet": [
+          2763587896,
+          4294967295,
+          3756287843
+        ],
+        "tags": 1,
+        "bank_fnv32": 1266026509
+      },
+      "zero-after-registration": {
+        "marks": 2,
+        "last": 115,
+        "packet": [
+          2763587896,
+          0,
+          3756322227
+        ],
+        "tags": 3,
+        "bank_fnv32": 258617677
+      },
+      "high-both": {
+        "marks": 2,
+        "last": 115,
+        "packet": [
+          2763587896,
+          4294967295,
+          3756287843
+        ],
+        "tags": 7,
+        "bank_fnv32": 14731277
+      },
+      "unarmed": {
+        "marks": 0,
+        "last": 0,
+        "packet": [],
+        "tags": 0,
+        "bank_fnv32": 2407478637
+      },
+      "data-abort": {
+        "marks": 1,
+        "last": 113,
+        "packet": [],
+        "tags": 0,
+        "bank_fnv32": 2407478637
+      },
+      "copy-error": {
+        "marks": 1,
+        "last": 115,
+        "packet": [],
+        "tags": 1,
+        "bank_fnv32": 1993323885
+      },
+      "changed-pc": {
+        "marks": 1,
+        "last": 115,
+        "packet": [],
+        "tags": 1,
+        "bank_fnv32": 1993323885
+      },
+      "changed-psr": {
+        "marks": 1,
+        "last": 115,
+        "packet": [],
+        "tags": 1,
+        "bank_fnv32": 1993323885
+      },
+      "slide": {
+        "marks": 1,
+        "last": 115,
+        "packet": [],
+        "tags": 1,
+        "bank_fnv32": 1993323885
+      },
+      "outside": {
+        "marks": 1,
+        "last": 115,
+        "packet": [],
+        "tags": 1,
+        "bank_fnv32": 1993323885
+      },
+      "user": {
+        "marks": 1,
+        "last": 115,
+        "packet": [],
+        "tags": 1,
+        "bank_fnv32": 1993323885
+      },
+      "return": {
+        "marks": 1,
+        "last": 111,
+        "packet": [],
+        "tags": 11,
+        "bank_fnv32": 2584393069
+      }
+    }
+  },
+  "phase_bits": [
+    "armed before call",
+    "img4if store observed",
+    "image4_v2 store observed",
+    "dispatch returned"
+  ],
+  "packet": "E004 bank, 96 bits least significant first per word, KC byte offset tagged A / COPYIN word / context with CRC16. FPEN sampled in observer, not saved fault state. Rightmost four flags are separate, not covered by packet CRC.",
+  "usb_staged": false,
+  "surface_executed": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

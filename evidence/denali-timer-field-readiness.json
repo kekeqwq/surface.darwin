@@ -1,0 +1,13 @@
+{
+  "scope": "Local Denali single-core timer-line candidate; not staged or executed on physical hardware.",
+  "bundle": "build/timer-field-bundle-srkcei3p",
+  "manifest": "build/timer-field-bundle-srkcei3p/verified.json",
+  "tcg_capture": "build/timer-marker-tcg-x55qgxuz",
+  "prior_live_scope": "Denali GIC survey confirmed visible CPU0 redistributor at 0x17080000. It did not prove PPI27 ownership or timer delivery.",
+  "candidate": "Arm64 EFI driver and exact embedded terminal marker rebuilt and converted twice, with a manifest and local prior GIC menu backup. The ADT still exposes only CPU0 and no PSCI. The field binary contains no test fault injection. It validates quiescent PPI27 and disabled CNTV before temporarily writing CNTV_CVAL and CNTV_CTL; GIC accesses are reads only, CPU IRQ/FIQ remain masked, and no IAR/EOI or SGI is used.",
+  "tcg_observation": "The same marker source with virt addresses and simulated boot_args checked all seven full status tiles byte-for-byte. Normal and all three fault variants replayed. Independent QEMU traces confirmed normal pending/clear and restoration, the pre-arm fault's absence of CNTV writes beyond fixture setup, restoration after a post-arm fault, and no claim of restoration after a fault during cleanup. Previous GIC color-frame digests unchanged in a fresh regression.",
+  "menu": "Read-only virtual FAT entered the TimerMarker manual menu without launching. CPU features stays the nonterminal default; the timer choice requires confirmation and separate M arm gate. Old GIC menu rollback pinned to 06965b04e8b9a07d6812dfaaba3e0dd9d483f2acc6b6dd7c55978a0824643d5a.",
+  "physical_target": "diskutil list external physical returned no disk. Do not use the previous GIC menu as a timer test. No USB or internal disk changed.",
+  "host_tests": {"passed": 340, "subtests_passed": 260},
+  "limits": "Even a green physical result would only verify a masked timer source-to-PPI pending/clear transition and restoration, not IRQ handler entry or SMP. Do not repeat on physical red/refusal or alter GIC/firmware settings to get green."
+}

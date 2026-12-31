@@ -1,0 +1,37 @@
+{
+  "scope": "One manual terminal diagnostic on the designated removable test disk. No Surface execution inferred.",
+  "candidate_sha256": "590fc72828d71622571765186a7b9eecf72c3f3080ce6d84c8461e901e6f9818",
+  "manifest_sha256": "4e785abce50fb1c9609bfb38ea4dba34514ad91b6f097896a14799ce0ac491bf",
+  "deployment_tool_sha256": "ceffa5f005d97eec2daaa5c5365a6610c52db48a6eeacf878686c8c3929da22a",
+  "prior_usb_sha256": "5b43d145b5563d2a8e7863c0fa1f3374e82429b842e2ea563d1ee21c8e90c85d",
+  "prior_receipt_sha256": "4a8edcf42dcde3adbd0d65ba32c70d9a2c14eafd6a30871b9da11ddaa90e4934",
+  "prior_live_sha256": "b196e884e80a667e7a928dc32c48495ce42c5799f9cbad203e02446ddc777aa6",
+  "receipt_sha256": "e7f68609e9f7fcdd3abf6b9212918b6472c1e432ab8a759d4dde081fce81fcfa",
+  "deployment_log_sha256": "268117c9e4125c489af4e7f79bb64c3f04a34e16b2d10cf4809183d9d8eca4e3",
+  "attachment": {
+    "attachment_sha256": "fed57acb3f5459eb8289ddf1873efe3b1512081ebc0c2f5757df5ca05f1c7e5a",
+    "new_session": true,
+    "new_interface_and_media": true,
+    "same_serial_vendor_product_and_topology": true,
+    "port_changed_and_pinned": true,
+    "forced_unmount": false,
+    "usb_reset": false
+  },
+  "preflight_files": 130,
+  "read_only_remount_files": 135,
+  "prior_non_menu_files_preserved": 129,
+  "rollback": "EFI/UniXNU/unixnu.before-protection-split.toml",
+  "rollback_sha256": "7e392f1085bdd7439a26a7fe64662d145a9de12b92ace844420a5f53907d8f5a",
+  "overlay_sha256": {
+    "EFI/UniXNU/Payloads/ProtectionSplit.efi": "0a692e6221560172aca672bfc4b0ad7949a9f2e28be27b3480bb3e0a36a2ac6a",
+    "EFI/UniXNU/Payloads/protection-split.macho": "ef7159edb3d07ae613bf88142f62f5935fdeb39c8e521a8e0f8b25cfc6ab6b2f",
+    "EFI/UniXNU/Payloads/protection-split.macho.adt": "1a0570f3dcfc6427ae322101ace45a94ae1aea4629a6df16ece3bc2f0144b7cb",
+    "EFI/UniXNU/Payloads/protection-split.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "EFI/UniXNU/unixnu.toml": "486cd900a11585644dca36cf1466a65e9fc1c86632b541aef8243f02c5e15d41"
+  },
+  "manual_entry": "Denali XNU protection split - terminal test",
+  "ejected": true,
+  "internal_media_modified": false,
+  "hardware_execution": false,
+  "install_ready": false
+}

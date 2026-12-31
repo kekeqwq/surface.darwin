@@ -1,9 +1,10 @@
 {
  "scope": "First install ESP path rehearsal on local 1 GiB FAT32 image, not a disk write, root qualification or hardware boot",
- "build": "build/install-esp-paths-fihky1z2",
+ "build": "build/install-esp-paths-nnc53c1k",
+ "prior_fixture": {"build": "build/install-esp-paths-fihky1z2", "image_sha256": "4237affb46224c022809705007a9338b9f5304e4a04437e1fcfd2d9f9c017b4c", "status": "local artifact absent after cleanup"},
  "tool": "tools/esp_install_paths.py --tcg-menu (mtools 4.0.50)",
  "image": "DenaliInstallPaths.img",
- "image_sha256": "4237affb46224c022809705007a9338b9f5304e4a04437e1fcfd2d9f9c017b4c",
+ "image_sha256": "75c32060cc5e43f126671f5b62c2153a960b2036e12046109d7d2f30fb5f5c81",
  "six_paths_verified": [
   "EFI/BOOT/BOOTAA64.EFI",
   "EFI/UniXNU/unixnu.toml",

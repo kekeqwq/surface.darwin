@@ -1,0 +1,302 @@
+{
+  "scope": "Diskless TCG guests only. The field image ends early in this VM. Only its separate narrow sibling reaches S049.",
+  "field": {
+    "image": "ef7159edb3d07ae613bf88142f62f5935fdeb39c8e521a8e0f8b25cfc6ab6b2f",
+    "filtered_pcs": [
+      "0x4cb97488",
+      "0x4cb99290",
+      "0x4cb996c0",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00c299194"
+    ],
+    "capture": {
+      "frame.ppm": "175f7ba453424e365ecb7ab1def95aaa90fd4df1354101e0361f46341db7561f",
+      "qemu.log": "d3ce5a642ea6331410aa0da5ef9d6bfb22ad0b64979abb94f8107cf88935c086",
+      "run.json": "f5ac1c6ec9a756176e6c7f0748b303a69b5ede93903c62c32b124488ccbe0fa6",
+      "serial.log": "7ebbf5b5ea8e1ec39de5aea47fde221ba0683fee87736e7319cdb0cfb28c083c",
+      "trace.log": "1cfa1749aada317a7fc38132d2097e1d5e6116cd22429a0984ecdffaf1918d2f"
+    },
+    "tile_rgb_sha256": "da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084"
+  },
+  "narrow": {
+    "image": "91b01f388c9c7490aae75bb47171971648ef7836560a79454232a617bec999ef",
+    "filtered_records": 531,
+    "prelude_records": 423,
+    "capture": {
+      "banks.bin": "af3e8ace052fdf79ee8e06e358a0fb3e4d762c62422734aa5030ca48bcc3f631",
+      "cpu.log": "8f9d56f0dd1a0d2addc80845224ab20b644541551b360ce51b396e5151e85a1e",
+      "qemu.log": "225c622244f4ced526023d4b645d8c08ecb5695e37c3d8f642f0fa32718755c8",
+      "run.json": "183cbcdeb3808658c6e67b035acebe3925277cbde0f8ffe9ec8c043fcbef65e8",
+      "serial.log": "7ebbf5b5ea8e1ec39de5aea47fde221ba0683fee87736e7319cdb0cfb28c083c"
+    },
+    "interval": {
+      "draw_returns": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "events": [
+        "_OSKextRemoveKextBootstrap",
+        "_ml_static_mfree",
+        "_ml_static_mfree",
+        "_ml_static_mfree",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s48.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s126.return",
+        "_mbuf_tag_init",
+        "_pktsched_register_m_tag",
+        "_ip6_register_m_tag",
+        "_ipfilter_register_m_tag",
+        "_encap_register_m_tag",
+        "_ipsec_register_m_tag",
+        "_dummynet_register_m_tag",
+        "_pf_register_m_tag",
+        "_cfil_register_m_tag",
+        "mbuf.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s127.return",
+        "_kernel_debug_string_early",
+        "log.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s128.return",
+        "_machine_lockdown",
+        "_arm_vm_prot_finalize",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s129.return",
+        "_ml_static_mfree",
+        "prefix.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s130.return",
+        "_arm_vm_page_granular_prot",
+        "prelink.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s131.return",
+        "_arm_vm_page_granular_prot",
+        "plkdata.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s132.return",
+        "_cpu_stack_alloc",
+        "alloc.return",
+        "_arm64_replace_bootstack",
+        "stack.return",
+        "_ml_static_mfree",
+        "bootdata.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s133.return",
+        "_arm_vm_page_granular_prot",
+        "dataconst.return",
+        "finalize.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s134.return",
+        "_vm_page_free_list",
+        "deferred.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s135.return",
+        "lock.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "_denali_window_stop"
+      ],
+      "lock_return_pc_seen": true,
+      "prefix_release_bytes": 0,
+      "queries": [
+        [
+          48,
+          7,
+          7,
+          50
+        ],
+        [
+          50,
+          7,
+          7,
+          50
+        ],
+        [
+          50,
+          7,
+          7,
+          50
+        ],
+        [
+          50,
+          7,
+          7,
+          50
+        ],
+        [
+          50,
+          7,
+          7,
+          50
+        ],
+        [
+          50,
+          7,
+          7,
+          50
+        ],
+        [
+          50,
+          7,
+          7,
+          50
+        ],
+        [
+          50,
+          7,
+          7,
+          50
+        ],
+        [
+          50,
+          7,
+          7,
+          50
+        ],
+        [
+          50,
+          7,
+          0,
+          50
+        ],
+        [
+          50,
+          7,
+          0,
+          50
+        ],
+        [
+          49,
+          7,
+          0,
+          50
+        ]
+      ],
+      "s49_return_pc_seen": false,
+      "steps": [
+        48,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        49
+      ],
+      "tag_registrations": 8
+    },
+    "verified_pixels": 16384
+  },
+  "same_normalized_efi_except_kernel": true,
+  "separate_processes": true,
+  "twice_each_el1_control_cases": {
+    "counts": 15,
+    "interval": 18
+  },
+  "control_sha256": "06dc33efe52a13d272f6450e8de50dd52af236d5c3eedf93de21d599ede8e1a7",
+  "layout": {
+    "field": {
+      "map_rows": 128271,
+      "member_digest": "371f7f90eb62dc963839ddaced03726086e602c24f5c72789adb0dd739d70f54",
+      "return_offsets": {
+        "s131.return": "0x4b89424",
+        "plkdata.return": "0x4b89448",
+        "s132.return": "0x4b89450",
+        "alloc.return": "0x4b89460",
+        "stack.return": "0x4b89468"
+      }
+    },
+    "window": {
+      "map_rows": 128273,
+      "member_digest": "9fcae95f90aa56d3923b49cd4a4c0f2a1dd525470fe1afa0eb6f577cdb9227ef",
+      "return_offsets": {
+        "s131.return": "0x4b89098",
+        "plkdata.return": "0x4b890bc",
+        "s132.return": "0x4b890c4",
+        "alloc.return": "0x4b890d4",
+        "stack.return": "0x4b890dc"
+      }
+    }
+  },
+  "status": {
+    "126": "S048 observer returned",
+    "127": "mbuf_tag_init returned",
+    "128": "bootstrap log completed",
+    "129": "arm_vm_prot_finalize entered",
+    "130": "before PRELINK_TEXT protection",
+    "131": "PRELINK_TEXT returned, before PLK_DATA_CONST",
+    "132": "PLK_DATA_CONST returned, before CPU stack allocation",
+    "133": "before DATA_CONST protection",
+    "134": "arm_vm_prot_finalize returned",
+    "135": "deferred release returned"
+  },
+  "physical_execution": false
+}

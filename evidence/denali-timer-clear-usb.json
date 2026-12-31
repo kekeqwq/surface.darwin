@@ -1,0 +1,13 @@
+{
+  "scope": "PPI27 wake+clear precondition probe staged on DENALIP2",
+  "field_bundle": "build/timer-probe-bundle-ualcoaxp",
+  "receipt": "build/timer-probe-bundle-ualcoaxp/usb-readback.json",
+  "menu_sha256": "f37f5a4b282b0018405c8acf2c9ba1ef8c986be4b3d9694abafc70fec076c9d5",
+  "prior_menu_sha256": "549b354a740260e3c12feb1095eb10b7e93dfdc8afb6d2987015aa5488299b18",
+  "rollback": "unixnu.before-clear.toml",
+  "files_verified": 31,
+  "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+  "ejected": true,
+  "usb_staged": true,
+  "field_runtime": false
+}

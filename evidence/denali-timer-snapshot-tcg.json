@@ -1,0 +1,39 @@
+{
+  "scope": "CPU0 wake-and-sample: diskless GICv3 QEMU controls plus independent synthetic EFI menu rehearsal, not Surface execution.",
+  "field_bundle": "build/timer-snapshot-bundle-bc782byw",
+  "manifest_sha256": "84b290f92621a65a31b9a8c3dd4dce09b4009bce44894b7c837b30ff4146a343",
+  "tcg_capture": "build/timer-snapshot-tcg-ocyrr4ss",
+  "tcg_sha256": "0ceb2e278aa020a7866c7f7e62582b116005a990e80272f33d615a820f939acb",
+  "field_marker_sha256": "9f4927cacbcd6c76838e3c020acbc75abcec5d64b36e5bbd455efa409df5224c",
+  "field_driver_sha256": "b05c9681b65c7c049be42661bc67f715dd3f9f1b6c25aa4105acab817b6b97f1",
+  "field_menu_sha256": "8662433ed5a60e9271c7a9c985427dbe9587bdacf7c447e372520aaea5d147fc",
+  "prior_menu_sha256": "c3cafcb69c919e8bc42f1aeb8d5212d3fd7431aac98895d155d8afb7e81d5e5d",
+  "prior_receipt_sha256": "922553e03325c78aa10328ca7241b02ac1b12c5b14178e33359fe72e3d446421",
+  "guide": "After the checkerboard, green means all samples completed (not timer idle). The next eight tiles show W E T M S I P A, white=1 and blue=0. No valid data row on refusal. Samples are sequential.",
+  "bits": [
+    "W: WAKER ProcessorSleep clear store and barrier returned",
+    "E: GICR_ICFGR1 bit 23 (PPI27 edge)",
+    "T: CNTV_CTL_EL0 ENABLE",
+    "M: CNTV_CTL_EL0 IMASK",
+    "S: CNTV_CTL_EL0 ISTATUS if T=1; displayed as 0 and not interpretable otherwise",
+    "I: GICR_ISENABLER0 bit 27",
+    "P: GICR_ISPENDR0 bit 27",
+    "A: GICR_ISACTIVER0 bit 27"
+  ],
+  "cases_WETMSIPA": {
+    "idle": "00010000",
+    "wake": "10010000",
+    "edge": "01010000",
+    "timer": "00100000",
+    "masked-due": "00111000",
+    "asserted": "00101010",
+    "enabled": "00010100",
+    "pending": "00010010",
+    "active": "00010001",
+    "combined": "11100011",
+    "context": null
+  },
+  "verification": "All 11 controls checked the exact frame rows including gaps and full MMIO sequence. Edge, timer, asserted and combined repeated with identical ELF, trace and frame hashes. Only the QEMU fixture writes CNTV. Field and virtual marker pages match except for boot_args, physical base, framebuffer and GICR addresses. Two raw links and two conversions agreed; control conversion reproduced the known SIMD driver. UEFI menu remained manual with CPU features selected and no transfer.",
+  "limits": "A conditional WAKER write is allowed, never a PPI or timer write by the marker. IRQ/FIQ remain masked. No assertion of IRQ delivery, timer ownership, continuous state or XNU execution.",
+  "field_runtime": false
+}

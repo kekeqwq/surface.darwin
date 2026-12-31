@@ -1,5 +1,6 @@
 {
- "scope": "Composite NVMe read-only publish + BSDClient + APFS mount attempt (TCG, single vCPU)",
+ "scope": "Historical composite NVMe read-only publish + BSDClient + APFS mount attempt (TCG, single vCPU)",
+ "boundary_replay": "denali-install-nvme-composite-mount-boundary-tcg.json",
  "build": "build/nvme-composite-xnu-finf4u84",
  "kernel_sha256": "fabfe1fc6ae13b61f58b40b606a05c548cc1f767af3cf3a44affc9ee1515ba33",
  "stages": {
@@ -19,10 +20,10 @@
   "13": "mount point v_mountedhere=0",
   "10": "mountlist before=2",
   "18": "device vtype VBLK",
-  "5": "mount() -> ENOTEMPTY (19)",
+  "5": "mount() -> ENODEV (decimal 19; trace 0x13)",
   "17": "mountlist hfs, devfs only"
  },
- "finding": "IOMediaBSDClient static gIOMediaBSDClientGlobals constructor lives in its own __mod_init_func entry; keeping only IOMediaBSDClient.late.o __mod_init_func (others removed) lets InitIOKit run it once and publish no longer calls bsd_client_init(). Device node exists and is VBLK; APFS vfs_mount itself returns ENOTEMPTY for both /mnt and /private/preboot, mount_mode 0 and 1.",
+ "finding": "IOMediaBSDClient static gIOMediaBSDClientGlobals constructor lives in its own __mod_init_func entry; keeping only IOMediaBSDClient.late.o __mod_init_func (others removed) lets InitIOKit run it once and publish no longer calls bsd_client_init(). Device node exists and is VBLK. The historical errno 19 was mislabelled ENOTEMPTY and attributed to the filesystem callback without a boundary trace. Fresh replay proves ENODEV in VFS type lookup before callback dispatch.",
  "install_ready": false,
  "erase_authorized": false,
  "writes": 0,

@@ -1,0 +1,589 @@
+{
+  "scope": "Single Cortex-A710 QEMU virt TCG, PL011, synthetic 64 MiB GPT NVMe with 32 MiB seed + bounded APFS overlay. HFS+ md0, custom static supervisor. Not macOS launchd or an installed OS.",
+  "ledger": "build/darwin-cycle-kp04l9t5/ledger-idbgwc9o",
+  "verified_sha256": "6cc23be0cd6da45ab6c220b8268423fe1a020789a3272646b9558f254df94a96",
+  "order": [
+    "create",
+    "drop",
+    "empty"
+  ],
+  "results": {
+    "create": {
+      "adt": "d9be317b61a183d82577f361487f03085f51a60ed4125e96091e7b3ae404cfe1",
+      "adt_without_seed_claim": "56ec05b5bd46d200f54c81c396e07dd1224e964315ae6af248a7838900d0bddd",
+      "case": "create",
+      "controller_stopped": true,
+      "el0": 23,
+      "flushes": 3,
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "afe33e520bc036ee8a9cf049d2c75fa495e33ac594ef084e2775aebea424072c",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "a02aea82b92e83f6a53e215eb37bb7f1c6d9f49d6b209db5ee1ea9975c31d3b2",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "d620567b5f14bb02b608a6823773049f9a86f5b47e8a7ca7ddafbf495542990a",
+        "EFI/UniXNU/Payloads/scratch.bin": "6e15d70bf144c49a8f8d91f1f664fa0800fa4f66311fdce56a7f752bc94361ff",
+        "EFI/UniXNU/unixnu.toml": "496545ae400d1fc70d12e2be2bee3a7ce446d42749b65dd7daabcb77e82f4de9"
+      },
+      "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+      "kernel_marker_pages": [
+        165
+      ],
+      "logs": {
+        "cpu.log": "0148b1e7f76f98c40d9d1a9637eeedc2385c3c9956fd07c5a565b10514a4e129",
+        "run.json": "ea8b1bb5f734cf9054d6d40b86e91aa3aba7258ec5f798e35900cc329f9ca21d",
+        "serial.log": "6de24edff43c4a3ef5ccf0243ed7112d36d48f8819827084bbac13447620c6fd",
+        "snapshot.zlib": "a656d87ba8a396ebd42cfa01bcb3ad68b694568d3f145a37a47da61b91771a42"
+      },
+      "original_file_lba": 34192,
+      "original_file_page": 176,
+      "output": "db5502e3ca2cd88e3b5cfa182fdd69915d366cf6c7dbf2c884e25ddfa03b0209",
+      "power": {
+        "action": 0,
+        "global_flags": [
+          524288,
+          524288
+        ],
+        "guest_exit": "powered off",
+        "how": 8,
+        "normal_sync": true,
+        "nvram_sync": "kIOReturnNotReady",
+        "psci": "0x84000008",
+        "scratch_flags": 0
+      },
+      "qemu_pid": 49259,
+      "seed": "18e8d28398071e72fb6b7785e2c4b8e3026ec541fe6d8c5060ffdd935dd01226",
+      "status": "created",
+      "ticks": 5,
+      "writes": 34
+    },
+    "drop": {
+      "adt": "c35ca1a0ab00c3a5c1bba8ac10b9c8ffe6739cf170aa8942d0850d2f6f22102f",
+      "adt_without_seed_claim": "56ec05b5bd46d200f54c81c396e07dd1224e964315ae6af248a7838900d0bddd",
+      "case": "drop",
+      "controller_stopped": true,
+      "el0": 24,
+      "flushes": 1,
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "afe33e520bc036ee8a9cf049d2c75fa495e33ac594ef084e2775aebea424072c",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "bc1f051ba48955f3039b376e7d904cc417e2cef8eecd69663ea37de091b54499",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "d620567b5f14bb02b608a6823773049f9a86f5b47e8a7ca7ddafbf495542990a",
+        "EFI/UniXNU/Payloads/scratch.bin": "6e15d70bf144c49a8f8d91f1f664fa0800fa4f66311fdce56a7f752bc94361ff",
+        "EFI/UniXNU/unixnu.toml": "fdf8012d18f1079ec831808eb6ac0886a4e6d64d00437a0392002d312d4c1737"
+      },
+      "input": "db5502e3ca2cd88e3b5cfa182fdd69915d366cf6c7dbf2c884e25ddfa03b0209",
+      "kernel_marker_pages": [
+        165
+      ],
+      "logs": {
+        "cpu.log": "ac4374b41092b8d324cd9ac52394e2f9b2a0336fcad4e202cd5f74b50095850d",
+        "run.json": "88393e605211f9647dc82397334a8f82ef649828083dccf4e7b3e12e76e5f5e9",
+        "serial.log": "955f96094506fe35ae0f6db08662b67e6ce3e7014edd9614f32074bf0e75fcb7",
+        "snapshot.zlib": "302e679378bf13ea8e848f21234e51ddc412b159885041428038af30ac902dc8"
+      },
+      "original_file_lba": 34192,
+      "original_file_page": 176,
+      "output": "a2d63c36c6decc335be3c03cf546653eba8a6367f4ca06015ce4f0f87956c436",
+      "power": {
+        "action": 0,
+        "global_flags": [
+          524288,
+          524288
+        ],
+        "guest_exit": "powered off",
+        "how": 8,
+        "normal_sync": true,
+        "nvram_sync": "kIOReturnNotReady",
+        "psci": "0x84000008",
+        "scratch_flags": 0
+      },
+      "qemu_pid": 51233,
+      "seed": "fd71cfa4e01ab14526ab36f110dead2047369ecb76b14791fd60235773873f9c",
+      "status": "restored and removed",
+      "ticks": 5,
+      "writes": 26
+    },
+    "empty": {
+      "adt": "d10babe206e8749a9242bd5820224987b4ff4ab69d9dc49bb8a947e76fdae3f9",
+      "adt_without_seed_claim": "56ec05b5bd46d200f54c81c396e07dd1224e964315ae6af248a7838900d0bddd",
+      "case": "empty",
+      "controller_stopped": true,
+      "el0": 23,
+      "flushes": 1,
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "afe33e520bc036ee8a9cf049d2c75fa495e33ac594ef084e2775aebea424072c",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "37af813eb4a1dd7dd8c6d3e6e27c248c22f1efc79e0c513f9f5c59f702e78d34",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "d620567b5f14bb02b608a6823773049f9a86f5b47e8a7ca7ddafbf495542990a",
+        "EFI/UniXNU/Payloads/scratch.bin": "6e15d70bf144c49a8f8d91f1f664fa0800fa4f66311fdce56a7f752bc94361ff",
+        "EFI/UniXNU/unixnu.toml": "fdf8012d18f1079ec831808eb6ac0886a4e6d64d00437a0392002d312d4c1737"
+      },
+      "input": "a2d63c36c6decc335be3c03cf546653eba8a6367f4ca06015ce4f0f87956c436",
+      "kernel_marker_pages": [
+        165
+      ],
+      "logs": {
+        "cpu.log": "a91e6f3f35182cd68e41130d128ae041de6d250b87fb9ad95128903662d03e73",
+        "pre-reset.zlib": "ad237e7a1dae5a4d94590da2f235a844080a7d9e33cbf2b6e6e554efd806c780",
+        "run.json": "a6f6ea2430820ca9757b4537c7eedd7d620c29e6642703554a2940280aea83f4",
+        "serial.log": "9ee966f882dcefb30223b2ef8e6f467cc3ba33150c426870b60294e72a2952b6",
+        "snapshot.zlib": "ad237e7a1dae5a4d94590da2f235a844080a7d9e33cbf2b6e6e554efd806c780"
+      },
+      "original_file_lba": 34192,
+      "original_file_page": 176,
+      "output": "a8b4c464d8774b7157704dd60affed7f8117ca8f4c8ac56475dedcf7b1dc49cf",
+      "power": {
+        "action": 1,
+        "global_flags": [
+          524288,
+          524288
+        ],
+        "guest_exit": "warm reset",
+        "how": 0,
+        "normal_sync": true,
+        "nvram_sync": "kIOReturnNotReady",
+        "psci": "0x84000009",
+        "scratch_flags": 0
+      },
+      "qemu_pid": 52284,
+      "seed": "40d641481e662d40ac6b56b4ae4a212a7fce74d54d6d8eae9134220739f30083",
+      "status": "absence verified",
+      "ticks": 5,
+      "warm_boot": {
+        "controller_stopped": true,
+        "el0": 21,
+        "flushes": 0,
+        "input": "a8b4c464d8774b7157704dd60affed7f8117ca8f4c8ac56475dedcf7b1dc49cf",
+        "output": "a8b4c464d8774b7157704dd60affed7f8117ca8f4c8ac56475dedcf7b1dc49cf",
+        "power": {
+          "action": 0,
+          "global_flags": [
+            524288,
+            524288
+          ],
+          "guest_exit": "powered off",
+          "how": 8,
+          "normal_sync": true,
+          "nvram_sync": "kIOReturnNotReady",
+          "psci": "0x84000008",
+          "scratch_flags": null
+        },
+        "ticks": 5,
+        "writes": 0
+      },
+      "writes": 10
+    }
+  },
+  "observations": {
+    "create": {
+      "tx": [
+        "df",
+        "put <token>",
+        "df",
+        "job",
+        "ticks",
+        "off"
+      ],
+      "serial_selection": [
+        "UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)",
+        "UNIXNU: UniXNU 0.1.0 starting as application, firmware EDK II rev 0x10000",
+        "TCG: PSCI power via HVC ready",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  apfs  /dev/disk1s1  rw",
+        "denali> put <token>",
+        "saved: 4096 bytes, fsync and rename OK",
+        "apfs_log_op_with_proc:3290: disk1s1 unmounting volume TCGData, requested by: launchd.denali (pid 1); parent: kernel_task (pid 0)",
+        "apfs_vfsop_unmount:3758: all done.  going home.  (numMountedAPFSVolumes 0)",
+        "scratch unmounted; md0 visible",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  hfs  root_device  ro",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> off",
+        "power: normal halt",
+        "syncing disks... Killing all processes ",
+        "vfs_unmountall(nonsystem) start",
+        "vfs_unmountall(nonsystem) end",
+        "Killing all processes ",
+        "continuing",
+        "vfs_unmountall(system) start",
+        "unmount(0) /dev",
+        "unmount(0) /",
+        "hfs: unmount initiated on C2Scratch on device b(3, 0)",
+        "vfs_unmountall(system) end",
+        "done",
+        "CPU halted",
+        "IONVRAMCHRPHandler.cpp:serializeVariables:633 - No _nvramController",
+        "IONVRAMCHRPHandler.cpp:sync:928 - serializeVariables failed, ret=0xe00002d8[System Event] [2061966557] [INFO] [Subsystem: nvram] [Event: sync] completed with ret=e00002d8"
+      ],
+      "psci_trace": [
+        "arm_psci_call PSCI Call x0=0x0000000080000000 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000050 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000000 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x000000008400000a x1=0x0000000084000008 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x000000008400000a x1=0x0000000084000009 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000008 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "qemu_system_shutdown_request reason=6"
+      ],
+      "qemu_pid": 49259,
+      "no_reboot": true,
+      "qemu_exit": 0,
+      "events": [
+        [
+          1,
+          1,
+          0,
+          292
+        ],
+        [
+          2,
+          3,
+          0,
+          49
+        ],
+        [
+          3,
+          34,
+          3,
+          1
+        ]
+      ],
+      "store_and_power_receipts": [
+        96,
+        97,
+        98,
+        101
+      ],
+      "nvme_commands": 334,
+      "post_stop_nvme": 0,
+      "window_claim": "914581202a0c931348b4232922e677f4c25ec305bc46d85075bf94d30f462f1c",
+      "window_after": "b122c93394a591187274b1abb55f3da6b2c39786195e88bd3002f274f473b0cd",
+      "residual_file_page_offset": 17506304
+    },
+    "drop": {
+      "tx": [
+        "df",
+        "drop",
+        "df",
+        "job",
+        "ticks",
+        "off"
+      ],
+      "serial_selection": [
+        "UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)",
+        "UNIXNU: UniXNU 0.1.0 starting as application, firmware EDK II rev 0x10000",
+        "TCG: PSCI power via HVC ready",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  apfs  /dev/disk1s1  rw",
+        "denali> drop",
+        "restored: 4096 bytes, EOF, token=<token>",
+        "unlinked: saved name absent",
+        "apfs_log_op_with_proc:3290: disk1s1 unmounting volume TCGData, requested by: launchd.denali (pid 1); parent: kernel_task (pid 0)",
+        "apfs_vfsop_unmount:3758: all done.  going home.  (numMountedAPFSVolumes 0)",
+        "scratch unmounted; md0 visible",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  hfs  root_device  ro",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> off",
+        "power: normal halt",
+        "syncing disks... Killing all processes ",
+        "vfs_unmountall(nonsystem) start",
+        "vfs_unmountall(nonsystem) end",
+        "Killing all processes ",
+        "continuing",
+        "vfs_unmountall(system) start",
+        "unmount(0) /dev",
+        "unmount(0) /",
+        "hfs: unmount initiated on C2Scratch on device b(3, 0)",
+        "vfs_unmountall(system) end",
+        "done",
+        "CPU halted",
+        "IONVRAMCHRPHandler.cpp:serializeVariables:633 - No _nvramController",
+        "IONVRAMCHRPHandler.cpp:sync:928 - serializeVariables failed, ret=0xe00002d8[System Event] [2029477288] [INFO] [Subsystem: nvram] [Event: sync] completed with ret=e00002d8"
+      ],
+      "psci_trace": [
+        "arm_psci_call PSCI Call x0=0x0000000080000000 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000050 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000000 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x000000008400000a x1=0x0000000084000008 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x000000008400000a x1=0x0000000084000009 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000008 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "qemu_system_shutdown_request reason=6"
+      ],
+      "qemu_pid": 51233,
+      "no_reboot": true,
+      "qemu_exit": 0,
+      "events": [
+        [
+          1,
+          2,
+          0,
+          292
+        ],
+        [
+          2,
+          2,
+          0,
+          41
+        ],
+        [
+          3,
+          26,
+          1,
+          1
+        ]
+      ],
+      "store_and_power_receipts": [
+        96,
+        97,
+        99,
+        98,
+        101
+      ],
+      "nvme_commands": 349,
+      "post_stop_nvme": 0,
+      "window_claim": "b122c93394a591187274b1abb55f3da6b2c39786195e88bd3002f274f473b0cd",
+      "window_after": "23c3cbad615cbb65bcaafbfdb4dd90dea36746999b905525ba2d9be20b8f105c",
+      "residual_file_page_offset": 17506304
+    },
+    "empty": {
+      "tx": [
+        "df",
+        "empty",
+        "df",
+        "job",
+        "ticks",
+        "restart"
+      ],
+      "serial_selection": [
+        "UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)",
+        "UNIXNU: UniXNU 0.1.0 starting as application, firmware EDK II rev 0x10000",
+        "TCG: PSCI power via HVC ready",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  apfs  /dev/disk1s1  rw",
+        "denali> empty",
+        "both names absent on APFS",
+        "apfs_log_op_with_proc:3290: disk1s1 unmounting volume TCGData, requested by: launchd.denali (pid 1); parent: kernel_task (pid 0)",
+        "apfs_vfsop_unmount:3758: all done.  going home.  (numMountedAPFSVolumes 0)",
+        "scratch unmounted; md0 visible",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  hfs  root_device  ro",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> restart",
+        "power: normal restart",
+        "syncing disks... Killing all processes ",
+        "vfs_unmountall(nonsystem) start",
+        "vfs_unmountall(nonsystem) end",
+        "Killing all processes ",
+        "continuing",
+        "vfs_unmountall(system) start",
+        "unmount(0) /dev",
+        "unmount(0) /",
+        "hfs: unmount initiated on C2Scratch on device b(3, 0)",
+        "vfs_unmountall(system) end",
+        "done",
+        "MACH Reboot",
+        "IONVRAMCHRPHandler.cpp:serializeVariables:633 - No _nvramController",
+        "IONVRAMCHRPHandler.cpp:sync:928 - serializeVariables failed, ret=0xe00002d8[System Event] [2030880403] [INFO] [Subsystem: nvram] [Event: sync] completed with ret=e00002d8"
+      ],
+      "psci_trace": [
+        "arm_psci_call PSCI Call x0=0x0000000080000000 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000050 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000000 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x000000008400000a x1=0x0000000084000008 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x000000008400000a x1=0x0000000084000009 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000009 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0"
+      ],
+      "qemu_pid": 52284,
+      "no_reboot": false,
+      "qemu_exit": 0,
+      "events": [
+        [
+          1,
+          2,
+          0,
+          292
+        ],
+        [
+          2,
+          2,
+          0,
+          16
+        ],
+        [
+          3,
+          10,
+          1,
+          1
+        ]
+      ],
+      "store_and_power_receipts": [
+        96,
+        100,
+        98,
+        101
+      ],
+      "nvme_commands": 336,
+      "post_stop_nvme": 0,
+      "window_claim": "23c3cbad615cbb65bcaafbfdb4dd90dea36746999b905525ba2d9be20b8f105c",
+      "window_after": "728438309703b65e13a160bb10f5805d09d04840967cacf8ced10bfa69d12305",
+      "residual_file_page_offset": 17506304
+    },
+    "bad-claim": {
+      "tx": [
+        "df",
+        "get",
+        "df",
+        "job",
+        "ticks",
+        "off"
+      ],
+      "serial_selection": [
+        "UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)",
+        "UNIXNU: UniXNU 0.1.0 starting as application, firmware EDK II rev 0x10000",
+        "TCG: PSCI power via HVC ready",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  hfs  root_device  ro",
+        "denali> get",
+        "isolated: store absent",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  hfs  root_device  ro",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> off",
+        "power: normal halt",
+        "syncing disks... Killing all processes ",
+        "vfs_unmountall(nonsystem) start",
+        "vfs_unmountall(nonsystem) end",
+        "Killing all processes ",
+        "continuing",
+        "vfs_unmountall(system) start",
+        "unmount(0) /dev",
+        "unmount(0) /",
+        "hfs: unmount initiated on C2Scratch on device b(3, 0)",
+        "vfs_unmountall(system) end",
+        "done",
+        "CPU halted",
+        "IONVRAMCHRPHandler.cpp:serializeVariables:633 - No _nvramController",
+        "IONVRAMCHRPHandler.cpp:sync:928 - serializeVariables failed, ret=0xe00002d8[System Event] [4035101134] [INFO] [Subsystem: nvram] [Event: sync] completed with ret=e00002d8"
+      ],
+      "psci_trace": [
+        "arm_psci_call PSCI Call x0=0x0000000080000000 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000050 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000000 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x000000008400000a x1=0x0000000084000008 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x000000008400000a x1=0x0000000084000009 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "arm_psci_call PSCI Call x0=0x0000000084000008 x1=0x0000000000000000 x2=0x0000000000000000 x3=0x0000000000000000 cpuid=0x0",
+        "qemu_system_shutdown_request reason=6"
+      ],
+      "qemu_pid": 52284,
+      "no_reboot": false,
+      "qemu_exit": 0,
+      "events": [
+        [
+          1,
+          2,
+          15,
+          292
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          1
+        ]
+      ],
+      "store_and_power_receipts": [
+        96,
+        101
+      ],
+      "nvme_commands": 292,
+      "post_stop_nvme": 0,
+      "window_claim": "23c3cbad615cbb65bcaafbfdb4dd90dea36746999b905525ba2d9be20b8f105c",
+      "window_after": "728438309703b65e13a160bb10f5805d09d04840967cacf8ced10bfa69d12305",
+      "residual_file_page_offset": 17506304
+    }
+  },
+  "programs": {
+    "init": {
+      "path": "/usr/appleinternal/sbin/launchd.denali",
+      "sha256": "87e2e1012097fca3cafd9f926966691876e10813e7daa45bf4a626bea99e3858",
+      "cdhash": "b0edbf61bc2e7d9971ff99cf6e2bc4df95bb4c95"
+    },
+    "job": {
+      "path": "/bin/denali-job",
+      "sha256": "aebe0766e057d9be5a25b47c225aaca46f3fb806d284e361ca85ee25116b9df1",
+      "cdhash": "2fa5fe813bfec6e10a7b21cb1a61d0c35c2e287c"
+    }
+  },
+  "sources": {
+    "virt_power.inc": "3872f7d0beb83207f39452c835e3f8e45e85bba1e6525e3ab4c8f843f81eee6a",
+    "virt_commit.cpp": "b59a9f8dea278760c8c2fc5585b4334270fecba5fed669614ba1c021c4a30c16",
+    "virt_persist.inc": "85d1832ed8b818b24ff0acd8b19492d968ba33d02021bf1a873162a91ce086e6",
+    "virt_init.c": "3b2f77bd290c1e22f78318b0d0d730c2bb81c61079ec1bfb54e2a4aed133ae47",
+    "virt_user.S": "c3116bc06d8b2696dce9ae087d651efca900307b854d17d770e50d63d33721a0"
+  },
+  "generated": {
+    "kern_exec.c": "62508e68748cb3e9cae02216dc68cd1033536a456522a44be892f002fac170c2",
+    "vfs_syscalls.c": "d3dd20beb248cb32dd78e14517f4908e31ff59d56827abd2ca7d396c9ef07003",
+    "virt_commit.cpp": "d0e0974d95ae0dce52fb321ac45748eba7c2b489993091dd3c67e5167761275e",
+    "apfs_mount.c": "1aac1d6b214be19860b71f5d27e518493861d0199576f2f132fbcff8ba4d9148"
+  },
+  "selection": "Selected lines; <token> stands for the random 16-byte hex value, sent only on create. Hashes in results cover private unredacted logs. Process 3 runs two boots with the same boot files and ADT; its pre-reset snapshot is taken at the restart prompt. The stale phase-2 digest is rejected on warm boot.",
+  "limits": [
+    "A normal APFS flags=0 detach precedes each successful controller flush and shutdown. XNU global MNT_FORCE then targets only devfs and md0. The stale-claim boot never mounts APFS.",
+    "Unlink is durable in the APFS namespace, not sanitization. The old 4096-byte page is still visible in the raw overlay.",
+    "Only the QEMU fixture uses a callback with HVC. No board SMC / PMGR, physical power, thermal, power-loss or actual NVRAM persistence test. Guest NVRAM sync returned 0xe00002d8 in all four boots.",
+    "The last boot proves recovery to the md0 console, job and shutdown without writable APFS, not automatic Data resumption. No refresh of the pre-boot claim or staged entropy between these two boots."
+  ],
+  "excluded": [
+    "darwin-cycle-20r36j7k/ledger-bvf54vhy: -no-reboot stopped the process after SYSTEM_RESET, with no new firmware boot. Rejected.",
+    "darwin-cycle-20r36j7k/warm-test-d2upf6g0: exploratory reset on create, host ended second boot. Not the formal run."
+  ],
+  "surface_executed": false,
+  "usb_staged": false,
+  "erase_authorized": false,
+  "install_ready": false
+}

@@ -1,0 +1,507 @@
+{
+  "scope": "CPU0 SYNDROME. Post-EBS ICC survey with a local exception-only ELR offset and ESR readout. Diskless controls, separate virt EFI application, Denali field builds and menu rehearsal. Not Surface execution.",
+  "status": "verified_syndrome_tcg",
+  "predecessor": "evidence/denali-timer-icc-live.json",
+  "commands": [
+    "python3 -Bu tools/denali_timer_syndrome_tcg.py",
+    "python3 -Bu tools/denali_timer_snapshot.py --syndrome --build build/GenFw-local build/timer-syndrome-tcg-b4v1dqfv"
+  ],
+  "tcg_capture": "build/timer-syndrome-tcg-b4v1dqfv",
+  "tcg_sha256": "4f2b26bff7766e3179097bc1f2a678432986ba25837c57bae1abaacd8c9198e3",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "headers": {
+    "timer_syndrome.inc": "8525422e57f431077016f02dc1fed9da218c8121906e10c2e9d3e4c01fe20cad",
+    "timer_icc_check.inc": "f386fa007d9874e0057d46477ea8e20368480a527175fc556d73c304cfe96b79",
+    "timer_preflight.inc": "979c4eaff5fbd7e5e61865cbb5b74a30a4b8aa0a9952c99a0ccfa9a8efae12c4",
+    "denali_timer_gtdt.h": "b53089ee69e7f130dabbb6f797bc8d84aa60d2dc4da03dc40fff30a3d9a0d2a0",
+    "denali_marker_gate.c": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6"
+  },
+  "diskless_cases": [
+    "idle",
+    "wake",
+    "edge",
+    "timer",
+    "masked-due",
+    "asserted",
+    "enabled",
+    "pending",
+    "active",
+    "combined",
+    "context",
+    "due",
+    "sticky",
+    "matrix",
+    "two-state",
+    "fault",
+    "priority",
+    "no-forward",
+    "no-enable",
+    "reportable",
+    "no-gic",
+    "no-sre",
+    "partial",
+    "udf-00",
+    "udf-04",
+    "udf-08",
+    "udf-0c",
+    "udf-10",
+    "udf-14",
+    "udf-18",
+    "udf-1c",
+    "udf-20",
+    "udf-24",
+    "udf-28",
+    "udf-2c",
+    "udf-30",
+    "udf-34",
+    "udf-38",
+    "udf-3c",
+    "udf-40",
+    "udf-44",
+    "udf-48",
+    "brk-40",
+    "align-40"
+  ],
+  "repeated_cases": [
+    "due",
+    "priority",
+    "no-forward",
+    "no-enable",
+    "reportable",
+    "two-state",
+    "fault",
+    "partial",
+    "no-sre",
+    "no-gic",
+    "udf-00",
+    "udf-40",
+    "udf-44",
+    "udf-48",
+    "brk-40",
+    "align-40"
+  ],
+  "controls": {
+    "idle": [
+      "G00010000000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "wake": [
+      "G10010000000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "edge": [
+      "G01010000000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "timer": [
+      "G00100000000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "masked-due": [
+      "G00111000000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "asserted": [
+      "G00101010000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "enabled": [
+      "G00010100000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "pending": [
+      "G00010010000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "active": [
+      "G00010001000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "combined": [
+      "G11100011000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "context": null,
+    "due": [
+      "G10101010000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "sticky": [
+      "G10101010000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "matrix": [
+      "G10101010000010100001000000000000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000010000011"
+    ],
+    "two-state": [
+      "G00101010000010000001000000100000",
+      "00000000000000001111111110001110",
+      "11111111110000000000000000000011"
+    ],
+    "fault": null,
+    "priority": [
+      "G10101010000010100001000000000000",
+      "00000001000010111111111110001111",
+      "11111111110000000000000010000011"
+    ],
+    "no-forward": [
+      "G00101110000010100001000000000000",
+      "00000001000010111111111110001111",
+      "11111111110000000000000010000011"
+    ],
+    "no-enable": [
+      "G00101010010010100001000000000000",
+      "00000001000010111111111110001111",
+      "11111111110000000000000010000011"
+    ],
+    "reportable": [
+      "G00101110010010100001000000000000",
+      "00000001000010111111111110001111",
+      "11011000000000000000000010000011"
+    ],
+    "no-gic": [
+      "Y00101010000010100001000000000000",
+      "00000001000000000000000000000000",
+      "00000000000000000000000010000000"
+    ],
+    "no-sre": [
+      "Y00101010000010100001000000000000",
+      "00000001000000000000000010000110",
+      "00000000000000000000000010000100"
+    ],
+    "partial": [
+      "C00101010000010100001000000000000",
+      "10000100000000000000000001101001",
+      "00111000000010111000111010000010"
+    ],
+    "udf-00": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00000000000000001000000010000000"
+    ],
+    "udf-04": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00100000000000001000000010000000"
+    ],
+    "udf-08": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00010000000000001000111010000000"
+    ],
+    "udf-0c": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00110000000000001000111010000100"
+    ],
+    "udf-10": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00001000000000001000111010000100"
+    ],
+    "udf-14": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00101000000000001000111010000100"
+    ],
+    "udf-18": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00011000000010111000111010000100"
+    ],
+    "udf-1c": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00111000000010111000111010000010"
+    ],
+    "udf-20": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00000100000010111000111010000010"
+    ],
+    "udf-24": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00100100000010111000111010000010"
+    ],
+    "udf-28": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00010100000010111000111010000110"
+    ],
+    "udf-2c": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00110100000010111000111010000110"
+    ],
+    "udf-30": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00001100000010111000111110000110"
+    ],
+    "udf-34": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00101100000010111000111110000001"
+    ],
+    "udf-38": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00011100000010111000111110000001"
+    ],
+    "udf-3c": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00111100000010111000111110000001"
+    ],
+    "udf-40": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00000010000010111000111110000101"
+    ],
+    "udf-44": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00100010000010111000111110000101"
+    ],
+    "udf-48": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00010010000010111000111110000101"
+    ],
+    "brk-40": [
+      "C00101010000010100001000000000000",
+      "11101100010110100000000001001111",
+      "00000010000010111000111110000101"
+    ],
+    "align-40": [
+      "C00101010000010100001000000000000",
+      "10000100000000000000000001101001",
+      "00000010000010111000111110000101"
+    ]
+  },
+  "efi_runs": [
+    {
+      "name": "efi",
+      "acpi": "on",
+      "attempt": 1,
+      "console": [],
+      "sha256": {
+        "marker.text": "0dd81d6cef60b300c6d700df6552441638d8aafb042468ebeedff7574f567314",
+        "p0.efi": "be12acca7bdcf9f11b175f3d01d0452a77335f56f66595c33c2de16a2aa1a976",
+        "serial.log": "818fd0dbba6785455d909685f135179f71debcac1646a5eb9347c019a468637f",
+        "qemu.log": "3284052cea6f365c05ad90cebbe3d603b399227ad84341e34fb553e40e0ea2c9",
+        "attempt.bin": "16abab341fb7f370e27e4dadcf81766dd0dfd0ae64469477bb2cf6614938b2af",
+        "frame.raw": "ffdcf8d038f0c347f8af95400a093122154fa8cd045cfa938b5202c85454ba17",
+        "loaded.macho": "5f75d53313372fde150ec5fe6b5b01d76c9c9b57050a2917d762692d26c83ab4"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000001000111111111111110001110",
+        "11111111110000000000000010000011"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "PPI27_priority": 128,
+        "PFR0_GIC": 1,
+        "PPI27_group_bit": 1,
+        "GICD_RWP": 0,
+        "GICR_RWP": 0,
+        "completed": 6,
+        "ICC": {
+          "SRE_low3": 7,
+          "PMR": 248,
+          "RPR": 255,
+          "IGRPEN1": 0,
+          "CTLR_low2": 0,
+          "HPPIR1": 1023
+        },
+        "fault": null
+      }
+    },
+    {
+      "name": "efi-repeat",
+      "acpi": "off",
+      "attempt": 1,
+      "console": [],
+      "sha256": {
+        "marker.text": "0dd81d6cef60b300c6d700df6552441638d8aafb042468ebeedff7574f567314",
+        "p0.efi": "be12acca7bdcf9f11b175f3d01d0452a77335f56f66595c33c2de16a2aa1a976",
+        "serial.log": "a2f3aa6fc4e1165fd13249af17a3482c4c1a2c5c95b65c15e10455dc15af14b8",
+        "qemu.log": "1a979bf3b19a6034b11e03c533f2c494d4f33cad2860912145188506c5cff8cc",
+        "attempt.bin": "16abab341fb7f370e27e4dadcf81766dd0dfd0ae64469477bb2cf6614938b2af",
+        "frame.raw": "ffdcf8d038f0c347f8af95400a093122154fa8cd045cfa938b5202c85454ba17",
+        "loaded.macho": "5f75d53313372fde150ec5fe6b5b01d76c9c9b57050a2917d762692d26c83ab4"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000001000111111111111110001110",
+        "11111111110000000000000010000011"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "PPI27_priority": 128,
+        "PFR0_GIC": 1,
+        "PPI27_group_bit": 1,
+        "GICD_RWP": 0,
+        "GICR_RWP": 0,
+        "completed": 6,
+        "ICC": {
+          "SRE_low3": 7,
+          "PMR": 248,
+          "RPR": 255,
+          "IGRPEN1": 0,
+          "CTLR_low2": 0,
+          "HPPIR1": 1023
+        },
+        "fault": null
+      }
+    },
+    {
+      "name": "stale",
+      "acpi": "on",
+      "attempt": 2,
+      "console": [],
+      "sha256": {
+        "marker.text": "0dd81d6cef60b300c6d700df6552441638d8aafb042468ebeedff7574f567314",
+        "p0.efi": "10ed27a5abc360aee4bace72293bdd7931712603e2102a95a1a5af7b7efbbc47",
+        "serial.log": "818fd0dbba6785455d909685f135179f71debcac1646a5eb9347c019a468637f",
+        "qemu.log": "91b7f458975bb0a4bb8501f82c0b9ce7ae6258616d44f1caa8811d1ad70c9992",
+        "attempt.bin": "8a023a9e4affbb255a6b48ae85cc4a7d1a1b9e8e6809fe9e48535c01c1fc071a",
+        "frame.raw": "ffdcf8d038f0c347f8af95400a093122154fa8cd045cfa938b5202c85454ba17",
+        "loaded.macho": "5f75d53313372fde150ec5fe6b5b01d76c9c9b57050a2917d762692d26c83ab4"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000001000111111111111110001110",
+        "11111111110000000000000010000011"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "PPI27_priority": 128,
+        "PFR0_GIC": 1,
+        "PPI27_group_bit": 1,
+        "GICD_RWP": 0,
+        "GICR_RWP": 0,
+        "completed": 6,
+        "ICC": {
+          "SRE_low3": 7,
+          "PMR": 248,
+          "RPR": 255,
+          "IGRPEN1": 0,
+          "CTLR_low2": 0,
+          "HPPIR1": 1023
+        },
+        "fault": null
+      }
+    },
+    {
+      "name": "stale-repeat",
+      "acpi": "off",
+      "attempt": 2,
+      "console": [],
+      "sha256": {
+        "marker.text": "0dd81d6cef60b300c6d700df6552441638d8aafb042468ebeedff7574f567314",
+        "p0.efi": "10ed27a5abc360aee4bace72293bdd7931712603e2102a95a1a5af7b7efbbc47",
+        "serial.log": "a2f3aa6fc4e1165fd13249af17a3482c4c1a2c5c95b65c15e10455dc15af14b8",
+        "qemu.log": "7941751821485a83f546dbe95d359cc7fd6773b4911ca1e62ec5343ed23acdb4",
+        "attempt.bin": "8a023a9e4affbb255a6b48ae85cc4a7d1a1b9e8e6809fe9e48535c01c1fc071a",
+        "frame.raw": "ffdcf8d038f0c347f8af95400a093122154fa8cd045cfa938b5202c85454ba17",
+        "loaded.macho": "5f75d53313372fde150ec5fe6b5b01d76c9c9b57050a2917d762692d26c83ab4"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000001000111111111111110001110",
+        "11111111110000000000000010000011"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "PPI27_priority": 128,
+        "PFR0_GIC": 1,
+        "PPI27_group_bit": 1,
+        "GICD_RWP": 0,
+        "GICR_RWP": 0,
+        "completed": 6,
+        "ICC": {
+          "SRE_low3": 7,
+          "PMR": 248,
+          "RPR": 255,
+          "IGRPEN1": 0,
+          "CTLR_low2": 0,
+          "HPPIR1": 1023
+        },
+        "fault": null
+      }
+    },
+    {
+      "name": "wrong-frequency",
+      "acpi": "on",
+      "result": "wrong frequency; aborted and returned to BDS",
+      "sha256": {
+        "marker.text": "0dd81d6cef60b300c6d700df6552441638d8aafb042468ebeedff7574f567314",
+        "p0.efi": "be12acca7bdcf9f11b175f3d01d0452a77335f56f66595c33c2de16a2aa1a976",
+        "serial.log": "7930029d3d4a3fdd3c566625df76137627b3c62bd4daea551d670912541f4ea8",
+        "qemu.log": "4f8feddf766742260d335b40bd309901a94247a74fdeabb5b8787940423630f0"
+      }
+    }
+  ],
+  "analysis": [
+    "44 diskless single-CPU runs, 16 byte-identical repeats. All 23 pre-existing ICC control traces match ICC, including a local data abort after PMR. The 22 non-cyan frames also match ICC. For the partial control, ESR[31:0]=0x96000021 and offset=0x1c identify the inserted test load, not the field instruction at the same position.",
+    "21 further diskless controls: UDF at each of the 19 instructions in [0x3e4,0x430), plus BRK and a misaligned load at 0x424. Each uses one instruction substituted only in a checked virtual fixture. Verify the exact code in the ELF, all traced operations including no retry, the whole 64-row frame and independent expected words. No altered fixture is used as a field page or in an EFI app.",
+    "For offsets 0x40, 0x44 and 0x48, the three UDFs show the same count 5 and same ESR 0x02000000. The offsets distinguish the MRS, packing and ADD locations. Only the latter two traces include the HPPIR1 read. No cyan result reports an INTID. At 0x40 BRK gives 0xf2005a37 and the unaligned load gives 0x96000021. These are test exceptions, not guesses at the Surface ESR.",
+    "The unmodified ICC_TEST harness still prints EFI ICC in virt; the two distinct application digests include the new page. ACPI on/off accepted at attempts 1/1, stale 2/2, all four green with the previous complete frame, verified MMIO and ICC tail. 20 MHz refused before EBS, returning to BDS. The field driver uses the separate PPI27 SYNDROME ARMED label."
+  ],
+  "format": {
+    "row1": "WETMSIPA, GICD_CTLR[7:0], GICD_TYPER[15:0] as in ROUTE. Each group low bit first, white=1, blue=0. Rows 2 and 3 are not the old ROUTE PPI bitmaps.",
+    "normal": "Green and yellow: same ICC rows and completion rules as evidence/denali-timer-icc-tcg.json, no syndrome. Non-ICC local fault or invalid context: no valid data rows.",
+    "cyan_row2": "ESR_EL1[31:0] as one LSB-first word. EC=[31:26], IL=[25], raw ISS=[24:0]. No priority byte or RPR on cyan. No high ESR bits or FAR.",
+    "cyan_row3": "Bits 0..7 ELR_EL1 minus timer_icc_reads in bytes, 8..15 PMR, 16..19 PFR0.GIC, 20..22 SRE[2:0], 23 IGRPEN1[0], 24 IGROUPR0[27], 25 GICD.RWP, 26 GICR.RWP, 27..28 ICC_CTLR_EL1[1:0], 29..31 count. Decode fields only after their ADD; a value may already be packed at a faulting ADD without being counted.",
+    "sites": "Relative to marker.text+0x3e4 (timer_icc_reads). Offsets 0x00,10,1c,28,34,40 are SRE, PMR, RPR, IGRPEN1, CTLR, HPPIR1. Adds at +0x08,18,24,30,3c,48. Same normal instruction positions as ICC. No return, retry or ELR dereference."
+  },
+  "field_bundle": "build/timer-syndrome-bundle-suomoao0",
+  "manifest_sha256": "c351940fc3ff807b334b0a0aea25660f49a75571e309236e0ed4d050c07a729c",
+  "field_raw_link_sha256": "056b01308259c33959f7b50f657814786ff1d0032be9c22a3ec3ee27f41f5e92",
+  "field_source_sha256": "535f5c36f2d04f4f399f447e44cdd336852c8b8aae416069df6f9fe024786450",
+  "field_menu_sha256": "1f44f0aeb7f416f9ec9d53a6eeaeb9aef2e0250685f308a844d81f162055c6a9",
+  "field_driver_sha256": "95dc81a0b21214bdd4cf455f27399e5030ba4b1c90ad5bccae38f934bdfbdf27",
+  "field_marker_sha256": "4fd5dcbfb8632dded84cbb4791f640e08934e04724aab738085709bbf7706a6d",
+  "field_adt_sha256": "7a58e1e6234b3bfc3d8e038fecef7e355c48dafd32a33c063927f66a96bb5b52",
+  "prior_menu_sha256": "e535cd6ef3a07be96f9005380c8c5f9c60a274cc6c358892108a355d29df5243",
+  "prior_receipt_sha256": "d84be68f96a88cbfba80210b71764f1d13f34e2b035c0a7d96af257a3aff4a51",
+  "genfw_sha256": "e7be589f85db32ec1e12219eed2cac302aa89abc5eeabc99d4fc44e72e642b5a",
+  "menu_serial_sha256": "02e6803cedb36679da8bdfb7c0ae16e1c623fd06557c9d978f7cf597435aa096",
+  "text_sha256": "d029df2bf07e3862368673223d7b758c3cb7df61f3aa309b07f9319ce3a3fd4f",
+  "gate_sha256": "b3df1116cc0d5bef8d81efbc592b0ff9e3b6605e9ff56ecee1eac588ad90f4c6",
+  "marker_text_sha256": "9a1d657f727fc9aa1ddb20ed8197999a0ec889114e09eec9eb1bd7a82e9f4162",
+  "handler_sha256": "b6e33568857511e5bdf0ad6aca8ca56e65270cac6d1102ad2ceef3638c4c3480",
+  "field_checks": [
+    "Two raw links match, two GenFw outputs match, SIMD control unchanged. Actual field EFI driver installed by UniXNU in the menu rehearsal. No automatic selection or execution.",
+    "Raw link and GenFw driver each match the previous ICC counterpart byte-for-byte outside the embedded 4096-byte marker and the same-length ARMED line. Same manual prompt, GTDT, final map and EBS gate. The page differs at marker.text offsets 0x480..0x4bf (new handler in unused padding), 0x600 and 0x800 (two synchronous vector branches), nowhere else.",
+    "Only for a synchronous exception with ELR in the ICC sequence: read ELR_EL1 and ESR_EL1, display context, halt. Other synchronous faults use the old handler. No claim of recovery from traps routed above EL1.",
+    "Post-EBS only. Same local vector save/restore and bounded WAKER wake as ROUTE. The marker reads GICR_CTLR, one priority word, PFR0 and guarded ICC fields. No IAR, EOI, DIR, SGI, timer or ICC writes, no interrupt unmask, no pending/active store, no secondary CPU and no internal disk operation."
+  ],
+  "usb_staged": false,
+  "hardware_execution": false
+}

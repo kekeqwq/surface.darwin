@@ -1,0 +1,11 @@
+{
+  "scope": "Historical TCG capture of the original PPI27 clear probe. Do not deploy or rerun.",
+  "status": "superseded_wrong_offset",
+  "field_bundle": "build/timer-probe-bundle-ualcoaxp",
+  "tcg_capture": "build/timer-clear-tcg-k2bt0ogf",
+  "variants": {
+    "pending": "0xffff0000 (the store missed ICPENDR0)",
+    "enabled": "0xffffff00"
+  },
+  "note": "The original marker used SGI-frame +0x600, not ICPENDR0 (+0x280). This is not evidence of a QEMU defect or of a stuck physical source."
+}

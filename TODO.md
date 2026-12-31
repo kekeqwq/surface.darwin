@@ -1,8 +1,69 @@
 # TODO · Denali 原生 macOS 首版
 
-**更新 2026-12-21｜A1 完成；A2 的 md0 到 PID 1 查找；A3 已在 TCG 只读挂载真正的 OS 根，原认证拒绝 `EAUTH=80`；坏 App 表使三卷在发布前全部撤回。已核对恢复写请求、普通 panic 和隔离停驻；另一内核完成合成 APFS Data 的跨启动文件回读。** 先读[本轮记录及证据](R0.md)。 新会话不需要读取旧会话历史，先读 [README](README.md)、[源码审计](SP11-AUDIT.md)、[本机硬件](DENALI.md)、[架构与恢复](DESIGN.md)，跨平台细节查 [ARM-PORTS](ARM-PORTS.md)。
+**更新 2026-12-31 · 安装目标 27.3.1 (26C91)。** 内盘 EFI 文件写入和复读已通过，单核硬件诊断到 S146。尚未清盘、安装或启动系统。下方早期模拟记录只供追溯。
 
 **首版的终点是原厂 UEFI 默认从内置 NVMe 启动 macOS 单系统。** 验证时允许用现有 NixOS 做虚拟化；单测、虚拟机、外置原生根、`launchd`、内盘 Data 挂载、手选一次进桌面都不能算首版完成。
+
+## 当前优先级 · Surface 内盘读写与实机启动
+
+2026-12-31 机主确认这是测试机，允许对这台 Surface 的三星 1 TB 内盘实写。目标为读写通过后清盘并安装真实 macOS，从内盘启动。只做 Surface 现场验证，Mac 用于构建、准备介质及判读。外部 SanDisk 和 Mac 不在清盘范围内。固件文件回读、退出固件后的 XNU 读写和可启动系统分别记录。
+
+- [x] [IMG_0294](evidence/denali-gic-id-live.json) 显示 GIC ID 终态全绿，三个字为 `00000030 000000d0 016b001f`，互补行与 CRC `b9e9` 一致。ArmCpu 版本判断成立，无须重复。
+- [x] [IMG_0296](evidence/denali-ssd-gpt-live.json) 的 `SSD01 READ PASS` 确认固件读取三星 NS1。两遍各 67 扇区一致，主备表 CRC32 `af746724`。此项零写入。
+- [x] [IMG_0297](evidence/denali-root-loop-live.json) 的 `S140` 确认 XNU 根工作循环已创建。尚未调用根服务注册。
+- [x] [SSD02 与 SSD03](evidence/denali-ssd-file-live.json) 两个实机页面确认文件和设备刷新、重开、独立读取及 128 个扇区匹配。[IMG_0301](evidence/denali-match-map-live.json) 确认根注册返回和单核 GIC 映射成功。
+- [ ] [SSD04 介质](evidence/denali-ssd-xnu-usb.json)已就绪，收集 XNU 的 PCIe 与 NVMe 寄存器现场结果。
+- [ ] 准备 [26C91](evidence/denali-26c91.json) 的 OS、SystemOS 和 App，将内核集合与对应发行版匹配。解决 5 处未解析引用后，核实系统根认证、可写 Data 和独立救援入口。
+- [ ] 在原生 XNU 内核实 PCIe6a 交接、设备地址域、控制器队列、SSD 分区表。在隔离测试范围做可验证写入，跨启动确认持久性。随后判断清盘条件。
+
+## 历史记录 · S140 及以前的实验范围和结果
+
+- [x] [IIDR 实机](evidence/denali-timer-iidr-live.json)已解码：两项均为 `0x47000070`，与 Qualcomm Gunyah 虚拟 GIC 接口相符。不是物理 GIC 型号。IIDR 至此结束。
+- [x] 机主已确认可实测。只更新指定 SanDisk DENALIP2，必须核对新连接及前版回执。既往的强制卸载授权不复用。不改启动认证、ESP、启动顺序或内盘。虚拟机专用内核、用户程序和测试信任输入不得上板。
+- [x] [无盘 TCG 异常观察器校准](evidence/denali-ec0-tcg.json)：两个独立构建一致，四个客体区分 NOP、未武装和两种 EC0 指令；两次实际显存记录与同帧 COPYIN、PC、指令字、原 PSTATE 一致，原 panic 保留。只验证本地开发内核的观测方法。
+- [x] [调用阶段对照](evidence/denali-ec0-phase-tcg.json)：同一测试函数在模块调用前和成功返回后产生完全相同的 96 位记录与像素，只有独立阶段记录能区分。两次 NOP 对照均进 BSD。
+- [x] [单核 EC0 候选](evidence/denali-ec0-field-candidate.json)：两次相同 fileset、同内核七格 VM 终点、两次各 12 个模拟帧对照、双 EFI 构建、只读 FAT 手动菜单；临时目录演练 95→100 项，不是 USB 部署或实测。
+- [x] [EC0 记录版 USB](evidence/denali-ec0-field-usb.json)：原 DENALIP2 95 项先验，双备份，100 项只读回验并弹出。
+- [x] [本轮 S107/E004](evidence/denali-ec0-field-live.json)：两种采样及 CRC、同版镜像和链接图核定 `_DebuggerTrapWithState+0xf0`，指令 `0xe7ffdeff`。第一接口赋值已见，无返回。旧 E014 本身仍不能还原 PC。
+- [x] [debug request](evidence/denali-debug-request-usb.json)：双构建、七格 TCG、两轮各 12 个 EL1 对照、双 EFI、手动菜单、100→105 项只读回验，已弹出。
+- [x] [调试请求实测](evidence/denali-debug-request-live.json)：两条 CRC 分别通过。AppleImage4 调用者及格式 `%s`，DBOP_PANIC，原始字符串实参尚未知。
+- [x] [panic reason 版](evidence/denali-panic-reason-usb.json)：双构建、七格 VM Gate、两轮各 12 条 EL1 文字对照、菜单与双备份，105→110 项只读回验，已弹出。
+- [x] [panic 原因实测](evidence/denali-panic-reason-live.json)：同一次的两张照片，已格式化原因是 NON-SENSICAL CRYPTO HASH METHOD，现场 /chosen 缺对应属性。旧 E014 仍不作反推。
+- [x] [方法属性三组无盘对照](evidence/denali-method-tcg.json)：缺失时同一 panic，profile 原位置与末尾补回两组均返回 0 并到达 BSD 入口；不同于现场内核。
+- [x] [method fix 实测](evidence/denali-method-fix-live.json)：115 项回验后实测 S111，绿绿红绿，原调用已返回，未记录返回码。旧版无需重跑。
+- [x] [return code 候选](evidence/denali-return-code-candidate.json)：两次现场内核、两次 EFI、早期 VM、12 组 EL1 对照、手动菜单，以及[两个无盘 C2 客体](evidence/denali-return-tcg.json)。模拟补字段后 v2 和 AMFI 在返回后注册，最终停在 S046。
+- [x] [return code 部署](evidence/denali-return-code-usb.json)：原盘弹出后由 Mac 单独重新枚举，核对新会话和相同硬件。115→120 项只读回验通过，双备份、114 个旧非菜单路径不变，已正常弹出。
+- [x] [return code 实机 S046](evidence/denali-return-code-live.json)：双几何 CRC16 `9250`，AppleImage4 返回 0，同一包 `0xb→0xf` 证实随后 v2 赋值。八组加载前后标志齐全，运行时接口检查通过。未取得各扩展结果或已加载信任模块数。
+- [x] [cache counts 候选](evidence/denali-cache-counts-candidate.json)：复用原始成功计数器，S046–049 每步重绘，S049 在 `machine_lockdown()` 返回后、`PE_lockdown_iokit()` 前强制停止。双构建、七格早期 VM、两轮各 15 项 EL1 对照、双 EFI 和手动菜单演练通过。
+- [x] [独立无盘客体](evidence/denali-counts-tcg.json)：C2 验证原始三模块成功，静态 2、工程 1；另一窄窗口客体在 S049 时三张页表的读取掩码 7、写入掩码 0，50 页 GOP 地址转换全部匹配，显存读回 11264 个目标像素。
+- [x] [无盘 C2 通用匹配](evidence/denali-matching-tcg.json)：四个独立客体中根对象任务均在 PE 返回后才由工作线程处理。两次较长跟踪在 BSD 入口之后才看到 CPU 控制器注册；首个 PPI27 早于 `enableGic` 返回，最终核对 CPU 驱动返回 1 并进根查找。不是现场结论。
+- [x] [cache counts 部署](evidence/denali-cache-counts-usb.json)：单独重新枚举原 SanDisk，新连接和两个 IOMedia 均通过核对。只读核验 120 项、双备份、先写独立载荷再切菜单、只读回验 125 项后弹出。119 个旧非菜单文件未变。不重复部署。
+- [x] [cache counts 单次实机 S048](evidence/denali-cache-counts-live.json)：字模、两套色格几何、右端四绿和下排一致，CRC16 `1f01`。首次实机确认 XNU 成功数静态 2、工程 1，`OSKextRemoveKextBootstrap()` 已返回。S049 位置没有白格；不能宣称停在某个函数。不要重跑本版或旧 S046。
+- [x] [窄窗口 S048→S049 区间](evidence/denali-lockdown-tcg.json)：只加 33 个 PC 过滤点，471 条记录中原 250 项顺序和掩码不变。确认模拟中 `mbuf_tag_init`、日志、换栈、三段保护、延迟释放及 `machine_lockdown` 的返回位置，再到 S049 终止点。不是实机跟踪。
+- [x] [lockdown interval 新版](evidence/denali-lock-interval-candidate.json)：在 S048 与 S049 之间加 S126–135 十个边界。现场和窄窗口两版各两次构建一致，重新绑定 55 个代码块、双 EFI、两轮各 15+18 个 EL1 对照和手动菜单。S049 仍无条件停机。
+- [x] [无盘对照](evidence/denali-interval-tcg.json)：现场版仅七格早期 VM；独立窄版 531 条记录、12 次绘制返回和 16384 个目标像素通过。内部下排槽 50 不是 S050。
+- [x] [无盘 2880×64 逻辑窗口对照](evidence/denali-interval-wide-tcg.json)：保留实际 800×600 ramfb，两个客体只差菜单 `vc-text` 一字节。各 14 组、每组 270 个原始像素；图形模式终帧核对 118784 个目标像素。文字模式下旧格偏差 5106 点，逐点符合 XNU 滚屏的差分字模写入。不是 Surface OLED 取证，不把缺格倒推成未执行。
+- [x] [新版原盘部署](evidence/denali-lock-interval-usb.json)：新连接、只读预检 125 项、双备份、先载荷后菜单、只读回验 130 项，124 个旧非菜单文件不变，正常弹出。此连接不得再用，不重复部署。
+- [x] [lockdown interval 同版实测](evidence/denali-lock-interval-live.json)确认 S130，CRC16 `676e`。已进入 `arm_vm_prot_finalize`，尚未证明观察器或任一保护调用已返回。
+- [x] [protection split 构建](evidence/denali-protection-candidate.json)中只移动 S131、S132，保留原保护逻辑、栈切换和 S049 停点。[窄窗口](evidence/denali-protection-tcg.json)按新顺序走到 S049。[指定 U 盘](evidence/denali-protection-usb.json)已回读 135 项，129 个非菜单旧文件保持原值，正常弹出。
+- [x] [protection split 实测](evidence/denali-protection-live.json)仍是 S130，CRC16 `676e`。新版 S131 在第一次保护返回后绘制，未在实机观察到。照片不能证明 S130 标记已返回。
+- [x] [无盘对照](evidence/denali-hint-tcg.json)中，默认和 `use_contiguous_hint=1` 都在 KC+`0x19c000` 触发 `arm_vm_init.c` 第 1376 行断言。仅设为 0 后正常完成 1724 个不同的 L3 比较，到 S049 停驻。
+- [x] [hint off 部署](evidence/denali-hint-usb.json)只改标题和启动参数，135→136 项，134 个原非菜单文件逐一匹配，旧菜单有两份备份，已弹出。
+- [x] [hint off 首次实机 S049](evidence/denali-hint-live.json)确认 `machine_lockdown()` 返回，CRC16 `2c30`，S042–049 和 S126–135 均齐。尚未证明 S049 绘制函数返回、POST、通用匹配或前两次的异常 PC。
+- [x] [三次无盘页表读取](evidence/denali-hint-walk-tcg.json)各核对 2,253 个描述符和 9,400 个 4 KiB 地址。局部修正后默认和显式开启两组各保留 31 组可执行区连续提示，原内核全局关闭组为 0。三组均在 S049 停驻。
+- [x] [text hint 候选](evidence/denali-text-hint-candidate.json)的现场版两次构建一致，内层可执行段只有一条指令的参数变化。原断言、原保护和 S049 停点不变。EFI 额外核对整个映射初始化函数，菜单参数还原为 `window-auto=0`。
+- [x] [text hint 现场部署](evidence/denali-text-hint-usb.json)核对新连接，136→141 项，135 个旧非菜单文件未变，双份菜单备份，只读重挂回验并正常弹出。
+- [x] [pre-match 离线候选](evidence/denali-prematch-candidate.json)通过双构建和临时目录 141→146 项演练。[窄窗口](evidence/denali-prematch-tcg.json)确认跳过未开启的 POST，zalloc 返回，停在 S137 的通用匹配之前。[宽窗口](evidence/denali-prematch-wide-tcg.json)两组逐帧读数相符，文字组有旧格覆盖。此阶段的现场版在模拟中只验到早期 VM。
+- [x] [ArmCpu 首次 GIC 访问](evidence/denali-armcpu-gic-tcg.json)四次无盘复核一致。模拟版本值 `0x3b`，随后 2 次 CTLR 写和 8 个禁用字。实机 `0x1700ffe8` 尚未读到，若版本、等待及既往 TYPER 均符合预期，循环会请求 31 个禁用字。保持实机停在通用匹配之前。
+- [x] [现场版原指令的 RAM 对照](evidence/denali-armcpu-ram-tcg.json)两次各核对 512 个版本输入和 38 次分发器函数调用。合成 CTLR 配合旧 TYPER 时确认写到 `+0x1fc`。第一次等待持续忙时返回 0，没有批量写入。没有访问实机 GIC。
+- [x] [text hint 实机 IMG_0290](evidence/denali-text-hint-live.json)复核标题、两套字模网格、双路 CRC、四个标签及下排。S049 和 `2c30` 与前版一致。恢复全局缺省值后局部修正仍可通过 lockdown。
+- [x] [pre-match 现场部署](evidence/denali-prematch-usb.json)已核对新连接及前版 141 项，备份旧菜单到 Mac 和盘上，140 个旧非菜单文件逐一匹配。只读重挂核对 146 项后正常弹出。
+- [x] [pre-match 实机 IMG_0292](evidence/denali-prematch-live.json)已确认 S137 与 `bb94`。S049 观察器、POST 包装函数和 `zalloc_iokit_lockdown` 已返回。该版在 `StartIOKitMatching` 前主动停驻。没有实机 POST 用例执行、IRQ、BSD 或用户态证据。
+- [x] [GIC ID 诊断](evidence/denali-gic-id-candidate.json)通过两次现场构建、30 次无盘对照与菜单演练。[指定测试盘](evidence/denali-gic-id-usb.json)从 146 项变为 150 项，保留 145 个非菜单文件，只读回验后正常弹出。默认 CPU features，不自动进入。
+- [x] [root loop 候选](evidence/denali-root-loop-candidate.json)早期入口后移 4 KiB。模拟现场对照已保留。与 SSD01 合并在同一手选菜单后，[指定 U 盘](evidence/denali-ssd-gpt-usb.json)已从 150 项更新为 156 项，149 个旧非菜单文件不变。
+- [x] 已收到独立 GIC ID 实机照片，确认版本 3。新菜单合并 SSD 固件读取与 XNU root loop 两个独立手选项。S139 或 S140 只说明工作循环工厂的返回值。
+- [x] 已在同一次启动读到分发器版本字 `0x1700ffe8` 与 CTLR、TYPER。原 S137 停点继续保留在旧载荷内。
+- [ ] IRQ 验证独立排期。交接后避免依赖 HPPIR1/BPR1 读来判断可投递性。未验收前不清 pending/active，不打开 IRQ，不读 IAR，不改 ICC 或启动次核。控制器 ID、挂起与实际 IRQ 投递分别记录。
 
 ## 0 · 已有依据，不要重复从头搜
 
@@ -33,7 +94,38 @@
 - [x] `patches.prepare` 真实工作树与 A1 合成一致，离线恢复 5 个 TrustCache 头。[原版 CLT 对照失败](evidence/installhdrs-clt.txt)；显式 CLT `libexec/migcom` + `iig-port` 独立候选生成 18 个 DriverKit 头。用 `bash tools/check.sh --tcg --iig-port` 复跑，准备方法见 [R0](R0.md)。
 - [x] 14 个[隔离对象](evidence/a2.txt)重复编译（含 XNU IOKit 三单元）；4 KiB、12 核三簇、MPIDR 映射和 ArmCpu 8/12 槽差异通过编译期检查。不是 XNU 原生构建记录或真实驱动验证。
 - [x] 显式 Xcode 27.3（不改全局选择）完成 `installhdrs`、firehose、全量编译、归档与独立链接。保留两个基线失败；C2 与板级 ABI 两套链接、静态完整性校验、原版 provider、fileset 及执行证据见 [xnu.json](evidence/xnu.json)。
-- [x] 磁盘隔离下 TCG 单核裸 XNU 与带扩展的 fileset 分测。后者有屏/无屏到根搜索，空白 md0 失败重试，HFS+ md0 成功挂载并尝试启动不存在的 PID 1。没有证据表明进入用户空间或在实机可运行。
+- [x] 磁盘隔离下 TCG 单核裸 XNU 与带扩展的 fileset 分测。后者有屏/无屏到根搜索，空白 md0 失败重试，HFS+ md0 成功挂载并尝试启动不存在的 PID 1。该空盘不进入用户空间。
+- [x] [独立 TCG Darwin 25.5.0](evidence/darwin-console-tcg.json)：`bash tools/darwin.sh`。单核、双核均从 HFS+ md0 进入自编 EL0 PID 1；双核同次有 CPU1 上线、PPI27 和双向 SGI0 记录。控制台可启动子程序并回收，读写独立易失 APFS，错误 UUID 不挂载。原始三模块单独拒绝测试程序；正例只另加两个自编程序的开发模块。不是 Apple launchd、真实根或图形桌面。
+- [x] [独立 TCG 用户态持久化](evidence/darwin-store-tcg.json)：同一临时合成盘顺序交给三个独立进程。PID 1 写入、fsync、关闭、改名、正常卸载；错误声明只读核对，无写入；新 PID 1 无原文输入，读回 4096 B 和 EOF，再次正常卸载。写入与读回均在 EL0 文件操作期间命中 LBA 34192，和内核标记页不同。不是实机、掉电或整机关机测试。
+- [x] [无盘双核 Darwin 屏幕](evidence/darwin-screen-tcg.json)：PL011、GOP 像素与 EL0 指令同次记录，首次提示符及 12 条命令末尾共 13 帧。不是图形桌面、Cocoa 窗口或 Surface 显示与键鼠验收。
+- [x] [单核删除、关机和热重启](evidence/darwin-cycle-tcg.json)：三个 QEMU 进程、四次启动。写入关机 → 读回、删除关机 → 重挂确认新旧两名均不存在、热重启 → 同一进程重新通过固件和 XNU，旧声明被拒，md0 上再运行子进程和关机。三次进程退出均由客体触发。不是物理掉电或安全擦除。
+- [x] [单进程四次可写挂载](evidence/darwin-roll-tcg.json)：三个客体热重启依次读回、读回并删除、确认两名均不存在，最后正常关机。每轮卸载和停控制器后，由宿主核验整盘变化并刷新私有模拟 ADT；四份预置种子不同。旧声明拒写对照仍独立通过。
+- [x] [每次启动重新请求随机字节](evidence/darwin-rng-tcg.json)：模拟 UEFI 随机源在内存中填 256 字节种子槽，XNU 复制并清零原槽，四份启动回执一致。热重启后不改 FAT 即可重新取种，未验证互异性和熵质量。四种坏输入均在交接前回到菜单。
+- [x] [可写热重启](evidence/darwin-ticket-tcg.json)：宿主不再重写启动文件。单进程四次可写挂载、三次正常 RESET。每轮卸载、Flush 后核对两份 GPT 和 8194 页，最后分派时才经易失测试 RAM 交接下一轮摘要。四轮均独立核验运行时取种。
+- [x] [正常卸载后丢失易失状态](evidence/darwin-ticket-loss-tcg.json)：下一进程用相同的七个 EFI 文件启动，初始声明不匹配，292 次读、零写、零 Flush，整盘不变，md0 继续工作。不是写到一半或真实断电。
+- [x] [改名后未卸载即中断](evidence/darwin-ticket-cut-tcg.json)：在成功提示期间强停新建的 QEMU 子进程。冷进程拒写，原盘不变。[活动目录与物理引用核对](evidence/darwin-ticket-catalog.json)显示页 176 原文存在，但当前 XID 4 没有对应文件名、inode 或 extent。正常卸载的 XID 6 有三者。
+- [x] [改名后显式同步](evidence/darwin-barrier-tcg.json)：两批各四个独立模拟客体，只有 F_FULLFSYNC 和全局 sync 在中断前写出自洽的下一对描述符。block 0 都仍指向 XID 4。
+- [x] [新进程只读重挂](evidence/darwin-recover-ro-tcg.json)：四个固定中断盘副本分别由新客体只读挂载，APFS 选择 4/4/5/5。后两组 PID 1 按保存名读回 4096 字节及 EOF。零写、零 Flush，宿主提供固定只读输入，不是可写冷恢复。
+- [x] [单次检查点 EIO](evidence/darwin-checkpoint-io-tcg.json)：两种同步操作均返回 0，但末次 NXSB 写完成状态 0x280，未发布对应位图；各自独立的冷启动新进程拒写。
+- [x] [故障快照的 APFS 只读选择](evidence/darwin-checkpoint-ro-tcg.json)：两个新的只读客体均报告最大 XID 5、实际选 XID 4 @ 7，两个文件名均不存在。页 176 内容残留不代表文件可恢复。
+- [x] [正常卸载时注入一次检查点 EIO](evidence/darwin-detach-tcg.json)：驱动返回 −7，八个 RamBlock 请求失败，后七个未再提交到 NVMe；VFS_SYNC、VFS_UNMOUNT 和 PID 1 的卸载仍返回 0。两组都停控制器，故障组无最终读回。新只读客体对照：健康盘 XID 6 @ 3 读回 4096 B 和 EOF；故障盘 XID 4 @ 7，无保存名。
+- [x] [独立 PID 1 存储反馈](evidence/darwin-feedback-tcg.json)：保持原 VFS、syscall 返回值及写围栏。创建前、卸载后、回收子进程后，健康状态为 1 → 2 → 2，检查点写错为 1 → 3 → 3。两个新客体只读挂载分别读回 4096 B 及 EOF、两名均不存在。
+- [x] [只让最终读回的最后 8 KiB 失败](evidence/darwin-last-read-tcg.json)：34 次写、3 次 Flush 均成功；PID 1 报未确认，未生成交接摘要。新客体选 XID 6，读回 4096 B 及 EOF。未确认不等于文件丢失。
+- [x] [实际请求重启后的写授权检查](evidence/darwin-restart-gate-tcg.json)：原 ticket 客体分别在 RamBlock 失败计数 8、就绪值 0 时拒绝重启，PE 返回 −1，未发布后继。健康组发布第 1 代并发出 RESET。没有第二次固件启动。
+- [x] [最后一次显式 Flush 单独失败](evidence/darwin-last-flush-tcg.json)：34 写成功，第 3 次 Flush（CID 338）返回 0x280，跳过最终读回，PID 1 未确认。两张盘均由新客体只读挂载至 XID 6 @ 3，读回 4096 B 及 EOF。[早先中断的对照](evidence/darwin-last-flush-pilot.json)独立保留，不计入该组。
+- [x] [独立双客体：Flush 失败后请求重启](evidence/darwin-flush-restart-tcg.json)。原 ticket PID 1 确实走 syscall 55。RamBlock 零错误、ready=0，PE 返回 −1，未发布后继或请求 RESET。只有空规则组清除测试 RAM 的 MSE 并请求 RESET，未启动第二轮固件。
+- [x] [宿主 STOP → 反馈 → 预检 → PE → FINISH → EFI 对照](evidence/darwin-preflight-host.json)：24 组，三种构建结果一致。预检通过后仍有 3 组被 PE 拦住、5 组被 FINISH 拦住。最后清 MSE 失败时可留下有效格式的第 1 代；只将配置副本复位而保留该页时原 EFI 读取函数可接受它。不是 RESET、第二次固件启动或冷写资格。
+- [x] [独立双客体预检采集与只读核对](evidence/darwin-preflight-capture.json)：故障组停 NVMe 后、最终 STOP 回执前关闭测试 RAM 的 MSE，两次拒绝均有新心跳、控制台读、两次 statfs64、15 次写及完整 df。健康组发布第 1 代并请求 RESET，未启动第二轮固件。
+- [x] [对同一对预检记录完成正式验收](evidence/darwin-preflight-tcg.json)：七件 EFI 配方重建、首次验收、独立及 CLI 重放，三份日志逐字节相同。保留原 12 GiB + 400 MiB 暂存门槛，未重采。
+- [x] [宿主模拟 33 个交接中断点和两个对照](evidence/darwin-handoff-cut-host.json)：7 个中断点的完整 RAM 和模拟 PCI 配置与正常对照相同，但尚未调用模拟 HVC；其中 5 个点连 FINISH 都没有返回。未验证实际复位。
+- [x] [原 ticket 同进程三次热接管的正对照](evidence/darwin-handoff-warm-tcg.json)：在一份连续记录中逐次核对 RESET、下一轮固件、292 次资格读取、代号与介质摘要衔接、写围栏和首次写。不是新版预检的第二轮启动。
+- [x] [无盘 EL1 先导实验](evidence/darwin-handoff-el1-pilot.json)与[独立完整矩阵](evidence/darwin-handoff-el1-tcg.json)：后者为 32 个中断点和 4 个对照。9 处已采到有效页，7 处随后关闭 MSE，2 处还直接见到 FINISH 返回成功；均没有 RESET。区分同一 ELF 发出请求与第二次进入 EL1。
+- [x] [UEFI/XNU 与合成 NVMe 的分派中断](evidence/darwin-handoff-xnu-tcg.json)：两套新客体各自正常卸载、34 写、3 Flush、259 次末端读回和 STOP。都见到 FINISH 返回 1，HVC 执行前中断组未发 RESET；对照组发出 RESET，`-no-reboot` 不进入下一轮。
+- [x] [两份独立的连续双启动记录](evidence/darwin-handoff-chain-get-tcg.json)：各自从预检、STOP、FINISH 返回 1、实际 PSCI RESET 跟到下一轮固件、292 次资格读和写围栏返回 0。原预检版仅挂载，318 读、零写；支持 `get` 的独立版读回 4096 B 和 EOF，首次写在卸载中（CID 327），26 写、1 Flush 和 259 次终读通过。没有拼接旧轨迹，第二轮均由宿主结束。
+- [x] [丢失易失交接状态后的冷启动](evidence/darwin-handoff-cold-tcg.json)：HVC 前中断、发出 RESET 未再启动、第二轮挂载后未 STOP 三种盘面各用两个新进程。原预检版各 292 读后状态 15，未消费票据、未开围栏，拒绝重启后仍能执行 `df` 与 `job`。独立只读版由宿主提供匹配声明，均选中 XID 6，按保存名读回 4096 B 和 EOF。六块合成盘副本均零写、零 Flush，完整内容不变。
+- [x] [旧交接页的宿主离线对照](evidence/darwin-handoff-retained-host.json)：分别用三个发送方的 `ticket_out` 重建第 1 代页。在内存模型中，原热启动版对三份匹配盘面都打开写围栏，包括 HVC 前中断和回退到消费前的记录。另编的只读版不消费、不开围栏；预载期间数据变化或读错时拒绝整批。三种构建各 37 项，一致。未启动客体。
+- [x] [独立只读客体](evidence/darwin-handoff-retained-tcg.json)对三张重建 VALID 页分别完成 304 读、XID 6 挂载、4096 字节和 EOF、卸载及 STOP。BUSY 在 EFI 退回菜单，错配盘在 292 读后状态 15，未挂载。五组均零写、零 Flush。未验证实际掉电留存、写授权或防回滚。
+- [ ] 保留完整介质比较和写围栏，另验无需宿主重发声明的**可写冷启动恢复**、变量保存及旧授权回滚保护。XNU NVRAM 同步仍未就绪。实机动作仍等机主在场。
 - [x] 从干净输入复核作者宿主测试：`verify_sp11_unixnu.py`、`tools/test-sp11-unixnu-port.py`、`tools/test-sp11-unixnu-{hwmap,stage2,stage3}.c`。先记录基线与编译命令，覆盖 ASan/UBSan，记录 SKIP/FAIL，禁止用作者自报 13/13 顶替本地执行。
 - [x] 增加本机合成样本：16 GiB 与 32 GiB、高位有洞、EFI 描述符步长不同、过期 map key、19.2/24 MHz、双 MIDR、8/12/16 槽、最高 INTID 991/1019、ITS 有无、错误 phandle、不可用中断区间。未知信息要使相应功能停止。
 - [x] 独立 P0 EFI 探针：重复构建、Mu ABI、PE、链接图、通用固件模拟有屏/无屏返回。DTB 与 ADT 模板双生成、反解及 phandle 负例通过。非实机。
@@ -64,6 +156,9 @@
 - [x] [virt-triad](evidence/triad-tcg.json)：按 SystemOS → App → OS 启动，真实 OS 只读根、设备和 provider 匹配，保留 `EAUTH=80`。坏 App 表触发逆序回滚，无根搜索或 IOStorage 请求。两例均零 NVMe 写和 Flush，控制器已停止，测试 CPU 已停驻。复建和两次重放通过。
 - [x] [CanonicalMetadata](evidence/OS-canonical.json)：内存解包 55 帧，523,781 个目录项、41,351 个 sibling 和 254,306 个外部流均与 OS 绑定。21,871,492,462 B 逻辑内容的 2,038,430 条摘要全部通过，根目录 btime/mtime/ctime 不同。未从该库验证内联和空文件或 xattr 值，未重建 seal 或验证个性化。
 - [x] [实际编译与目录模型](evidence/boot-layout.json)：10 个编译单元、三卷生成 UUID、VFS 支持及未启用的启动调用已核对。按 18 条 firmlink 投影 9,722 个 Data 名称，逐项对照 SystemOS/App 两种访问路径，比较 30 对同名文件。没有制作 seed、执行联合挂载或变更根认证。
+- [x] [真实 XNU 的合成联合挂载](evidence/darwin-view-tcg.json)：四种只读视图、每种两轮 12 个路径，根 union 上层优先，下层静态 init 和子程序仍可执行。内容来源与对外卷身份分开核对。未挂载真正的 SystemOS 或 App，也没有改变 OS 根认证。
+- [x] [无盘 Preboot 组合](evidence/darwin-bind-tcg.json)：根 union 上逐级增加 Preboot union、System 和 usr 普通只读绑定。四组各两轮 23 个查找。真实相对符号链接与直接路径一致；内层绑定不会回退到被覆盖的同名目录或根下层。
+- [ ] 另验 App 与 SystemOS 命名空间能否共存、firmlink 及真实 Data 前提。已验证的 bindfs 只有预建合成目录，实际根仍要求授权、认证和启动输入分别合格。
 - [x] [单核 EFI → XNU 交接](evidence/span-tcg.json)：正式四例、独立重放及第二轮新采一致。三正例通过 EBS 并到达根搜索，坏 ADT 返回 UniXNU 并关闭自动倒计时。逐页排除与回收计数为 TCG 观察，不能放行实机。
 - [ ] 补完共享回归：P1 的旧失败轨迹与原基线已单独复核；整套第二轮因可用空间跌破 11 GiB 在 P1 前停止。
 - [x] [PCIe6a 身份原型](evidence/pci-identity-host.json)：只读已发布的 EFI PCI I/O，34 个宿主对照、6 个间接调用点、两份 ARM64 对象复建一致。不启动，无配置写入、NVMe 命令、EBS 或 DMA。

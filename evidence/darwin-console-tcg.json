@@ -1,0 +1,226 @@
+{
+  "status": "tcg_interactive_el0_verified",
+  "build": "build/darwin-system-0om5hfmc",
+  "ledger": "build/darwin-system-0om5hfmc/ledger-ux7tz0_6",
+  "verified_sha256": "d6792cdda6d734404668b1daf60e6f2b1310f6747f10528a4a0f4b41bc62d75f",
+  "model": {
+    "machine": "QEMU virt GICv3 TCG, edk2-aarch64, read-only synthetic FAT, isolated vars, no NIC or NVMe",
+    "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+    "cpu": "cortex-a710,cntfrq=19200000",
+    "qemu_ram_mib": 1024,
+    "darwin_mib": 512,
+    "page_bytes": 4096,
+    "serial": "XNU PL011 polling @0x09000000, /dev/console",
+    "dual_affinity": [
+      0,
+      1
+    ],
+    "dual_psci": "hvc"
+  },
+  "fileset_sha256": "62cb232c2f4244363dd288b190a2338c2f4c6250e6c6f40447643528df4a1a1b",
+  "native_sha256": "a2a6cf8e50da53fdf75ec7d830997170d5d2511f0f45bf5161e0edbf680a149c",
+  "members": 80,
+  "missing": 0,
+  "stubbed": 0,
+  "root_sha256": "692279e5bd767b4a7fa05f311ac3e0b432260ff1024efefe47f8ab16f5c2e72c",
+  "apfs_encoded_sha256": "47bc34ec5338db370be02905aab596274647fc2918632fc02c9d9959a5104bba",
+  "envelope_sha256": "8a675b5eb5cb59638eedfddb5a478696b4c09e1d0bbec5d1d44ce22b0b1a087b",
+  "apfs_uuid": "88BC445E-AF71-4DF7-914C-7F987CAB8CA5",
+  "stock_modules_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "stock_entry_counts": [
+    18568,
+    144,
+    87
+  ],
+  "development_bundle_sha256": "6c78edf00c646fb60e8a7b0bba663b185480eab5cf0a5d0e785ae074e541ec5e",
+  "programs": {
+    "init": {
+      "path": "/usr/appleinternal/sbin/launchd.denali",
+      "sha256": "db21c8d8a633ee3f39b37fd46c90e04ed41cbad11169960ab725ce6617b34069",
+      "cdhash": "7d46305ffe1f698d491dc90247005c111b2d0b9b",
+      "entry": "0x100000470",
+      "receipt": "0x1000004b0"
+    },
+    "job": {
+      "path": "/bin/denali-job",
+      "sha256": "aebe0766e057d9be5a25b47c225aaca46f3fb806d284e361ca85ee25116b9df1",
+      "cdhash": "2fa5fe813bfec6e10a7b21cb1a61d0c35c2e287c",
+      "entry": "0x100000340",
+      "receipt": "0x100000380"
+    }
+  },
+  "cases": {
+    "single": {
+      "status": "interactive Darwin",
+      "observed_el0_checkpoints": 30,
+      "module_count": 4,
+      "apfs_mounted_rw": true,
+      "irq": {
+        "receipts": {
+          "ppi27_cpu0": 1425
+        },
+        "secondary_processor_up": false
+      },
+      "ticks": [
+        2,
+        12
+      ],
+      "completed_sleeps": 12,
+      "child_pids": [
+        2,
+        3
+      ],
+      "challenge": "297c175f",
+      "file_windows_ramblock_requests": [
+        4,
+        1
+      ],
+      "adt_sha256": "ce30e526e37a35b21d7092935055c49dc2ae65526b3e0626863e8900987e707e",
+      "capture_sha256": {
+        "cpu.log": "2841c7acc6afc661db5ad33053ddccb5b5f4608895b1e14397f6ce1a5c9f3755",
+        "run.json": "c076f5d2051eca9863e0bea617cf34ae753005ed84b6a25a34c392d84ec7ca2c",
+        "serial.log": "530a1a7aa163e3966a3a9019c554b760a09318354321654a6d03efdff333bab3"
+      }
+    },
+    "dual": {
+      "status": "interactive Darwin",
+      "observed_el0_checkpoints": 30,
+      "module_count": 4,
+      "apfs_mounted_rw": true,
+      "irq": {
+        "receipts": {
+          "ppi27_cpu0": 612,
+          "ppi27_cpu1": 883,
+          "sgi0_cpu0_to_cpu1": 135,
+          "sgi0_cpu1_to_cpu0": 128,
+          "sgi0_cpu1_to_cpu1": 1
+        },
+        "secondary_processor_up": true
+      },
+      "ticks": [
+        2,
+        12
+      ],
+      "completed_sleeps": 12,
+      "child_pids": [
+        2,
+        3
+      ],
+      "challenge": "0e9afc53",
+      "file_windows_ramblock_requests": [
+        4,
+        1
+      ],
+      "adt_sha256": "610679aff0aa67845f3817a0d70e02641103bad487eb8f23cbecac93c7035429",
+      "capture_sha256": {
+        "cpu.log": "f0d65173b1d6222d51d06858f9d03e3241c9dc8fb80851e3daa6eb1dbdb7465b",
+        "run.json": "e837159483497d424b3da2bbdd458d58c694e22efea5c0a775c55a09dbfc2981",
+        "serial.log": "54128acc3675d8dc1062a133551465cd089a498daa32644474273ccda5fb47d6"
+      }
+    },
+    "foreign": {
+      "status": "interactive Darwin",
+      "observed_el0_checkpoints": 28,
+      "module_count": 4,
+      "apfs_mounted_rw": false,
+      "irq": {
+        "receipts": {
+          "ppi27_cpu0": 1299
+        },
+        "secondary_processor_up": false
+      },
+      "ticks": [
+        2,
+        12
+      ],
+      "completed_sleeps": 12,
+      "child_pids": [
+        2,
+        3
+      ],
+      "challenge": "7a9a4616",
+      "file_windows_ramblock_requests": [],
+      "adt_sha256": "408968df36a5b95d6882d3d9cdfa9b8471cc67eaf497494e730945056a3ae5c3",
+      "capture_sha256": {
+        "cpu.log": "04469d0421e353c36363332be1162e6d048b20387f6c79f950860731cc00f990",
+        "run.json": "a958183970a723853948d79cfc7bc5df5ab7eb3dbeda94d1f9d79bb09cc9fd11",
+        "serial.log": "aaa14e9fbe042224aa79812d3126333bb07f18995b21d4d4823643e958dc83d3"
+      }
+    },
+    "stock": {
+      "status": "expected AMFI refusal",
+      "observed_el0_checkpoints": 0,
+      "module_count": 3,
+      "apfs_mounted_rw": true,
+      "irq": {
+        "receipts": {
+          "ppi27_cpu0": 1218
+        },
+        "secondary_processor_up": false
+      },
+      "signature_result": "AMFI: code signature validation failed.",
+      "error": 1,
+      "panic": true,
+      "adt_sha256": "36da28d91c5d3195759baf128ac7183bc01a07061e21b3f5d9d96cd5e58f8df8",
+      "capture_sha256": {
+        "cpu.log": "1ae76ce6f54944904d94269fa4b466bfd28ded64a5664d70a130e59a3be0b91d",
+        "run.json": "5867120e77e5829c13ed1760a7d7eb87bcbf937065b97853f00920e5722c3618",
+        "serial.log": "2a37c410b72b2664d7af962e5b2927cfb59db805a70dc2c14be08c44015d1e0d"
+      }
+    }
+  },
+  "dual_console": [
+    "Denali / Darwin   |   TCG guest, volatile RAM root",
+    "Darwin 25.5.0  arm64   PID 1 running",
+    "service: fork + exec + pipe + wait4 OK",
+    "CPUs: 2   page bytes: 4096   memory MiB: 512",
+    "supervisor ready; type help. Not macOS launchd.",
+    "denali> help",
+    "help  uname  id  ls  df  ticks  job  ram  data  echo TEXT",
+    "denali> ticks",
+    "completed sleeps: 2",
+    "denali> uname",
+    "Darwin Kernel Version 25.5.0: Sun Dec 20 13:37:55 CST 2026; keke:ios-obj/DEVELOPMENT_ARM64_BCM2837",
+    "denali> id",
+    "pid=1 ppid=0 uid=0 gid=0",
+    "denali> ls",
+    "bin  boot.id  dev  mnt  private  System  usr  ",
+    "denali> job",
+    "child exited 23; boot ID verified",
+    "denali> df",
+    "/  hfs  root_device  ro",
+    "/System/Volumes/Data  apfs  /dev/disk1s1  rw",
+    "denali> ram",
+    "md0 is read-only",
+    "denali> data",
+    "APFS: created, fsynced, read back 16 bytes via Data, unlinked (volatile)",
+    "denali> data",
+    "APFS: created, fsynced, read back 16 bytes via Data, unlinked (volatile)",
+    "denali> echo 0e9afc53",
+    "0e9afc53",
+    "denali> ticks",
+    "completed sleeps: 12",
+    "denali> "
+  ],
+  "checks": [
+    "Recreated all seven EFI files for each arm on replay. Only the 256-byte /chosen/random-seed is normalized for comparison. Four distinct nonzero seeds; raw staged trees unchanged.",
+    "After that normalization, versus single: dual changes ADT + menu, foreign changes only tcgapfs=1 to 2 in menu, stock changes only the trust bundle. No production trust policy, Apple OS root or firmware changes.",
+    "All arms mount a 16 MiB HFS+ md0. Only matching volume UUID mounts the 32 MiB RAM-backed scratch APFS volume at /System/Volumes/Data. Kernel verifies its marker, updates and fsyncs it, checks the /private firmlink. The filesystem reports role 0, not a macOS Data-role volume.",
+    "The two local ad-hoc signed LC_UNIXTHREAD test programs are the only entries in an additional development module; all three original modules remain byte-identical. The stock arm explicitly refuses PID 1, with no sampled EL0 and no prompt. This is a negative control, not a successful boot.",
+    "EL0 PID=1 PPID=0; two fork/execve/pipe/wait4 cycles. Children independently read the fixed 16-byte ID of this md0 build, write it to a pipe and exit 23. Per-session random serial echo challenge is separate from that shared image ID.",
+    "Both matching user arms report EROFS on md0, then twice create with O_EXCL through /private, write 16 bytes, fsync, close, reopen through /System/Volumes/Data/private, verify contents + EOF, unlink and observe ENOENT through /private. Counts are RamBlock requests in each window, not proof of persistence.",
+    "The foreign UUID arm still runs the programs, but has no firmlink or APFS mount, no EL0 fsync or unlink, no post-exec RamBlock requests. PSCI, processor_up, PPI27 and directional SGI0 receipts refer only to these TCG traces, not Surface."
+  ],
+  "excluded_trials": [
+    "darwin-system-ot2drv61/ledger-unpyiks5: compared raw ADTs across boots; rejected because boot entropy differs.",
+    "darwin-system-ot2drv61/ledger-5d508m0f: stock trace has two APFS mount PC samples separated by an IRQ. Kept rejection, did not merge or relax that check; performed a fresh complete build and four fresh runs."
+  ],
+  "limits": [
+    "Self-written fixed-command supervisor, not Apple launchd, dyld, a general shell, macOS login or desktop. No boot from an installed or authenticated macOS root.",
+    "No persistence or clean shutdown claim. :quit stops the host QEMU process. Do not deploy the simulation-only fileset, ADT, test programs or trust inputs."
+  ],
+  "surface_executed": false,
+  "usb_staged": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

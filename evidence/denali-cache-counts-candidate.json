@@ -1,0 +1,456 @@
+{
+  "scope": "Offline candidate; not deployed. Terminal field diagnostic only, never an installation image.",
+  "inputs": {
+    "tools/denali_entry_live.py": "c6cbd1c5ad12d0748ec278c1de147f920d2d8dfab25d321bfac62ae4163db80d",
+    "tools/denali_vm_live.py": "ad38de613396f8c7aa8ae7c94f1e9e197434e41a2bb406aaac57c5ff270191b8",
+    "tools/denali_vm_tcg.py": "081609c9feac16ab1c47789fe5213a4f7c5c4884437b8f16ba3e153d85e31a97",
+    "tools/denali_timer_clear_active_usb.py": "f84ee491086779d14813378c1fcf1030fba364ea7504a31398731364d2243c91",
+    "tools/denali_counts.py": "6b729f1173f4166644161b776c1f8aabf182e936daf82ce51e3b16487980b98e",
+    "tools/denali_counts_bundle.py": "358b8f17611e03a428dcc1a29d4ec377e88a321aa572c14d0d7a9efa29b801bc",
+    "tools/denali_counts_control.py": "523b88fac41870bed9740afa9fa23a4e6b7cfa41a3e04b3c9f6f3c9fabe529e6",
+    "tools/denali_counts_gop.py": "bf301eb4a585c4cf0e8b8a84b436f68f07131631b9d2fc2609368ba4b35511a1",
+    "tools/denali_counts_layout.py": "7a495a2782ff7b63bee35900af91b7bbbf2982087aa5020654b8c14ee7455662",
+    "tools/denali_counts_pins.py": "4e92117f6917568cfc3e7472e74f11f71f0654079c973304648f9b652df96077",
+    "tools/denali_counts_tcg.py": "e02e0286904a0e5e8547f692bafe411c5a273944e04d6ba33d772c6c63a19f62",
+    "tools/denali_counts_usb.py": "27a6be94128ddc096f3d5ba835c7dd9fbad9f4bdca5b9ceda2f25d20442b84f8",
+    "tools/denali_counts_window.py": "679a3efae8a9fc61123646ace41f284c24abd1cd02d41ff7b08d77bb73d86aca",
+    "tools/denali_return_live.py": "7c8fb38c4e2b1ef97714c796d6e433c7038871e08bc55db45835ab720a31b697",
+    "tools/denali_return_record.py": "e9876ce3ff3ac053537515c499a14869ff4012ba527d2aed8e24ae3ab5411ad5",
+    "tools/denali_request_photo.py": "cdfffe86604aa96f7dd821fb9656cb14922a204a1b2f8adf3520d0055a6d8400",
+    "tools/denali_return.py": "a9d797c61aac1da2be3d24579bd52b210a9d5729349ce069cdad9a1ff0eef2fd",
+    "tools/denali_return_bundle.py": "668e2fc4a0ad851d8ae47347edb56f0275e24f84c0f96046d078772800b8d141",
+    "tools/denali_c2_dry.py": "b7d1d41ceb03b9d733e494f78aece5a84836430138687af53d6436bfeb808bee",
+    "probe/denali_counts.h": "da2e4b682f1fcdc4f1795d9365dec7cde54b5202e48b227e4568ff7a05f88d40",
+    "probe/denali_counts_window.inc": "6602129d308ab2dff021bddc403df18db4f845193cc29d644a14c890b06f2ebc",
+    "probe/test_counts.c": "020779e9b87f9d740de24ec49f383bbb1fb9e579c9d90a8df898d2d241006c9b",
+    "probe/denali_return.h": "ca9f792dea6d890819628c54c6fedf7bd084a83197ee0293533e8c1a6270bd91",
+    "probe/denali_return.inc": "b99bfef6b51426fdfdd03d60e1e4c3ef959e51f4999ddbac4a496a8e2a7a505e",
+    "probe/denali_return_sim.inc": "bc0f81ea8fedbd89b7c6e4e4f747b7e7e35d7a2b5a4be5d1491b7e388e875be4",
+    "probe/denali_vm_display_table.inc": "39cc0f514a86cc62ce976003d0c56fa183d64c67266409f69f16c5d3c67af3b3",
+    "probe/denali_status_text.h": "18d564dafc8d5a0843d4cb1e7f5c73a2838a37f89466b9a7ded3b64b337385d3",
+    "probe/denali_ec0_field_display.h": "797ab422959d1991937b5d0d9350208bb6b602af06accbd708470d06a8c5e86a",
+    "probe/denali_ec0_packet.h": "d5b0f60dadba9a99192bd070af4bf3d91c6043d9fce771307c011636d34d5379"
+  },
+  "previous_revision": {
+    "tools/denali_entry_live.py": "81d2b92973ba78cadae300fa03720dc87fc5c954874cd579332d9efe8d646011",
+    "tools/denali_vm_live.py": "50572e23e7eb1f672a10209e888a8636a92a8f806b07684e5d23cb2dd7c70c05",
+    "tools/denali_vm_tcg.py": "a2d49e454337873596244e03834e72a7fe7f3c20e982b91b5259af3e359c72d8",
+    "tools/denali_timer_clear_active_usb.py": "9a08c71cbcdd4fe9259c5287a7186d7a1bd4e27b28599f63cabd4e97106907f9",
+    "tools/denali_return_record.py": "e9876ce3ff3ac053537515c499a14869ff4012ba527d2aed8e24ae3ab5411ad5",
+    "tools/denali_return.py": "a9d797c61aac1da2be3d24579bd52b210a9d5729349ce069cdad9a1ff0eef2fd",
+    "tools/denali_return_bundle.py": "668e2fc4a0ad851d8ae47347edb56f0275e24f84c0f96046d078772800b8d141",
+    "tools/denali_c2_dry.py": "b7d1d41ceb03b9d733e494f78aece5a84836430138687af53d6436bfeb808bee",
+    "probe/denali_return.h": "ca9f792dea6d890819628c54c6fedf7bd084a83197ee0293533e8c1a6270bd91",
+    "probe/denali_return.inc": "b99bfef6b51426fdfdd03d60e1e4c3ef959e51f4999ddbac4a496a8e2a7a505e",
+    "probe/denali_return_sim.inc": "bc0f81ea8fedbd89b7c6e4e4f747b7e7e35d7a2b5a4be5d1491b7e388e875be4",
+    "probe/denali_status_text.h": "18d564dafc8d5a0843d4cb1e7f5c73a2838a37f89466b9a7ded3b64b337385d3",
+    "probe/denali_ec0_field_display.h": "797ab422959d1991937b5d0d9350208bb6b602af06accbd708470d06a8c5e86a",
+    "probe/denali_ec0_packet.h": "d5b0f60dadba9a99192bd070af4bf3d91c6043d9fce771307c011636d34d5379"
+  },
+  "previous_source_at_test": [
+    "build/return-code-bundle-zf6vj9y4/source-at-test/denali_entry_live.py",
+    "build/return-code-bundle-zf6vj9y4/source-at-test/denali_vm_live.py",
+    "build/return-code-bundle-zf6vj9y4/source-at-test/denali_vm_tcg.py",
+    "build/return-code-bundle-zf6vj9y4/source-at-test/denali_timer_clear_active_usb.py"
+  ],
+  "observed_predecessor_sha256": "a5f025727b232a44d65eff92795709c85ab16016a6b5afd485e77d85b09e5ef6",
+  "previous_receipt_sha256": "2ee04147a9509d048a1c3126f0ec94ed253e76ae9c881f16744cb2968637f1f0",
+  "prior_usb_evidence_sha256": "fbe435bcce4fb4c7738b122cbf35282140a1144f419ccc62e02c6c4ab0a88871",
+  "bundle": "build/cache-counts-bundle-xxt7o0dz",
+  "manifest_sha256": "a279c6e05f921e50b263d47bdbe0dd150ef4af45c6ff4d6392de87aca700207d",
+  "manifest": {
+    "builds": [
+      "counts-field-jx7_2gup",
+      "counts-field-rrhlein0"
+    ],
+    "files": {
+      "EFI/UniXNU/Payloads/CacheCounts.efi": "bb0cfa2f8851d1c1cc8897d20b00ebf6ce4d29f67b41179907be77010400fe6b",
+      "EFI/UniXNU/Payloads/cache-counts.macho": "6c97d51865940b6779cfcb60e75b204594ff7ce6b7580d7ce4e27944f582d8e6",
+      "EFI/UniXNU/Payloads/cache-counts.macho.adt": "4a12b401237fff795efada5ba8bb8750b3547a9f82df33757dce9eb8183f976b",
+      "EFI/UniXNU/Payloads/cache-counts.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+      "EFI/UniXNU/unixnu.toml": "1373d9559120581343dabb46ed2a66ecb989784570062161948f83aa321344d1"
+    },
+    "prior": "2ee04147a9509d048a1c3126f0ec94ed253e76ae9c881f16744cb2968637f1f0",
+    "early_vm": "e1d7ff9d867cda1c2423e059cadee985b0b6aa72be214e04bcd8ef7e39caa446",
+    "control": "873636eb191b36f84cf14f7ada084dab1f645e5620c1019d0fb677a347c8a1e7",
+    "sim": "bdd2453b9cee14d6ba5609dfabed17b3d807b1d776be518b5ed6699fbb5faa1f",
+    "gop": "4eedd71d42857960db510896f6feeebc052508212aa05babf8d060f36e6fffa0",
+    "layout": {
+      "retained": {
+        "_bootstrap_pagetables": [
+          "__DATA_CONST",
+          "0xdd7000",
+          65536
+        ],
+        "_const_boot_args": [
+          "__DATA_CONST",
+          "0xdd53a0",
+          1152
+        ],
+        "_BootArgs": [
+          "__DATA_CONST",
+          "0xdd5820",
+          8
+        ],
+        "_PE_state": [
+          "__DATA_CONST",
+          "0xe8c830",
+          176
+        ],
+        "_invalid_ttep": [
+          "__DATA_CONST",
+          "0xdd5238",
+          8
+        ],
+        "_trust_cache_static_init": [
+          "__DATA_CONST",
+          "0xe160f8",
+          1
+        ],
+        "_trust_cache_static_loaded": [
+          "__DATA_CONST",
+          "0xe160f9",
+          7
+        ],
+        "_num_static_trust_caches": [
+          "__DATA_CONST",
+          "0xe15f70",
+          4
+        ],
+        "_num_engineering_trust_caches": [
+          "__DATA_CONST",
+          "0xe15f74",
+          4
+        ],
+        "_denali_status_glyph.glyphs": [
+          "__TEXT",
+          "0x19d734",
+          91
+        ],
+        "_denali_field_phase": [
+          "__DATA",
+          "0x58d67c0",
+          4
+        ],
+        "_stored_phase": [
+          "__DATA",
+          "0x59d88d0",
+          4
+        ],
+        "_stored_result": [
+          "__DATA",
+          "0x59d88d4",
+          4
+        ],
+        "_denali_startup_mark": [
+          "__TEXT_EXEC",
+          "0x49c0a84",
+          188
+        ],
+        "_denali_vm_mark": [
+          "__TEXT_EXEC",
+          "0x4b8770c",
+          1296
+        ],
+        "_denali_status_draw": [
+          "__TEXT_EXEC",
+          "0x4b87c1c",
+          456
+        ],
+        "_denali_return_draw": [
+          "__TEXT_EXEC",
+          "0x5212b38",
+          1276
+        ],
+        "_kernel_bootstrap_thread": [
+          "__TEXT_EXEC",
+          "0x52639e4",
+          1300
+        ],
+        "_machine_lockdown": [
+          "__TEXT_EXEC",
+          "0x4b97ef4",
+          104
+        ],
+        "_arm_vm_prot_finalize": [
+          "__TEXT_EXEC",
+          "0x4b8924c",
+          336
+        ]
+      },
+      "excluded": {
+        "__BOOTDATA": [
+          "0x8730000",
+          "0xd4000"
+        ],
+        "__KLD": [
+          "0x531c000",
+          "0x4000"
+        ],
+        "__KLDDATA": [
+          "0x8728000",
+          "0x8000"
+        ],
+        "__LINKEDIT": [
+          "0x7708000",
+          "0xc58000"
+        ]
+      },
+      "display_tables_pa": [
+        "0x880de1000",
+        "0x880de2000",
+        "0x880de3000"
+      ],
+      "call_sites_including_excluded_next": [
+        "_trust_cache_runtime_init",
+        59,
+        "_load_static_trust_cache",
+        46,
+        "_kernel_startup_initialize_upto",
+        47,
+        "_OSKextRemoveKextBootstrap",
+        48,
+        "_machine_lockdown",
+        49,
+        "_PE_lockdown_iokit"
+      ]
+    },
+    "raw": "126842043e9ab242bb531057e9b194aff90bbdb23102aa139dd3c79a52a77891",
+    "loader_source": "3f54c7da25f4f3d3b578029d1ed127db734beedf2d8e5e78cb5372ae0f071a4e",
+    "menu_log": "949cef6474564c4432d5492347e9ffd9c563975221610dae024c50cc2e87d20d",
+    "usb_staged": false,
+    "field_runtime": false,
+    "install_ready": false,
+    "erase_authorized": false
+  },
+  "field_kernel_sha256": "8aaf6dd8a50c1f8f1b9ee81485f0b1a3330aa3557ded28ec63aac264aa08a8ec",
+  "field_map_sha256": [
+    "d1258b15e6dd0a1fd570e1c144693b6e7d6cf3a2d22e0e29cb659c0cda8e062f",
+    "82a08a33e8906d770d8e49c526d8c692ea1dd5330854ba7cd072e5b59393d3fc"
+  ],
+  "field_member_digests_sha256": "79973c6ac88a460b307bebaaf6391394397346c800b7fba09d9a34887ff94042",
+  "field_generated_inputs": {
+    "arm_vm_init.c": "3cc0e52f6630be3e6785c024189a1e2d208763c6c2f2044896c8a3270e361d82",
+    "machine_routines.c": "cdeb75fa86134030db05edb69e21489ef90c71bb4b1547941086974767dc88ad",
+    "start.s": "427c3dda1bbffe314cf1a84b2744e7592d7a3d0c338d51f841961882a722737b"
+  },
+  "changed_field_units": [
+    "startup.o",
+    "arm_init.o",
+    "return.o"
+  ],
+  "unchanged_runtime_object_sha256": "aed7e720aba9901ea8ca4d2470bfbc9c78a3cb1c99bd399550d8f0a3a5f661a3",
+  "early_vm": {
+    "fileset_sha256": "6c97d51865940b6779cfcb60e75b204594ff7ce6b7580d7ce4e27944f582d8e6",
+    "filtered_pcs": [
+      "0x4cb97488",
+      "0x4cb99290",
+      "0x4cb996c0",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00c299170"
+    ],
+    "head_only_vm": true,
+    "narrow_bootstrap": true,
+    "scope": "TCG; arm_vm_init returned; TTBR1 and early allocation bounds matched",
+    "tile_rgb_sha256": "da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084"
+  },
+  "code_blocks": 39,
+  "first_cpu_sha256": "f5e13c8a0affa0fc836f3719c28985a6dcec83ef3aac084edd1e426866a6ace0",
+  "control": {
+    "elf": "b25c97b76023fc600ca7c3f4949e7f44eb968a9723ae75508061a1787ec448fc",
+    "uart": "b806db83160ba789963373f8fefe58132e382e821cae17e4a2178e52c1d9f8d5",
+    "cases": {
+      "complete": {
+        "step": 46,
+        "phase_on_return": 11,
+        "phase": 15,
+        "result_u32": 0,
+        "init": true,
+        "loaded": true,
+        "static": 2,
+        "engineering": 1,
+        "words": [
+          3535471105,
+          0,
+          4281220989
+        ],
+        "bank_fnv32": 414047373
+      },
+      "called-empty": {
+        "step": 47,
+        "phase_on_return": 11,
+        "phase": 15,
+        "result_u32": 0,
+        "init": true,
+        "loaded": false,
+        "static": 0,
+        "engineering": 0,
+        "words": [
+          3533373440,
+          0,
+          4281327110
+        ],
+        "bank_fnv32": 2685605325
+      },
+      "static-only": {
+        "step": 48,
+        "phase_on_return": 11,
+        "phase": 15,
+        "result_u32": 0,
+        "init": true,
+        "loaded": true,
+        "static": 2,
+        "engineering": 0,
+        "words": [
+          3535471104,
+          0,
+          4281364548
+        ],
+        "bank_fnv32": 3765321805
+      },
+      "one-plus-two": {
+        "step": 49,
+        "phase_on_return": 11,
+        "phase": 15,
+        "result_u32": 0,
+        "init": true,
+        "loaded": true,
+        "static": 1,
+        "engineering": 2,
+        "words": [
+          3535470850,
+          0,
+          4281446587
+        ],
+        "bank_fnv32": 1214447629
+      },
+      "not-called-error": {
+        "step": 49,
+        "phase_on_return": 9,
+        "phase": 9,
+        "result_u32": 3691020311,
+        "init": false,
+        "loaded": false,
+        "static": 0,
+        "engineering": 0,
+        "words": [
+          3532193792,
+          3691020311,
+          4180790350
+        ],
+        "bank_fnv32": 1212030797
+      },
+      "max-exact": {
+        "step": 49,
+        "phase_on_return": 15,
+        "phase": 15,
+        "result_u32": 4294967295,
+        "init": true,
+        "loaded": true,
+        "static": 254,
+        "engineering": 254,
+        "words": [
+          3535798014,
+          4294967295,
+          4281427440
+        ],
+        "bank_fnv32": 3801372173
+      },
+      "saturated": {
+        "step": 48,
+        "phase_on_return": 11,
+        "phase": 15,
+        "result_u32": 0,
+        "init": true,
+        "loaded": true,
+        "static": null,
+        "engineering": null,
+        "words": [
+          3535536127,
+          0,
+          4281358106
+        ],
+        "bank_fnv32": 1972978957
+      },
+      "saturated-static": {
+        "step": 49,
+        "phase_on_return": 11,
+        "phase": 15,
+        "result_u32": 1,
+        "init": true,
+        "loaded": true,
+        "static": null,
+        "engineering": 1,
+        "words": [
+          3535535873,
+          1,
+          4281410506
+        ],
+        "bank_fnv32": 3109057485
+      },
+      "absent": null,
+      "not-returned": null,
+      "phase-regression": null,
+      "bad-phase": null,
+      "bad-save": null,
+      "before": null,
+      "after": null
+    }
+  },
+  "control_scope": "Two identical standalone EL1 executables use the generated observer with synthetic counters, result, phases and guarded RAM. Not actual trust load attempts.",
+  "tcg_sha256": "d2197a2b9af481659b02d69a1f39b4c93a7dd987cac9068e26da9a1e3827e0eb",
+  "manual_entry": "Denali XNU cache counts - terminal test",
+  "default_entry": "cpu-features",
+  "timeout": -1,
+  "manual_key": "M",
+  "local_rehearsal": {
+    "before": 120,
+    "after": 125,
+    "real_prior_menu": true,
+    "old_nonmenu_placeholders": 119,
+    "real_overlay_files": 5,
+    "verified_original_backup": true,
+    "stale_baseline_refused": true,
+    "device_opened": false
+  },
+  "packet": {
+    "early_steps": [
+      111,
+      54,
+      59
+    ],
+    "counter_steps": [
+      46,
+      47,
+      48,
+      49
+    ],
+    "count_magic_mask": "0xffc00000",
+    "count_magic": "0xd2800000",
+    "bit20": "static_init",
+    "bit21": "static_loaded",
+    "bits16_19": "phase at return",
+    "bits8_15": "static successes",
+    "bits0_7": "engineering successes",
+    "sentinel_255": "at least 255; decoded as null",
+    "middle_word": "unchanged AppleImage4 startfunc result as uint32",
+    "last_word": "0xf, phase at draw, step, CRC16 of <IIH (seed 65535)"
+  },
+  "stop": "After machine_lockdown returns and before PE_lockdown_iokit. S049 terminates even when arguments or painting fail. The next call site in the static layout is not an execution claim.",
+  "limits": [
+    "The old S046 loads packet is not a counter packet. Earlier S111/054/059 remain in the old format. Never promote a stale repaint.",
+    "The existing success counters distinguish total successes, not skipped versus failed engineering modules, the specific early return reason, or individual return codes. static_init is set before the early exits.",
+    "No new trust inputs, matching phase, BSD, hardware IRQ, NVMe, userland or production boot claim."
+  ],
+  "usb_staged": false,
+  "surface_executed": false,
+  "system_booted": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

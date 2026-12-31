@@ -1,0 +1,11 @@
+{
+  "scope": "Diskless freestanding QEMU virt EL1 control; not XNU or Denali runtime",
+  "command": "python3 -Bu tools/denali_virt_psci.py --irq --same-cluster",
+  "capture": "build/smp-virt-psci-j5w9vkce",
+  "elf_sha256": "2bfe876af11004101a91b8be5d86fb2e53e7dd8c3c5ff94c8fdd8bff164f3da8",
+  "topology": "QEMU FDT reports one cluster, affinities 0x0 and 0x1, PSCI HVC. Denali CPU1 is 0x100 and uses SMC; neither matches this control.",
+  "observed": "Two independent boots reproduced the same ELF and UART: secondary entry with CPU_ON context 0x5678, CPU1 timer PPI27, CPU1 self-SGI0, CPU1 request SGI0 from CPU0, CPU0 reply SGI0 from CPU1.",
+  "negative_controls": "Suppressing the timer, self-SGI, request SGI or reply SGI fails independently at that step. The UART validator also rejects missing, duplicated or reversed direction receipts.",
+  "regression": "The default --irq topology also reproduced the ordered receipts and all four negatives (build/smp-virt-psci-rhpldm14), but virt uses the same MPIDR target affinities for both topologies. This is not evidence of affinity-changing SGI routing. Host tests: 328 passed, 260 subtests passed.",
+  "limits": "No XNU registration, Denali CPU_ON, GIC ownership or hardware IRQ established. No deployable payload; internal disk and USB untouched."
+}

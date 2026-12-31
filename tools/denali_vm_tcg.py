@@ -1,20 +1,21 @@
 """Terminal VM batch in fixed single-core virt TCG, no physical media."""
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
 import denali_entry_tcg as entry_tcg
 import lease
-import probe
+import span_image as span
 from r0 import require
 from sources import ROOT
-import span_image as span
+
+import probe
 
 IMAGE = '5ca2383578c722f5b074ba9c8065254a14bf432011cf0649b859717e2598af32'
 ARM = 0xfffffff00c296fa0
@@ -54,11 +55,39 @@ def pixels(data, *, split=False):
     return span.digest(rgb)
 
 
-def capture(run, out, image, *, head=False, narrow=False, display=False, split=False):
+FIELD_IMAGE = '609b3a15a91a89ba565aea341b25f9cb4a62cda27be295dbf33d22301c374787'
+FIELD_PCS = (*SPLIT_PCS[:3], *(0xfffffff00bb8b44c,)*7, 0xfffffff00c298550)
+
+
+REQUEST_IMAGE = '375c1734bb9602aeb589a927734e46e17bf1c576439c4d4b5a5bd2e839be64d0'
+REQUEST_PCS = (*SPLIT_PCS[:3], *(0xfffffff00bb8b6cc,)*7, FIELD_PCS[-1])
+
+
+REASON_IMAGE = 'd166ee64df6f24c6abc535229dcf8b102fdef748d2e831b45db279a8b726a83a'
+REASON_PCS = (*SPLIT_PCS[:3], *(0xfffffff00bb8b70c,)*7, 0xfffffff00c298c1c)
+
+
+def capture(run, out, image, *, head=False, narrow=False, display=False, split=False, field_ec0=False,
+            request=False, reason=False, return_probe=False, counts_probe=False):
+    require(not counts_probe or return_probe, 'counts require return observer')
+    require(not return_probe or reason, 'return requires prior observer')
+    require(not reason or request, 'reason requires debugger request')
+    require(not request or field_ec0, 'debug request requires EC0')
+    require(not field_ec0 or (split and not head and not narrow), 'EC0 requires isolated split profile')
     display = display or split
     points = expected(head=head, narrow=narrow, display=display, split=split)
-    done = points[-1]
     digest = SPLIT_IMAGE if split else DISPLAY_IMAGE if display else NARROW_IMAGE if narrow else HEAD_IMAGE if head else IMAGE
+    if field_ec0:
+        points, digest = (REQUEST_PCS, REQUEST_IMAGE) if request else (FIELD_PCS, FIELD_IMAGE)
+    if reason:
+        points, digest = REASON_PCS, REASON_IMAGE
+    if return_probe:
+        import denali_return_pins as ret
+        points, digest = ret.PCS, ret.IMAGE
+    if counts_probe:
+        import denali_counts_pins as counter
+        points, digest = counter.PCS, counter.IMAGE
+    done = points[-1]
     qemu, _ = lease.firmware()
     require(lease.digest(qemu) == span.QEMU and lease.digest(image) == digest, 'input drift')
     with image.open('rb') as f:
@@ -88,12 +117,12 @@ def capture(run, out, image, *, head=False, narrow=False, display=False, split=F
                 if trace.exists():
                     pcs = [int(p, 16) for p in re.findall(rb'\[[0-9a-f]+/([0-9a-f]+)/', trace.read_bytes())]
                     if done in pcs:
-                        validate(pcs, head=head, narrow=narrow, display=display, split=split)
+                        require(tuple(pcs) == points, 'missing or repeated VM milestone')
                         if head or narrow or display:
                             require(b'window head=0xA878000' in serial.read_bytes(), 'wrong firmware head allocation')
-                        output = dict(fileset_sha256=digest, filtered_pcs=list(map(hex, pcs)),
-                                      head_only_vm=head or narrow or display, narrow_bootstrap=narrow or display,
-                                      scope='TCG; arm_vm_init returned; TTBR1 and early allocation bounds matched')
+                        output = {'fileset_sha256': digest, 'filtered_pcs': list(map(hex, pcs)),
+                                  'head_only_vm': head or narrow or display, 'narrow_bootstrap': narrow or display,
+                                  'scope': 'TCG; arm_vm_init returned; TTBR1 and early allocation bounds matched'}
                         if display:
                             output['tile_rgb_sha256'] = entry_tcg.capture_frame(run, lambda data: pixels(data, split=split))
                         return output

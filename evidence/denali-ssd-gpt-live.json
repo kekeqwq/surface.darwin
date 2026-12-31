@@ -1,0 +1,32 @@
+{
+  "usb_evidence_sha256": "e34193a21393f629f0a7d05ce74f71a8b371681a47817956b602c836fa74fe71",
+  "usb_readback_sha256": "538f80469eaf84d9cc49958441012665afce46ae0a29aa77e6c45e878ccd6e82",
+  "menu_sha256": "47dc92d7241a44190c65c28922f6cbf417d8d643ec300260282aeda35959ab18",
+  "source_sha256": "8a8d086f17ee2030fbe25441b4b95eaac20f9c9294fae077ca6e6f18130c0972",
+  "method": "IMG_0296 manual transcription of the UEFI result page",
+  "ticket": "SSD01 READ PASS",
+  "pci": "0006:01:00.0",
+  "id": "144d:a80b",
+  "namespace": 1,
+  "sectors": 2000409264,
+  "sector_bytes": 512,
+  "read_only_flag": 0,
+  "reads": 10,
+  "matching_sizes": 1,
+  "sectors_per_pass": 67,
+  "passes": 2,
+  "primary_backup_match": true,
+  "geometry_match": true,
+  "esp_inclusive": [
+    2048,
+    1822719
+  ],
+  "p2_inclusive": [
+    1822720,
+    2000408575
+  ],
+  "table_crc32": "af746724",
+  "writes": 0,
+  "native_io_verified": false,
+  "install_ready": false
+}

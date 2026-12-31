@@ -1,0 +1,30 @@
+{
+  "scope": "Historical first PAIR deployment attempt only. The stop stage, zero files written and other status fields refer to that attachment, not the later successful deployment on a fresh attachment.",
+  "candidate": "evidence/denali-timer-pair-tcg.json",
+  "field_bundle": "build/timer-pair-bundle-wldtiqh_",
+  "manifest_sha256": "c2f73557dac628357809cfcb80f66a98a484f8b6368d56e7c7434a500fd2bcfd",
+  "previous": "evidence/denali-timer-route-usb.json",
+  "prior_receipt_sha256": "3f7ef56633238f7a4b164117b1369296f9f0a4b28268d57e3213487925714f41",
+  "prior_file_count": 51,
+  "prior_menu_sha256": "60d0dca148ed2aa8018df806144c09165e44af4e15dd0857a87e9791d41e6619",
+  "expected_file_count": 55,
+  "expected_menu_sha256": "79978be73dd98fe9379c413a458e42d2189b5fb18d06e89f3b6ba65953de4643",
+  "local_rehearsal": "Verified 51 path names (mock data with actual prior menu), three real new payloads and actual replacement menu in a temporary directory; 55 paths, backup intact, no pending menu. Does not substitute for read-only USB preflight.",
+  "attachment": {
+    "observed": "External removable USB Cruzer Force, FAT32 DENALIP2, disk4s1 for this attempt only.",
+    "whole_bytes": 30765219840,
+    "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+    "node_ctime_utc": "2026-12-26T14:49:24Z"
+  },
+  "attempt_started_utc": "2026-12-26T15:50:46Z",
+  "stage": "stopped_before_read_only_remount",
+  "reason": "diskutil unmount disk4s1 exited 1: dissented by PID 458 (loginwindow). The initial ordinary unmount failed before read-only preflight, menu backup or writing. No forced unmount or retry on this attachment.",
+  "empty_local_directory": "build/timer-pair-bundle-wldtiqh_/pair-usb-prior-waiegtp2",
+  "receipt_created": false,
+  "usb_staged": false,
+  "usb_files_written": 0,
+  "ejected": false,
+  "hardware_execution": false,
+  "internal_media_modified": false,
+  "subsequent_deployment": "evidence/denali-timer-pair-usb.json"
+}

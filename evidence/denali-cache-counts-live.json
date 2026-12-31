@@ -1,0 +1,331 @@
+{
+  "scope": "One 4032x3024 Surface Pro 11 Denali photograph. Last visible milestone, not a sampled PC, a timeout measurement or a simulation.",
+  "manual_entry_seen": "Denali XNU cache counts - terminal test",
+  "candidate_sha256": "b140974ae73bf2d8fcd30ed055f43c07e65446583fbff665d1023bcf89d2c1ca",
+  "usb_evidence_sha256": "85a1bb1db459f45953f03684db0f2189d343189d6ffb868c0e9438d12aca6d55",
+  "decode_sha256": "760e1962fbc8be68ad1b4f7e0ed1a3f4248641d02ad827c9276e1290272599ce",
+  "decoder_sha256": "a3d52bf4506130c4458e4fbc2f43f182caefede36e9db512c72186d11eb79c29",
+  "record": {
+    "step": 48,
+    "phase_on_return": 11,
+    "phase": 15,
+    "result_u32": 0,
+    "init": true,
+    "loaded": true,
+    "static": 2,
+    "engineering": 1,
+    "words": [
+      3535471105,
+      0,
+      4281343745
+    ],
+    "kind": "counts",
+    "label_matches": true,
+    "label": "S048",
+    "crc16": 7937,
+    "lower_42_to_49": [
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "dark"
+    ],
+    "cyan_tiles": 8,
+    "tag_rgb": [
+      [
+        0,
+        248,
+        44
+      ],
+      [
+        0,
+        229,
+        0
+      ],
+      [
+        0,
+        242,
+        36
+      ],
+      [
+        0,
+        236,
+        30
+      ]
+    ],
+    "photos": {
+      "source.jpg": "48f72517e3876f75dc64a182253aad2ed0008de4062d1ba2855dcce1d18b4d1a",
+      "display.bmp": "6eb1bb5b572e0b8cae5be47e066ec26069e9457b203c1bbecb509034f299b918"
+    },
+    "receipt_sha256": "69b475fbb5ab2d3c06cc517fbf0af878de55a5f2a80f748ae686e75a61bfd257",
+    "fileset_sha256": "6c97d51865940b6779cfcb60e75b204594ff7ce6b7580d7ce4e27944f582d8e6",
+    "stock_trustcache_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "runtime_object_sha256": "aed7e720aba9901ea8ca4d2470bfbc9c78a3cb1c99bd399550d8f0a3a5f661a3",
+    "observer_sha256": "cc63eaf70b1a06e8303079c981a8c76865769695a6978d411b22d2c8b63d79ae",
+    "static_call_sites_and_targets_kc_relative": [
+      [
+        "0x5263db4",
+        "0x49c0a84"
+      ],
+      [
+        "0x5263db8",
+        "0x4f6e360"
+      ],
+      [
+        "0x5263dc4",
+        "0x49c1714"
+      ],
+      [
+        "0x5263dd4",
+        "0x49c1720"
+      ],
+      [
+        "0x5263de0",
+        "0x4eaedd8"
+      ],
+      [
+        "0x5263de4",
+        "0x4b97ef4"
+      ],
+      [
+        "0x5263dec",
+        "0x49c0a84"
+      ]
+    ]
+  },
+  "measurement": {
+    "orientation": "top-down BMP converted at source resolution; no crop or scaling for measurements",
+    "glyph_centers": [
+      [
+        114,
+        909
+      ],
+      [
+        145,
+        909
+      ],
+      [
+        175,
+        909
+      ],
+      [
+        206,
+        909
+      ]
+    ],
+    "glyph_pitch": [
+      5.1,
+      5.2
+    ],
+    "glyph_radii": [
+      0,
+      1,
+      2
+    ],
+    "projection_anchors": [
+      [
+        278,
+        910
+      ],
+      [
+        1991,
+        910
+      ],
+      [
+        3641,
+        914
+      ]
+    ],
+    "projection_radii": [
+      0,
+      2,
+      4
+    ],
+    "byte_endpoints": [
+      [
+        308,
+        522,
+        910
+      ],
+      [
+        582,
+        798,
+        909
+      ],
+      [
+        860,
+        1074,
+        909
+      ],
+      [
+        1134,
+        1349,
+        909
+      ],
+      [
+        1440,
+        1655,
+        910
+      ],
+      [
+        1716,
+        1930,
+        910
+      ],
+      [
+        1991,
+        2205,
+        910
+      ],
+      [
+        2267,
+        2481,
+        911
+      ],
+      [
+        2573,
+        2787,
+        912
+      ],
+      [
+        2849,
+        3062,
+        912
+      ],
+      [
+        3123,
+        3337,
+        913
+      ],
+      [
+        3398,
+        3610,
+        914
+      ]
+    ],
+    "byte_radii": [
+      0,
+      2,
+      5
+    ],
+    "tag_centers": [
+      [
+        3677,
+        914
+      ],
+      [
+        3703,
+        914
+      ],
+      [
+        3728,
+        914
+      ],
+      [
+        3754,
+        914
+      ]
+    ],
+    "lower_42_to_49_centers": [
+      [
+        286,
+        950
+      ],
+      [
+        368,
+        950
+      ],
+      [
+        449,
+        950
+      ],
+      [
+        531,
+        950
+      ],
+      [
+        612,
+        950
+      ],
+      [
+        694,
+        950
+      ],
+      [
+        775,
+        950
+      ],
+      [
+        857,
+        950
+      ]
+    ],
+    "lower_80_to_87_centers": [
+      [
+        2733,
+        950
+      ],
+      [
+        2814,
+        950
+      ],
+      [
+        2895,
+        950
+      ],
+      [
+        2977,
+        950
+      ],
+      [
+        3058,
+        950
+      ],
+      [
+        3139,
+        950
+      ],
+      [
+        3221,
+        950
+      ],
+      [
+        3302,
+        950
+      ]
+    ],
+    "lower_patch_radius": 6,
+    "bit_repair": false,
+    "crc_search": false,
+    "crc_scope": "Little endian <IIH> over first word, return and high half of last word. Glyphs, tiles and four right-edge tags are separate visual checks."
+  },
+  "link_lists_sha256": [
+    "a132d2db23baf46b0a8319e03b90df5e049b4c0edde264631020dcd103a150ab",
+    "857e517cca9f6b7639225791d9e7af2600e6e94481166e8390e38af61a91d8d3"
+  ],
+  "maps_sha256": [
+    "d1258b15e6dd0a1fd570e1c144693b6e7d6cf3a2d22e0e29cb659c0cda8e062f",
+    "82a08a33e8906d770d8e49c526d8c692ea1dd5330854ba7cd072e5b59393d3fc"
+  ],
+  "original_modules_in_staged_input": 3,
+  "interpretation": [
+    "The two packet measurements agree. AppleImage4 start returned zero; the v2 publication bit was set later. The original XNU post-success module counters total three. These are not trust-entry counts or eight extension return values.",
+    "The same release calls kernel_startup_initialize_upto(STARTUP_SUB_LOCKDOWN) and OSKextRemoveKextBootstrap before drawing S048. Both returned. The image does not establish return from the S048 observer itself.",
+    "The compiled interval includes mbuf_tag_init and bootstrap logging before machine_lockdown. The seven call sites are static, not a record of which branches executed.",
+    "The S049 lower patch is dark. Do not infer a failure PC, panic, lack of return or successful protection transition. The S049 mark also stops on display refusal, before general matching."
+  ],
+  "surface_executed": true,
+  "last_visible_step": 48,
+  "s049_visible": false,
+  "mbuf_tag_init_entered": null,
+  "machine_lockdown_entered": null,
+  "machine_lockdown_returned": null,
+  "failure_pc": null,
+  "individual_extension_results": null,
+  "system_booted": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

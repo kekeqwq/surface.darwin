@@ -1,0 +1,42 @@
+{
+  "scope": "One external menu switch and backup. No machine boot inferred from a USB receipt.",
+  "prior_usb_sha256": "7fcc55cbe846627037cfcf6d07e3ad9304a236c19ca035fc40c789d0a9bdc25d",
+  "prior_receipt_sha256": "e7f68609e9f7fcdd3abf6b9212918b6472c1e432ab8a759d4dde081fce81fcfa",
+  "prior_live_sha256": "ac157d7f5b67179ac942e2928a5fadb374597d34a4a2d86b09bd7b6485f19a82",
+  "tcg_sha256": "1e9ddfad0a504bab718582715e6bdd3bf478a3c2e04f7ec005afbb7b00c40039",
+  "receipt_sha256": "a8b9f58465e9a40d3af332d6b0e7876a4b0fd890f191181530113918b4c1794f",
+  "deployment_tool_sha256": "017f52e31fed07d289221ecf513e1aa1a9033eaa52712155ab7c21ac6f52e692",
+  "deployment_log_sha256": "846d88cd9acf6e02817af2d8face7e75cc4e16ea890d77c01bf061e58f681b13",
+  "menu_rehearsal_log_sha256": "a91f8207dbbdec2b1266a547c7d0e0da74c426cc1503af980e700e7a67f4b944",
+  "manual_entry": "Denali XNU hint off - terminal test",
+  "args": "window-auto=0 use_contiguous_hint=0",
+  "default": "cpu-features",
+  "timeout_ms": -1,
+  "stop": "S049",
+  "overlay_sha256": {
+    "EFI/UniXNU/unixnu.toml": "c41bbc8365ef72e064f2249116c4fac386dad968008ef8133b455fb550f71707"
+  },
+  "rollback": "EFI/UniXNU/unixnu.before-hint-off.toml",
+  "rollback_sha256": "486cd900a11585644dca36cf1466a65e9fc1c86632b541aef8243f02c5e15d41",
+  "unchanged_field_inputs": {
+    "EFI/UniXNU/Payloads/ProtectionSplit.efi": "0a692e6221560172aca672bfc4b0ad7949a9f2e28be27b3480bb3e0a36a2ac6a",
+    "EFI/UniXNU/Payloads/protection-split.macho": "ef7159edb3d07ae613bf88142f62f5935fdeb39c8e521a8e0f8b25cfc6ab6b2f",
+    "EFI/UniXNU/Payloads/protection-split.macho.adt": "1a0570f3dcfc6427ae322101ace45a94ae1aea4629a6df16ece3bc2f0144b7cb",
+    "EFI/UniXNU/Payloads/protection-split.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6"
+  },
+  "preflight_files": 135,
+  "prior_non_menu_files_preserved": 134,
+  "read_only_remount_files": 136,
+  "attachment": {
+    "attachment_sha256": "0eea099c966041d8f6fc38791465b826aedd7295b4f88c6e75007be794a4a104",
+    "new_session": true,
+    "new_interface_and_media": true,
+    "same_vendor_product_serial_port_topology": true,
+    "forced_unmount": false,
+    "usb_reset": false
+  },
+  "ejected": true,
+  "internal_media_modified": false,
+  "hardware_execution": false,
+  "install_ready": false
+}

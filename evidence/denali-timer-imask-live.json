@@ -1,0 +1,31 @@
+{
+  "scope": "One physical Surface Pro 11 Denali OLED CPU0 post-EBS IMASK pulse; synthetic terminal marker, not XNU.",
+  "photo": "rex-clipboard-a62274ec-e109-4761-bbf4-1030489f160b.jpg",
+  "photo_sha256": "2ffe175dcd67825f7200144e15deac521b6b819d3461589f2b5acd0e755f44cb",
+  "deployment": "evidence/denali-timer-imask-usb.json",
+  "bundle": "build/timer-imask-bundle-gzmn4yhw",
+  "marker_sha256": "89227390a30a0a890239eb24717491db4ca65f22b2854d24a982b707f06b60a9",
+  "observed": "MARKER ARMED: final checks, then EBS. Expected: PPI27 IMASK: result, entry W E T M S I P A. Checkerboard, yellow, then white/blue/white/blue/white/blue/white/blue.",
+  "samples": {
+    "method": "4032x3024 Display P3 JPEG, sips BMP decode, 25x25 center patches. RGB medians, not framebuffer words.",
+    "centers_xy": [[780,1085],[867,1085],[956,1083],[1040,1083],[1129,1083],[1212,1081],[1300,1081],[1381,1079],[1470,1079]],
+    "median_rgb": [[254,246,0],[252,235,227],[6,0,236],[255,235,231],[6,1,236],[255,239,234],[6,1,235],[255,240,233],[6,1,235]]
+  },
+  "WETMSIPA": "10101010",
+  "entry": "Wake store and DSB completed; WAKER bits 1/2 clear. Level PPI27, disabled, pending, inactive. CNTV enabled, unmasked, due.",
+  "result": "yellow",
+  "result_code": 3,
+  "inferred_from_marker": {
+    "CNTV_CTL_EL0_reads": [5,7,5],
+    "CNTV_CTL_EL0_writes": [3,1],
+    "masked_ISPENDR0_bit27_high_reads": 64,
+    "restored_pending_seen": true,
+    "restored_CVAL_equals_entry": true,
+    "restored_PPI27": "level, disabled, inactive at recheck"
+  },
+  "interpretation": "None of 64 reads while masked observed pending low. Restored CTL and unchanged compare verified. Matches the visible result of the additional software-pending fixture in QEMU, not evidence of the same cause on Denali.",
+  "limits": "The display encodes branches taken, not a raw register trace. No elapsed time recorded for these reads. Does not prove continuous assertion, a software latch, a particular source or IRQ delivery. No compare or SGI/PPI writes, IRQ/FIQ remained masked.",
+  "next": "Keep the exact entry guard and the reversible output mask. Space the reads by measured counter ticks and sample masked CTL and compare again. Do not clear a pending bit to force a result.",
+  "hardware_execution": true,
+  "internal_media_modified": false
+}

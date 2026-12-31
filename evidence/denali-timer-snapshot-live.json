@@ -1,0 +1,23 @@
+{
+  "scope": "One physical Surface Pro 11 Denali OLED CPU0 post-EBS synthetic snapshot, not XNU.",
+  "photo": "rex-clipboard-992d567c-fec2-48dc-8a78-0b47ad1deedd.jpg",
+  "photo_sha256": "1b454b4ef29e152649acd2a8c859e7f9b3f8717c99fadb783955eb4e77cbfad0",
+  "deployment": "evidence/denali-timer-snapshot-usb.json",
+  "bundle": "build/timer-snapshot-bundle-bc782byw",
+  "marker_sha256": "9f4927cacbcd6c76838e3c020acbc75abcec5d64b36e5bbd455efa409df5224c",
+  "observed": "MARKER ARMED identifies PPI27 snapshot: status, W E T M S I P A. Checkerboard, green completion tile, then white/blue/white/blue/white/blue/white/blue.",
+  "samples": {
+    "method": "4032x3024 Display P3 JPEG, sips BMP decode, 25x25 center patches. RGB medians, not framebuffer words.",
+    "centers_xy": [[608,919],[687,915],[766,911],[844,908],[925,904],[1002,902],[1081,897],[1159,894],[1238,891]],
+    "median_rgb": [[0,250,0],[251,239,229],[6,1,235],[255,239,232],[6,1,231],[255,240,234],[6,1,235],[253,245,234],[6,1,233]]
+  },
+  "WETMSIPA": "10101010",
+  "GICR_WAKER": "Wake store and DSB completed; ProcessorSleep and ChildrenAsleep were both clear at the accepted sample.",
+  "CNTV_CTL_EL0_low3": "0x5: ENABLE=1 IMASK=0 ISTATUS=1; comparator condition met and output unmasked.",
+  "PPI27": "ICFGR1[23]=0 (level), ISENABLER0[27]=0, ISPENDR0[27]=1, ISACTIVER0[27]=0.",
+  "interpretation": "Consistent with an inherited expired, unmasked virtual timer asserting a disabled but pending PPI27. An additional software-pending latch is not excluded. The probe wrote neither CNTV nor the SGI/PPI frame. IRQ/FIQ stayed masked.",
+  "limits": "Sequential reads. Green marks a complete sample, not an idle timer, ownership, a causal edge or IRQ handler delivery. This boot cannot establish which state was present on a different boot.",
+  "next": "Simulate source-only IMASK 0->1->0 with the expired compare left intact. Observe PPI27 pending before, during and after, with an independent sticky-pending control. Never clear the PPI to force a result.",
+  "hardware_execution": true,
+  "internal_media_modified": false
+}

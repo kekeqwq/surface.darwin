@@ -1,0 +1,13 @@
+{
+  "bundle_record": "evidence/denali-timer-field-readiness.json",
+  "receipt": "build/timer-field-bundle-srkcei3p/usb-readback.json",
+  "target": "External removable USB SanDisk Cruzer Force, 30,765,219,840 bytes, FAT32 DENALIP2, UUID 26DAAD03-FA85-3B91-8017-5CDD1C7624DD; disk4s1 during deployment.",
+  "deployment": "Read-only preflight matched all 15 prior files. The GIC menu was saved locally and to unixnu.before-timer.toml. New EFI, Mach-O and ADT were written and verified before the active menu was switched. After unmount and read-only remount, all 19 expected files matched on-disk SHA-256. The USB was ejected.",
+  "active_menu_sha256": "4626f0328d1feb337edb9e7b57a52e55677cbf4fb4cc2908275b32c8029e88da",
+  "rollback_menu_sha256": "06965b04e8b9a07d6812dfaaba3e0dd9d483f2acc6b6dd7c55978a0824643d5a",
+  "operator": "On Surface select Denali CPU0 timer line - terminal test, confirm, and press M only at MARKER LIVE: M within 30s. When stable, photograph the full screen including the top-left checkerboard and adjacent status tile. If parked, power off with a long press. Do not repeat a failed or refused run, or change Secure Boot.",
+  "usb_staged": true,
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false
+}

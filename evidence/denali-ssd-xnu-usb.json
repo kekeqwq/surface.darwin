@@ -1,0 +1,53 @@
+{
+  "scope": "Removable USB. XNU SSD04 register observation, no storage commands.",
+  "manifest_sha256": "64026ffa4df0ec0d6010ef90c2ba5e5912543998c5ec677677155e6fc8cb8f19",
+  "efi_sha256": "2e4fe23daad4edf77c02f32cb51560a5a1717dadb196e8fdf76ae16144bc09ec",
+  "image_sha256": "01c208a94360287101486130d0ef75ab51c7f298eacbbd722089d83778d5a503",
+  "deployment_tool_sha256": "607c296a3cb577442199cd80557745dd085696fe1254413bb6da0d1f59a76373",
+  "prior_ssd_live_sha256": "a2cb4ec0ee618ea6914b6e5341108b3fe459d0eb83f1ac07c0e8b243731f8da0",
+  "prior_cpu_live_sha256": "803d57d514c3680caa34da2dc7efe8c483ebc9adf9183a61aab499eedea5149c",
+  "prior_usb_sha256": "1278da2158c7c514d440dd6a61e7c9d38ac958cf695eab5bb21f85f1670f5609",
+  "prior_receipt_sha256": "0f4c51331af36e24a2e7ffa9d8a7e7c69c104928e108a3066190278fc31967e6",
+  "receipt_sha256": "2c183da80587028a94142c30a47c39f23dc91515f0fff92f6cf4076bf723b027",
+  "deployment_log_sha256": "dd8e1bc24fb862fccf0e1a61ab7a1beab67952953da5cbfdf68012f53639df5a",
+  "eject_log_sha256": "475d0aea396794fddf1a2506b62609589ab0bf1a18ea4983a7f0073fa42bdc1f",
+  "eject_tool_sha256": "acbf3829a3be9842bf547af0915fbf62ae187ee5c0f8037170e070f79de7bc74",
+  "ejection": "Initial loginwindow dissent after full readback. Rechecked overlay and backup on same read-only session. Normal eject succeeded.",
+  "attachment": {
+    "attachment_sha256": "cb83f80c76bf813700ed8180b1791d0a42abcc95e322cea2382d0a5073493823",
+    "new_session": true,
+    "new_interface_and_media": true,
+    "same_serial_vendor_product_and_topology": true,
+    "same_pinned_port": true,
+    "forced_unmount": false,
+    "usb_reset": false
+  },
+  "preflight_files": 163,
+  "read_only_remount_files": 168,
+  "prior_non_menu_files_preserved": 162,
+  "rollback": "EFI/UniXNU/unixnu.before-ssd-regs.toml",
+  "rollback_sha256": "d67c3ab51008e36b869a89c43c6ab7887933cc255094307b7af38472c1f60708",
+  "overlay_sha256": {
+    "EFI/UniXNU/Payloads/SsdRegs.efi": "2e4fe23daad4edf77c02f32cb51560a5a1717dadb196e8fdf76ae16144bc09ec",
+    "EFI/UniXNU/Payloads/ssd-regs.macho": "01c208a94360287101486130d0ef75ab51c7f298eacbbd722089d83778d5a503",
+    "EFI/UniXNU/Payloads/ssd-regs.macho.adt": "562b4364932339300a5fc8bc7380672675354fb2fbbdda5693ac7f74281f01e7",
+    "EFI/UniXNU/Payloads/ssd-regs.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "EFI/UniXNU/unixnu.toml": "d04a9998c86b4fa0deaec8227bb8b364de9b57d0ba968c7dc80fcc16dc0dd459"
+  },
+  "manual_entries": [
+    "SSD04 - XNU NVMe registers - read only",
+    "SSD03 - after power off, read file only",
+    "Denali SSD GPT - read only",
+    "CPU features - read-only EFI"
+  ],
+  "default": "cpu-features",
+  "timeout": -1,
+  "ejected": true,
+  "internal_media_modified": false,
+  "ssd_write_path": false,
+  "raw_writes": false,
+  "hardware_base": "26C5035r diagnostic only",
+  "disk_erase": false,
+  "hardware_execution": false,
+  "install_ready": false
+}

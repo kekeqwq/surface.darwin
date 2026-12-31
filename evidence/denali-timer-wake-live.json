@@ -1,0 +1,14 @@
+{
+  "scope": "Physical Denali CPU0 PPI27 wake-and-poll probe, single photograph of the top-left screen area.",
+  "photo": "Private Surface photograph, original path withheld",
+  "deployment": "evidence/denali-timer-wake-usb.json",
+  "bundle": "build/timer-probe-bundle-wtrdbxea",
+  "observed": "Top-left checkerboard visible. Immediately to its right a solid red 16x16 status tile. Screen text: video base=0xE4B00000 display=1 row=11520 width=2880 height=1920 depth=32, command line window-auto=0, MARKER LIVE synthetic only, M within 30s, MARKER ARMED: final checks, then EBS. Expected: top-left checkerboard and PPI27 wake tile.",
+  "result_code": 4,
+  "result_color": "red",
+  "interpretation": "WAKER bits 1/2 were clear at the accepted sample, ISENABLER0 bit 27 was clear, then ISPENDR0 bit 27 was set. The only possible GIC write was WAKER. No CNTV programming.",
+  "contrast": "The earlier read-only probe stopped at WAKER (blue), on a separate boot. Red does not identify the pending source, distinguish level from latch, or establish that a wake write was necessary on this boot.",
+  "next": "Use bit 27 only at ICPENDR0 (+0x280) and, if required, ICACTIVER0 (+0x380), not the set registers. Leave DAIF masked and do not arm CNTV.",
+  "hardware_execution": true,
+  "internal_media_modified": false
+}

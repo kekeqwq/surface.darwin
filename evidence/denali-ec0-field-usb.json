@@ -1,0 +1,30 @@
+{
+  "scope": "Single-core Denali EC0 diagnostic staged and ejected. No claim about execution.",
+  "candidate": "evidence/denali-ec0-field-candidate.json",
+  "candidate_sha256": "f6c0bcff3a99638ff1cc3e7ebc2fd199e63c938b14496ee58a8233169406c4a7",
+  "manifest_sha256": "99a75e368ca6a499d4a2ec07b6ce1cc3c2a59573b3e78d2d63d05ae5d7f348d4",
+  "receipt": "build/ec0-record-bundle-_icy43v6/usb-readback.json",
+  "receipt_sha256": "cfd6b4e9a4ac260baec4c3fd082e153f899e4917e764a6168a31b26a277b8aad",
+  "previous_receipt_sha256": "ef3cd9e70cc0844ad532b3abee929bfc461854a93681424acc7ba36e9724c39e",
+  "volume": "DENALIP2",
+  "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+  "whole_bytes": 30765219840,
+  "prior_count": 95,
+  "read_only_verified": 100,
+  "unchanged": 94,
+  "menu_backup": "EFI/UniXNU/unixnu.before-ec0-record.toml",
+  "local_rollback": "build/ec0-record-bundle-_icy43v6/ec0-record-usb-prior-13hft3fg/unixnu.before-ec0-record.toml",
+  "prior_menu_sha256": "c4e1bdb233f9d275fa9594f6e2065ba40f9dbc66ea6dfb5e18c14351b0881b13",
+  "new_sha256": {
+    "EFI/UniXNU/Payloads/Ec0Record.efi": "838d73841a09c3dd51d8798c99a19bf24fc4f28c215d3130be5a2970c53e9817",
+    "EFI/UniXNU/Payloads/ec0-record.macho": "609b3a15a91a89ba565aea341b25f9cb4a62cda27be295dbf33d22301c374787",
+    "EFI/UniXNU/Payloads/ec0-record.macho.adt": "ad49a8c3863bffa306beb661d009e9f1e6c52a8ed239b79869da56bd5d2b0297",
+    "EFI/UniXNU/Payloads/ec0-record.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "EFI/UniXNU/unixnu.toml": "0ba3ed51f4c60b708b50e3bbc6c641fc27fa0f4c2dc1bdd9c23a5fa49790c2c9"
+  },
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

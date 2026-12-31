@@ -1,0 +1,31 @@
+{
+  "scope": "CPU0 PPI27 clear-active v2. Diskless QEMU virt/GICv3 execution and separate synthetic UEFI menu rehearsal; not Surface execution.",
+  "status": "tcg_verified_v2",
+  "field_bundle": "build/timer-clear-active-v2-bundle-85d4fpsr",
+  "manifest_sha256": "67e788b8f60754765dcee6dcf55d02d0405f13442160ef8bda807cfa069ec5a8",
+  "prior_readback_sha256": "6ce42a3ab3ce200cf74bd67829ced460ccb91624650d0a192eb55f7b837899b9",
+  "tcg_capture": "build/timer-clear-active-tcg-a9t92blu",
+  "tcg_sha256": "290a4cb3f3e8917859467f41a2a3d4e95a684038b69043bba8948d7edb9e0654",
+  "field_marker_sha256": "d42c59abe45e4c164cf9eb713238a4afbbba2c105b2e618e8dd288ad78aa7e2d",
+  "field_driver_sha256": "300a8bc39f6f8649346f330936839aadf3e635cddc1517ca7cab7595b194cc26",
+  "field_menu_sha256": "c3cafcb69c919e8bc42f1aeb8d5212d3fd7431aac98895d155d8afb7e81d5e5d",
+  "build": "Two independent raw links and two GenFw conversions matched. GenFw also reproduced the reference SIMD EFI. The driver embeds one exact reviewed marker; only boot_args, physical base, framebuffer and GICR addresses differ from the emulated page. CPU0-only ADT; CPU features remains the manual menu default. No menu launch in the EFI rehearsal.",
+  "controls": {
+    "method": "tools/denali_timer_clear_tcg.py --clear-active, cortex-a710 19.2 MHz (20 MHz context refusal), -smp 1. Full rows and complete GICR access sequence, including the fixture boundary, validated for each case.",
+    "quiescent_and_waker": "green/blue/blue, no W1C; on a sleeping redistributor clear ProcessorSleep only, then poll",
+    "pending": "green/white/blue; ICPENDR0 only",
+    "active": "green/blue/white; ICACTIVER0 only",
+    "both_and_wake_both": "green/white/white; 32-bit writes of 0x08000000 at redistributor +0x10280 then +0x10380, each followed by a clear readback. Final independent ISENABLER0, ISPENDR0, ISACTIVER0 and ICFGR1 checks passed.",
+    "refusals": "context, enabled, edge, cntv each had pending AND active seeded. Gray, yellow, magenta, purple respectively with two blue witnesses. No W1C writes.",
+    "repeats": "wake-both and enabled repeated with identical ELF, trace and frame hashes",
+    "negative_control": "build/timer-clear-tcg-gmf37tcp (separate pending-only build): active remains cyan even if pending was cleared; not a field candidate.",
+    "read_only_regression": "build/timer-preflight-tcg-1jdrf7vf/verified.json identical to build/timer-preflight-tcg-lzkc9muy/verified.json for all eight states, including WAKER-busy and pending refusals."
+  },
+  "interpretation": "From the checkerboard rightwards: status, pending store, active store. White means the store and DSB returned, blue means that was not observed. Only the first tile reports final state. Green is a sample, not proof of continuous quiescence, ownership or interrupt delivery. No CNTV writes by the marker or interrupt unmask, acknowledge, EOI, SGI, secondary CPU or storage test.",
+  "retired": {
+    "do_not_deploy": "build/timer-probe-bundle-fvxgo8wl",
+    "capture": "build/timer-clear-active-tcg-k79_mme8",
+    "reason": "Old conditional stores used SGI-frame +0x600/+0x700, not +0x280/+0x380. The old two-case capture expected red for pending and did not exercise active. It cannot qualify v2."
+  },
+  "field_runtime": false
+}

@@ -1,0 +1,14 @@
+{
+  "bundle_record": "evidence/denali-timer-wake-tcg.json",
+  "bundle": "build/timer-probe-bundle-wtrdbxea",
+  "receipt": "build/timer-probe-bundle-wtrdbxea/usb-readback.json",
+  "target": "External removable USB SanDisk Cruzer Force, 30,765,219,840 bytes, FAT32 DENALIP2, UUID 26DAAD03-FA85-3B91-8017-5CDD1C7624DD.",
+  "deployment": "tools/denali_timer_wake_usb.py --deploy: read-only preflight against the 23-file probe readback, save prior menu to unixnu.before-wake.toml, write WakeMarker.efi/timer-wake.macho/.adt, switch menu last, read-only remount verify all files, eject.",
+  "active_menu_sha256": "549b354a740260e3c12feb1095eb10b7e93dfdc8afb6d2987015aa5488299b18",
+  "rollback_menu_sha256": "ea8da0511bece1cad76c3d40da8720a1b84deb717b2853d5c953fb0e9d2e1c0f",
+  "operator": "On Surface select Denali CPU0 PPI27 wake - terminal test, confirm, press M only at MARKER LIVE. Photograph the full screen including the top-left checkerboard and adjacent status tile. Green means WAKER cleared and entry state quiescent; blue means WAKER still busy after the poll. Long-press power to park. Do not change Secure Boot.",
+  "usb_staged": true,
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false
+}

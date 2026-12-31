@@ -1,0 +1,377 @@
+{
+  "scope": "Three independent single-vCPU QEMU TCG processes. HFS+ md0 read-only; writable role-0 TCGData over NativeRamBlock and a private 64 MiB NVMe overlay. Not an installed system, Apple launchd, power-loss or hardware test.",
+  "ledger": "build/darwin-persist-wu4e1s2z/ledger-5ibeimuq",
+  "verified_sha256": "fcdbc598fe69d50257fb72118e963a6f43e26e6848d8646754e5fec3b6a3faeb",
+  "order": [
+    "create",
+    "bad-claim",
+    "reopen"
+  ],
+  "results": {
+    "bad-claim": {
+      "adt": "996ed9e5a433cabb733d8a51d55a572bb73932a12d09250232b0fd195261064c",
+      "adt_without_seed_claim": "56ec05b5bd46d200f54c81c396e07dd1224e964315ae6af248a7838900d0bddd",
+      "case": "bad-claim",
+      "controller_stopped": true,
+      "el0": 19,
+      "file_lba": 34192,
+      "file_page": 176,
+      "flushes": 0,
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "d99236fb4a416c23150b41d488686d928e157927e32d1923a40636252f44d921",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "ac4e675c4eee5930d751da57f3f30e9d63e66e9d65e2c360d7c76a911fe57e15",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "7740187bb72911700717e5e787579c522b0e2f2c5cc81cb080dd38da89a10c3c",
+        "EFI/UniXNU/Payloads/scratch.bin": "bb9c468faec9481559ac5efdaf15ac9adbb465d559f494ee9cd1d45c8717a02b",
+        "EFI/UniXNU/unixnu.toml": "0e26914ffa4b3ae1e512d3e4c42275fbb3cb257dbbfd0a3afc8a6841d7b3f8d7"
+      },
+      "input": "070aa8218840de94c55f1753761929f27c41008bfbc2d00583de1d1ac79444bb",
+      "kernel_marker_pages": [
+        165
+      ],
+      "logs": {
+        "cpu.log": "9e69021de33a82fa376143e755e5368df4b80bdd7567c32f040b5476c2152965",
+        "run.json": "7921a706102f9cf4fd673a2bbd64f4496068d068e4f2cd84280304e4648b3dfb",
+        "serial.log": "b6c4530c43234fc6ada3eb49868e7bdfaa8e7fbd60bc45054e2645f823269871",
+        "snapshot.zlib": "e630a070897a9d7a50ad20512a1b9d646d8003b040eff976411c7b046163fb43"
+      },
+      "output": "070aa8218840de94c55f1753761929f27c41008bfbc2d00583de1d1ac79444bb",
+      "qemu_pid": 25830,
+      "seed": "9b3c5ee6ffbc9245e76cde8266fee9f07983d39022733224c55e21585856eafa",
+      "status": "invalid claim isolated",
+      "ticks": 5,
+      "writes": 0
+    },
+    "create": {
+      "adt": "bc11ed13584ee9fb9493fb94cbbcc425a68e1f38bd6c68d883f364b289aecf59",
+      "adt_without_seed_claim": "56ec05b5bd46d200f54c81c396e07dd1224e964315ae6af248a7838900d0bddd",
+      "case": "create",
+      "controller_stopped": true,
+      "el0": 21,
+      "file_lba": 34192,
+      "file_page": 176,
+      "flushes": 3,
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "d99236fb4a416c23150b41d488686d928e157927e32d1923a40636252f44d921",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "a02aea82b92e83f6a53e215eb37bb7f1c6d9f49d6b209db5ee1ea9975c31d3b2",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "7740187bb72911700717e5e787579c522b0e2f2c5cc81cb080dd38da89a10c3c",
+        "EFI/UniXNU/Payloads/scratch.bin": "bb9c468faec9481559ac5efdaf15ac9adbb465d559f494ee9cd1d45c8717a02b",
+        "EFI/UniXNU/unixnu.toml": "3ee6956eeca1adf2d1743d70e894f0981714c686433b1592d6921049013509b3"
+      },
+      "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+      "kernel_marker_pages": [
+        165
+      ],
+      "logs": {
+        "cpu.log": "620eaadbffbcb5cea2f34e50537bfd94555ccc9c934f2a32488296746343bc5f",
+        "run.json": "69eb8f0e40a0ab1f15d372a8b5920146106adc6427895fa48afc17336d5bfeae",
+        "serial.log": "8f61196e70e788c51b746a8be0582d898ba8995e62d2e4904c00ab3bad41c335",
+        "snapshot.zlib": "e630a070897a9d7a50ad20512a1b9d646d8003b040eff976411c7b046163fb43"
+      },
+      "output": "070aa8218840de94c55f1753761929f27c41008bfbc2d00583de1d1ac79444bb",
+      "qemu_pid": 25348,
+      "seed": "c5a2878b31ccf766bb6fcce30a8e0d356ae00aed768ef978fc6aa6d64f405405",
+      "status": "created",
+      "ticks": 5,
+      "writes": 34
+    },
+    "reopen": {
+      "adt": "908c6bed08236f3f00b71c745b56669fd207c6b8c533e7d6b0da6bdc86523ecd",
+      "adt_without_seed_claim": "56ec05b5bd46d200f54c81c396e07dd1224e964315ae6af248a7838900d0bddd",
+      "case": "reopen",
+      "controller_stopped": true,
+      "el0": 21,
+      "file_lba": 34192,
+      "file_page": 176,
+      "flushes": 1,
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "d99236fb4a416c23150b41d488686d928e157927e32d1923a40636252f44d921",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "ebc82a39e331f76e581c9b37b4ae46be6d7f57e233d31afb2c5325b7e09eb3a0",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "7740187bb72911700717e5e787579c522b0e2f2c5cc81cb080dd38da89a10c3c",
+        "EFI/UniXNU/Payloads/scratch.bin": "bb9c468faec9481559ac5efdaf15ac9adbb465d559f494ee9cd1d45c8717a02b",
+        "EFI/UniXNU/unixnu.toml": "0e26914ffa4b3ae1e512d3e4c42275fbb3cb257dbbfd0a3afc8a6841d7b3f8d7"
+      },
+      "input": "070aa8218840de94c55f1753761929f27c41008bfbc2d00583de1d1ac79444bb",
+      "kernel_marker_pages": [
+        165
+      ],
+      "logs": {
+        "cpu.log": "f005ff4e47a3db6eb2b07e8d7eebe67dedd8048cab633c980c15d87369984383",
+        "run.json": "9ed8f79633fe9bb7af47c5b93d1698a81d6809e51884bb98b290239748796473",
+        "serial.log": "a9e3a1c26d0cc58120bb8b4ab34865f851861011ced42c0a48539ec583dbb6e5",
+        "snapshot.zlib": "a097b867d9d73ae7504873f567e1e838ae03401173f984f91781912118384b12"
+      },
+      "output": "355708f2e4be59b04e4e754f4b15cf27cdce751e83cfb6479c7521dc445cf82c",
+      "qemu_pid": 26325,
+      "seed": "b95a698b20460fec24a29730c47ee91e2da91a92013a9c7434b7e9919d46f3aa",
+      "status": "restored",
+      "ticks": 5,
+      "writes": 26
+    }
+  },
+  "programs": {
+    "init": {
+      "sha256": "9a8cd70497a784f749a07516c82fe570ff220d7194a51b8a347b8b8a4a490811",
+      "cdhash": "37893f066eab5b9bb1bcd2c7ca9369784d2b2a50",
+      "path": "/usr/appleinternal/sbin/launchd.denali"
+    },
+    "job": {
+      "sha256": "aebe0766e057d9be5a25b47c225aaca46f3fb806d284e361ca85ee25116b9df1",
+      "cdhash": "2fa5fe813bfec6e10a7b21cb1a61d0c35c2e287c",
+      "path": "/bin/denali-job"
+    }
+  },
+  "inputs": {
+    "guest_sha256": "d99236fb4a416c23150b41d488686d928e157927e32d1923a40636252f44d921",
+    "fileset_members": 80,
+    "missing": 0,
+    "stubbed": 0,
+    "original_branches": 0,
+    "sha256_three_original_modules": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "development_bundle": "7740187bb72911700717e5e787579c522b0e2f2c5cc81cb080dd38da89a10c3c",
+    "initrd": "bb9c468faec9481559ac5efdaf15ac9adbb465d559f494ee9cd1d45c8717a02b",
+    "apfs_seed": "b51ff12469102cffd09d35fa8dd87ca5ebd280f1eec24d5085ab03e50f3e923d",
+    "qemu": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d"
+  },
+  "fixture": {
+    "fence_lbas_half_open": [
+      32768,
+      98320
+    ],
+    "block_bytes": 512,
+    "overlay_page_bytes": 4096,
+    "header_pages": 2,
+    "user_file": "/System/Volumes/Data/private/denali-el0.saved",
+    "content": "16 ASCII hex digits repeated 256 times; assigned after building and sent only to create. No seed or EFI file contains the token.",
+    "rename_from": "denali-el0.new",
+    "bad_claim": "XOR 1 in the first digest byte. No fence, no APFS mount, no user read of the stored page.",
+    "normal_unmount": "PID 1 flags=0, MAC check, safedounmount, dounmount, VFS_UNMOUNT, success, final flush, controller stop, then another child. Host terminates QEMU, not a guest shutdown.",
+    "reopen": "No NVMe writes until unmount. The 26 subsequent writes are not an all-read-only boot."
+  },
+  "observations": {
+    "create": {
+      "tx": [
+        "df",
+        "put d4c97b0451c2759e",
+        "df",
+        "job",
+        "ticks"
+      ],
+      "console": [
+        "Denali / Darwin   |   TCG guest, volatile RAM root",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  apfs  /dev/disk1s1  rw",
+        "denali> put d4c97b0451c2759e",
+        "saved: 4096 bytes, fsync and rename OK",
+        "apfs_stop_bg_work_ext:955: disk1s1 Volume TCGData is unmounting, stop any bg work",
+        "apfs_log_op_with_proc:3290: disk1s1 unmounting volume TCGData, requested by: launchd.denali (pid 1); parent: kernel_task (pid 0)",
+        "apfs_vfsop_unmount:3412: disk1s1 waiting for purgatory cleaner to finish",
+        "nx_volume_group_update:706: disk1s1 Volume TCGData role 0x0 is not a System or Data volume",
+        "apfs_vfsop_unmount:3745: disk1 nx_num_vols_mounted is 0",
+        "container_unload:2132: vnode_close() invoked in the container unload path",
+        "apfs: total mem allocated: 34615760 (33 mb);",
+        "apfs_vfsop_unmount:3758: all done.  going home.  (numMountedAPFSVolumes 0)",
+        "scratch unmounted; md0 visible",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  hfs  root_device  ro",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> "
+      ],
+      "window_claim": "914581202a0c931348b4232922e677f4c25ec305bc46d85075bf94d30f462f1c",
+      "controller_events": [
+        [
+          1,
+          1,
+          0,
+          292
+        ],
+        [
+          2,
+          3,
+          0,
+          49
+        ],
+        [
+          3,
+          34,
+          3,
+          1
+        ]
+      ],
+      "xnu_nvme_commands": 334,
+      "flags": [
+        0
+      ],
+      "user_io": [
+        "pci_nvme_write cid 308 opname 'NVME_NVM_CMD_WRITE' nsid 1 nlb 8 count 4096 lba 0x8590",
+        "pci_nvme_write cid 309 opname 'NVME_NVM_CMD_WRITE' nsid 1 nlb 8 count 4096 lba 0x8008"
+      ],
+      "user_ramblock_ranges": [
+        [
+          1192,
+          8
+        ],
+        [
+          1200,
+          8
+        ],
+        [
+          1088,
+          8
+        ],
+        [
+          1408,
+          8
+        ]
+      ],
+      "post_stop_io": 0
+    },
+    "bad-claim": {
+      "tx": [
+        "df",
+        "get",
+        "df",
+        "job",
+        "ticks"
+      ],
+      "console": [
+        "Denali / Darwin   |   TCG guest, volatile RAM root",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  hfs  root_device  ro",
+        "denali> get",
+        "isolated: store absent",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  hfs  root_device  ro",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> "
+      ],
+      "window_claim": "31a8fe752d7efab0df30b92b0ae9c11cc101d575f8e13d6531ae3ff6a3f734a6",
+      "controller_events": [
+        [
+          1,
+          2,
+          15,
+          292
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          1
+        ]
+      ],
+      "xnu_nvme_commands": 292,
+      "flags": [],
+      "user_io": [],
+      "user_ramblock_ranges": [],
+      "post_stop_io": 0
+    },
+    "reopen": {
+      "tx": [
+        "df",
+        "get",
+        "df",
+        "job",
+        "ticks"
+      ],
+      "console": [
+        "Denali / Darwin   |   TCG guest, volatile RAM root",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  apfs  /dev/disk1s1  rw",
+        "denali> get",
+        "restored: 4096 bytes, EOF, token=d4c97b0451c2759e",
+        "apfs_stop_bg_work_ext:955: disk1s1 Volume TCGData is unmounting, stop any bg work",
+        "apfs_log_op_with_proc:3290: disk1s1 unmounting volume TCGData, requested by: launchd.denali (pid 1); parent: kernel_task (pid 0)",
+        "apfs_vfsop_unmount:3412: disk1s1 waiting for purgatory cleaner to finish",
+        "nx_volume_group_update:706: disk1s1 Volume TCGData role 0x0 is not a System or Data volume",
+        "apfs_vfsop_unmount:3745: disk1 nx_num_vols_mounted is 0",
+        "container_unload:2132: vnode_close() invoked in the container unload path",
+        "apfs: total mem allocated: 34615760 (33 mb);",
+        "apfs_vfsop_unmount:3758: all done.  going home.  (numMountedAPFSVolumes 0)",
+        "scratch unmounted; md0 visible",
+        "denali> df",
+        "/  hfs  root_device  ro",
+        "/System/Volumes/Data  hfs  root_device  ro",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> "
+      ],
+      "window_claim": "30a8fe752d7efab0df30b92b0ae9c11cc101d575f8e13d6531ae3ff6a3f734a6",
+      "controller_events": [
+        [
+          1,
+          2,
+          0,
+          292
+        ],
+        [
+          2,
+          2,
+          0,
+          40
+        ],
+        [
+          3,
+          26,
+          1,
+          1
+        ]
+      ],
+      "xnu_nvme_commands": 349,
+      "flags": [
+        0
+      ],
+      "user_io": [
+        "pci_nvme_read cid 323 nsid 1 nlb 8 count 4096 lba 0x8590"
+      ],
+      "user_ramblock_ranges": [
+        [
+          1408,
+          8
+        ]
+      ],
+      "post_stop_io": 0
+    }
+  },
+  "excluded": "store-trial-4hk3yahy: incomplete firmware argument echo; not used. Removed -noprogress for all three store boots.",
+  "surface_executed": false,
+  "usb_staged": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

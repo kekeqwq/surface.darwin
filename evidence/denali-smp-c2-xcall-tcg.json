@@ -1,0 +1,10 @@
+{
+  "scope": "Private C2 XNU fileset in a same-cluster, two-vCPU QEMU virt guest. A single bsd_init hook runs before root selection. No guest data disk and no field package.",
+  "build_command": "python3 -Bu tools/denali_smp_xcall_tcg.py --build WORKSPACE",
+  "replay_command": "python3 -Bu tools/denali_smp_xcall_tcg.py --exercise build/smp-xcall-tcg-4oy4v5q7",
+  "fileset_sha256": "e33b0ed52dfc5f239d4df8e165ac89f0f565e18dfea691ace45669e8e6a31b95",
+  "captures": ["build/smp-xcall-tcg-4oy4v5q7/replay-_e7k97s4", "build/smp-xcall-tcg-4oy4v5q7/replay-4tlgh27i"],
+  "witness": "Two fresh positive and two fresh negative boots of the same fileset. Each positive issued a native cpu_immediate_xcall from CPU0; CPU1 received the request in interrupt context and sent a native reverse xcall. CPU0 received it in interrupt context and the initiator read back the same cookie 0xc21a1101. Both no-reply controls preserved CPU1's request receipt but skipped only its reply, recording an explicit two-second virtual-counter timeout with no CPU0 callback and no success.",
+  "limits": "This is an active XNU cross-call round trip, distinct from the earlier passive SGI direction counts and the separate CPU1 timer witness. It does not qualify Denali SMC, hardware IRQ ownership, physical SMP, or a field package. No USB or physical disk changes.",
+  "host_tests": {"passed": 332, "subtests_passed": 260}
+}

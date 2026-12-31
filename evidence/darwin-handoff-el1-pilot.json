@@ -1,0 +1,519 @@
+{
+  "cases": {
+    "busy_tail": {
+      "cpu_rows": 2076,
+      "cpu_sha256": "4a0fa834f588bc88a9775ab7a8f87afce658a606bed75254beb43a2e6044e9a7",
+      "duplicate_copy_offsets": [],
+      "el1_entries": 1,
+      "files": {
+        "cpu.zlib": "d53bc0a5b77f69ac26c35e86b0c1d5ad293b5e04a757baad745287d6bd1513ba",
+        "fixture.elf": "1ea61177c84398011850625ee8cc471024f4727b40e4ca2ce3dbc236ba64b669",
+        "run.json": "a91307f9b194f1b25d59334099824aece80b2049d208312f760b69d46876352c",
+        "stderr.log": "0ab4fceb851dca102dacda0c4e57caf71bc5df68bd9ad662e83e670cc2935a9b",
+        "uart.log": "1fc9a5be0df4cc1ea45571f2613bb1576aa61fdda07d3f59b942e5fefce2e024"
+      },
+      "finish_called": true,
+      "finish_w0": 0,
+      "last_edge": 0,
+      "last_sender_sample_at_edge": null,
+      "parent": 10355,
+      "payload_stores": 0,
+      "pid": 10426,
+      "psci": [],
+      "publication_event": false,
+      "reads_config": 45,
+      "receiver_validated_page": false,
+      "sample_sha256": [
+        "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "d113e64d79ec036141db9f8127ab6367ab6d40c3790c05e1530ed2bd8dff2fe4"
+      ],
+      "sender_command": 2,
+      "sender_valid_page_observed": false,
+      "signal": "SIGTERM",
+      "writes_config": [
+        [
+          16,
+          268488704
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          24,
+          268484608
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    "command_written": {
+      "cpu_rows": 2123,
+      "cpu_sha256": "8d229ec0a5a62418756facb0e53b3afcf5d2b1d1b137ae114f0bd5b13ba8267e",
+      "duplicate_copy_offsets": [
+        3216
+      ],
+      "el1_entries": 1,
+      "files": {
+        "cpu.zlib": "88e9960e90b7604442264e1d45d4cc4fb8fe995b637c8baa7292e371eafc9642",
+        "fixture.elf": "076b7d3602aeb72dc82005fb152f4a20818f0569a370de0ce15b3244e9c6d20f",
+        "run.json": "9b0bdcabf3b29dbb876ed48e2e9b4d309d12e00301588ce8bb162454020de282",
+        "stderr.log": "0ab4fceb851dca102dacda0c4e57caf71bc5df68bd9ad662e83e670cc2935a9b",
+        "uart.log": "6c3c25982f7d141c7b1d5bee4dd5ccd6036420831399af63edce25892a823f86"
+      },
+      "finish_called": true,
+      "finish_w0": null,
+      "last_edge": 25,
+      "last_sender_sample_at_edge": 24,
+      "parent": 10355,
+      "payload_stores": 19,
+      "pid": 10397,
+      "psci": [],
+      "publication_event": false,
+      "reads_config": 46,
+      "receiver_validated_page": false,
+      "sample_sha256": [
+        "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "7e83e212b36d51e6b9fbd1b647924b749ee4389b389453a1833e0a485c383725"
+      ],
+      "sender_command": 0,
+      "sender_valid_page_observed": true,
+      "signal": "SIGTERM",
+      "writes_config": [
+        [
+          16,
+          268488704
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          24,
+          268484608
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "finish_returned": {
+      "cpu_rows": 2132,
+      "cpu_sha256": "7fa3cb2a4446d2f53e24d23db8dcc859d49a3a84ac649dc3db584e955ae7468d",
+      "duplicate_copy_offsets": [
+        1452
+      ],
+      "el1_entries": 1,
+      "files": {
+        "cpu.zlib": "f5e6842c9a1be6a1d3082ed810cc24c6815280bc6f6feb711d006dd1aab50ea6",
+        "fixture.elf": "9ac67d0c5db2b03115f2c4348a55545c78b6f999c96321e0282a7660c6a30440",
+        "run.json": "772d253c8c72fcf6c1ce75b06d84daf88f7858c719925a6c2712d1c848331048",
+        "stderr.log": "0ab4fceb851dca102dacda0c4e57caf71bc5df68bd9ad662e83e670cc2935a9b",
+        "uart.log": "d4c8ac6b839f69743fc6053139dbc7e9fa6617057f0270029811184859de3602"
+      },
+      "finish_called": true,
+      "finish_w0": 1,
+      "last_edge": 30,
+      "last_sender_sample_at_edge": 24,
+      "parent": 10355,
+      "payload_stores": 19,
+      "pid": 10387,
+      "psci": [],
+      "publication_event": true,
+      "reads_config": 47,
+      "receiver_validated_page": false,
+      "sample_sha256": [
+        "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "7e83e212b36d51e6b9fbd1b647924b749ee4389b389453a1833e0a485c383725"
+      ],
+      "sender_command": 0,
+      "sender_valid_page_observed": true,
+      "signal": "SIGTERM",
+      "writes_config": [
+        [
+          16,
+          268488704
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          24,
+          268484608
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "late_not_ready": {
+      "cpu_rows": 2067,
+      "cpu_sha256": "296a5b1caec1808b39df1b4a15abd0ac41e14420bb2249aca20274084a4cf4ad",
+      "duplicate_copy_offsets": [],
+      "el1_entries": 1,
+      "files": {
+        "cpu.zlib": "8a319413691dd345a57b4a3bb51e88acaa36bb1d0e9ed8fc4a6f11b65e23d693",
+        "fixture.elf": "d38621765ee6975e79265b6878eea4ba5b81c4a67dce628e5630695098ebe99c",
+        "run.json": "b26a67c06bdab31335e626c5c228a8f828b3e9186ad352900e5d09341a9457a5",
+        "stderr.log": "0ab4fceb851dca102dacda0c4e57caf71bc5df68bd9ad662e83e670cc2935a9b",
+        "uart.log": "8b43f6f502919fd8c67aa9e51bad291de54a8d037061abd4cf012025f3c0f19a"
+      },
+      "finish_called": false,
+      "finish_w0": null,
+      "last_edge": null,
+      "last_sender_sample_at_edge": null,
+      "parent": 10355,
+      "payload_stores": 0,
+      "pid": 10443,
+      "psci": [],
+      "publication_event": false,
+      "reads_config": 45,
+      "receiver_validated_page": false,
+      "sample_sha256": [
+        "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "b5669e750b4129609d7a5a76cc4da0b7cfd55a3b1e49c72f0252c864655f6ff4"
+      ],
+      "sender_command": 2,
+      "sender_valid_page_observed": false,
+      "signal": "SIGTERM",
+      "writes_config": [
+        [
+          16,
+          268488704
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          24,
+          268484608
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    "payload_19": {
+      "cpu_rows": 2111,
+      "cpu_sha256": "82bb1e4f473e2f57b5c1843e5f271cc506527073ed6fbe3f19bc7a1413b6014a",
+      "duplicate_copy_offsets": [
+        1500
+      ],
+      "el1_entries": 1,
+      "files": {
+        "cpu.zlib": "37f8eb9aaec703092f7a4e882164e9fdf94f9c0c47a3a921d90542a1b52c41c5",
+        "fixture.elf": "57acb3e06ea9bece6b40c82abd12ffc2029fdfe2a0b14b83e8b0f65e721fbea4",
+        "run.json": "79fa16598235e88cea26841112e0b035d7e400250d18dfb8bc66950c2e401570",
+        "stderr.log": "0ab4fceb851dca102dacda0c4e57caf71bc5df68bd9ad662e83e670cc2935a9b",
+        "uart.log": "b6f422c91a43820e8bf143ea7cf9c83ea12813ade10e0a408be5cab5b8d022f7"
+      },
+      "finish_called": true,
+      "finish_w0": null,
+      "last_edge": 20,
+      "last_sender_sample_at_edge": 20,
+      "parent": 10355,
+      "payload_stores": 19,
+      "pid": 10414,
+      "psci": [],
+      "publication_event": false,
+      "reads_config": 46,
+      "receiver_validated_page": false,
+      "sample_sha256": [
+        "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "97d359d93477edd1481cd0acc2ef3f229f5b57fbbdb362ecc4b6aa8ea3f93ce8"
+      ],
+      "sender_command": 2,
+      "sender_valid_page_observed": false,
+      "signal": "SIGTERM",
+      "writes_config": [
+        [
+          16,
+          268488704
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          24,
+          268484608
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    "request_only": {
+      "cpu_rows": 2133,
+      "cpu_sha256": "21bd4694bcfb026efe96fa366c4c8d5ed6df8dc8bb50e9bef46c6c41f80b3331",
+      "duplicate_copy_offsets": [
+        492
+      ],
+      "el1_entries": 1,
+      "files": {
+        "cpu.zlib": "c574e875b4b3e47c3fb8223dad5440480dbc2eef95dd42b3d9fbebab3c716c04",
+        "fixture.elf": "96a5802d04f650ed380db0a5fed8e2ebb5ca693876fe34beba96f9c59c631dba",
+        "run.json": "768e4ea7f024748e67af90e00883efaa96cfaa3c6c371f39517bde2daf00c025",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "uart.log": "6c8d8c0b4f4d0c73ac78e010b1f502e8886302b382b7a05a37a6e918b30fc4df"
+      },
+      "finish_called": true,
+      "finish_w0": 1,
+      "last_edge": 31,
+      "last_sender_sample_at_edge": 24,
+      "parent": 10355,
+      "payload_stores": 19,
+      "pid": 10370,
+      "psci": [
+        2214592521
+      ],
+      "publication_event": true,
+      "reads_config": 47,
+      "receiver_validated_page": false,
+      "sample_sha256": [
+        "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "7e83e212b36d51e6b9fbd1b647924b749ee4389b389453a1833e0a485c383725"
+      ],
+      "sender_command": 0,
+      "sender_valid_page_observed": true,
+      "signal": null,
+      "writes_config": [
+        [
+          16,
+          268488704
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          24,
+          268484608
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "reset": {
+      "cpu_rows": 3168,
+      "cpu_sha256": "7c2302a2db84cab81c69a008a096060fb917e1f41a174812a8ea8fa433f9570d",
+      "duplicate_copy_offsets": [
+        3676
+      ],
+      "el1_entries": 2,
+      "files": {
+        "cpu.zlib": "9a00edc759a028d92a3ba89d59a4abfe7e9bbd4e234c917e86b1ece861137579",
+        "fixture.elf": "96a5802d04f650ed380db0a5fed8e2ebb5ca693876fe34beba96f9c59c631dba",
+        "run.json": "8f39dc6029e921bc78188e104109a121a5af93f4b75e368ad40b47415b8aee63",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "uart.log": "99a849e30a6d6ab76338c5abc3b10c15f7b329a12eb93be36138a5e58fd3c3ed"
+      },
+      "finish_called": true,
+      "finish_w0": 1,
+      "last_edge": 31,
+      "last_sender_sample_at_edge": 24,
+      "parent": 10355,
+      "payload_stores": 19,
+      "pid": 10369,
+      "psci": [
+        2214592521,
+        2214592520
+      ],
+      "publication_event": true,
+      "reads_config": 80,
+      "receiver_validated_page": true,
+      "sample_sha256": [
+        "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "7e83e212b36d51e6b9fbd1b647924b749ee4389b389453a1833e0a485c383725",
+        "7e83e212b36d51e6b9fbd1b647924b749ee4389b389453a1833e0a485c383725"
+      ],
+      "sender_command": 0,
+      "sender_valid_page_observed": true,
+      "signal": null,
+      "writes_config": [
+        [
+          16,
+          268488704
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          24,
+          268484608
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          16,
+          268488704
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          24,
+          268484608
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "valid_stored": {
+      "cpu_rows": 2118,
+      "cpu_sha256": "6158ea1672fb60ed971b59059fd1a3dd3ffbbd6a2c977d1291d98a5fcb9bb07f",
+      "duplicate_copy_offsets": [],
+      "el1_entries": 1,
+      "files": {
+        "cpu.zlib": "a347a1492e8a09cc1b59329b8bba5b6a040c491f0c69a32790a0f43d7add7dd3",
+        "fixture.elf": "3c050fea022417f05a42eed5e43176a10c5fda3d5e7e73e89648df52190c66d2",
+        "run.json": "af212d1f5f1c136410d5b15bcfe80e91f9ff1991ded38f662afc18bdedbbb4f3",
+        "stderr.log": "0ab4fceb851dca102dacda0c4e57caf71bc5df68bd9ad662e83e670cc2935a9b",
+        "uart.log": "fc2e1ca9d25c7ec36f364642005c3f07cec1be7af21e358311744e2c766bef1c"
+      },
+      "finish_called": true,
+      "finish_w0": null,
+      "last_edge": 23,
+      "last_sender_sample_at_edge": 23,
+      "parent": 10355,
+      "payload_stores": 19,
+      "pid": 10406,
+      "psci": [],
+      "publication_event": false,
+      "reads_config": 46,
+      "receiver_validated_page": false,
+      "sample_sha256": [
+        "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "7e83e212b36d51e6b9fbd1b647924b749ee4389b389453a1833e0a485c383725"
+      ],
+      "sender_command": 2,
+      "sender_valid_page_observed": true,
+      "signal": "SIGTERM",
+      "writes_config": [
+        [
+          16,
+          268488704
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          24,
+          268484608
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    }
+  },
+  "complete_cut_matrix": false,
+  "elf_text_sha256": "e030ee0fbb5ae6f863883c626dd8fc55ba0b116327c974bc802f6835391df027",
+  "elf_with_zero_selector_sha256": "eb8668abd0a7877397ad9679a7b8face50c882225c5067e40e5d0831635cfbf9",
+  "erase_authorized": false,
+  "file_set_sha256": "b672ef03e08508669c549c68a16aa7e9394669eb1280a48f24d35baaea1af64c",
+  "generated": {
+    "candidate.inc": "d23ef74d79e52220099af3b1cc40f18194a3130921401c1303a02083b490e778",
+    "finish.inc": "4dce6c61b6fd1778b83c235c533e4dd3da644257b71e463ba1a002eca02c771d",
+    "power.c": "1d2174fc3ce5107fd699443187e4c4a1dd8e98c6196ae8b2c1d462eeb226e93c"
+  },
+  "guest_executed": true,
+  "guest_sources": {
+    "probe/virt_handoff_el1.S": "c01fb66b11ebf4d29dc164df569688fbf1a8eb317f2fbffdc53f1c0b4c946468",
+    "probe/virt_handoff_el1.cpp": "d3c0806cdf04780512a2381e0b6d772f7ad712c6b6eacdde53a885baccbbe727",
+    "probe/virt_power.inc": "3872f7d0beb83207f39452c835e3f8e45e85bba1e6525e3ab4c8f843f81eee6a",
+    "probe/virt_ticket.h": "690f47f6d6fbaadc6874de44be43a4a1de3066cf1e4b488c7cf5c91c4ddd0020",
+    "probe/virt_ticket_kernel.inc": "1b7fd674731ad26d3bfd946f80543b95cf37e3701da8ff3eddc30769fab97522",
+    "tools/virt_handoff_cut_host.py": "0783c972d4884b44d632eb1bcf8952125fad42872ee0003e2aea9174ff47a592"
+  },
+  "hardware_execution": false,
+  "host_reference_sha256": "aca1fdfa0782a17fb965e60309beb93ee14661b942dc362b448b058cdc313962",
+  "install_ready": false,
+  "interrupt": "Selected guest boundary parks in WFI; host SIGTERM of that child. Not power loss or a torn store.",
+  "media_checked": false,
+  "media_takeover": false,
+  "next_elf_entry_after_reset": true,
+  "next_uefi_boot": false,
+  "nvme_attached": false,
+  "observer_scope": "Replay tools. Original eight diskless runs precede the full-matrix space guard.",
+  "observers": {
+    "virt_handoff_el1.py": "1ddb0281e0cb41f5bf280c5af373fe758d0828f3323c945d0eaae183f876f1d7",
+    "virt_handoff_el1_evidence.py": "0189a84f02ae8af88c2c4008b1cba0ae1cae0901ce0567e620c1977744918207",
+    "virt_handoff_el1_io.py": "fd7625d06a4a0127f6c21b374b3a189a3a2a0f5eb2b2f4b541e868afbec9f824",
+    "virt_handoff_el1_trace.py": "56d9b39b706fd624fdeede9b780c235301af742c3aaf2ac6e5623d4548901a5a"
+  },
+  "pcie_ram_bytes": 4096,
+  "physical_power_loss": false,
+  "pilot": true,
+  "power": {
+    "sp11_power_core.c": "90ec3144d311fb7dec15e385c9581484eb31654939e586b55d0b6095b3d8d3d3",
+    "sp11_power_core.h": "b1869c76674e570eb80899f669817fafc5735d86763de9a6fc5cb748d656cee4"
+  },
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "scope": "Diskless EL1 QEMU virt ELF. Synthetic FINISH inputs; real pci-testdev and PSCI, not XNU or UEFI.",
+  "snapshot_timing": "For cuts after 24 the page was sampled at 24 while MSE was on; not read after close.",
+  "summary": {
+    "closed_config_sha256": "f3f054f358db5d1d9ddaa1e6d9a667e7880afdca843253f29d23e7faacf09c28",
+    "finish_success_without_psci": [
+      "finish_returned"
+    ],
+    "identical_to_reset_through_psci_request_after_exact_copy_dedup": true,
+    "open_config_sha256": "aa831c322e9ad56a863aa4e6e14128226ff1b226fc300605dba750b067374cef",
+    "reset_cpu_prefix_sha256": "1ef217355e4cb4fd74634e60cf8e4cb6a807892334c545af1e741adbb51bed31",
+    "reset_uart_prefix_sha256": "6c8d8c0b4f4d0c73ac78e010b1f502e8886302b382b7a05a37a6e918b30fc4df",
+    "sampled_page_bytes": 4096,
+    "valid_page_without_psci": [
+      "valid_stored",
+      "command_written",
+      "finish_returned"
+    ],
+    "valid_sample_then_closed_without_psci": [
+      "command_written",
+      "finish_returned"
+    ]
+  },
+  "synthetic_predecessor": true,
+  "usb_staged": false,
+  "verified_disk_qualification": false,
+  "writable_cold_resume": false,
+  "write_fence_opened": false,
+  "xnu_executed": false
+}

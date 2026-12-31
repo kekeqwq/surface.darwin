@@ -1,0 +1,208 @@
+{
+  "scope": "Diskless TCG only. The field fileset was observed at the early VM gate only.",
+  "field_early": {
+    "image": "73078546feb748aa591dd3429213f5ff85b723fcafe6de68cc58f5bac8c09162",
+    "capture": {
+      "serial.log": "6a8bc2b3c4bbd1f3b3799cf5f593ccac1bef60ddc355c744cdcf4d1a087dc815",
+      "qemu.log": "be2d99c3e43ce4acf704f00e707fae3ad0c785deedb04697312a8e395281a08a",
+      "trace.log": "7791d6b7d5b288338df4547409db56b50a830819bd566073c02effe5606a1fe6",
+      "frame.ppm": "598607a02b5ca4b43a80e76f3dedcd8ab085993d21cad50c052350eb6e75990c",
+      "run.json": "8f080405c5b4f5a5ad80e94ae0632290e989432f41b03157908b60f0306548f0"
+    },
+    "filtered_pcs": [
+      "0x4cb98488",
+      "0x4cb9a290",
+      "0x4cb9a6c0",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00bb8b74c",
+      "0xfffffff00c29a17c"
+    ],
+    "tile_rgb_sha256": "da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084"
+  },
+  "narrow": {
+    "image": "c7cecec71abf09b05c732e1eed90b990fc83487d99812fa134700f533663d834",
+    "capture": {
+      "cpu.log": "43988c2736e302a3018c6242208afff12450ba050c0653cbd26f70e79a9db7a1",
+      "serial.log": "dd7ece818b2d9d704f014431e74553583f10f5ea4612eb71ddd60fbcc6f06250",
+      "qemu.log": "be2d99c3e43ce4acf704f00e707fae3ad0c785deedb04697312a8e395281a08a",
+      "banks.bin": "793cd58bc0a19ed185422e9deffeadb21f7a103e7c384c71c4768b40fb6ab7d3",
+      "run.json": "66c3c93c32aa6bc4e6b883219a20af400b3f8934912c8e060bb0065a230c998f"
+    },
+    "records": 592,
+    "gate": {
+      "steps": [
+        46,
+        47,
+        48,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        49,
+        136,
+        137,
+        138,
+        140
+      ],
+      "after_s137_draw": [
+        "s137.return",
+        "_StartIOKitMatching",
+        "__ZN22IOPlatformExpertDevice22startIOServiceMatchingEv",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s138.return",
+        "__ZN10IOWorkLoop8workLoopEv",
+        "__ZN10IOWorkLoop4initEv",
+        "_kernel_thread_start",
+        "thread.return",
+        "_thread_set_tag",
+        "tag.return",
+        "init.return",
+        "loop.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "_denali_window_stop"
+      ],
+      "s137_return": true,
+      "matching_entered": true,
+      "marker_draw_returns_from_s048": 16,
+      "s138_return": true,
+      "s140_return": false,
+      "work_loop": {
+        "early_registration_callers": [
+          "__ZN14IODTNVRAMDiags5startEP9IOService",
+          "__ZN25IODTNVRAMPlatformNotifier5startEP9IOService",
+          "__ZN18IODTNVRAMVariables5startEP9IOService"
+        ],
+        "root_was_an_early_receiver": false,
+        "kernel_thread_start_return": 0,
+        "thread_tag": 4,
+        "init_return": 1,
+        "same_non_null_workloop": true,
+        "thread_main_seen": false,
+        "root_registration_seen": false,
+        "root_return_seen": false,
+        "armcpu_seen": false,
+        "bsd_seen": false
+      }
+    },
+    "verified_pixels": 19456
+  },
+  "narrow_post_paths": {
+    "image": "c7cecec71abf09b05c732e1eed90b990fc83487d99812fa134700f533663d834",
+    "capture": {
+      "cpu.log": "88c573586eb01ae22ea80d9010a5240fb6d4626148161f11ec0b08d512a49954",
+      "serial.log": "dd7ece818b2d9d704f014431e74553583f10f5ea4612eb71ddd60fbcc6f06250",
+      "qemu.log": "4647f18e1a5d18d13fa138a1dc80ef37de2c1c85cad71886932f89e8b789da1d",
+      "banks.bin": "793cd58bc0a19ed185422e9deffeadb21f7a103e7c384c71c4768b40fb6ab7d3",
+      "run.json": "111620574312a1cd064a1c3cc05a476c18e82e8cc9f08fc68ebbc38126aeb994"
+    },
+    "post_paths": {
+      "list_config_status": 46,
+      "run_flag_byte": 0,
+      "disabled_paths": true,
+      "terminal_wfe_records": 848,
+      "terminal_wfe_kc_offset": "0x49c0b30",
+      "post_tests_run": false
+    },
+    "records": 1443,
+    "gate": {
+      "steps": [
+        46,
+        47,
+        48,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        49,
+        136,
+        137,
+        138,
+        140
+      ],
+      "after_s137_draw": [
+        "s137.return",
+        "_StartIOKitMatching",
+        "__ZN22IOPlatformExpertDevice22startIOServiceMatchingEv",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "s138.return",
+        "__ZN10IOWorkLoop8workLoopEv",
+        "__ZN10IOWorkLoop4initEv",
+        "_kernel_thread_start",
+        "thread.return",
+        "_thread_set_tag",
+        "tag.return",
+        "init.return",
+        "loop.return",
+        "_denali_startup_mark",
+        "_denali_vm_mark",
+        "_denali_window_report",
+        "_denali_status_draw",
+        "draw.return",
+        "_denali_window_stop"
+      ],
+      "s137_return": true,
+      "matching_entered": true,
+      "marker_draw_returns_from_s048": 16,
+      "s138_return": true,
+      "s140_return": false,
+      "work_loop": {
+        "early_registration_callers": [
+          "__ZN14IODTNVRAMDiags5startEP9IOService",
+          "__ZN25IODTNVRAMPlatformNotifier5startEP9IOService",
+          "__ZN18IODTNVRAMVariables5startEP9IOService"
+        ],
+        "root_was_an_early_receiver": false,
+        "kernel_thread_start_return": 0,
+        "thread_tag": 4,
+        "init_return": 1,
+        "same_non_null_workloop": true,
+        "thread_main_seen": false,
+        "root_registration_seen": false,
+        "root_return_seen": false,
+        "armcpu_seen": false,
+        "bsd_seen": false
+      }
+    },
+    "verified_pixels": 19456
+  },
+  "common_args": "-v -noprogress serial=0 vc-text=1 timebase-hz=19200000 debug=0x14e cpus=1 smp=0 armcpu-spi-ipi=0 armcpu-self-ipi=0 window-auto=0 ml-timeout-global-scale=100 memory-outside=0 outside-bs=0 payload-disk-outside=0 outside-splash-tail=0",
+  "no_irq_or_psci_in_filtered_narrow_traces": true,
+  "twice_each_el1_control_cases": {
+    "counts": 15,
+    "root_loop": 31
+  },
+  "control_sha256": "a1b98f4279c9a850d81c597d515f6aa3a211d7e2d678d15839afabbd55225b34",
+  "same_556_events_and_masks_through_s137_draw_return": true,
+  "previous_control_sha256": "cc63a53c52b94b6b23dd44f0f92142a1c2a236c05093cea5038c9fe2ac7066eb",
+  "surface_tested": false,
+  "install_ready": false
+}

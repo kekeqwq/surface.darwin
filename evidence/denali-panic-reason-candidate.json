@@ -1,0 +1,157 @@
+{
+  "scope": "Denali CPU0 panic reason, offline only",
+  "observed_predecessor_sha256": "612b2accfc7a825a97bf9a796b73617883f0ff1a9a510baf80be9e36d1e07c5c",
+  "previous_receipt_sha256": "74f6767cfbdb375338355a85ce0aead63d99c93cf03bc510e73e51bf2562d50e",
+  "previous_revision": {
+    "tools/denali_entry_live.py": "608e62fffe160a070fa9e829809dc0420d478f8986255c39c1f0aac3eecaaf13",
+    "tools/denali_vm_live.py": "044772da075b1bdc2b6d60b275c54898875bdc2eb22a41326e4e633571b5354d",
+    "tools/denali_vm_tcg.py": "34c6533345ef41c9af173c1c642bccd4c54363eff7a65f85821d5d36f3dc84b8",
+    "tools/denali_timer_clear_active_usb.py": "225395c5c07bab6352a05694c443521f29d353a8f224349ac52f11aea73d33c6",
+    "tools/denali_request.py": "3ab725c908ff011b79cc6be032b6aaf38ee06f6a5aad5a7e439e74d43165d6b5"
+  },
+  "inputs": {
+    "probe/denali_reason.h": "3309825d344d9f9c41e5f38e50ef0067ac359d5db7168833acc422688056c701",
+    "probe/denali_reason.inc": "7b66152f39d635423e04f296ac106e05a2080e6eb32eef6ba57240a3bdfff7e5",
+    "probe/test_reason.c": "7ae3cde1199e3c4ff847b682fabf6243c441af358661499c2c79fd9a97986973",
+    "tools/denali_vm_tcg.py": "cbc2e289097d8172f8cf5425dfec42551e6c12099acad38bf76a87e7f09ba95f",
+    "tools/denali_vm_live.py": "056428a4f16c480c3aa47f9f41fd501f6eaf9a9f45798aa4ef46059d0b3e66d4",
+    "tools/denali_timer_clear_active_usb.py": "6aa739a0c7e2b244618d0473c4a1936c41b3b3070c508a2ab436f69f83b26541",
+    "tools/denali_entry_live.py": "e379d4b739df280872f756c85c22db6c3a38010272f6a59aa902fbe5d4996e88",
+    "tools/denali_request.py": "abdaa3d7d1d449e31082146aab5bf22394351b1f721e8afa745660e055d3c351",
+    "tools/denali_reason_usb.py": "3799aa9e93007f9c9e6414de1536972af4d653b146fc2d020f91212d23315fd3",
+    "tools/denali_reason_control.py": "02dfafe731a310b969a9c138619d06cec63dba86d89b1df9f0aced0fbe2aaee6",
+    "tools/denali_reason_bundle.py": "8efa8f8b3df998b662a9a83e2e8c031ff5b6e27c09f6c7c4ad3ed9621f6ef52f",
+    "tools/denali_request_live.py": "c1bba92f51bc3f8f79fbd6ac7558598cdb16822e60109ed510df3d7b649af944"
+  },
+  "candidate_manifest": "420f47f6dc3f4ba2388c8ac8bbf7e0f263b9be1da764b74e8ac12a5d79cb7449",
+  "bundle": "build/panic-reason-bundle-g9djz95u",
+  "changed_units": [
+    "osfmk/kern/debug.c",
+    "osfmk/arm/arm_init.c",
+    "reason.o"
+  ],
+  "builds": [
+    "denali-reason-u221wcgl",
+    "denali-reason-pl_hkgqt"
+  ],
+  "fileset_sha256": "d166ee64df6f24c6abc535229dcf8b102fdef748d2e831b45db279a8b726a83a",
+  "trustcache_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+  "menu_sha256": "ca1b84a3de4a154a1cf83f17414c6c69c9ac2c6809a1b03164b796123398be97",
+  "driver_sha256": "0c3e49cd4ac35920ceb620443f9a30f50838d28621ca602c258b1e61eb546b0f",
+  "trap_offset": "0x49715f4",
+  "boot_gate": {
+    "fileset_sha256": "d166ee64df6f24c6abc535229dcf8b102fdef748d2e831b45db279a8b726a83a",
+    "filtered_pcs": [
+      "0x4cb97488",
+      "0x4cb99290",
+      "0x4cb996c0",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00bb8b70c",
+      "0xfffffff00c298c1c"
+    ],
+    "head_only_vm": true,
+    "narrow_bootstrap": true,
+    "scope": "TCG; arm_vm_init returned; TTBR1 and early allocation bounds matched",
+    "tile_rgb_sha256": "da8df351f16da6ebbb59a7d72c208287c61f5cd0401f1ba892451f94ae108084"
+  },
+  "controls": {
+    "elf": "de2b4051e694e2079a43c1e1d2fb51e56c79618fb3315b9f7b0018f561142d9f",
+    "cases": {
+      "early": {
+        "source": 1,
+        "fragment": "MISSING ???: BOARD-KEY_FOO.",
+        "pixels": 329580173,
+        "forwarded": 0,
+        "marks": 0
+      },
+      "late": {
+        "source": 2,
+        "fragment": "MISSING ???: BOARD-KEY_FOO.",
+        "pixels": 3642107149,
+        "forwarded": 35,
+        "marks": 1
+      },
+      "long-token": {
+        "source": 1,
+        "fragment": "DATA ? STOP",
+        "pixels": 3692083245,
+        "forwarded": 0,
+        "marks": 0
+      },
+      "empty": {
+        "source": 2,
+        "fragment": "",
+        "pixels": 2407478637,
+        "forwarded": 0,
+        "marks": 1
+      },
+      "truncated": {
+        "source": 1,
+        "fragment": "ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ABC ",
+        "pixels": 1675212333,
+        "forwarded": 0,
+        "marks": 0
+      },
+      "caller": {
+        "source": 0,
+        "fragment": "",
+        "pixels": 2407478637,
+        "forwarded": 35,
+        "marks": 0
+      },
+      "format": {
+        "source": 0,
+        "fragment": "",
+        "pixels": 2407478637,
+        "forwarded": 35,
+        "marks": 0
+      },
+      "phase": {
+        "source": 0,
+        "fragment": "",
+        "pixels": 2407478637,
+        "forwarded": 35,
+        "marks": 0
+      },
+      "unpublished": {
+        "source": 0,
+        "fragment": "",
+        "pixels": 2407478637,
+        "forwarded": 35,
+        "marks": 0
+      },
+      "idle": {
+        "source": 0,
+        "fragment": "",
+        "pixels": 2407478637,
+        "forwarded": 0,
+        "marks": 0
+      },
+      "slide": {
+        "source": 0,
+        "fragment": "",
+        "pixels": 2407478637,
+        "forwarded": 35,
+        "marks": 0
+      },
+      "not-panic": {
+        "source": 0,
+        "fragment": "",
+        "pixels": 2407478637,
+        "forwarded": 0,
+        "marks": 0
+      }
+    }
+  },
+  "controls_sha256": "660783024efe7f495b0bd8859fdab7d33715aa48cb03fe70d7e1ed6e0263c5ed",
+  "limits": "TCG stops after VM. Separate controls simulate a formatted local array and character callback. For the observed caller and format only, first line uppercase, digits and long alphanumeric runs masked, up to 108 cells; no va_list reread. E: early vsnprintf, L: late character output, terminal T: truncated. Original trap, print sink and panic decisions remain. Upper text carries no CRC. No runtime reason confirmed until photographed.",
+  "usb_staged": false,
+  "surface_executed": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

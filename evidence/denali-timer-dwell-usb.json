@@ -1,0 +1,20 @@
+{
+  "scope": "Guarded timed IMASK test staged on external USB; this is deployment evidence only, not DWELL execution on Surface.",
+  "bundle_record": "evidence/denali-timer-dwell-tcg.json",
+  "field_bundle": "build/timer-dwell-bundle-7jqkfmt2",
+  "receipt": "build/timer-dwell-bundle-7jqkfmt2/usb-readback.json",
+  "receipt_sha256": "b67e818318a398386fa20ed41fc00e45659ec02a4cf603e7e22aa6fbae55e7c7",
+  "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+  "target": "External removable USB Cruzer Force 30765219840 bytes FAT32 DENALIP2; dynamically identified as disk4s1 this time.",
+  "deployment": "tools/denali_timer_snapshot.py --dwell --deploy verified 43 previous files on a read-only mount, backed up the previous menu locally and to USB, verified three payloads before switching the menu last, verified all 47 files after read-only remount and ejected.",
+  "menu_sha256": "9377298163c368d1b0dc9fcef749bc4bcd08377f25efcf2fdb7fa8c3f9c2eb60",
+  "prior_menu_sha256": "016fc1a20f672fe12c39fb65b98897303e531749477c69781e4006272c70f530",
+  "prior_receipt_sha256": "b854066613f9cbcc4a471236531827f87a4496599a64673d7cdac926af709b3a",
+  "rollback": "unixnu.before-dwell.toml",
+  "files_verified": 47,
+  "usb_staged": true,
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false,
+  "operator": "Select Denali CPU0 PPI27 DWELL - terminal test. Confirm only if willing to temporarily mask an expired CNTV for timed samples and attempt restoration. Press M once within 30 seconds of the MARKER LIVE prompt. Photograph all rows (9/8/16 tiles) and the PPI27 DWELL ARMED line, then hold power to turn off. Do not repeat on failure."
+}

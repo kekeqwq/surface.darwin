@@ -1,0 +1,61 @@
+{
+  "scope": "One Denali CPU0 field observation, not the historical E014 boot or a macOS boot.",
+  "title": "Denali XNU EC0 record - terminal test",
+  "status": [
+    "S107",
+    "E004"
+  ],
+  "photo_sha256": "e6d757d8b69af60da96cbfb3bd2664f260fef36eb86e496d7d0d38011a487a44",
+  "decoder": "python3 -B tools/denali_ec0_live.py",
+  "decode": "build/ec0-record-photo-a840VSce/decode.json",
+  "decode_sha256": "bd2c5e09a8eeba3419b3cb924b87fad39de13f07d04b66a5907e3d029a4fc78c",
+  "checks": [
+    "piecewise interpolation: center, 5x5, 11x11",
+    "three-anchor projective line with 9 samples per cell",
+    "CRC16 over ten bytes; no bit repair",
+    "deployed fileset bytes at KC offset",
+    "same build XNU text delta, map and debug.c"
+  ],
+  "packet": [
+    "0xa49715a4",
+    "0xe7ffdeff",
+    "0xdfe492f0"
+  ],
+  "record": {
+    "kc_offset": "0x49715a4",
+    "word": "0xe7ffdeff",
+    "esr": "0x2000000",
+    "saved_mode_daif": "0x3c4",
+    "observer_fpen": "0x3",
+    "pc": "0xfffffff00b9755a4",
+    "tags_without_crc": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "bitmap_sha256": "658470cde1915530626a5bf066a46386849f215332dbec390f84596c0d2c5756",
+    "fileset_sha256": "609b3a15a91a89ba565aea341b25f9cb4a62cda27be295dbf33d22301c374787",
+    "map_sha256": "d78abed0df6c2b28f10fa0970a5fbe1ce51a291dae89048eb499c39601d0d078",
+    "source_sha256": "fd749f59d773dac9cb95f8183ff9dece13f2ae2888f5da6f2efd9197acc9e5b0",
+    "text_delta": "0x4648000",
+    "linked_pc": "0xfffffff00732d5a4",
+    "symbol": "_DebuggerTrapWithState",
+    "symbol_offset": "0xf0",
+    "receipt_sha256": "cfd6b4e9a4ac260baec4c3fd082e153f899e4917e764a6168a31b26a277b8aad"
+  },
+  "source": "osfmk/kern/debug.c:179,724,757; osfmk/arm/trap_internal.h:65-72; osfmk/arm64/sleh.c:1246-1265",
+  "interpretation": "XNU deliberately issues TRAP_DEBUGGER. First img4 interface store observed while armed; no v2 store or return observed at the sample. FPEN sampled by observer; phases outside packet CRC.",
+  "unknown": [
+    "debugger_op",
+    "panic versus nonpanic",
+    "originating caller and reason",
+    "subsequent debugger progress",
+    "whether the older E014 had the same PC"
+  ],
+  "follow_up": "Record debugger_op and bounded KC-relative caller / format references before the original trap. Preserve original exceptions, registration and trust.",
+  "surface_executed": true,
+  "system_booted": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

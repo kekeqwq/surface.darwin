@@ -1,0 +1,12 @@
+{
+  "probe_record": "denali-cpu-features-tcg.json",
+  "scope": "Staged on the external 30,765,219,840-byte USB Cruzer Force / DENALIP2. No hardware run yet.",
+  "entry": "CPU features - read-only EFI",
+  "paths": {
+    "EFI/UniXNU/Payloads/CpuFeatures.efi": "1717087d42c922c2a1b3b1083a63a46cf0d1f95ebb92e2d6f6beff702013aab5",
+    "EFI/UniXNU/unixnu.toml": "b2df9b67cfe3eb5df817907b51f8b026d5abab6f4b3d7bdc9048c7381da31b44"
+  },
+  "backup": "build/cpu-features-efi/unixnu.before-cpu-features.toml",
+  "readback": "Unmounted and remounted read-only. Verified new probe and configuration, unchanged fallback loader and all four previous payload files. Old menu entry and manual timeout unchanged. USB ejected; Surface internal drive not accessed.",
+  "operator": "Select CPU features - read-only EFI, not the XNU entry. No M prompt is expected. Photograph the CPU FEATURES (UEFI view) block and preceding EL/MIDR line within the 10-second display window. The app then returns to firmware. If it fails, photograph the exact message; do not change Secure Boot settings."
+}

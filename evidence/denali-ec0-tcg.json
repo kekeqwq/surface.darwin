@@ -1,0 +1,341 @@
+{
+  "title": "C2 DEVELOPMENT diskless TCG: XNU undefined-instruction observer calibration (not an AppleImage4 fault)",
+  "builds": [
+    "build/denali-ec0-sim-g1qdwkjj",
+    "build/denali-ec0-sim-yk99xg3a"
+  ],
+  "ledger": "build/denali-ec0-sim-g1qdwkjj/ledger-et8qtkf0",
+  "verified_sha256": "2418b515c618843faff001553753f6f801f48a08c9cfef159e8f2939c66f50bb",
+  "commands": [
+    "bash tools/darwin.sh --ec0 \"$HOME/.cache/surface.darwin/work/denali-xsn4s0os\"",
+    "bash tools/darwin.sh --ec0-replay build/denali-ec0-sim-g1qdwkjj/ledger-et8qtkf0"
+  ],
+  "inputs": {
+    "xnu_source_recipe": {
+      "startup": [
+        "kern",
+        "c4f226c70e0ae819609e56837298f071c979a22fe8d71986c4c06f8de11bdcc2",
+        "1a2de5a46c18779967d57d42d74e2e69a3b890c22dad728003568ebc9a171350"
+      ],
+      "sleh": [
+        "arm64",
+        "a523b28f7ddaa0ecd3a2cb5a701af15b1d866afb7317b0ccc83a52f4cdf9c521",
+        "102761444a8a790a2d659467c72bda9698941e4edd3196f40764883e81f8133e"
+      ]
+    },
+    "probe_sha256": {
+      "denali_ec0_packet.h": "d5b0f60dadba9a99192bd070af4bf3d91c6043d9fce771307c011636d34d5379",
+      "denali_ec0_tcg.inc": "6d0746a76faf60e0f13b392bdffab5380e224608c3400628883dd989d453a900",
+      "denali_dispatch_fault.h": "4038cdcd87d89a167311e136613404e601aeccf9fbc1daa42ffce650b031c3e3"
+    },
+    "tools_at_capture": {
+      "denali_ec0_tcg.py": "1af04766c5a623be7dbbca52f75bf11e21dda07ff11d173e870752b7de278edb",
+      "denali_ec0_trace.py": "35142ab63a3c70dd4cd9975564a001d0a7a26b80a902f878d50f0aa664b770ed",
+      "denali_smp_xcall_tcg.py": "ea47c0ba55524b00916333ffb64b8fa691231cf006ab2a5a2edc9b732e360f1e"
+    }
+  },
+  "reproducible_sha256": {
+    "c2/startup.c": "9ec42358918d9eb3b936b99bbeddd475227a55813fca334ff616f6eea6069c7c",
+    "c2/sleh.c": "fea501a6058dc734f4ea8b1461dea3b04c7438a77aacf374cd14497feea1ab92",
+    "c2/startup.o": "709627709b7da778b6c7307d4f9b58466839b40facb0bb9e54ac81d9a0002086",
+    "c2/sleh.o": "4b73044566ccf391f6e2f087d9beeb6412fbd7709987bbd184cddc8e7ac41b43",
+    "c2/pe_serial.o": "569217596fc163b7710848ec88ea47e486bed1d792d589a37e9e27e1ba1e4734",
+    "c2/mach.development.bcm2837": "1413995c844e5053f96b3d0b524dddf6ad1e42c775ebe448072670fda13129e5",
+    "c2-fileset/kernel.macho": "147078483bd15c240f844b6e7e5e7de74231cf066e9126297812230f567c99ac",
+    "c2-fileset/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6"
+  },
+  "build_scope": "Two fresh private builds after normalizing private debug paths and N_OSO object mtimes, with the same pinned C2 inputs and tools. All listed outputs byte-identical. Earlier unnormalized pilot not counted.",
+  "kernel": {
+    "profile": "c2",
+    "bytes": 142622720,
+    "members": 80,
+    "closure": 87,
+    "missing": 0,
+    "stubbed": 0,
+    "branches": 0,
+    "trust_entries": [
+      18568,
+      144,
+      87
+    ],
+    "efi": {
+      "UniXNU": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+      "DarwinBoot": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352"
+    },
+    "original_trust_only": true
+  },
+  "instrumentation": {
+    "trigger": "osfmk/kern/startup.c after initialize_screen(NULL, kPEAcquireScreen), single local instruction; no injection into an external module.",
+    "context": "osfmk/arm64/sleh.c sleh_synchronous: first armed exception; saved PC, saved mode/DAIF, syndrome argument, FPEN read by observer. Gate uses original denali_dispatch_note().",
+    "instruction": "Use only the result of the original handle_uncategorized COPYIN for the same saved state. Compare with target label, 4 bytes at corresponding fileset offset, kernel copy source, length and returned word. Require original panic format.",
+    "pixels": "GOP 0x7c7a0000 800x600x32, 37 text rows, 6400 little-endian pixels in lines [592,600), low bit first per word. Verify every cell, guard, delimiter and gap. No serial text used as a screen image.",
+    "format": [
+      "0xa || KC-relative byte offset[27:0]",
+      "32-bit instruction",
+      "0xd || IL || observer FPEN[1:0] || saved DAIF[3:0] || saved mode[4:0] || CRC16-CCITT-FALSE (first two words then 16-bit header, each little-endian)"
+    ]
+  },
+  "normalized_adt_sha256": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+  "cases": {
+    "nop": {
+      "selector": 1,
+      "armed": true,
+      "kc_offset": "0x04b90128",
+      "instruction": "0xd503201f",
+      "esr": null,
+      "packet": null,
+      "endpoint": "bsd_init"
+    },
+    "disarmed": {
+      "selector": 2,
+      "armed": false,
+      "kc_offset": "0x04b90138",
+      "instruction": "0xffffffff",
+      "esr": "0x02000000",
+      "packet": null,
+      "endpoint": "XNU undefined instruction panic"
+    },
+    "zero": {
+      "selector": 3,
+      "armed": true,
+      "kc_offset": "0x04b90130",
+      "instruction": "0x00000000",
+      "esr": "0x02000000",
+      "packet": [
+        "0xa4b90130",
+        "0x00000000",
+        "0xdf04b74a"
+      ],
+      "endpoint": "XNU undefined instruction panic"
+    },
+    "high": {
+      "selector": 4,
+      "armed": true,
+      "kc_offset": "0x04b90138",
+      "instruction": "0xffffffff",
+      "esr": "0x02000000",
+      "packet": [
+        "0xa4b90138",
+        "0xffffffff",
+        "0xdf0477d1"
+      ],
+      "endpoint": "XNU undefined instruction panic"
+    }
+  },
+  "results": {
+    "disarmed": {
+      "capture": {
+        "cpu.log": "1e8f73aad7fc37a9b168fe4be556f81969d05bc5488834051598bde56c9fc3d0",
+        "qemu.log": "4953bdb3e5ed9f1adefefe52896033d88809b51b56aa3aab2c70941f8f4858b8",
+        "run.json": "2bba76ec21e98b5dfeacd5e087553e32d31579ebc1cf81ad8545b7f2aa637b15",
+        "serial.log": "bb9d1aafb44684797ef830ba65c016bf1e30f941853d804e3b00eb6dd2b1f349",
+        "strip.bin": "c65206769723a13afe80c0d925531639ceef9c2eb97eee3b1b542739ec40597f"
+      },
+      "copyin_size": 4,
+      "efi_normalized": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "147078483bd15c240f844b6e7e5e7de74231cf066e9126297812230f567c99ac",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+        "EFI/UniXNU/unixnu.toml": "d27f1864e2fd048200cd0be694d91369707758ad622974ad7bae8992040ae8b5"
+      },
+      "endpoint": "XNU undefined instruction panic",
+      "esr": 33554432,
+      "events": [
+        [
+          0,
+          2,
+          1,
+          1
+        ],
+        [
+          3,
+          2,
+          0,
+          3
+        ]
+      ],
+      "instruction": 4294967295,
+      "kc_offset": 79233336,
+      "packet": null,
+      "qemu_pid": 13473,
+      "raw_adt_sha256": "3ccc9a8d4bb0e027be774105c033155ea453c87711ce1b6d54017377ca211df0",
+      "seed_sha256": "b5a1c51ed926a83ef29c973132043a02281433d73bebcd6c34a287fbafbafcfb",
+      "synchronous_before_probe": 12
+    },
+    "high": {
+      "capture": {
+        "cpu.log": "87908f19012ad1f1b6d115b80c428d1cb03a393e9ae54cc5e946373701c3b3f6",
+        "qemu.log": "4953bdb3e5ed9f1adefefe52896033d88809b51b56aa3aab2c70941f8f4858b8",
+        "run.json": "cabb0c40301c6ccd7bc360442568f70c045ca7db16d7affd403f912cf676cea9",
+        "serial.log": "4bc0b343aca147fb1c2253ac9fd10ed51b131479c9b1364d95607c25009de7ba",
+        "strip.bin": "fafe298ba71303578f2982a4d4db389d0ae6914b5fdba870bd59130a229d295a"
+      },
+      "copyin_size": 4,
+      "efi_normalized": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "147078483bd15c240f844b6e7e5e7de74231cf066e9126297812230f567c99ac",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+        "EFI/UniXNU/unixnu.toml": "5f7593fc84bf82fb4c38de78b767a0486c73f3b31a035cb49bc9101993fbc25f"
+      },
+      "endpoint": "XNU undefined instruction panic",
+      "esr": 33554432,
+      "events": [
+        [
+          0,
+          4,
+          1,
+          1
+        ],
+        [
+          3,
+          4,
+          1,
+          3
+        ],
+        [
+          1,
+          33554432,
+          516,
+          3
+        ],
+        [
+          2,
+          2763587896,
+          4294967295,
+          3741611985
+        ]
+      ],
+      "instruction": 4294967295,
+      "kc_offset": 79233336,
+      "packet": [
+        2763587896,
+        4294967295,
+        3741611985
+      ],
+      "qemu_pid": 14966,
+      "raw_adt_sha256": "0b023b54503773b45a66355203b9439a0df3c491543c4a9b2251d82ee98757bb",
+      "seed_sha256": "f924662e4188e602ac4195004374b0a76fd76086c77f29e8d145ef87a55cc342",
+      "synchronous_before_probe": 12
+    },
+    "nop": {
+      "capture": {
+        "cpu.log": "9434462c3890932f01a916d386b77fe57c720b45f3443619505081d12be7c249",
+        "qemu.log": "4953bdb3e5ed9f1adefefe52896033d88809b51b56aa3aab2c70941f8f4858b8",
+        "run.json": "8aaf079331d632a6c060c5c1cf25ad50d7910f01bde3095aeed986bf8e690a41",
+        "serial.log": "1cf5fd2c648c3220e4830d65b9768fc01c049fb9a683a0912f46b685bd1a626b",
+        "strip.bin": "c65206769723a13afe80c0d925531639ceef9c2eb97eee3b1b542739ec40597f"
+      },
+      "efi_normalized": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "147078483bd15c240f844b6e7e5e7de74231cf066e9126297812230f567c99ac",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+        "EFI/UniXNU/unixnu.toml": "63293c1912a034c5352fd2aa54db25c37780a841d79aea026bbe932ed77329e9"
+      },
+      "endpoint": "bsd_init",
+      "events": [
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          3,
+          1,
+          1,
+          3
+        ],
+        [
+          4,
+          1,
+          0,
+          0
+        ]
+      ],
+      "instruction": 3573751839,
+      "kc_offset": 79233320,
+      "packet": null,
+      "qemu_pid": 12238,
+      "raw_adt_sha256": "4453f269ce7147bf84a4b23dc8a56bada02957ef31477ce42436680a6025cec2",
+      "seed_sha256": "d6669d91eca06f4ac7742b963ef229803edf0b1fedb186bf7d49414023087c69",
+      "synchronous_before_probe": 12
+    },
+    "zero": {
+      "capture": {
+        "cpu.log": "8474c58a53175bd08c77d9aa67d00f569abba16e5668ebca1e45bd514fe0288c",
+        "qemu.log": "4953bdb3e5ed9f1adefefe52896033d88809b51b56aa3aab2c70941f8f4858b8",
+        "run.json": "7a9484dd17fdd8fba785edeb63e7b1742075ed068d903563cc57000aa4b40613",
+        "serial.log": "05912046585a660207b030d3027bda0180f95c79b769071c70ae62b3488e61b8",
+        "strip.bin": "28c35ec5792fb7b11ecadaa2dfaaf03a569075264591b54429e4a17f7eb2acc3"
+      },
+      "copyin_size": 4,
+      "efi_normalized": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "147078483bd15c240f844b6e7e5e7de74231cf066e9126297812230f567c99ac",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+        "EFI/UniXNU/unixnu.toml": "0b3ac763844cb8e00a0a2d681acf7b96233dae4004f4a0170d81f00700f65e81"
+      },
+      "endpoint": "XNU undefined instruction panic",
+      "esr": 33554432,
+      "events": [
+        [
+          0,
+          3,
+          1,
+          1
+        ],
+        [
+          3,
+          3,
+          1,
+          3
+        ],
+        [
+          1,
+          33554432,
+          516,
+          3
+        ],
+        [
+          2,
+          2763587888,
+          0,
+          3741628234
+        ]
+      ],
+      "instruction": 0,
+      "kc_offset": 79233328,
+      "packet": [
+        2763587888,
+        0,
+        3741628234
+      ],
+      "qemu_pid": 14246,
+      "raw_adt_sha256": "8468c09597ba46cd9415083fcb360e1842e761b5ce4e22d13e63e4720eb9eed6",
+      "seed_sha256": "dc2339346931d543cfded46f19ccf51e941d738eae14aa5bb99deee3d58983c2",
+      "synchronous_before_probe": 12
+    }
+  },
+  "historical_input": {
+    "record": "denali-ec0-live.json",
+    "sha256": "9ed8d44f4728f4af789b5b2462e77a4362cc2e584167c4bfe385d92581b918e5",
+    "meaning": "Only the old top-three-bit class 111 is shared with the high-word fixture. No inference of the old faulting instruction or its location."
+  },
+  "limits": [
+    "Expected kernel panic is the endpoint for each injected fault, not success boot. NOP reaches bsd_init and includes Image4/AMFI registration. Host ends all guests, no guest shutdown or PID 1 here.",
+    "Saved DAIF and mode are checked against trigger PSTATE; sampled FPEN=3 before the trigger and inside the observer, not an architectural save of fault-time CPACR. No inference about other CPUs or the old board.",
+    "No field-kernel hook, external module patch, saved state or CPACR modification by observer, AppleImage4 reproduction, instruction retry, or change to authentication. No new field evidence."
+  ],
+  "surface_executed": false,
+  "usb_staged": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

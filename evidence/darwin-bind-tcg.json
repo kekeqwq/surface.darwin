@@ -1,0 +1,1641 @@
+{
+  "scope": "Single-core QEMU virt TCG; real XNU root union, bindfs and symlink resolution. Synthetic HFS+ md0, APFS upper, no NVMe. All library, dyld and plist names denote 16-byte random non-executable sentinels.",
+  "ledger": "build/darwin-bind-ucq_bmyd/ledger-i28u2czq",
+  "verified_sha256": "dab79d2575463f85fc6f3b4d3b188de16dec09dc47298c40dd4ba32823c2265b",
+  "order": [
+    "bare",
+    "outer",
+    "system",
+    "both"
+  ],
+  "launch_order": [
+    "both",
+    "bare",
+    "outer",
+    "system"
+  ],
+  "layers": {
+    "R": "md0 lower",
+    "D": "synthetic backing tree on md0, not a Data volume",
+    "U": "read-only APFS upper",
+    "-": "ENOENT"
+  },
+  "paths": [
+    "/usr/lib/system/libsystem_kernel.dylib",
+    "/usr/lib/system/libsystem_platform.dylib",
+    "/usr/lib/system/libsystem_pthread.dylib",
+    "/System/Library/dyld/dyld_shared_cache_arm64e",
+    "/usr/lib/system/denali-lower",
+    "/usr/lib/system/denali-absent",
+    "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/Info.plist",
+    "/System/Volumes/Preboot/Cryptexes/OS/usr/lib/system/libsystem_kernel.dylib",
+    "/System/Volumes/Preboot/Cryptexes/OS/usr/lib/system/libsystem_platform.dylib",
+    "/System/Volumes/Preboot/Cryptexes/OS/usr/lib/system/libsystem_pthread.dylib",
+    "/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e",
+    "/System/Volumes/Preboot/Cryptexes/OS/usr/lib/system/denali-lower",
+    "/System/Volumes/Preboot/Cryptexes/OS/usr/lib/system/denali-absent",
+    "/System/Volumes/Preboot/Cryptexes/OS/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/Info.plist",
+    "/System/Cryptexes/OS/usr/lib/system/libsystem_kernel.dylib",
+    "/System/Cryptexes/OS/usr/lib/system/libsystem_platform.dylib",
+    "/System/Cryptexes/OS/usr/lib/system/libsystem_pthread.dylib",
+    "/System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e",
+    "/System/Cryptexes/OS/usr/lib/system/denali-lower",
+    "/System/Cryptexes/OS/usr/lib/system/denali-absent",
+    "/System/Cryptexes/OS/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/Info.plist",
+    "/System/Volumes/Preboot/denali-covered",
+    "/System/Volumes/Preboot/denali-source"
+  ],
+  "symlink": {
+    "/System/Cryptexes/OS": "../../System/Volumes/Preboot/Cryptexes/OS"
+  },
+  "mounts": [
+    [
+      "/private/var/ngpu/preboot",
+      "/System/Volumes/Preboot",
+      33
+    ],
+    [
+      "/System",
+      "/System/Volumes/Preboot/Cryptexes/OS/System",
+      1
+    ],
+    [
+      "/usr",
+      "/System/Volumes/Preboot/Cryptexes/OS/usr",
+      1
+    ]
+  ],
+  "columns": [
+    "sentinel",
+    "native_union_identity argument",
+    "native_union_visflags argument",
+    "returned flags & 0x21"
+  ],
+  "sentinel_sha256": {
+    "R0": "bdcd0504f493ec81f2339c8d99eabbb797989297d30fff99c4a4a8ec9409c8d8",
+    "R1": "f676e2887f55a1607379fea51a5b8df64a1226bab961bae73a653fce5f4428c0",
+    "R2": "db6cdcb7e961281a7540f2d6a7b63ff5f3fe4f13feb5db810eb5feadbb82df57",
+    "R4": "4472c0c1c0de8cb0c52cd10fee411b69a530af753eaaae7e0a15629150b44765",
+    "U0": "d0077c23e2b024cc19e6f1c0a441b2d3700b61ec0fa909cc1728f4f6a02c1432",
+    "U1": "0797456bf381a5bd78b4b3c25de58ddf6354610e4c891bd4789ec9ea06119168",
+    "U2": "51494f1c36628686d39e9d0b2d73023f06575d22d0f04c97fdaebdac93a60013",
+    "U3": "db8a7a21c3c854e733e0f614698761351538817c67015a0e0739f0b2a59e75d7",
+    "U6": "fca1883e7452e0d397a94fb72a22ee32594bd7e87130e27977666fe43075d22e",
+    "D0": "f7a7eb71fab08eb238477ad1a59ed5a29a2c04199d77e5a9c256ab32970a1a84",
+    "D1": "652226e065307c697eb091b2337c2c67d8e8caab50fad6ba9c7bde0153ea08aa",
+    "D2": "809b318895d7eae6441f1d0d0a472e0490a5728c4eb1d6685e43c2b4087688c8",
+    "D3": "0f5ce3df0b6387b6164c4b734bcead79f619bc71616fe754235ce027768b4fea",
+    "D4": "8d857a17f9a289ae139ce7c63dc8c16bf628244fa3116069bb0e29b19996a266",
+    "R21": "7c11779fef2dbee74c8b50ec778033835615d694421f424345d1297a99491661",
+    "D22": "5660c63507129d97668a40380d4dd9b632606ffd3eea34a284d6035b144e1746"
+  },
+  "programs": {
+    "init": {
+      "sha256": "9aef3034195274a8ff7049481f994f288fe75b0e483e5fa057d8be45c8ea000b",
+      "cdhash": "dc377321a62bd7e8d10ac617430567eb55046207",
+      "path": "/usr/appleinternal/sbin/launchd.denali"
+    },
+    "job": {
+      "sha256": "aebe0766e057d9be5a25b47c225aaca46f3fb806d284e361ca85ee25116b9df1",
+      "cdhash": "2fa5fe813bfec6e10a7b21cb1a61d0c35c2e287c",
+      "path": "/bin/denali-job"
+    }
+  },
+  "sources": {
+    "virt_user.S": "c3116bc06d8b2696dce9ae087d651efca900307b854d17d770e50d63d33721a0",
+    "virt_init.c": "73eb1149ae806713c7bc93c3faf947a7218848410eaadf5317bdd68b38a17ac5",
+    "virt_view.inc": "e1348b32c7e52e081983fb3d7c73b1539946fd691494b5fe59ae13f43f5a9593",
+    "virt_view_mount.inc": "2f0771b4d80dbca325fe322ac03746e1977f61732ac35e705abba74871b6e67e",
+    "virt_preboot.inc": "214741db92aba708c9806d2ea0542c3c765fe9974b22d1cdf4a90faaaef07791",
+    "apfs_mount.c": "dd6a80a7c9fbf829ce95723697c8032e68dcc32280267ad80d5b8cb03d1c21ad"
+  },
+  "generated": {
+    "kern_exec.c": "80978acaa7ae233c4e1419dab27a8cd439b63288c84490e2c1dbf32624f45556",
+    "apfs_mount.c": "49769993f8a43489083e64fae5ddf1707c14c89e64259476917c1d9049a47dd1"
+  },
+  "seed": {
+    "containers": 5,
+    "volumes": 3,
+    "uuid": "D6AE9254-8078-4093-B5BE-A625D344E66B",
+    "bytes": 33554432,
+    "sha256": "8299038b8c853fdeb7df2579018c93c413bff84a6e2d2350a38236559a25f21e",
+    "encoded_bytes": 245840,
+    "encoded_sha256": "cb59f65d9d3dbe782007969a849f9fb740c5c6946a53822c7aa2c8f07dd23f43",
+    "packed": true,
+    "root_sha256": "104abc4efb196212280dde06763ac8765286ce10f7a2f08abed4909379016e6a"
+  },
+  "results": {
+    "bare": {
+      "adt": "f409ae2648adfc30150c1e94c053b5135b788d5744536f8d2aec7ccd6bf389e5",
+      "bind_lookup_counts": [
+        0,
+        0
+      ],
+      "bind_reads_per_path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "el0": 114,
+      "fallbacks_during_exec": [
+        1,
+        1,
+        1
+      ],
+      "fallbacks_per_path": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "followed_links_per_path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "94d97c7f28e6c5c43ed3490ef5eb4a9b0532845f91822cdd0b91d43b0c7121e6",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "00fe17c8925a12c824678a8b8c66ceef3dae5010b923bcea95d3138ea295440e",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "be96d40e55a1f6f18fd28e2205a2eac5f3d4761ac8888744e1c6260a9b5db789",
+        "EFI/UniXNU/Payloads/scratch.bin": "1850b8465de216d2f26fd9c2150acaf473480475183b7ab5229c39cc45c7fae7",
+        "EFI/UniXNU/unixnu.toml": "929ece18deddd62f3eeee67ba703de60b7a0cf77bc722e64c91894029dd525e8"
+      },
+      "layers": "UUUUR-U ------- ------- R-",
+      "logs": {
+        "cpu.log": "f89ac88f998f9866bf7b5c32e150c590e77c7520834c9d73df2fa1be7b2261a5",
+        "run.json": "5c12e40b9600ed083917b612ddbbb0eeab7fe019a054e013471a8e2244485b5a",
+        "serial.log": "fc6bc1d23777a81296c1df1be0224b582c4e4315434cfc992a62ea28290e6b90"
+      },
+      "mount_events": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          144,
+          144,
+          1
+        ],
+        [
+          3,
+          16777216,
+          33554432,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          20,
+          4,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0,
+          33
+        ],
+        [
+          22,
+          1,
+          1,
+          1
+        ],
+        [
+          23,
+          33,
+          1,
+          0
+        ],
+        [
+          24,
+          1,
+          0,
+          0
+        ],
+        [
+          25,
+          1,
+          0,
+          0
+        ],
+        [
+          29,
+          0,
+          0,
+          0
+        ]
+      ],
+      "qemu_pid": 3252,
+      "reported_fsids": {
+        "apfs": 111685926914
+      },
+      "same_link_vnode_reads": 16,
+      "seed": "47fb02f4ae1038fe19b90e3ec4d9190298de63c38d2bdae45472f95dd2bb3c3f",
+      "ticks": [
+        1,
+        5
+      ],
+      "total_traversals": 63,
+      "user_ramblock_requests": 6
+    },
+    "both": {
+      "adt": "3433c6e22038ae8cd1529a9b11797e132d5c25d229f9df08d8929cdc98198555",
+      "bind_lookup_counts": [
+        21,
+        6
+      ],
+      "bind_reads_per_path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        2,
+        0,
+        2
+      ],
+      "el0": 114,
+      "fallbacks_during_exec": [
+        1,
+        1,
+        1
+      ],
+      "fallbacks_per_path": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        4,
+        4,
+        4,
+        4,
+        2,
+        2,
+        4,
+        4,
+        2
+      ],
+      "followed_links_per_path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        0,
+        0
+      ],
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "94d97c7f28e6c5c43ed3490ef5eb4a9b0532845f91822cdd0b91d43b0c7121e6",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "00fe17c8925a12c824678a8b8c66ceef3dae5010b923bcea95d3138ea295440e",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "be96d40e55a1f6f18fd28e2205a2eac5f3d4761ac8888744e1c6260a9b5db789",
+        "EFI/UniXNU/Payloads/scratch.bin": "1850b8465de216d2f26fd9c2150acaf473480475183b7ab5229c39cc45c7fae7",
+        "EFI/UniXNU/unixnu.toml": "82687a7b7117db21c150feaed193fec2067695694ef2f827ba5e79500cd84721"
+      },
+      "layers": "UUUUR-U UUUU--U UUUU--U RD",
+      "logs": {
+        "cpu.log": "ad36db242f770c0dd7f3d915c3fa4f2aec0b3a321e4f8fdaedf905e6a6ca88dd",
+        "run.json": "44238272efef6c31157eab8b8ea308c27983802bbbeda523579da445ab3ad6ad",
+        "serial.log": "229c7291eb2ca61fbc966046a050996bf2b1fdeb40b9a61e5c86514d7e0bfa43"
+      },
+      "mount_events": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          144,
+          144,
+          1
+        ],
+        [
+          3,
+          16777216,
+          33554432,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          20,
+          4,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0,
+          33
+        ],
+        [
+          22,
+          1,
+          1,
+          1
+        ],
+        [
+          23,
+          33,
+          1,
+          0
+        ],
+        [
+          24,
+          1,
+          0,
+          0
+        ],
+        [
+          25,
+          4,
+          0,
+          0
+        ],
+        [
+          26,
+          0,
+          1,
+          33
+        ],
+        [
+          27,
+          0,
+          1,
+          1
+        ],
+        [
+          28,
+          0,
+          1,
+          1
+        ],
+        [
+          29,
+          0,
+          0,
+          0
+        ]
+      ],
+      "qemu_pid": 2765,
+      "reported_fsids": {
+        "System": 99572776962,
+        "apfs": 111685926914,
+        "outer": 99572776961,
+        "usr": 99572776963
+      },
+      "same_link_vnode_reads": 26,
+      "seed": "59fdb63b1485b5d9e3f708b6de3dccac90a30898a0e5e2a6e092aa93cdd2e361",
+      "ticks": [
+        1,
+        5
+      ],
+      "total_traversals": 110,
+      "user_ramblock_requests": 6
+    },
+    "outer": {
+      "adt": "089b69850865dd43f4f679a9ce09866e683ac60f073f30035eb6cd258334d3ee",
+      "bind_lookup_counts": [
+        20,
+        6
+      ],
+      "bind_reads_per_path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        2
+      ],
+      "el0": 114,
+      "fallbacks_during_exec": [
+        1,
+        1,
+        1
+      ],
+      "fallbacks_per_path": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3,
+        4,
+        2
+      ],
+      "followed_links_per_path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        0,
+        0
+      ],
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "94d97c7f28e6c5c43ed3490ef5eb4a9b0532845f91822cdd0b91d43b0c7121e6",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "00fe17c8925a12c824678a8b8c66ceef3dae5010b923bcea95d3138ea295440e",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "be96d40e55a1f6f18fd28e2205a2eac5f3d4761ac8888744e1c6260a9b5db789",
+        "EFI/UniXNU/Payloads/scratch.bin": "1850b8465de216d2f26fd9c2150acaf473480475183b7ab5229c39cc45c7fae7",
+        "EFI/UniXNU/unixnu.toml": "7c0bea879f15ba0ff12e3d9fdc0336dfbae0c5093289b1172a8081337cfd468f"
+      },
+      "layers": "UUUUR-U DDDDD-- DDDDD-- RD",
+      "logs": {
+        "cpu.log": "4cea92aadab62d3874c7d4b5c3c8091e3ccdf1d240762cbb6f9473564c1c075f",
+        "run.json": "b7bbab13e8ad935b3e9f32b31cadff5c0aab96924678187caa3509e76231ede3",
+        "serial.log": "483cf577a83d2642c7e22d8eaa3a99bce2fd97ffd1d5895c625dd86b8f96bbbc"
+      },
+      "mount_events": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          144,
+          144,
+          1
+        ],
+        [
+          3,
+          16777216,
+          33554432,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          20,
+          4,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0,
+          33
+        ],
+        [
+          22,
+          1,
+          1,
+          1
+        ],
+        [
+          23,
+          33,
+          1,
+          0
+        ],
+        [
+          24,
+          1,
+          0,
+          0
+        ],
+        [
+          25,
+          2,
+          0,
+          0
+        ],
+        [
+          26,
+          0,
+          1,
+          33
+        ],
+        [
+          29,
+          0,
+          0,
+          0
+        ]
+      ],
+      "qemu_pid": 4033,
+      "reported_fsids": {
+        "apfs": 111685926914,
+        "outer": 99572776961
+      },
+      "same_link_vnode_reads": 26,
+      "seed": "be79486cca8754705e9e7a66d8c91bc4b7fb3c16faab2f92c67863b163a3b4b9",
+      "ticks": [
+        1,
+        5
+      ],
+      "total_traversals": 112,
+      "user_ramblock_requests": 6
+    },
+    "system": {
+      "adt": "3ab5d50ab142d65852e1a6fd932e29c7f14d14f86fb8e7b07b3b6c85965217ce",
+      "bind_lookup_counts": [
+        21,
+        4
+      ],
+      "bind_reads_per_path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "el0": 114,
+      "fallbacks_during_exec": [
+        1,
+        1,
+        1
+      ],
+      "fallbacks_per_path": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        4,
+        4,
+        2
+      ],
+      "followed_links_per_path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        0,
+        0
+      ],
+      "guest": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "94d97c7f28e6c5c43ed3490ef5eb4a9b0532845f91822cdd0b91d43b0c7121e6",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "00fe17c8925a12c824678a8b8c66ceef3dae5010b923bcea95d3138ea295440e",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "be96d40e55a1f6f18fd28e2205a2eac5f3d4761ac8888744e1c6260a9b5db789",
+        "EFI/UniXNU/Payloads/scratch.bin": "1850b8465de216d2f26fd9c2150acaf473480475183b7ab5229c39cc45c7fae7",
+        "EFI/UniXNU/unixnu.toml": "4b905266bfaaeda2483108d407a9e0948407fc6e502e246ef2e78fbdb062be58"
+      },
+      "layers": "UUUUR-U DDDUD-U DDDUD-U RD",
+      "logs": {
+        "cpu.log": "34cebd74f35dbfab500d8e4b56edc12fa6963efb14b4c05622a257a40f52381d",
+        "run.json": "fbb88164f705150c0b1a4a00efb2234bf28adfa8230e98f0233101dcb1fc785a",
+        "serial.log": "4746b60be7c5e752b7f9646fbb297dd090aba24051da4e40d756466e8782d314"
+      },
+      "mount_events": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          144,
+          144,
+          1
+        ],
+        [
+          3,
+          16777216,
+          33554432,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          20,
+          4,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0,
+          33
+        ],
+        [
+          22,
+          1,
+          1,
+          1
+        ],
+        [
+          23,
+          33,
+          1,
+          0
+        ],
+        [
+          24,
+          1,
+          0,
+          0
+        ],
+        [
+          25,
+          3,
+          0,
+          0
+        ],
+        [
+          26,
+          0,
+          1,
+          33
+        ],
+        [
+          27,
+          0,
+          1,
+          1
+        ],
+        [
+          29,
+          0,
+          0,
+          0
+        ]
+      ],
+      "qemu_pid": 4288,
+      "reported_fsids": {
+        "System": 99572776962,
+        "apfs": 111685926914,
+        "outer": 99572776961
+      },
+      "same_link_vnode_reads": 28,
+      "seed": "de5eccf39831e5b1a4fc08e919fd4a532a967d62abc302f2360277d0b0896fb6",
+      "ticks": [
+        1,
+        5
+      ],
+      "total_traversals": 117,
+      "user_ramblock_requests": 6
+    }
+  },
+  "observations": {
+    "bare": {
+      "mode": "tcgbind=1",
+      "passes": 2,
+      "columns": [
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "R",
+          "md0",
+          "upper",
+          33
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "R",
+          "md0",
+          "upper",
+          33
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ]
+      ],
+      "console": [
+        "",
+        "Denali / Darwin   |   TCG guest, volatile RAM root",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> ticks",
+        "completed sleeps: 1",
+        "denali> view",
+        "root preboot alias outer: UUUUR-U ------- ------- R-",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> view",
+        "root preboot alias outer: UUUUR-U ------- ------- R-",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> "
+      ],
+      "mount_order": [
+        "md0",
+        "devfs",
+        "upper"
+      ]
+    },
+    "outer": {
+      "mode": "tcgbind=2",
+      "passes": 2,
+      "columns": [
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "R",
+          "md0",
+          "upper",
+          33
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "R",
+          "md0",
+          "upper",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ]
+      ],
+      "console": [
+        "",
+        "Denali / Darwin   |   TCG guest, volatile RAM root",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> ticks",
+        "completed sleeps: 1",
+        "denali> view",
+        "root preboot alias outer: UUUUR-U DDDDD-- DDDDD-- RD",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> view",
+        "root preboot alias outer: UUUUR-U DDDDD-- DDDDD-- RD",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> "
+      ],
+      "mount_order": [
+        "md0",
+        "devfs",
+        "upper",
+        "outer"
+      ]
+    },
+    "system": {
+      "mode": "tcgbind=3",
+      "passes": 2,
+      "columns": [
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "R",
+          "md0",
+          "upper",
+          33
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "U",
+          "System",
+          "System",
+          1
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "U",
+          "System",
+          "System",
+          1
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "U",
+          "System",
+          "System",
+          1
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "U",
+          "System",
+          "System",
+          1
+        ],
+        [
+          "R",
+          "md0",
+          "upper",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ]
+      ],
+      "console": [
+        "",
+        "Denali / Darwin   |   TCG guest, volatile RAM root",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> ticks",
+        "completed sleeps: 1",
+        "denali> view",
+        "root preboot alias outer: UUUUR-U DDDUD-U DDDUD-U RD",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> view",
+        "root preboot alias outer: UUUUR-U DDDUD-U DDDUD-U RD",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> "
+      ],
+      "mount_order": [
+        "md0",
+        "devfs",
+        "upper",
+        "outer",
+        "System"
+      ]
+    },
+    "both": {
+      "mode": "tcgbind=4",
+      "passes": 2,
+      "columns": [
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "R",
+          "md0",
+          "upper",
+          33
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "U",
+          "upper",
+          "upper",
+          33
+        ],
+        [
+          "U",
+          "usr",
+          "usr",
+          1
+        ],
+        [
+          "U",
+          "usr",
+          "usr",
+          1
+        ],
+        [
+          "U",
+          "usr",
+          "usr",
+          1
+        ],
+        [
+          "U",
+          "System",
+          "System",
+          1
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "U",
+          "System",
+          "System",
+          1
+        ],
+        [
+          "U",
+          "usr",
+          "usr",
+          1
+        ],
+        [
+          "U",
+          "usr",
+          "usr",
+          1
+        ],
+        [
+          "U",
+          "usr",
+          "usr",
+          1
+        ],
+        [
+          "U",
+          "System",
+          "System",
+          1
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "-",
+          null,
+          null,
+          null
+        ],
+        [
+          "U",
+          "System",
+          "System",
+          1
+        ],
+        [
+          "R",
+          "md0",
+          "upper",
+          33
+        ],
+        [
+          "D",
+          "outer",
+          "outer",
+          33
+        ]
+      ],
+      "console": [
+        "",
+        "Denali / Darwin   |   TCG guest, volatile RAM root",
+        "Darwin 25.5.0  arm64   PID 1 running",
+        "service: fork + exec + pipe + wait4 OK",
+        "CPUs: 1   page bytes: 4096   memory MiB: 512",
+        "supervisor ready; type help. Not macOS launchd.",
+        "denali> ticks",
+        "completed sleeps: 1",
+        "denali> view",
+        "root preboot alias outer: UUUUR-U UUUU--U UUUU--U RD",
+        "denali> job",
+        "child exited 23; boot ID verified",
+        "denali> view",
+        "root preboot alias outer: UUUUR-U UUUU--U UUUU--U RD",
+        "denali> ticks",
+        "completed sleeps: 5",
+        "denali> "
+      ],
+      "mount_order": [
+        "md0",
+        "devfs",
+        "upper",
+        "outer",
+        "System",
+        "usr"
+      ]
+    }
+  },
+  "limits": [
+    "Only the read-only boot bind helper is reused verbatim. The macOS owner Data/boot manifest and cache mount entry points remain disabled. No root authentication change.",
+    "Pre-made directories and 41-byte relative link on md0. No firmlink, writable Data, SystemOS, App, real cache, library, dyld or Apple launchd.",
+    "Host-terminated individual QEMU sessions, icount shift=3,align=off,sleep=on. Lookup counts are observed call counts, not timing. The positive name cache may skip bind_lookup.",
+    "Not a Surface boot, installation or authorization. Original OS root refusal remains EAUTH=80."
+  ],
+  "surface_executed": false,
+  "usb_staged": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

@@ -1,10 +1,10 @@
 """Build an isolated return-only Denali C2 copy/placement test, never an XNU launcher."""
 import json
 import os
-from pathlib import Path
 import re
 import sys
 import tempfile
+from pathlib import Path
 
 import denali_c2_layout as layout
 import denali_shadow as shadow
@@ -14,15 +14,29 @@ from denali_shadow import replace
 from r0 import require, sha
 from sources import ROOT
 
+GEOMETRY = {
+    (11544, 10296): 'e6b5937075d17812b4bbac0f3850ee22fba4ae93acf31c0031047358b5e60b5c',
+    (11592, 10344): 'e9b0e36ff6b93424560745ae4b56a25c87a82bcc23e69032b44bd47cedf93024',
+}
 
-def overlay(src):
-    src = replace(src, '  Status = ReadBootVideo (Video, &ShadowGop);', '''  if (ImageSize != 0x8800000 || Kernel.Count != 10 || Kernel.Base != 0xfffffff007004000ULL ||
+
+def geometry(tree_size, trust_offset):
+    require(type(tree_size) is type(trust_offset) is int and (tree_size, trust_offset) in GEOMETRY,
+            'unsupported ADT/trust geometry')
+    return GEOMETRY[tree_size, trust_offset]
+
+
+def overlay(src, *, tree_size=11544, trust_offset=10296):
+    geometry(tree_size, trust_offset)
+    guard = '''  if (ImageSize != 0x8800000 || Kernel.Count != 10 || Kernel.Base != 0xfffffff007004000ULL ||
       Kernel.End - Kernel.Base != ImageSize || Kernel.Entry - Kernel.Base != 0x4b93488 ||
-      TreeSize != 11544 || TrustCacheOffset != 10296 || TrustCaches == NULL || TrustCacheSize != 451264 ||
+      TreeSize != @TREE@ || TrustCacheOffset != @TRUST@ || TrustCaches == NULL || TrustCacheSize != 451264 ||
       Addon != NULL || Policies != NULL) {
     Status = EFI_COMPROMISED_DATA; ShadowLine = __LINE__; goto Fail;
   }
-  Status = ReadBootVideo (Video, &ShadowGop);''')
+  Status = ReadBootVideo (Video, &ShadowGop);'''
+    guard = guard.replace('@TREE@', str(tree_size)).replace('@TRUST@', str(trust_offset))
+    src = replace(src, '  Status = ReadBootVideo (Video, &ShadowGop);', guard)
     src = replace(src, '  ZeroMem ((VOID *)(UINTN)Address, (UINTN)Used);', '''  if (Used != 143081472 || HeadSize != 243744768 || Allocated != HeadSize ||
       ArgsAddress != Address + 0x8800000 || TreeAddress != ArgsAddress + 4096 ||
       TrustCacheAddress != TreeAddress + 12288 || Address > MAX_UINT64 - HeadSize) {

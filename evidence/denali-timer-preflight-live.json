@@ -1,0 +1,14 @@
+{
+  "scope": "Physical Denali CPU0 PPI27 precondition probe, single photograph of the top-left screen area.",
+  "photo": "Private Surface photograph, original path withheld",
+  "deployment": "evidence/denali-timer-probe-usb.json",
+  "bundle": "build/timer-probe-bundle-x_x297js",
+  "observed": "Top-left checkerboard visible. Immediately to its right a solid blue 16x16 status tile. Screen text: video base=0xE4800000 display=1 row=11520 width=2880 height=1920 depth=32, command line window-auto=0, MARKER LIVE synthetic only, M within 30s, MARKER ARMED: final checks, then EBS. Expected: top-left checkerboard and PPI27 precondition tile.",
+  "result_code": 2,
+  "result_color": "blue",
+  "interpretation": "probe/timer_preflight.inc returns 2 when GICR_WAKER bits 1 or 2 are set, checked before any PPI27 frame read. The CPU0 redistributor was therefore not fully awake/quiescent at probe entry. PPI27 enable, pending, active, ICFGR1 trigger and CNTV_CTL were not reached, and no CNTV or GIC register was written.",
+  "contrast": "The earlier timer-line blue result meant the same .Lbusy bucket; this probe narrows it to the WAKER precondition only. It does not prove PPI27 itself was enabled, pending, active or edge-triggered.",
+  "next": "Read the raw GICR_WAKER value and, if it is a processor-sleep flag, try a wake write-and-poll (clear processor sleep, wait for the waking flag to clear) before re-checking the frame. Do not arm CNTV until WAKER is clean on a repeat probe, and do not touch PPI27 enable/pending/active or ICFGR1 yet.",
+  "hardware_execution": true,
+  "internal_media_modified": false
+}

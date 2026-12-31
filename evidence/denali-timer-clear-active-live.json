@@ -1,0 +1,20 @@
+{
+  "scope": "One Denali OLED photograph of the CPU0 clear-active v2 marker. The repeated attachment is the same file, not a second boot.",
+  "photo": "IMG_0239.jpeg",
+  "photo_sha256": "e7c4313ca496d2d4b4fb61d9810846cab0f6f36ba33698babfc56e34f59e4084",
+  "deployment": "evidence/denali-timer-clear-active-usb.json",
+  "bundle": "build/timer-clear-active-v2-bundle-85d4fpsr",
+  "marker_sha256": "d42c59abe45e4c164cf9eb713238a4afbbba2c105b2e618e8dd288ad78aa7e2d",
+  "observed": "Checkerboard with violet, blue and blue tiles. MARKER ARMED text identifies PPI27 clear-active v2: status, P, A. Synthetic only, NOT XNU.",
+  "photo_samples": {
+    "method": "4032x3024 JPEG (Display P3), macOS sips BMP decode, median RGB in each central 25x25 region. These are camera values, not framebuffer words.",
+    "centers_xy": [[623,982],[691,980],[758,977]],
+    "median_rgb": [[175,0,249],[6,1,233],[6,1,232]]
+  },
+  "likely_code": 7,
+  "interpretation": "Violet is closer to CNTV_CTL_EL0.ENABLE=1 (code 7, nominal RGB 160/0/255) than ICFGR1 bit 23 set (code 6, nominal 255/0/255). Camera color alone cannot rule out the latter. Both paths passed CPU0 context, WAKER and PPI27-disabled checks. Neither P nor A reports a completed clear; no CNTV programming, interrupt enable, acknowledge or EOI by the marker.",
+  "limits": "No proof that pending or active was set or clear, that WAKER required a write, or that a timer fired. This observation is not a same-boot continuation of earlier photos.",
+  "next": "Show independent binary samples for edge mode, CNTV ENABLE/IMASK/ISTATUS and PPI27 enable/pending/active. Leave CNTV and interrupt state untouched apart from the guarded WAKER wake if needed.",
+  "hardware_execution": true,
+  "internal_media_modified": false
+}

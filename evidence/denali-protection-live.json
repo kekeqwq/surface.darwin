@@ -1,0 +1,127 @@
+{
+  "scope": "One 4032x3024 Surface photo of protection split. The visible stage is not a sampled fault PC.",
+  "manual_entry_seen": "Denali XNU protection split - terminal test",
+  "loader_text_seen": "XNU PROTECTION",
+  "command_line_seen": "window-auto=0",
+  "photos": {
+    "source.jpg": "7b9951b1499dc84d972dd7ba5cc8481c934179375a4934001050ceb1141f9ef4",
+    "display.bmp": "5aa4699929934e7d1da0d9c3fd7f716276254c14cd41d51e807a517bb0eff2fc"
+  },
+  "measurement_sha256": "492eadbac67b1cc514b358cd92c8e9ea1e9f59fd3b5754b8082c777266e25a15",
+  "decoder_sha256": "48528c8fe1bc03862050d0e2190b4e48720054043c86cf341b31f45ea0970c7b",
+  "candidate_sha256": "590fc72828d71622571765186a7b9eecf72c3f3080ce6d84c8461e901e6f9818",
+  "usb_evidence_sha256": "7fcc55cbe846627037cfcf6d07e3ad9304a236c19ca035fc40c789d0a9bdc25d",
+  "receipt_sha256": "e7f68609e9f7fcdd3abf6b9212918b6472c1e432ab8a759d4dde081fce81fcfa",
+  "fileset_sha256": "ef7159edb3d07ae613bf88142f62f5935fdeb39c8e521a8e0f8b25cfc6ab6b2f",
+  "glyph_radii": [
+    0,
+    1,
+    2
+  ],
+  "projection_radii": [
+    0,
+    2,
+    4
+  ],
+  "byte_radii": [
+    0,
+    2,
+    5
+  ],
+  "record": {
+    "step": 130,
+    "phase_on_return": 11,
+    "phase": 15,
+    "result_u32": 0,
+    "init": true,
+    "loaded": true,
+    "static": 2,
+    "engineering": 1,
+    "words": [
+      3535471105,
+      0,
+      4286736238
+    ],
+    "kind": "interval",
+    "label_matches": true,
+    "lower_42_to_49": [
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "dark"
+    ],
+    "lower_126_to_135": [
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "dark",
+      "dark",
+      "dark",
+      "dark",
+      "dark"
+    ],
+    "return_tiles": [
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan"
+    ],
+    "label": "S130",
+    "crc16": 26478,
+    "tag_rgb": [
+      [
+        0,
+        213,
+        71
+      ],
+      [
+        0,
+        207,
+        75
+      ],
+      [
+        0,
+        211,
+        79
+      ],
+      [
+        0,
+        210,
+        80
+      ]
+    ]
+  },
+  "static_only": {
+    "bl_kc_offsets": {
+      "s130": "0x4b893f8",
+      "prelink": "0x4b89418",
+      "s131": "0x4b89420",
+      "plkdata": "0x4b89444",
+      "s132": "0x4b8944c"
+    },
+    "prelink_text": [
+      "0x8000",
+      "0xdc0000"
+    ],
+    "inner_text": [
+      "0x198000",
+      "0x334000"
+    ]
+  },
+  "s130_return_confirmed": false,
+  "prelink_return_confirmed": false,
+  "s131_visible": false,
+  "s049_visible": false,
+  "fault_pc_known": false,
+  "install_ready": false
+}

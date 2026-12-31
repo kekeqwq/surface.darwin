@@ -1,0 +1,442 @@
+{
+  "scope": "Four diskless single-vCPU C2 guests. Field candidates compared only as static files.",
+  "physical_execution": false,
+  "irq_delivery_tested": false,
+  "secondary_cpu_tested": false,
+  "inputs": {
+    "tools/denali_armcpu_gic_tcg.py": "abaeb532172b69bcc73d704bde777b9d01067ec331573e7432ba01e8d50af371",
+    "tools/denali_armcpu_gic_layout.py": "4d7e85888e4df472192db54e69daa04714a735cf6376ebdaab4e11c14953f060",
+    "tools/denali_armcpu_gic_verify.py": "aa7292a94fc7b26322fc8142996b95a6611675f729fb0df5c10a8961831edb3e",
+    "tools/denali_matching_tcg.py": "2e3f29f3b079919d9da1d4e0d1ee16709020342e1622572c3785bc8ecdf19fba",
+    "tools/denali_method_tcg.py": "ac79b3cbef6ad9e27da7a43d06cc4ff180efd4f49b018264d2575aa7ce13a3f5"
+  },
+  "matching_control": "f75a597920f274e7b8f92363a187051b4119286dbebbf24b596f281dfbf8c142",
+  "guest_image": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+  "guest_inputs_unchanged": true,
+  "separate_processes": true,
+  "virtual_dist_redist_and_stride": [
+    "0x8000000",
+    "0x10000",
+    "0x80a0000",
+    "0xf60000",
+    "0x20000"
+  ],
+  "identical_post_entry_device_log": "fa16df4a739df71fed6e80e91b4c53f7ab23938f9bca5ef71fa0034d4e13e421",
+  "per_guest": {
+    "dist_reads": 5,
+    "dist_writes": 10,
+    "redist_reads": 4,
+    "redist_writes": 13,
+    "version_offset": "0xffe8",
+    "version_value": "0x3b",
+    "masked": "0x30",
+    "ctl_original": "0x50",
+    "ctl_writes": [
+      "0x50",
+      "0x50"
+    ],
+    "typer": "0x37a0008",
+    "disable_offsets": [
+      "0x184",
+      "0x188",
+      "0x18c",
+      "0x190",
+      "0x194",
+      "0x198",
+      "0x19c",
+      "0x1a0"
+    ],
+    "post_entry_icc_or_psci_events_in_filters": 0,
+    "last_sample": "_bsd_init"
+  },
+  "pc_filter_limit": "Only sampled PCs are counted. Unobserved interior PCs do not imply skipped instructions.",
+  "static": {
+    "static_only": true,
+    "library": "ba48c799dcec2f6f96f31d01ad8145289c4c95bbe38d4c8679a94b482cd1bb01",
+    "object": "35babe43d04a754a17e1e03530484253133d4232324a8f3b3e43588e6432be75",
+    "source": "8cc7acb1cbdc20017647cd62c265d209cc0dfa1793c0b1c060fbd1acd6d12030",
+    "inputs": {
+      "denali-text-hint-candidate.json": "2eba6842cd024a98cb4c4668c3a34ff10a46da01be7c5b64a9aa628a38e86d58",
+      "denali-prematch-candidate.json": "789b942db169eb5204dbbe5e320b920b061bf8de5ff7c8bace1dd8f50757d454",
+      "denali-gic-field-live.json": "7f9c2f4f39db30faf388f5bff6969a10b30ac14c8929d52fd123dfb01ec28959",
+      "denali-timer-iidr-live.json": "0a8a70fd5511c6bae555cd729acd3fdfde2993df2d78b6abea4049345efb0adc"
+    },
+    "normalized_field_adt": "6fbaa6545bf79c4d41cd7337719212295f2af2d534a6fb5da375f98f80f27abc",
+    "c2": {
+      "image": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+      "symbols": {
+        "__ZN18IOMemoryDescriptor19withPhysicalAddressEyyj": [
+          "0x514a458",
+          196,
+          "244b4fd46e2a562e6077cb5fef3f6acd9e7a707ea37a6df806f15e2c39d961f8"
+        ],
+        "__ZN6ArmCpu5probeEP9IOServicePi": [
+          "0x5243844",
+          564,
+          "6f13fa5299fbd5e6a5ea5a9eddab71e1646e77c06d14dcc1cbf7f488efd5b5f7"
+        ],
+        "__ZN6ArmCpu6mapGicEv": [
+          "0x5243a78",
+          1748,
+          "1b67757b5c3c9407c627658716b116a672cd32a73e58d9279648d91914065daa"
+        ],
+        "__ZN6ArmCpu15initDistributorEv": [
+          "0x52441c0",
+          292,
+          "969557c9aaf01713540457a98e4d1765462e9f531afe1cfbf02491a6f0cbfa72"
+        ],
+        "__ZN6ArmCpu17wakeRedistributorEb": [
+          "0x52442e4",
+          536,
+          "04255c16e0e2b3fab7188121dd2f9ff72b85a58fd75e6bb96a213e57b0295ccd"
+        ],
+        "__ZN6ArmCpu9enableGicEv": [
+          "0x524454c",
+          316,
+          "beabc42faf01fbfa4d3c7ff3f81a9ef434eab2fbb09179ac1719cc95bbdd3ca6"
+        ],
+        "__ZN6ArmCpu5startEP9IOService": [
+          "0x5244688",
+          1832,
+          "d59098cfe9b71cc01479fc6d0b81e6aa8f7c094fd08873624daf6f7abfb3caf3"
+        ]
+      },
+      "version_load_kc": "0x5244088",
+      "first_dist_store_kc": "0x52441d4"
+    },
+    "text_hint": {
+      "image": "7f3e2c65b4cc76492564c5135b64aad55eed2882b2233ef2c9a7639f2793f9f5",
+      "symbols": {
+        "__ZN18IOMemoryDescriptor19withPhysicalAddressEyyj": [
+          "0x514a9a8",
+          196,
+          "8958cbeef4e288c603dcca5ebb8aab8cd40829c5976d361d0ec64782c4a33481"
+        ],
+        "__ZN6ArmCpu5probeEP9IOServicePi": [
+          "0x5244404",
+          564,
+          "6ed8206c8486b0ebd0c35fd3299bede57105e28537d078b7c90c0ebf20a5417c"
+        ],
+        "__ZN6ArmCpu6mapGicEv": [
+          "0x5244638",
+          1748,
+          "5e2b8d3133eb4c159f8efa2e7723de467f50e2df369d6ea89a299860eb4c3399"
+        ],
+        "__ZN6ArmCpu15initDistributorEv": [
+          "0x5244d80",
+          292,
+          "969557c9aaf01713540457a98e4d1765462e9f531afe1cfbf02491a6f0cbfa72"
+        ],
+        "__ZN6ArmCpu17wakeRedistributorEb": [
+          "0x5244ea4",
+          536,
+          "1fc88462f2cb5762130ff9553d45ba99d10dfa66b20a682601fd75c55ed41f41"
+        ],
+        "__ZN6ArmCpu9enableGicEv": [
+          "0x524510c",
+          316,
+          "556f5c084c79ffcbdb3543e639bd5a6506205fb4ddd29b1f2226a6d07d1dca84"
+        ],
+        "__ZN6ArmCpu5startEP9IOService": [
+          "0x5245248",
+          1832,
+          "e9388751944e16353397d0c01ac400ac37478868fdff3c84be6fdbe84532454a"
+        ]
+      },
+      "version_load_kc": "0x5244c48",
+      "first_dist_store_kc": "0x5244d94"
+    },
+    "pre_match": {
+      "image": "1b07ac5f65ade9f0e9cf1478f463baa6727df565a22fa0948eb66fc61b111959",
+      "symbols": {
+        "__ZN18IOMemoryDescriptor19withPhysicalAddressEyyj": [
+          "0x514a9a8",
+          196,
+          "8958cbeef4e288c603dcca5ebb8aab8cd40829c5976d361d0ec64782c4a33481"
+        ],
+        "__ZN6ArmCpu5probeEP9IOServicePi": [
+          "0x524440c",
+          564,
+          "aaf04eea67f57d4f38099cc7a9ee7fc5c6ec464e5c84fb1fe5ef74502f4f36c1"
+        ],
+        "__ZN6ArmCpu6mapGicEv": [
+          "0x5244640",
+          1748,
+          "6e4d32de1e041a078f848f56ef3977592aec5affefb84ca7818173e503b421c5"
+        ],
+        "__ZN6ArmCpu15initDistributorEv": [
+          "0x5244d88",
+          292,
+          "969557c9aaf01713540457a98e4d1765462e9f531afe1cfbf02491a6f0cbfa72"
+        ],
+        "__ZN6ArmCpu17wakeRedistributorEb": [
+          "0x5244eac",
+          536,
+          "1fc88462f2cb5762130ff9553d45ba99d10dfa66b20a682601fd75c55ed41f41"
+        ],
+        "__ZN6ArmCpu9enableGicEv": [
+          "0x5245114",
+          316,
+          "4ea70a807231a84b75e73cecfb00fe2d32e098078807438bcc3f0a27dacae655"
+        ],
+        "__ZN6ArmCpu5startEP9IOService": [
+          "0x5245250",
+          1832,
+          "a0c422429ba2f0ea570941df0d6f6ba2415fb385c43036d351936ba7fe89c7a3"
+        ]
+      },
+      "version_load_kc": "0x5244c50",
+      "first_dist_store_kc": "0x5244d9c"
+    },
+    "field_dist": "0x17000000",
+    "field_redist": "0x17080000",
+    "field_stride": "0x40000",
+    "version_address_if_mapped": "0x1700ffe8",
+    "required_mask_and_value": [
+      "0xf0",
+      "0x30"
+    ],
+    "same_init_distributor_body": "969557c9aaf01713540457a98e4d1765462e9f531afe1cfbf02491a6f0cbfa72",
+    "prior_survey_addresses": [
+      "0x17000004",
+      "0x17080008",
+      "0x170c0008",
+      "0x17000008",
+      "0x17080004"
+    ],
+    "field_version_known": false,
+    "field_typer_observed": "0x016b001f",
+    "if_version_and_both_ctl_waits_pass": {
+      "disable_words": 31,
+      "first_offset": "0x184",
+      "last_offset": "0x1fc",
+      "observed_on_board": false
+    },
+    "field_matching_observed": false,
+    "safe_to_enable_irq_established": false
+  },
+  "runs": {
+    "mmio": {
+      "profile": {
+        "files": {
+          "run.json": "c929f808d6432175c637b9e698414508eedbff7e04a7fa166d898e76c7be1acb",
+          "serial.log": "964e8f21da53ef762c50608a1d41e5cc10d814d5f730513ddb561b149a26b382",
+          "cpu.log": "fd08d4262ed64465ca8d607afc043294f5d1729b56dd9f5246dfc718a475b377",
+          "qemu.log": "476b02cef8ff227e29ab4a417f8bfec2e381f257c52c8105680641f8614dcb32"
+        },
+        "pre_entry_excluded": {
+          "gicv3_dist_read": 261,
+          "gicv3_dist_write": 1035,
+          "gicv3_redist_read": 132,
+          "gicv3_redist_write": 101,
+          "arm_psci_call": 2,
+          "gicv3_icc_iar1_read": 924,
+          "gicv3_icc_eoir_write": 924
+        },
+        "rows": 651,
+        "original_filters": 630,
+        "original_filter_indices": {
+          "lockdown": 240,
+          "root_job": 250,
+          "pe_return": 253,
+          "max_cpus": 1,
+          "root_worker_match": 264,
+          "cpp_calls": 25,
+          "paired_sync": 125,
+          "arm_start": 621,
+          "gic_returns": [
+            1,
+            1,
+            1
+          ],
+          "io_cpu_start": 628,
+          "bsd_entry": 629
+        },
+        "expanded_filter_indices": {
+          "map_pc_row": 622,
+          "descriptor_requests_base_size_direction": [],
+          "version_load_row": 625,
+          "v3_path_row": 627,
+          "map_return_row": 628,
+          "first_store_row": 632,
+          "first_disable_row": 638,
+          "wake_row": 647,
+          "io_cpu_start_row": 649,
+          "bsd_entry_row": 650,
+          "events": 32
+        }
+      },
+      "appended": {
+        "files": {
+          "run.json": "79abd8c916ea72e0c651ffd59710274e6381d567022840e4c6796f5ab46b14ab",
+          "serial.log": "0a859a086b3b6229c9ef9cb51e410d02e83a121f9f8d42a10536400fd5c069cf",
+          "cpu.log": "08a4608a773b7bcc10e6078aa1e599f4ebd666f456296e30e72bb49b64adfba3",
+          "qemu.log": "476b02cef8ff227e29ab4a417f8bfec2e381f257c52c8105680641f8614dcb32"
+        },
+        "pre_entry_excluded": {
+          "gicv3_dist_read": 261,
+          "gicv3_dist_write": 1035,
+          "gicv3_redist_read": 132,
+          "gicv3_redist_write": 101,
+          "arm_psci_call": 2,
+          "gicv3_icc_iar1_read": 925,
+          "gicv3_icc_eoir_write": 925
+        },
+        "rows": 653,
+        "original_filters": 632,
+        "original_filter_indices": {
+          "lockdown": 242,
+          "root_job": 252,
+          "pe_return": 255,
+          "max_cpus": 1,
+          "root_worker_match": 266,
+          "cpp_calls": 25,
+          "paired_sync": 125,
+          "arm_start": 623,
+          "gic_returns": [
+            1,
+            1,
+            1
+          ],
+          "io_cpu_start": 630,
+          "bsd_entry": 631
+        },
+        "expanded_filter_indices": {
+          "map_pc_row": 624,
+          "descriptor_requests_base_size_direction": [],
+          "version_load_row": 627,
+          "v3_path_row": 629,
+          "map_return_row": 630,
+          "first_store_row": 634,
+          "first_disable_row": 640,
+          "wake_row": 649,
+          "io_cpu_start_row": 651,
+          "bsd_entry_row": 652,
+          "events": 32
+        }
+      }
+    },
+    "with_descriptors": {
+      "profile": {
+        "files": {
+          "run.json": "3a462de90fc6681c6ac4ec5868f163514b3ce7a7a919f5761bc73192efc2f095",
+          "serial.log": "581d2462ffb2c600e15db2c17c507b3a1560ad69070a0a361b40b71e243457a0",
+          "cpu.log": "4ea45d4c2b2b8ec135944abd874e9ebce1cc4fe4d489a61f24e9883bae73d5d9",
+          "qemu.log": "cdb8f66e82041f591cb4f079b0718e8dab896163157845bea5e21e1d75dfb49a"
+        },
+        "pre_entry_excluded": {
+          "gicv3_dist_read": 261,
+          "gicv3_dist_write": 1035,
+          "gicv3_redist_read": 132,
+          "gicv3_redist_write": 101,
+          "arm_psci_call": 2,
+          "gicv3_icc_iar1_read": 925,
+          "gicv3_icc_eoir_write": 925
+        },
+        "rows": 653,
+        "original_filters": 630,
+        "original_filter_indices": {
+          "lockdown": 240,
+          "root_job": 250,
+          "pe_return": 253,
+          "max_cpus": 1,
+          "root_worker_match": 264,
+          "cpp_calls": 25,
+          "paired_sync": 125,
+          "arm_start": 621,
+          "gic_returns": [
+            1,
+            1,
+            1
+          ],
+          "io_cpu_start": 628,
+          "bsd_entry": 629
+        },
+        "expanded_filter_indices": {
+          "map_pc_row": 622,
+          "descriptor_requests_base_size_direction": [
+            [
+              "0x8000000",
+              "0x10000",
+              "0x3"
+            ],
+            [
+              "0x80a0000",
+              "0xf60000",
+              "0x3"
+            ]
+          ],
+          "version_load_row": 627,
+          "v3_path_row": 629,
+          "map_return_row": 630,
+          "first_store_row": 634,
+          "first_disable_row": 640,
+          "wake_row": 649,
+          "io_cpu_start_row": 651,
+          "bsd_entry_row": 652,
+          "events": 32
+        }
+      },
+      "appended": {
+        "files": {
+          "run.json": "e407c94790165083bd064aa71aa0a09d8c33ebe44821188baa6847a3704fe0f5",
+          "serial.log": "5c3e98d63031dc17fea68ed05a36f8a5d1e773884d2eb95b99d2989702beab9e",
+          "cpu.log": "820932d9dc86e9be8112fcada11b901bdbecacb2e1bf8e2b9fadc039fe5cbd2d",
+          "qemu.log": "cdb8f66e82041f591cb4f079b0718e8dab896163157845bea5e21e1d75dfb49a"
+        },
+        "pre_entry_excluded": {
+          "gicv3_dist_read": 261,
+          "gicv3_dist_write": 1035,
+          "gicv3_redist_read": 132,
+          "gicv3_redist_write": 101,
+          "arm_psci_call": 2,
+          "gicv3_icc_iar1_read": 925,
+          "gicv3_icc_eoir_write": 925
+        },
+        "rows": 651,
+        "original_filters": 628,
+        "original_filter_indices": {
+          "lockdown": 238,
+          "root_job": 248,
+          "pe_return": 251,
+          "max_cpus": 1,
+          "root_worker_match": 262,
+          "cpp_calls": 25,
+          "paired_sync": 125,
+          "arm_start": 619,
+          "gic_returns": [
+            1,
+            1,
+            1
+          ],
+          "io_cpu_start": 626,
+          "bsd_entry": 627
+        },
+        "expanded_filter_indices": {
+          "map_pc_row": 620,
+          "descriptor_requests_base_size_direction": [
+            [
+              "0x8000000",
+              "0x10000",
+              "0x3"
+            ],
+            [
+              "0x80a0000",
+              "0xf60000",
+              "0x3"
+            ]
+          ],
+          "version_load_row": 625,
+          "v3_path_row": 627,
+          "map_return_row": 628,
+          "first_store_row": 632,
+          "first_disable_row": 638,
+          "wake_row": 647,
+          "io_cpu_start_row": 649,
+          "bsd_entry_row": 650,
+          "events": 32
+        }
+      }
+    }
+  }
+}

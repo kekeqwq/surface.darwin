@@ -1,0 +1,558 @@
+{
+  "scope": "STATUS: original UEFI LocateProtocol/GetInterruptSourceState results before final memory maps, then the same ROUTE marker as SOURCE. Host ABI tests, independent virt EFI app boots, field driver build and menu rehearsal only; no Surface execution in this record.",
+  "status": "tcg_verified",
+  "predecessor": "evidence/denali-timer-source-live.json",
+  "commands": [
+    "python3 -Bu tools/denali_timer_status_tcg.py",
+    "python3 -Bu tools/denali_timer_snapshot.py --status --build build/GenFw-local build/timer-status-tcg-om0ls_no",
+    "python3 -Bu tools/denali_timer_snapshot.py --status"
+  ],
+  "tcg_capture": "build/timer-status-tcg-om0ls_no",
+  "tcg_sha256": "70e2a9bd2b8f43be18abada8e4d8bef1b74f68b7bc2b2031e190cd6a14b32720",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "headers": {
+    "denali_timer_status.h": "b26a44430d89c38fd1188c8b85fccdeba9dacaaabb87ee3a480b098f9f0c58da",
+    "denali_timer_gtdt.h": "b53089ee69e7f130dabbb6f797bc8d84aa60d2dc4da03dc40fff30a3d9a0d2a0",
+    "denali_timer_cadence.h": "02d378cf541a0ce988fb90b60f6d230ed74caa09d39bf9787793760e41e0fee3",
+    "denali_timer_pair.h": "68b3b9eaaae522afdcec2b35c2db0a72038af95d6c94042cc2b20e59c05dbf72",
+    "denali_marker_gate.c": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6"
+  },
+  "irq_headers": {
+    "HardwareInterrupt.h": "02e53f93db0fb97eb5aaffd6b4ef544e6d47b6d67498b62c3a92ecdddb6b673d",
+    "HardwareInterrupt2.h": "8f84fe9e10f0ec143f92a81101c3e6266cc15ba6e74c7b6d511e52c8c27bf777"
+  },
+  "controls": [
+    "only27",
+    "no-locator",
+    "not-found",
+    "null",
+    "misaligned",
+    "no-getter",
+    "unsupported",
+    "device-error",
+    "sentinel-rejected",
+    "untouched",
+    "invalid-byte",
+    "warning",
+    "full-width",
+    "denied",
+    "wide",
+    "suffix",
+    "prefix",
+    "different",
+    "not-ready",
+    "lookup-warning",
+    "only-v2",
+    "context",
+    "between",
+    "after",
+    "output1",
+    "output2",
+    "output3",
+    "output4",
+    "output5"
+  ],
+  "efi_runs": [
+    {
+      "name": "efi",
+      "acpi": "on",
+      "attempt": 1,
+      "console": [
+        "STATUS L V1 V2 CODE SUM 00000000 00000000 00000000 00000000 00000000 3AF92EBC",
+        "STATUS A1 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS B1 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS A2 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS B2 00000000 00000000 00000000 00000000 00000000 00000000 00010101"
+      ],
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000000000000000000000000000000",
+        "11111111111111110000000000000000"
+      ],
+      "sha256": {
+        "marker.text": "3962d5229c95111fc8c5c998af522991fcaca8a203b866ed22031de4dc528c16",
+        "p0.efi": "a7eb18754890807b0e03b4f195245894fcf6c66100f8b16abf32948cbfd331ee",
+        "serial.log": "e3ef3ccd98080ee90ae239e777e7f9215950716ec88eac1ddd64f9eeef3b215b",
+        "qemu.log": "78785dce5fd3387bc84b0b5ac7d3060b55882e506c1d0e0e424011e4ecdbbe6d",
+        "attempt.bin": "16abab341fb7f370e27e4dadcf81766dd0dfd0ae64469477bb2cf6614938b2af",
+        "frame.raw": "963d879542e09357ac5ff645424837de3c6834f396ce621d1dc591ec2ce0f6d2",
+        "loaded.macho": "bcbf6dbcd542a5ba97f83ab7e7af70a90ef87c1d3180d7085592d60c025e2acb"
+      },
+      "observation": {
+        "v1": {
+          "code": 0,
+          "locate_status": 0,
+          "calls": [
+            {
+              "source": 26,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 29,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 30,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 0,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 1,
+              "status": 0,
+              "output": 1
+            }
+          ],
+          "ppi27_boolean_agreement": 1
+        },
+        "v2": {
+          "code": 0,
+          "locate_status": 0,
+          "calls": [
+            {
+              "source": 26,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 29,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 30,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 0,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 1,
+              "status": 0,
+              "output": 1
+            }
+          ],
+          "ppi27_boolean_agreement": 1
+        }
+      }
+    },
+    {
+      "name": "efi-repeat",
+      "acpi": "off",
+      "attempt": 1,
+      "console": [
+        "STATUS L V1 V2 CODE SUM 00000000 00000000 00000000 00000000 00000000 3AF92EBC",
+        "STATUS A1 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS B1 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS A2 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS B2 00000000 00000000 00000000 00000000 00000000 00000000 00010101"
+      ],
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000000000000000000000000000000",
+        "11111111111111110000000000000000"
+      ],
+      "sha256": {
+        "marker.text": "3962d5229c95111fc8c5c998af522991fcaca8a203b866ed22031de4dc528c16",
+        "p0.efi": "a7eb18754890807b0e03b4f195245894fcf6c66100f8b16abf32948cbfd331ee",
+        "serial.log": "4b578bc91865ffc3059142ee03d6107d8e7138554154395c34e20843239c7d78",
+        "qemu.log": "2072ec8e3f8349872afdbf82ec2afcad662c7c81290949956e9a8de915f1f64e",
+        "attempt.bin": "16abab341fb7f370e27e4dadcf81766dd0dfd0ae64469477bb2cf6614938b2af",
+        "frame.raw": "963d879542e09357ac5ff645424837de3c6834f396ce621d1dc591ec2ce0f6d2",
+        "loaded.macho": "bcbf6dbcd542a5ba97f83ab7e7af70a90ef87c1d3180d7085592d60c025e2acb"
+      },
+      "observation": {
+        "v1": {
+          "code": 0,
+          "locate_status": 0,
+          "calls": [
+            {
+              "source": 26,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 29,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 30,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 0,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 1,
+              "status": 0,
+              "output": 1
+            }
+          ],
+          "ppi27_boolean_agreement": 1
+        },
+        "v2": {
+          "code": 0,
+          "locate_status": 0,
+          "calls": [
+            {
+              "source": 26,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 29,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 30,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 0,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 1,
+              "status": 0,
+              "output": 1
+            }
+          ],
+          "ppi27_boolean_agreement": 1
+        }
+      }
+    },
+    {
+      "name": "stale",
+      "acpi": "on",
+      "attempt": 2,
+      "console": [
+        "STATUS L V1 V2 CODE SUM 00000000 00000000 00000000 00000000 00000000 3AF92EBC",
+        "STATUS A1 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS B1 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS A2 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS B2 00000000 00000000 00000000 00000000 00000000 00000000 00010101"
+      ],
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000000000000000000000000000000",
+        "11111111111111110000000000000000"
+      ],
+      "sha256": {
+        "marker.text": "3962d5229c95111fc8c5c998af522991fcaca8a203b866ed22031de4dc528c16",
+        "p0.efi": "82c73ae7130a8be45dc8326e8f085705b0a11b708d408862164edf0838ada222",
+        "serial.log": "e3ef3ccd98080ee90ae239e777e7f9215950716ec88eac1ddd64f9eeef3b215b",
+        "qemu.log": "d27faf13fdee9881ba60883dc120eacfab7002f4f09d4a19a16f0d3e38af60e4",
+        "attempt.bin": "8a023a9e4affbb255a6b48ae85cc4a7d1a1b9e8e6809fe9e48535c01c1fc071a",
+        "frame.raw": "963d879542e09357ac5ff645424837de3c6834f396ce621d1dc591ec2ce0f6d2",
+        "loaded.macho": "bcbf6dbcd542a5ba97f83ab7e7af70a90ef87c1d3180d7085592d60c025e2acb"
+      },
+      "observation": {
+        "v1": {
+          "code": 0,
+          "locate_status": 0,
+          "calls": [
+            {
+              "source": 26,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 29,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 30,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 0,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 1,
+              "status": 0,
+              "output": 1
+            }
+          ],
+          "ppi27_boolean_agreement": 1
+        },
+        "v2": {
+          "code": 0,
+          "locate_status": 0,
+          "calls": [
+            {
+              "source": 26,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 29,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 30,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 0,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 1,
+              "status": 0,
+              "output": 1
+            }
+          ],
+          "ppi27_boolean_agreement": 1
+        }
+      }
+    },
+    {
+      "name": "stale-repeat",
+      "acpi": "off",
+      "attempt": 2,
+      "console": [
+        "STATUS L V1 V2 CODE SUM 00000000 00000000 00000000 00000000 00000000 3AF92EBC",
+        "STATUS A1 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS B1 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS A2 00000000 00000000 00000000 00000000 00000000 00000000 00010101",
+        "STATUS B2 00000000 00000000 00000000 00000000 00000000 00000000 00010101"
+      ],
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000000000000000000000000000000",
+        "11111111111111110000000000000000"
+      ],
+      "sha256": {
+        "marker.text": "3962d5229c95111fc8c5c998af522991fcaca8a203b866ed22031de4dc528c16",
+        "p0.efi": "82c73ae7130a8be45dc8326e8f085705b0a11b708d408862164edf0838ada222",
+        "serial.log": "4b578bc91865ffc3059142ee03d6107d8e7138554154395c34e20843239c7d78",
+        "qemu.log": "1fbc19d807a38573417c8451e60c5381b21e931bc55ced49ea241ecfca8c6602",
+        "attempt.bin": "8a023a9e4affbb255a6b48ae85cc4a7d1a1b9e8e6809fe9e48535c01c1fc071a",
+        "frame.raw": "963d879542e09357ac5ff645424837de3c6834f396ce621d1dc591ec2ce0f6d2",
+        "loaded.macho": "bcbf6dbcd542a5ba97f83ab7e7af70a90ef87c1d3180d7085592d60c025e2acb"
+      },
+      "observation": {
+        "v1": {
+          "code": 0,
+          "locate_status": 0,
+          "calls": [
+            {
+              "source": 26,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 29,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 30,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 0,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 1,
+              "status": 0,
+              "output": 1
+            }
+          ],
+          "ppi27_boolean_agreement": 1
+        },
+        "v2": {
+          "code": 0,
+          "locate_status": 0,
+          "calls": [
+            {
+              "source": 26,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 29,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 30,
+              "initial": 255,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 0,
+              "status": 0,
+              "output": 1
+            },
+            {
+              "source": 27,
+              "initial": 1,
+              "status": 0,
+              "output": 1
+            }
+          ],
+          "ppi27_boolean_agreement": 1
+        }
+      }
+    },
+    {
+      "name": "wrong-frequency",
+      "acpi": "on",
+      "result": "wrong frequency; aborted and returned to BDS",
+      "sha256": {
+        "marker.text": "3962d5229c95111fc8c5c998af522991fcaca8a203b866ed22031de4dc528c16",
+        "p0.efi": "a7eb18754890807b0e03b4f195245894fcf6c66100f8b16abf32948cbfd331ee",
+        "serial.log": "f711a92eb6488a474840f08f0f36a406010a3f3849b844583db5852e75a7bff2",
+        "qemu.log": "e34fea16fac5c132f53bda7fb68da6820578926796b6a4f47dd0573ef35c55f6"
+      }
+    }
+  ],
+  "analysis": [
+    "29 sanitizer host scenarios check v1/v2 order, GUIDs, fixed source IDs and initial bytes, exact 64-bit status and byte formatting, skipped calls, failures, warnings, canaries, context and output failures. The independently computed reports include unsupported v1 with missing v2, rejected sentinel with successful valid Boolean calls, and a successful getter that leaves its argument unchanged. These controls are not Surface measurements.",
+    "Independent virt EFI AArch64 app, ACPI on/off for both normal and wrong-first-key paths. Successful runs used attempts 1,1,2,2 respectively. All 12 source getters per run returned EFI_SUCCESS and wrote 1, independent of initial byte. QMP attempt.bin is a test-only receipt. At 20 MHz STATUS STOP 00000001 returns to BDS before source lookups, without a post-exit capture.",
+    "From the first getter each successful trace contains 12 pairs of GICR_TYPER and ISENABLER0 reads (enables 0x6c000000). After the getters the firmware serviced 3/3/3/2 INTID 27 assertions, with corresponding IAR1/EOIR1/CVAL sequences. Then 2/2/3/3 CTL zero writes, 32 individual redistributor disables and 256 individual SPI disables, distributor shutdown, and only the 11 ROUTE accesses including one WAKER write. These firmware operations are not instructions added to the observer.",
+    "All four good runs used the same relocated ROUTE page and produced identical full 64-row frames, WETMSIPA=10000000, CTLR low 0x50, TYPER low 0x0008 and P/A/G/I=0000/0000/ffff/0000. Diskless ROUTE controls are reused through verification of the prior SOURCE bundle, not counted as new runs."
+  ],
+  "format": {
+    "order": "L: v1 locate hi/lo, v2 locate hi/lo, code (v1 low byte, v2 next byte), checksum. Code per interface 0 = all six calls issued, 1 = no locator, 2 = nonzero locate return, 3 = invalid interface, 4 = missing getter. Skipped calls have zero placeholders, not a status or a state.",
+    "calls": "A1, B1 are v1; A2, B2 are v2. A = 26,27,29 initialized ff; B = 30,27,27 initialized ff,00,01. Each line gives three status pairs high word first, then 00 + three resulting bytes in order. A/B do not identify time windows in this version.",
+    "check": "Start with zero. Fold the first 5 L words then all 28 getter words using sum = sum*33 + word, modulo 2^32. The sixth L word is the additive inverse. Reject a missing or partial line, reserved bits, or nonzero placeholders.",
+    "limits": "Only a zero status plus a valid output can yield a Boolean. Compare the two valid initializations for convergence; retain separate raw v1/v2 results and any sentinel disagreement. Convergence is not proof of simultaneous, stable register state. A getter's output on failure is not authoritative."
+  },
+  "field_bundle": "build/timer-status-bundle-x3c_wf60",
+  "manifest_sha256": "22ebc5741f7538534e7a9a0ecf68cc4d93c7bda161638f40720d09e64f4623d4",
+  "field_raw_link_sha256": "2c75932bbf1e5febe9b1c4ccb8a4aac7e00fb526abfdc31efbf3affeafd96bcb",
+  "field_source_sha256": "375f3f0dd399d8883465c75c5d6f5659d8717eb06854dc98986c88fc04a94069",
+  "field_menu_sha256": "b53bccef72a4cb0cc3737f99df3ba68d5a30cfe8e304d9d43a01e17b3b6f5064",
+  "field_driver_sha256": "faf1102a86eda5775a792847911210a37dbcfc9a27a1c2191038376a18800063",
+  "field_marker_sha256": "dfc1575ab7fe433f6e752cb67879f601aeba4548d767cc1ca7bcbe1195d62dbe",
+  "field_adt_sha256": "7a58e1e6234b3bfc3d8e038fecef7e355c48dafd32a33c063927f66a96bb5b52",
+  "prior_menu_sha256": "1c9f9e45ac4bc8e7eedc587c88584365532b9db53460820763f6d4b4d08dad10",
+  "prior_receipt_sha256": "87fba631bae27d9510cafbfe77a6acbf34789a1784e7fc753c3fd48a38f029be",
+  "genfw_sha256": "e7be589f85db32ec1e12219eed2cac302aa89abc5eeabc99d4fc44e72e642b5a",
+  "menu_serial_sha256": "fe0888021fcc8bb6f452c08aaf68ad0e958488f78ebf6f2c97ad803385db638c",
+  "text_sha256": "b7f8691a81bd0d6cc7f9a207fa85f75b983c708580927a3eeb4ef86a26222ced",
+  "gate_sha256": "b3df1116cc0d5bef8d81efbc592b0ff9e3b6605e9ff56ecee1eac588ad90f4c6",
+  "getter_sha256": "11f35fb01bc0660e3bb87557c43a7111d494b0b2a766cbe3db8f722cfdf4e1e7",
+  "field_checks": [
+    "Two raw links match, two GenFw outputs match, SIMD control unchanged. Actual field EFI driver installed by UniXNU in the menu rehearsal. No automatic selection or execution.",
+    "PE RVA [0x1000,0x1368) matches the SOURCE and ROUTE gate. In [0x5700,0x58e0) only LocateProtocol at +0x140 and GetInterruptSourceState at +0x18. Fixed protocol GUIDs, six IDs, initialization, 64-bit status, and adjacent-byte guards checked. No added MSR or device MMIO; the unchanged post-EBS ROUTE marker temporarily sets local vectors and wakes WAKER if needed.",
+    "GTDT before manual M. One status_before_map call after confirmation and before ARMED and the final map loop. Three context checks; any failed check or changed guard stops before EBS (01 / 02). No 1.65 s collector, period query, PAIR, event registration, setter, active/pending manipulation, IRQ unmask, acknowledgment, secondary CPU, or internal disk access in this diagnostic."
+  ],
+  "usb_staged": false,
+  "hardware_execution": false
+}

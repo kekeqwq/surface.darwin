@@ -1,0 +1,127 @@
+{
+  "scope": "One physical Surface Pro 11 Denali OLED CPU0 post-EBS timed IMASK test. Synthetic terminal marker, not XNU.",
+  "photo": "rex-clipboard-27cfe3ab-857d-4417-8b82-fd8fdc40bf62.jpg",
+  "photo_sha256": "c3a91f564092d2d8c73a941d31da58bbd40bcdaf6c035c0be2548b55fa9cefe0",
+  "deployment": "evidence/denali-timer-dwell-usb.json",
+  "bundle": "build/timer-dwell-bundle-7jqkfmt2",
+  "marker_sha256": "a212c9d4d9851febdea7c1b65dedd9daa3a8256466f6c58d471d58132bcfd06d",
+  "observed": "MARKER ARMED: final checks, then EBS. Expected: PPI27 DWELL: entry / timed pending / PPI16-31. Checkerboard, yellow then alternating white and blue, eight white, sixteen blue.",
+  "samples": {
+    "method": "4032x3024 Display P3 JPEG, sips BMP decode, 25x25 center patches. RGB medians in original image coordinates, not framebuffer words. More than 610 of 625 pixels in each patch agree on the tile color.",
+    "rows": [
+      {
+        "centers_xy": [
+          [691,821],
+          [770,821],
+          [847,821],
+          [923,821],
+          [1002,821],
+          [1079,821],
+          [1155,821],
+          [1232,821],
+          [1310,821]
+        ],
+        "median_rgb": [
+          [249,227,0],
+          [243,218,212],
+          [10,1,238],
+          [249,217,211],
+          [10,1,238],
+          [255,221,217],
+          [10,0,238],
+          [253,220,212],
+          [10,1,238]
+        ],
+        "decoded": "Y10101010"
+      },
+      {
+        "centers_xy": [
+          [768,895],
+          [845,895],
+          [921,895],
+          [1000,895],
+          [1077,895],
+          [1155,895],
+          [1232,895],
+          [1308,895]
+        ],
+        "median_rgb": [
+          [245,217,212],
+          [248,222,216],
+          [247,218,212],
+          [249,221,214],
+          [250,216,207],
+          [254,219,213],
+          [255,219,214],
+          [255,227,220]
+        ],
+        "decoded": "11111111"
+      },
+      {
+        "centers_xy": [
+          [766,972],
+          [845,972],
+          [921,972],
+          [998,972],
+          [1077,972],
+          [1153,972],
+          [1230,972],
+          [1306,972],
+          [1383,972],
+          [1460,972],
+          [1536,972],
+          [1613,972],
+          [1689,972],
+          [1766,972],
+          [1843,972],
+          [1919,972]
+        ],
+        "median_rgb": [
+          [10,1,236],
+          [10,1,236],
+          [10,1,236],
+          [10,1,236],
+          [10,1,236],
+          [10,1,238],
+          [10,1,238],
+          [10,1,238],
+          [10,1,238],
+          [10,1,238],
+          [10,1,238],
+          [10,1,238],
+          [10,1,238],
+          [10,1,238],
+          [10,1,238],
+          [10,1,238]
+        ],
+        "decoded": "0000000000000000"
+      }
+    ]
+  },
+  "WETMSIPA": "10101010",
+  "result": "yellow",
+  "result_code": 3,
+  "restoration_checks_passed": true,
+  "masked_pending_27": "11111111",
+  "ppi16_to_31_high_low_high": "0000000000000000",
+  "min_elapsed_us": [
+    0,
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "inferred_from_marker": {
+    "entry": "WAKER wake store and DSB returned, bits 1/2 clear; PPI27 level, disabled, pending, inactive. CNTV enabled, unmasked, due. Counter moving at advertised 19.2 MHz.",
+    "masked": "After CTL write 3, the eight masked PPI27 pending reads were all 1. CTL=7 and CVAL equal to entry rechecked at every sample. The seven gaps require at least 153600 counter ticks in total.",
+    "restored": "CTL write 1, CTL readback 5 and CVAL equal to entry. PPI27 level, disabled, inactive and pending seen. IRQ/FIQ remained masked. No CVAL or SGI/PPI writes."
+  },
+  "interpretation": "No PPI in 16..31 met the high-at-entry, low-at-last-masked-read, high-at-restored-poll predicate. This is not an all-clear PPI bitmap. Matches the extra software pending QEMU control on screen, not a unique cause.",
+  "limits": "No evidence of a drop at any of eight instants spanning at least 8 ms by CNTVCT. Not continuous monitoring, an external time reference, routing proof, IRQ delivery or evidence of a particular latch. Do not stitch across boots.",
+  "next": "Check firmware timer assignment separately from Linux DT and the observed CPU0 GICR register view. No clear, active change or interrupt enable to force an answer.",
+  "hardware_execution": true,
+  "internal_media_modified": false
+}

@@ -1,0 +1,11 @@
+{
+  "scope": "Field clear probe, Denali OLED, photo rex-clipboard-c582858b",
+  "bundle": "build/timer-probe-bundle-ualcoaxp",
+  "menu_sha256": "f37f5a4b282b0018405c8acf2c9ba1ef8c986be4b3d9694abafc70fec076c9d5",
+  "result": "cyan tile (code 5): PPI27 active at the ISACTIVER0 sample",
+  "marker_sha256": "dc6cb8b08869f37a59efdb2fca4101a6bd7dd9a048399d1f1fc734703109c33a",
+  "correction": "The conditional store at marker.text +0x268 used SGI/PPI frame +0x600, NOT ICPENDR0 (+0x280). This diagnostic is retired.",
+  "sequence": "WAKER check passed, ISENABLER0 bit 27 was clear, pending check passed, ISACTIVER0 bit 27 was set",
+  "interpretation": "The last pending sample was clear. The photo cannot tell if a store was attempted, why pending was clear, or when active became set. Trigger and CNTV_CTL checks were not reached. No CNTV or GIC enable writes.",
+  "next": "Guard enable, trigger and CNTV first. Record any W1C stores to ICPENDR0/ICACTIVER0 separately from the final readback. Keep IRQ/FIQ masked and leave CNTV untouched."
+}

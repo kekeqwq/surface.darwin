@@ -1,0 +1,20 @@
+{
+  "scope": "CPU0 PPI27 clear-active v2 staged on the verified external USB only. No Surface result yet.",
+  "bundle_record": "evidence/denali-timer-clear-active-tcg.json",
+  "field_bundle": "build/timer-clear-active-v2-bundle-85d4fpsr",
+  "receipt": "build/timer-clear-active-v2-bundle-85d4fpsr/usb-readback.json",
+  "receipt_sha256": "922553e03325c78aa10328ca7241b02ac1b12c5b14178e33359fe72e3d446421",
+  "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+  "target": "Removable USB Cruzer Force, 30765219840 bytes, FAT32 DENALIP2. disk6s1 at deployment; not a fixed device identifier.",
+  "deployment": "tools/denali_timer_clear_active_usb.py --deploy: verified all 31 prior files on read-only remount, saved prior menu locally and on USB, verified each of the three new payloads before switching the menu, then verified all 35 files after read-only remount and ejected.",
+  "menu_sha256": "c3cafcb69c919e8bc42f1aeb8d5212d3fd7431aac98895d155d8afb7e81d5e5d",
+  "prior_menu_sha256": "f37f5a4b282b0018405c8acf2c9ba1ef8c986be4b3d9694abafc70fec076c9d5",
+  "rollback": "unixnu.before-clear-active.toml",
+  "warning": "The previous menu is preserved for provenance only. Do not execute the old wrong-offset probe.",
+  "files_verified": 35,
+  "operator": "Select Denali CPU0 PPI27 clear-active v2 - terminal test and confirm. Press M once only at MARKER LIVE within 30 seconds. Photograph the full display including checkerboard, status/P/A tiles and ARMED text; hold power to turn off.",
+  "usb_staged": true,
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false
+}

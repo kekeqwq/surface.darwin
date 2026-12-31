@@ -1,0 +1,137 @@
+{
+  "scope": "Diskless narrow TCG sibling only. No fault PC or page-table registers were measured on Surface.",
+  "live_sha256": "ac157d7f5b67179ac942e2928a5fadb374597d34a4a2d86b09bd7b6485f19a82",
+  "reference": "2fc689511e88b67f9d7062ef689968f6a9f7c8fd13ae561205700a214e6c2d75",
+  "image": "91b01f388c9c7490aae75bb47171971648ef7836560a79454232a617bec999ef",
+  "field_image": "ef7159edb3d07ae613bf88142f62f5935fdeb39c8e521a8e0f8b25cfc6ab6b2f",
+  "assertion": "!kva_active || (ppte[i] == ARM_PTE_EMPTY) || ((ppte[i] & ARM_PTE_HINT) == (ptmp & ARM_PTE_HINT))",
+  "source": "arm_vm_init.c",
+  "static": {
+    "field": {
+      "default": 1,
+      "helper_offset": "0x4b8b670",
+      "assert_offset": "0x5295888",
+      "assert_line": 1376,
+      "inner_text": "0x198000",
+      "first_64k_group": "0x19c000"
+    },
+    "narrow": {
+      "default": 1,
+      "helper_offset": "0x4b8b2e4",
+      "assert_offset": "0x5295880",
+      "assert_line": 1376,
+      "inner_text": "0x198000",
+      "first_64k_group": "0x19c000"
+    }
+  },
+  "distinct_guests": true,
+  "only_normalized_input_difference": "UniXNU/unixnu.toml",
+  "hint_bit": 52,
+  "guests": {
+    "default": {
+      "args": "-v -noprogress serial=0 vc-text=1 timebase-hz=19200000 debug=0x14e cpus=1 smp=0 armcpu-spi-ipi=0 armcpu-self-ipi=0 window-auto=0 ml-timeout-global-scale=100 memory-outside=0 outside-bs=0 payload-disk-outside=0 outside-splash-tail=0",
+      "logs": {
+        "cpu.log": "39acf22681b6689ffafb3c6d278fd1a6de1b803f51b42b49d68bf7396995767a",
+        "serial.log": "dd7ece818b2d9d704f014431e74553583f10f5ea4612eb71ddd60fbcc6f06250",
+        "banks.bin": "916b91e104cf0886961a331c0a83fd8b98898837d998b271ebabc08848c482c3",
+        "qemu.log": "8e0b471d19011853af85cec3c00e336542ccf078685902fa86d84e13bff61606",
+        "run.json": "25f279404ee37ae8ba782ea74f0562ffa5d54b77ca0c43db88d5065c7a702093"
+      },
+      "filtered_records": 942,
+      "draws_from_s48": [
+        48,
+        126,
+        127,
+        128,
+        129,
+        130
+      ],
+      "s130_return": true,
+      "prelink_return": false,
+      "s049_stop": false,
+      "panic": true,
+      "verified_pixels": 16384,
+      "l3_comparisons": 405,
+      "repeated_packet": 0,
+      "focus_offset": "0x19c000",
+      "old_pte": "0x700000481a0683",
+      "new_pte": "0x600000481a0683",
+      "xor": "0x10000000000000",
+      "hint_changed": true
+    },
+    "zero": {
+      "args": "-v -noprogress serial=0 vc-text=1 timebase-hz=19200000 debug=0x14e cpus=1 smp=0 armcpu-spi-ipi=0 armcpu-self-ipi=0 window-auto=0 use_contiguous_hint=0 ml-timeout-global-scale=100 memory-outside=0 outside-bs=0 payload-disk-outside=0 outside-splash-tail=0",
+      "logs": {
+        "cpu.log": "f8819560c3a9359a3d107c45f0ec40e1bb4dd55ba3d70cc51b97f60472c8f42a",
+        "serial.log": "7ebbf5b5ea8e1ec39de5aea47fde221ba0683fee87736e7319cdb0cfb28c083c",
+        "banks.bin": "af3e8ace052fdf79ee8e06e358a0fb3e4d762c62422734aa5030ca48bcc3f631",
+        "qemu.log": "8e0b471d19011853af85cec3c00e336542ccf078685902fa86d84e13bff61606",
+        "run.json": "dbfa6fc9e3f033a9276ee20576033961cca1ea1578eac771d2e53bfa4f315a7e"
+      },
+      "filtered_records": 2313,
+      "draws_from_s48": [
+        48,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        49
+      ],
+      "s130_return": true,
+      "prelink_return": true,
+      "s049_stop": true,
+      "panic": false,
+      "verified_pixels": 16384,
+      "l3_comparisons": 1724,
+      "repeated_packet": 1,
+      "focus_offset": "0x19c000",
+      "old_pte": "0x600000481a0683",
+      "new_pte": "0x600000481a0683",
+      "xor": "0x0",
+      "hint_changed": false
+    },
+    "one": {
+      "args": "-v -noprogress serial=0 vc-text=1 timebase-hz=19200000 debug=0x14e cpus=1 smp=0 armcpu-spi-ipi=0 armcpu-self-ipi=0 window-auto=0 use_contiguous_hint=1 ml-timeout-global-scale=100 memory-outside=0 outside-bs=0 payload-disk-outside=0 outside-splash-tail=0",
+      "logs": {
+        "cpu.log": "194fe1cec01552de72d04254c83a293e23ef5f22f7368bf43e8862427312e2bb",
+        "serial.log": "b20ba00d74d4cf86f3a84e68eaed5228f781466932de05d8f656418859fa7f86",
+        "banks.bin": "916b91e104cf0886961a331c0a83fd8b98898837d998b271ebabc08848c482c3",
+        "qemu.log": "8e0b471d19011853af85cec3c00e336542ccf078685902fa86d84e13bff61606",
+        "run.json": "272aa8298ce673086f4e4646cc659cda6d6176e9775408da16380ef5a15a51c1"
+      },
+      "filtered_records": 942,
+      "draws_from_s48": [
+        48,
+        126,
+        127,
+        128,
+        129,
+        130
+      ],
+      "s130_return": true,
+      "prelink_return": false,
+      "s049_stop": false,
+      "panic": true,
+      "verified_pixels": 16384,
+      "l3_comparisons": 405,
+      "repeated_packet": 0,
+      "focus_offset": "0x19c000",
+      "old_pte": "0x700000481a0683",
+      "new_pte": "0x600000481a0683",
+      "xor": "0x10000000000000",
+      "hint_changed": true
+    }
+  },
+  "inputs": {
+    "tools/denali_hint_tcg.py": "b9cab707aa5bbefd54983d2e86c20beeeb269718ffc6a2fead4d13eb0b368e33",
+    "tools/denali_hint_verify.py": "38e42f30d48e61c664925054f9a1fd8d2506fbbd772c33783a7ea9c6a7404fe7",
+    "tools/denali_protection_live.py": "492eadbac67b1cc514b358cd92c8e9ea1e9f59fd3b5754b8082c777266e25a15",
+    "tools/denali_hint_menu.py": "507a36b9c727d9d4ace8fe609621a3a8b9ca8225d5eb57cf5c005e97fcd37efb"
+  }
+}

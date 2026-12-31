@@ -1,24 +1,25 @@
 """Link a manually armed terminal first-CPU driver. No deployment or media writes."""
 import hashlib
 import os
-from pathlib import Path
 import re
 import sys
 import tempfile
+from pathlib import Path
 
 import denali_c2_dry
 import denali_entry_tcg as tcg
 import denali_shadow as shadow
-from denali_shadow import replace
 import lease
 import marker_live
+from denali_shadow import replace
 from r0 import require, sha
 from sources import ROOT
 
 
-def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False, prevm=False, bounds=False, vm_display=False, full_cpus=False):
-    require(hashlib.sha256(src.encode()).hexdigest() == 'e6b5937075d17812b4bbac0f3850ee22fba4ae93acf31c0031047358b5e60b5c',
-            'not the observed C2Dry loader')
+def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False, prevm=False, bounds=False, vm_display=False, full_cpus=False, field_ec0=False, tree_size=11544, trust_offset=10296):
+    digest = hashlib.sha256(src.encode()).hexdigest()
+    require(digest == denali_c2_dry.geometry(tree_size, trust_offset) and (tree_size == 11544 or field_ec0),
+            'not the observed C2Dry loader or wrong profile')
     expected = ((1160, '99bf49fdfec31f983dff1e521aada984233d11f512de6a335fb91e739e703d13') if tables else
                 (332, '14481116c4fecf9f7f55f21b6351af0c6b9682d6ec8a7815b8dd2760eaf2f366'))
     if mmu:
@@ -34,6 +35,17 @@ def overlay(src, code, *, tables=False, mmu=False, c_body=None, rebase=None, pla
                     '98527ce877012ab4b0cb9d8370271c4c7566420058b487c7e1b1efe32e4063b9')
     if vm_display:
         expected = (1644, '7c9a52c3a9d777e321ee3b485368ed6cdf59c9856ca219f4343df1e3be0315ce')
+    if field_ec0:
+        require(vm_display and tables and mmu and rebase is not None and c_body is None and
+                not any((platform, prevm, bounds, full_cpus)), 'invalid EC0 driver configuration')
+        import denali_counts_pins as counts
+        import denali_return_pins as ret
+        from denali_vm_live import REASON_CHECKS
+        expected = (1644, 'eaef11282d021c6ab5946a809988126a66cfe6f672f74574c30d4e7dc8501a94' if
+                    len(rebase) == len(REASON_CHECKS) else '2100fb8473c4c0782f92500aefca7c442b3da021596174552683033714b00721')
+        if len(rebase) in (len(ret.CHECKS), len(counts.CHECKS)):
+            require(tree_size == 11592, 'return observer needs the method profile')
+            expected = (1644, ret.FIRST if len(rebase) == len(ret.CHECKS) else counts.FIRST)
     require((len(code), hashlib.sha256(code).hexdigest()) == expected, 'unexpected first-CPU path')
     src = replace(src, '#include "denali_head_attrs.h"', '''#include "denali_head_attrs.h"
 #include "denali_marker_confirm.h"
@@ -126,13 +138,14 @@ STATIC BOOLEAN Unprotected (struct denali_head_attrs A) {
         from denali_rebase_live import bind_rebase
         if vm_display:
             from denali_vm_live import bind
-            src = bind(src, rebase, replace, full_cpus=full_cpus)
+            src = bind(src, rebase, replace, full_cpus=full_cpus, field_ec0=field_ec0,
+                        tree_size=tree_size, trust_offset=trust_offset)
         else:
             src = bind_rebase(src, rebase, replace, platform=platform, prevm=prevm, bounds=bounds)
     return src
 
 
-def build(work, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False, prevm=False, bounds=False, vm_display=False, full_cpus=False):
+def build(work, code, *, tables=False, mmu=False, c_body=None, rebase=None, platform=False, prevm=False, bounds=False, vm_display=False, full_cpus=False, field_ec0=False, tree_size=11544, trust_offset=10296):
     require(not full_cpus or vm_display, 'full CPU diagnostics require VM display')
     require(not vm_display or (tables and mmu and rebase is not None and c_body is None), 'VM display prerequisites')
     require((not platform or rebase is not None) and (not prevm or platform) and (not bounds or prevm),
@@ -141,7 +154,7 @@ def build(work, code, *, tables=False, mmu=False, c_body=None, rebase=None, plat
     src = shadow.field_overlay(shadow.overlay((pinned/'DarwinBoot.c').read_text()))
     src = shadow.attr_overlay(replace(src, 'SHADOW-FIELD line=', 'SHADOW-TAIL-COMPARE line='))
     source = work/'DarwinBoot.c'
-    source.write_text(overlay(denali_c2_dry.overlay(src), code, tables=tables, mmu=mmu, c_body=c_body, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm_display=vm_display, full_cpus=full_cpus))
+    source.write_text(overlay(denali_c2_dry.overlay(src, tree_size=tree_size, trust_offset=trust_offset), code, tables=tables, mmu=mmu, c_body=c_body, rebase=rebase, platform=platform, prevm=prevm, bounds=bounds, vm_display=vm_display, full_cpus=full_cpus, field_ec0=field_ec0, tree_size=tree_size, trust_offset=trust_offset))
     entry = shadow.MODULE/'OUTPUT/Entry.obj'
     require(sha(entry) == marker_live.ENTRY, 'entry object changed')
     pe = work/('VmDisplay.dll' if vm_display else 'PreVmBounds.dll' if bounds else 'PreVm.dll' if prevm else 'Platform.dll' if platform else 'Rebase.dll' if rebase is not None else 'CEntry.dll' if c_body is not None else

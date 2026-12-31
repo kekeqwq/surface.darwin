@@ -1,0 +1,517 @@
+{
+  "scope": "CPU0 PPI27 BPR. Replace the faulting HPPIR1 read with a non-acknowledging BPR1 read and retain more of the existing CTLR sample. Single-CPU diskless controls, independent virt EFI, and actual field driver build and menu rehearsal. No Surface execution.",
+  "status": "verified_bpr_tcg",
+  "predecessor": "evidence/denali-timer-syndrome-live.json",
+  "commands": [
+    "python3 -Bu tools/denali_timer_syndrome_tcg.py --bpr",
+    "python3 -Bu tools/denali_timer_snapshot.py --bpr --build build/GenFw-local build/timer-bpr-tcg-tueo4gnx"
+  ],
+  "tcg_capture": "build/timer-bpr-tcg-tueo4gnx",
+  "tcg_sha256": "2b9425d8e04f66de613f983ab28dd370d5c5a798b11813115e7256213112af83",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "headers": {
+    "timer_syndrome.inc": "8525422e57f431077016f02dc1fed9da218c8121906e10c2e9d3e4c01fe20cad",
+    "timer_icc_check.inc": "f28a2c74e1d2803aebd3d3d1b5da33160199019bb11c7f3e1160349d168ce172",
+    "timer_preflight.inc": "979c4eaff5fbd7e5e61865cbb5b74a30a4b8aa0a9952c99a0ccfa9a8efae12c4",
+    "denali_timer_gtdt.h": "b53089ee69e7f130dabbb6f797bc8d84aa60d2dc4da03dc40fff30a3d9a0d2a0",
+    "denali_marker_gate.c": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6"
+  },
+  "diskless_cases": [
+    "idle",
+    "wake",
+    "edge",
+    "timer",
+    "masked-due",
+    "asserted",
+    "enabled",
+    "pending",
+    "active",
+    "combined",
+    "context",
+    "due",
+    "sticky",
+    "matrix",
+    "two-state",
+    "fault",
+    "priority",
+    "no-forward",
+    "no-enable",
+    "reportable",
+    "no-gic",
+    "no-sre",
+    "partial",
+    "udf-00",
+    "udf-04",
+    "udf-08",
+    "udf-0c",
+    "udf-10",
+    "udf-14",
+    "udf-18",
+    "udf-1c",
+    "udf-20",
+    "udf-24",
+    "udf-28",
+    "udf-2c",
+    "udf-30",
+    "udf-34",
+    "udf-38",
+    "udf-3c",
+    "udf-40",
+    "udf-44",
+    "udf-48",
+    "brk-40",
+    "align-40"
+  ],
+  "repeated_cases": [
+    "due",
+    "priority",
+    "no-forward",
+    "no-enable",
+    "reportable",
+    "two-state",
+    "fault",
+    "partial",
+    "no-sre",
+    "no-gic",
+    "udf-00",
+    "udf-40",
+    "udf-44",
+    "udf-48",
+    "brk-40",
+    "align-40"
+  ],
+  "controls": {
+    "idle": [
+      "G00010000000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "wake": [
+      "G10010000000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "edge": [
+      "G01010000000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "timer": [
+      "G00100000000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "masked-due": [
+      "G00111000000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "asserted": [
+      "G00101010000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "enabled": [
+      "G00010100000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "pending": [
+      "G00010010000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "active": [
+      "G00010001000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "combined": [
+      "G11100011000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "context": null,
+    "due": [
+      "G10101010000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "sticky": [
+      "G10101010000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "matrix": [
+      "G10101010000010100001000000000000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011010000011"
+    ],
+    "two-state": [
+      "G00101010000010000001000000100000",
+      "00000000000000001111111110001110",
+      "00000000001100010000011000000011"
+    ],
+    "fault": null,
+    "priority": [
+      "G10101010000010100001000000000000",
+      "00000001000010111111111110001111",
+      "00000000001100010000001110000011"
+    ],
+    "no-forward": [
+      "G00101110000010100001000000000000",
+      "00000001000010111111111110001111",
+      "00000000001100010000011010000011"
+    ],
+    "no-enable": [
+      "G00101010010010100001000000000000",
+      "00000001000010111111111110001111",
+      "00000000001100010000011010000011"
+    ],
+    "reportable": [
+      "G00101110010010100001000000000000",
+      "00000001000010111111111110001111",
+      "00000000001100010000011010000011"
+    ],
+    "no-gic": [
+      "Y00101010000010100001000000000000",
+      "00000001000000000000000000000000",
+      "00000000000000000000000010000000"
+    ],
+    "no-sre": [
+      "Y00101010000010100001000000000000",
+      "00000001000000000000000010000110",
+      "00000000000000000000000010000100"
+    ],
+    "partial": [
+      "C00101010000010100001000000000000",
+      "10000100000000000000000001101001",
+      "00111000000010111000111010000010"
+    ],
+    "udf-00": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00000000000000001000000010000000"
+    ],
+    "udf-04": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00100000000000001000000010000000"
+    ],
+    "udf-08": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00010000000000001000111010000000"
+    ],
+    "udf-0c": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00110000000000001000111010000100"
+    ],
+    "udf-10": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00001000000000001000111010000100"
+    ],
+    "udf-14": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00101000000000001000111010000100"
+    ],
+    "udf-18": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00011000000010111000111010000100"
+    ],
+    "udf-1c": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00111000000010111000111010000010"
+    ],
+    "udf-20": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00000100000010111000111010000010"
+    ],
+    "udf-24": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00100100000010111000111010000010"
+    ],
+    "udf-28": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00010100000010111000111010000110"
+    ],
+    "udf-2c": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00110100000010111000111010000110"
+    ],
+    "udf-30": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00001100000010111000111110000110"
+    ],
+    "udf-34": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00101100000010111000111110000001"
+    ],
+    "udf-38": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00011100000010111000111110000001"
+    ],
+    "udf-3c": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00111100000010111000111110000001"
+    ],
+    "udf-40": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00000010000010111000111110000101"
+    ],
+    "udf-44": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00100010000010111000111110000101"
+    ],
+    "udf-48": [
+      "C00101010000010100001000000000000",
+      "00000000000000000000000001000000",
+      "00010010000010111000111110000101"
+    ],
+    "brk-40": [
+      "C00101010000010100001000000000000",
+      "11101100010110100000000001001111",
+      "00000010000010111000111110000101"
+    ],
+    "align-40": [
+      "C00101010000010100001000000000000",
+      "10000100000000000000000001101001",
+      "00000010000010111000111110000101"
+    ]
+  },
+  "efi_runs": [
+    {
+      "name": "efi",
+      "acpi": "on",
+      "attempt": 1,
+      "console": [],
+      "sha256": {
+        "marker.text": "0035190902c0bfcf1597afbfcf711066b2c14448cf47e0b22d17dda3ac2310ee",
+        "p0.efi": "6410940cd177c2326bcca5271f019f0899300b2718be61a9779a99438d86d165",
+        "serial.log": "818fd0dbba6785455d909685f135179f71debcac1646a5eb9347c019a468637f",
+        "qemu.log": "f556b001cb99acfebefc44f2cde7a8b3b0e23e3cc929b2a95c3287133122532b",
+        "attempt.bin": "16abab341fb7f370e27e4dadcf81766dd0dfd0ae64469477bb2cf6614938b2af",
+        "frame.raw": "b80d895358b2b2d5e07f4513cf51093200a45397be14a188b7269f73f68bb640",
+        "loaded.macho": "f1efd2c4eaf5a40dc71aaa2c618996c6707c17f626a06154e2a013d9d0cd9ace"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000001000111111111111110001110",
+        "00000000001100010000011110000011"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "PPI27_priority": 128,
+        "PFR0_GIC": 1,
+        "PPI27_group_bit": 1,
+        "GICD_RWP": 0,
+        "GICR_RWP": 0,
+        "completed": 6,
+        "ICC": {
+          "SRE_low3": 7,
+          "PMR": 248,
+          "RPR": 255,
+          "IGRPEN1": 0,
+          "CTLR_low2": 0,
+          "BPR1": 7,
+          "CTLR_low21": 35840
+        },
+        "fault": null
+      }
+    },
+    {
+      "name": "efi-repeat",
+      "acpi": "off",
+      "attempt": 1,
+      "console": [],
+      "sha256": {
+        "marker.text": "0035190902c0bfcf1597afbfcf711066b2c14448cf47e0b22d17dda3ac2310ee",
+        "p0.efi": "6410940cd177c2326bcca5271f019f0899300b2718be61a9779a99438d86d165",
+        "serial.log": "a2f3aa6fc4e1165fd13249af17a3482c4c1a2c5c95b65c15e10455dc15af14b8",
+        "qemu.log": "2a0f2903ef9b0fe23e4ad5e0fd099c63a4a56357de48a1237145240e8620342c",
+        "attempt.bin": "16abab341fb7f370e27e4dadcf81766dd0dfd0ae64469477bb2cf6614938b2af",
+        "frame.raw": "b80d895358b2b2d5e07f4513cf51093200a45397be14a188b7269f73f68bb640",
+        "loaded.macho": "f1efd2c4eaf5a40dc71aaa2c618996c6707c17f626a06154e2a013d9d0cd9ace"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000001000111111111111110001110",
+        "00000000001100010000011110000011"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "PPI27_priority": 128,
+        "PFR0_GIC": 1,
+        "PPI27_group_bit": 1,
+        "GICD_RWP": 0,
+        "GICR_RWP": 0,
+        "completed": 6,
+        "ICC": {
+          "SRE_low3": 7,
+          "PMR": 248,
+          "RPR": 255,
+          "IGRPEN1": 0,
+          "CTLR_low2": 0,
+          "BPR1": 7,
+          "CTLR_low21": 35840
+        },
+        "fault": null
+      }
+    },
+    {
+      "name": "stale",
+      "acpi": "on",
+      "attempt": 2,
+      "console": [],
+      "sha256": {
+        "marker.text": "0035190902c0bfcf1597afbfcf711066b2c14448cf47e0b22d17dda3ac2310ee",
+        "p0.efi": "b3c8b97e3d63f9e28249bec9e3c709d4143d84ead6421d6166243649c53c4211",
+        "serial.log": "818fd0dbba6785455d909685f135179f71debcac1646a5eb9347c019a468637f",
+        "qemu.log": "474b1588726e71a212435c44d563b4167fbd0132467e6114164ed49f545a19e5",
+        "attempt.bin": "8a023a9e4affbb255a6b48ae85cc4a7d1a1b9e8e6809fe9e48535c01c1fc071a",
+        "frame.raw": "b80d895358b2b2d5e07f4513cf51093200a45397be14a188b7269f73f68bb640",
+        "loaded.macho": "f1efd2c4eaf5a40dc71aaa2c618996c6707c17f626a06154e2a013d9d0cd9ace"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000001000111111111111110001110",
+        "00000000001100010000011110000011"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "PPI27_priority": 128,
+        "PFR0_GIC": 1,
+        "PPI27_group_bit": 1,
+        "GICD_RWP": 0,
+        "GICR_RWP": 0,
+        "completed": 6,
+        "ICC": {
+          "SRE_low3": 7,
+          "PMR": 248,
+          "RPR": 255,
+          "IGRPEN1": 0,
+          "CTLR_low2": 0,
+          "BPR1": 7,
+          "CTLR_low21": 35840
+        },
+        "fault": null
+      }
+    },
+    {
+      "name": "stale-repeat",
+      "acpi": "off",
+      "attempt": 2,
+      "console": [],
+      "sha256": {
+        "marker.text": "0035190902c0bfcf1597afbfcf711066b2c14448cf47e0b22d17dda3ac2310ee",
+        "p0.efi": "b3c8b97e3d63f9e28249bec9e3c709d4143d84ead6421d6166243649c53c4211",
+        "serial.log": "a2f3aa6fc4e1165fd13249af17a3482c4c1a2c5c95b65c15e10455dc15af14b8",
+        "qemu.log": "8e230d63850f1cc9f23eba3a0a4f4a5e3e4ffeee992797913e6dfa0e4b85f5e4",
+        "attempt.bin": "8a023a9e4affbb255a6b48ae85cc4a7d1a1b9e8e6809fe9e48535c01c1fc071a",
+        "frame.raw": "b80d895358b2b2d5e07f4513cf51093200a45397be14a188b7269f73f68bb640",
+        "loaded.macho": "f1efd2c4eaf5a40dc71aaa2c618996c6707c17f626a06154e2a013d9d0cd9ace"
+      },
+      "rows": [
+        "G10000000000010100001000000000000",
+        "00000001000111111111111110001110",
+        "00000000001100010000011110000011"
+      ],
+      "observation": {
+        "WETMSIPA": "10000000",
+        "GICD_CTLR_low8": 80,
+        "GICD_TYPER_low16": 8,
+        "PPI27_priority": 128,
+        "PFR0_GIC": 1,
+        "PPI27_group_bit": 1,
+        "GICD_RWP": 0,
+        "GICR_RWP": 0,
+        "completed": 6,
+        "ICC": {
+          "SRE_low3": 7,
+          "PMR": 248,
+          "RPR": 255,
+          "IGRPEN1": 0,
+          "CTLR_low2": 0,
+          "BPR1": 7,
+          "CTLR_low21": 35840
+        },
+        "fault": null
+      }
+    },
+    {
+      "name": "wrong-frequency",
+      "acpi": "on",
+      "result": "wrong frequency; aborted and returned to BDS",
+      "sha256": {
+        "marker.text": "0035190902c0bfcf1597afbfcf711066b2c14448cf47e0b22d17dda3ac2310ee",
+        "p0.efi": "6410940cd177c2326bcca5271f019f0899300b2718be61a9779a99438d86d165",
+        "serial.log": "7930029d3d4a3fdd3c566625df76137627b3c62bd4daea551d670912541f4ea8",
+        "qemu.log": "0dc209e6c0fa7d6238c7be507c503e5a5600a1640604a922b4fe39a91eb75b92"
+      }
+    }
+  ],
+  "analysis": [
+    "44 diskless single-CPU scenarios, 16 exact repeats. 18 green, 2 yellow guard stops, 22 cyan local exceptions, 2 earlier stops without rows. Checked complete frames and event sequences. Relative to SYNDROME: the unmodified green cases retain the first two rows and high eight bits of the third. All other frames are identical. No HPPIR or IAR in any diskless trace.",
+    "The independent diskless priority wrapper alone presets ICC_BPR1_EL1 to 6, and reads back 6 in the marker. Other complete diskless cases give 3, including reportable. CTLR[20:0]=0x8c00. Readback is not an interrupt ID, not proof of delivery and not evidence that a Surface write would work.",
+    "Diskless-only controls substitute UDF at all 19 offsets of the guarded sequence, and separately BRK or a misaligned load at +0x40. Match the injected ELF, event prefix, final pixels, precise offset and syndrome. Only +0x44 and +0x48 UDF fixtures show a BPR1 read; neither reports a completed BPR1 or expanded CTLR. The partial data abort at +0x1c is a test-only load.",
+    "The unchanged ICC_TEST virt EFI harness embeds the distinct BPR page. ACPI on/off attempts 1/1, stale 2/2, four green frames with BPR1=7 and CTLR[20:0]=0x8c00. Firmware activity is distinct from the marker tail. 20 MHz rejected before EBS and returned to BDS. None of the values is a substitute for the Denali screen."
+  ],
+  "format": {
+    "row1": "WETMSIPA, GICD_CTLR[7:0], GICD_TYPER[15:0] as in ROUTE. Each group low bit first, white=1, blue=0. Rows 2 and 3 are not the old ROUTE PPI bitmaps.",
+    "normal": "Green: completed 6. Yellow: PFR0.GIC guard (0) or SRE guard (1) stopped. Row 2, bits 0..7 PPI27 priority, 8..15 PMR, 16..23 RPR, 24..27 PFR0.GIC, 28..30 SRE[2:0], 31 IGRPEN1[0]. Row 3, bits 0..20 CTLR[20:0], 21..23 BPR1[2:0], 24 IGROUPR0[27], 25 D.RWP, 26 R.RWP, 27..28 duplicated CTLR[1:0], 29..31 count. Check duplicate bits on green. Do not use the ICC/HPPIR1 interpretation. Early fault or invalid context: no rows.",
+    "cyan_row2": "ESR_EL1[31:0] as one LSB-first word. EC=[31:26], IL=[25], raw ISS=[24:0]. No priority byte or RPR on cyan. No high ESR bits or FAR.",
+    "cyan_row3": "Bits 0..7 ELR_EL1 minus timer_icc_reads in bytes, 8..15 PMR, 16..19 PFR0.GIC, 20..22 SRE[2:0], 23 IGRPEN1[0], 24 IGROUPR0[27], 25 GICD.RWP, 26 GICR.RWP, 27..28 ICC_CTLR_EL1[1:0], 29..31 count. Decode fields only after their ADD; a value may already be packed at a faulting ADD without being counted.",
+    "sites": "Use denali_timer_syndrome_tcg.decode(rows, bpr=True). In marker.text, [0x3e4,0x430) retains the six MRS locations SRE, PMR, RPR, IGRPEN1, CTLR, BPR1. Offset +0x40 now points to d538cc63 (MRS X3, ICC_BPR1_EL1); +0x44 packs the low 3 bits, +0x48 counts. At 0x430 pack 21 bits from X2, not a second CTLR read. No BPR1 or expanded CTLR report on cyan."
+  },
+  "field_bundle": "build/timer-bpr-bundle-y99zwxf5",
+  "manifest_sha256": "be82cb566d70f96513f43d4599f63f9bea39676dd17ba555279136149cba9f6b",
+  "field_raw_link_sha256": "b741e7750837d6208116015e921e414f28b87982262c120627495937d2f2c193",
+  "field_source_sha256": "6a9c32a72b71b25519be9c481799fbf5e615e06ad5b452878d0484cc8031489f",
+  "field_menu_sha256": "f704f4571db431015ec759edb5d528900ffeab263444bf0f56508fd12571b8aa",
+  "field_driver_sha256": "c07293570acccc444d78615d7cebf32ef7907be478a955a5da221e3ad66d7f73",
+  "field_marker_sha256": "92324ed46859ba1b31952ea7c823414c4c68052331ca318ade3f14da375ac6b1",
+  "field_adt_sha256": "7a58e1e6234b3bfc3d8e038fecef7e355c48dafd32a33c063927f66a96bb5b52",
+  "prior_menu_sha256": "1f44f0aeb7f416f9ec9d53a6eeaeb9aef2e0250685f308a844d81f162055c6a9",
+  "prior_receipt_sha256": "ed33c82885400e6cc93e1e49d9d1e84f6ce735ab83d6367c0418f638e1f2c7f0",
+  "genfw_sha256": "e7be589f85db32ec1e12219eed2cac302aa89abc5eeabc99d4fc44e72e642b5a",
+  "menu_serial_sha256": "08f202d080f70d0d5dd5f37e6a6fdfa618f3b56a7c9929406bc430c18086e403",
+  "text_sha256": "d029df2bf07e3862368673223d7b758c3cb7df61f3aa309b07f9319ce3a3fd4f",
+  "gate_sha256": "b3df1116cc0d5bef8d81efbc592b0ff9e3b6605e9ff56ecee1eac588ad90f4c6",
+  "marker_text_sha256": "83ceb3afeee6f29befb3d880cd69c5db5d916866b2a8c0f701604b41de0dc96a",
+  "handler_sha256": "b2a0c4ed95acb36a0a15d0155322b81cb0feb4321e31d5f44d69d936860cfdd7",
+  "field_checks": [
+    "Two raw links match, two GenFw outputs match, SIMD control unchanged. Actual field EFI driver installed by UniXNU in the menu rehearsal. No automatic selection or execution.",
+    "The raw link and GenFw driver each differ from SYNDROME only by the embedded 4096-byte marker and equal-length ARMED label. The executable PE text and EBS gate are unchanged. Marker layout has new BPR packing and relocated branches and literals. The two synchronous vector slots target 0x488, handler range [0x488,0x4c8).",
+    "Only for a synchronous exception with ELR in the ICC sequence: read ELR_EL1 and ESR_EL1, display context, halt. Other synchronous faults use the old handler. No claim of recovery from traps routed above EL1.",
+    "Post-EBS only. Same local vector save/restore and bounded WAKER wake as ROUTE. The marker reads GICR_CTLR, one priority word, PFR0 and guarded ICC fields. No IAR, EOI, DIR, SGI, timer or ICC writes, no interrupt unmask, no pending/active store, no secondary CPU and no internal disk operation.",
+    "No HPPIR0/1 or IAR0/1 MRS with any destination in the field marker. BPR1 is a read, not the ArmCpu initialization write. Treat the value as the EL1-visible configuration, not a direct observation of the physical interface, effective priority split or the cause of the previous HPPIR1 fault."
+  ],
+  "references": [
+    "https://documentation-service.arm.com/static/67eaa4d098aa3c3b6eea7351",
+    "https://support.arm.com/documentation/ddi0601/2026-03/Index-by-Encoding",
+    "https://support.arm.com/documentation/ddi0601/2021-06/AArch64-Registers/ICC-BPR1-EL1--Interrupt-Controller-Binary-Point-Register-1"
+  ],
+  "usb_staged": false,
+  "hardware_execution": false
+}

@@ -1,0 +1,129 @@
+{
+  "scope": "Diskless CPU0 QEMU virt GICv3 timed IMASK controls and separate EFI menu rehearsal; not a physical DWELL run or an IRQ handler test.",
+  "field_bundle": "build/timer-dwell-bundle-7jqkfmt2",
+  "manifest_sha256": "3c536543ac2234fafefc94ba5802a9747a41a4ef9e3a5019f9488d2645684dbb",
+  "tcg_capture": "build/timer-dwell-tcg-etdwlu62",
+  "tcg_sha256": "cb7b6b076ac8bd984e0df805b8adabfc9ae81d37d9a8b76323f385cc4a18e0e6",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "field_marker_sha256": "a212c9d4d9851febdea7c1b65dedd9daa3a8256466f6c58d471d58132bcfd06d",
+  "field_driver_sha256": "0323597220a76ca9a8ec8661b7dc51d404cedfd5f765f4eae3e1b80672bcbea5",
+  "field_menu_sha256": "9377298163c368d1b0dc9fcef749bc4bcd08377f25efcf2fdb7fa8c3f9c2eb60",
+  "prior_menu_sha256": "016fc1a20f672fe12c39fb65b98897303e531749477c69781e4006272c70f530",
+  "prior_receipt_sha256": "b854066613f9cbcc4a471236531827f87a4496599a64673d7cdac926af709b3a",
+  "motivation": "evidence/denali-timer-imask-live.json: PPI27 pending high for 64 reads of unknown total duration. No inference that the physical cause matches an emulator fixture.",
+  "guard": "Same WAKER wake as the snapshot. Require WETMSIPA=10101010, a moving CNTVCT at 19.2 MHz and a fresh CNTV_CTL_EL0=5 before writing CTL=3. Require CTL=7 and compare equal to the entry value at each read. Attempt to restore CTL=1; verify CTL=5, compare, level mode, disabled/inactive PPI27 and pending high. No CVAL, TVAL, PPI, IRQ enable, acknowledge, EOI or DIR writes.",
+  "timing": {
+    "source": "CNTVCT_EL0, not wall-clock time. Each gap starts after DSB/ISB following the previous read.",
+    "min_gap_ticks": [
+      2400,
+      2400,
+      4800,
+      9600,
+      19200,
+      38400,
+      76800
+    ],
+    "min_elapsed_us": [
+      0,
+      125,
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000
+    ],
+    "guard": "Reject backward or out-of-window samples (614400 ticks) or exhausted shared spin budget (8388608). Not a hard upper bound on total execution time.",
+    "tcg": "-icount shift=5,align=off,sleep=on; -d cpu,nochain -dfilter 0x40080644+4 at the existing post-check TB. Verify DAIF, register values and both counter bounds for every read. No instrumentation in the field page.",
+    "source_read_brackets_ticks": [
+      [
+        0,
+        4
+      ],
+      [
+        2409,
+        2416
+      ],
+      [
+        4821,
+        4828
+      ],
+      [
+        9630,
+        9637
+      ],
+      [
+        19238,
+        19245
+      ],
+      [
+        38451,
+        38459
+      ],
+      [
+        76862,
+        76870
+      ],
+      [
+        153675,
+        153683
+      ]
+    ],
+    "sticky_read_brackets_ticks": [
+      [
+        0,
+        5
+      ],
+      [
+        2410,
+        2417
+      ],
+      [
+        4822,
+        4829
+      ],
+      [
+        9631,
+        9638
+      ],
+      [
+        19239,
+        19246
+      ],
+      [
+        38452,
+        38460
+      ],
+      [
+        76863,
+        76871
+      ],
+      [
+        153676,
+        153684
+      ]
+    ]
+  },
+  "rows": [
+    "Status + entry W E T M S I P A. White=1, blue=0 for data rows. Green/yellow require complete measurement and restoration checks.",
+    "Eight masked PPI27 samples from left to right, green if the last bit was 0, yellow if 1. The last bit alone says nothing about earlier samples.",
+    "PPI16..31 from left to right. White iff pending high on entry, low at the last masked read, high on the successful restored PPI27 poll. Observational, not proof of routing. No additional GIC accesses to build this row."
+  ],
+  "controls": {
+    "baseline": "Previous deployed 64-read IMASK page, extra software-pending PPI27 in the wrapper: yellow, no timed rows.",
+    "source": [
+      "00000000",
+      "0000000000010000"
+    ],
+    "sticky": [
+      "11111111",
+      "0000000000000000"
+    ],
+    "other": "Independently set PPI28 stays pending; only PPI27 lights up on row 3.",
+    "refuse": "Wrong frequency, enabled, active, edge, masked, future, disabled or already-awake input: no CNTV writes by marker.",
+    "faults": "Alignment abort before, just after mask, after four samples, or after restore store; spin-budget exhaustion after one sample. No partial lower rows. Fixture-only faults absent in reviewed field page."
+  },
+  "checks": "17 scenarios plus 8 repeats. Matched complete 64-row framebuffer, ordered timer/GIC events, CPU-sample checkpoints and ELF. Raw CPU logs separately hashed; repeats match I/O, ELF and frame digests, and time bounds are checked independently. Old IMASK controls reproduced unchanged in build/timer-imask-tcg-7ieu30kr. Double raw link and GenFw, SIMD conversion control, manual two-entry menu with CPU features default, confirmation and M gate.",
+  "limits": "The screen samples do not cover the intervals. Even eight high samples cannot distinguish a pending latch from other sources, readback behavior or delayed propagation. No clearance to enable or clear any PPI.",
+  "field_runtime": false
+}

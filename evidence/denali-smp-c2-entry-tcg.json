@@ -1,0 +1,10 @@
+{
+  "scope": "QEMU virt HVC C2 XNU fileset; no data disk, hardware execution or deployable payload",
+  "command": "python3 -Bu tools/denali_smp_c2_tcg.py WORKSPACE",
+  "fileset_sha256": "41ca64aa4822c0bfaa77c27bdee2003fb91fe081a41fba475f90e62a0ce0e13b",
+  "captures": ["build/smp-c2-tcg-5yiwo875", "build/smp-c2-tcg-_5q85qq8"],
+  "control": "Both single-vCPU boots observed primary ArmCpu::start, ml_processor_register and cpu_start only. Neither entered finishSecondary, issued a kernel CPU_ON, nor executed arm_init_cpu.",
+  "dual": "Both same-cluster dual-vCPU boots, using the exact same unmodified fileset, observed the primary path then a second ArmCpu::start, finishSecondary, ml_processor_register, processor_dostartup, cpu_start, PE_cpu_start_internal and ArmCpu::startCPU. QEMU recorded PSCI CPU_ON (0xc4000003) from CPU0 to affinity 1 with context 0 and an aligned entry inside the loader-owned span. XNU then executed arm_init_cpu. The ADT contains only affinities 0 and 1, states running and waiting, and PSCI HVC.",
+  "limits": "Proves the secondary registration call path and XNU secondary entry in this C2 fixture. Does not read back the registration or PSCI return values; does not prove scheduler online, timer or either IPI direction in XNU. Does not exercise the separate Denali screen/ArmCpu candidate, whose SMC and CPU1 affinity differ. No change to USB or physical disks.",
+  "host_tests": {"passed": 330, "subtests_passed": 260}
+}

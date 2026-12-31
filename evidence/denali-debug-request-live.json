@@ -1,0 +1,88 @@
+{
+  "scope": "Single physical Surface Pro 11 Denali capture. Does not identify the previous boots or prove a bootable OS.",
+  "status": [
+    "S107",
+    "E004"
+  ],
+  "title": "Denali XNU debug request - terminal test",
+  "photo_sha256": "618089781a47fb22d9ea45511634b55f2a968fce1db80161d73d9300d4a43190",
+  "decode": "build/debug-request-photo-ZKB8rOkn/decode.json",
+  "decode_sha256": "09f70f7e07a0093150bff6aacf0a910a2386e6367f2ef24094ae2f531601dbb7",
+  "replay": "python3 -B tools/denali_request_live.py",
+  "checks": [
+    "two independent 96-bit CRCs",
+    "three projective sample widths",
+    "independent per-byte 9-point sampling",
+    "two phase tag banks and upper CRC phase",
+    "exact readback SHA256 and same build map",
+    "unique LC_FILESET_ENTRY section owners and file offsets"
+  ],
+  "record": {
+    "upper": [
+      "0xb25a08d4",
+      "0xc04e8489",
+      "0xe33faa07"
+    ],
+    "lower": [
+      "0xa49715e0",
+      "0xe7ffdeff",
+      "0xdfe44ddf"
+    ],
+    "request": {
+      "operation": "panic",
+      "phase": 3,
+      "primary_caller": true,
+      "caller_supplied": true,
+      "format_supplied": true,
+      "message_supplied": true,
+      "origin_offset": "0x25a08d4",
+      "text_offset": "0x4e8489"
+    },
+    "fault": {
+      "kc_offset": "0x49715e0",
+      "word": "0xe7ffdeff",
+      "esr": "0x2000000",
+      "saved_mode_daif": "0x3c4",
+      "observer_fpen": 3
+    },
+    "phase": 3,
+    "section_locations": {
+      "trap": [
+        "com.apple.kernel",
+        "__TEXT_EXEC",
+        "__text",
+        "0x515e0"
+      ],
+      "format": [
+        "com.apple.security.AppleImage4",
+        "__TEXT",
+        "__cstring",
+        "0x13d"
+      ],
+      "caller": [
+        "com.apple.security.AppleImage4",
+        "__TEXT_EXEC",
+        "__text",
+        "0x22194"
+      ]
+    },
+    "format": "%s",
+    "runtime_argument_observed": false,
+    "symbol": "_DebuggerTrapWithState+0x110",
+    "fileset_sha256": "375c1734bb9602aeb589a927734e46e17bf1c576439c4d4b5a5bd2e839be64d0",
+    "map_sha256": "959899166e84ebee4770db34c9140467400b3c1183e9b90a1c377ecb2152ab6a",
+    "receipt_sha256": "74f6767cfbdb375338355a85ce0aead63d99c93cf03bc510e73e51bf2562d50e",
+    "photo_sha256": "618089781a47fb22d9ea45511634b55f2a968fce1db80161d73d9300d4a43190",
+    "bitmap_sha256": "66cf52f4eb04ea57339a9152d5eebcaaaa7f7a290de2a441e63b4cb746a5a857"
+  },
+  "finding": "DBOP_PANIC with a primary supplied return address in AppleImage4 code. Format in the same component is exactly %s. First interface store observed after arming, not v2 or return. XNU intentionally issues TRAP_DEBUGGER.",
+  "unknown": [
+    "value of the string argument",
+    "immediate dependency or failed condition",
+    "whether debug output was formatted before or after the trap"
+  ],
+  "surface_executed": true,
+  "system_booted": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

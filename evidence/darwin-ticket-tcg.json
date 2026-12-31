@@ -1,0 +1,329 @@
+{
+  "experiment": "QEMU virt, single CPU, unchanged synthetic FAT, volatile guest-issued storage claim on three warm resets",
+  "ledger": "build/darwin-ticket-ueq285x5/ledger-0jrqy6cj",
+  "verified_sha256": "d91dfffe3d87e4235eea9c78d30319bc0ddad348599ae9004d2e2a912abb04f2",
+  "probes": {
+    "virt_ticket.h": "690f47f6d6fbaadc6874de44be43a4a1de3066cf1e4b488c7cf5c91c4ddd0020",
+    "virt_ticket_efi.inc": "3b5105ec21d663b2646f8c6c4e0422826422dceb6713e4c8de03c3bd7e64afff",
+    "virt_ticket_kernel.inc": "1b7fd674731ad26d3bfd946f80543b95cf37e3701da8ff3eddc30769fab97522",
+    "virt_power.inc": "3872f7d0beb83207f39452c835e3f8e45e85bba1e6525e3ab4c8f843f81eee6a"
+  },
+  "driver": {
+    "BootRng.dll": "5f14271220f08b7584427741b22189df8a80aedbc624208f92f4b20ef796245f",
+    "BootRng.efi": "07bf39638a6346670a9eb0ed568a32789a958d4a097882f68c78744f4535fc16",
+    "DarwinBoot.c": "49928a62efa133ea9aea85b062eebe3a7b5c4e2e2261c3030087bcbec241ed4f",
+    "virt_rng.inc": "f8d6991fd68a068e37aeb67be114047fb8726271e2b69b6cbaa9fdad6c1d8566"
+  },
+  "generated": {
+    "virt_commit.cpp": "2a4fadfa5e184fa91e5bc03922c1cedb0efcb91a067441573547ae7eb7530d2f",
+    "virt_power.inc": "3acec8e694bc72e75ae0127acdd6dbef1c96df02c8159d08aead9effa2bbdc04",
+    "kern_exec.c": "3632d327bdf7851aba121b68e5c8d28bc85f28b92d430c3ea287776106da99a5",
+    "pe_gen.c": "6cb6ad5bcfc48bcc6b98759c27cdbd42993fcfa8de62dc9423a5685d9a05b993",
+    "apfs_mount.c": "1aac1d6b214be19860b71f5d27e518493861d0199576f2f132fbcff8ba4d9148",
+    "commit_bus.inc": "fc63592edd7e333502aaea9465d4071262de62046d87fff2b01c0aef598c9b37",
+    "commit_fixture.h": "dcfb53a4d34eb8efea28e6189514bbe4eaa16904a90009f600fbedeaa662d501"
+  },
+  "device": "pci-testdev,addr=0x5,membar=4096,membar-backed=on",
+  "order": [
+    "create",
+    "reopen",
+    "drop",
+    "empty"
+  ],
+  "results": {
+    "boots": {
+      "create": {
+        "claim": "914581202a0c931348b4232922e677f4c25ec305bc46d85075bf94d30f462f1c",
+        "controller_stopped": true,
+        "el0": 24,
+        "events": [
+          [
+            1,
+            0,
+            1,
+            292
+          ],
+          [
+            2,
+            0,
+            8194,
+            556
+          ],
+          [
+            3,
+            0,
+            1,
+            1
+          ]
+        ],
+        "flushes": 3,
+        "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+        "next": "48e50637bda828b52a697088a3ae1fc3de76e21bd231cd239a3a2487a041f6d9",
+        "output": "af6147cc580babef595def6aabb030549261b53b61afdf3ad304610ba63547a5",
+        "power": {
+          "action": 1,
+          "global_flags": [
+            524288,
+            524288
+          ],
+          "guest_exit": "warm reset",
+          "how": 0,
+          "normal_sync": true,
+          "nvram_sync": "kIOReturnNotReady",
+          "psci": "0x84000009",
+          "scratch_flags": 0
+        },
+        "reads": 556,
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "ticks": 5,
+        "writes": 34
+      },
+      "drop": {
+        "claim": "889c9fe56f0d8f8b006236092e2c00790b950d8f72d6306b53b9124a588a7d05",
+        "controller_stopped": true,
+        "el0": 26,
+        "events": [
+          [
+            1,
+            2,
+            2,
+            292
+          ],
+          [
+            2,
+            2,
+            8194,
+            585
+          ],
+          [
+            3,
+            2,
+            1,
+            3
+          ]
+        ],
+        "flushes": 1,
+        "input": "468ed9279582d4ffebd4e0bee461dafd6e25b1e9f7364d12c64b1cbdbbe18dac",
+        "next": "953e1956f65c33438c0bf060607f204ec71c717ba50816af6c0ec435aac2d83a",
+        "output": "6a0bac4c8d30d08884bd56cc76706c825e432d3e9c079e5ff3e99f03df1e75f1",
+        "power": {
+          "action": 1,
+          "global_flags": [
+            524288,
+            524288
+          ],
+          "guest_exit": "warm reset",
+          "how": 0,
+          "normal_sync": true,
+          "nvram_sync": "kIOReturnNotReady",
+          "psci": "0x84000009",
+          "scratch_flags": 0
+        },
+        "reads": 585,
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "ticks": 5,
+        "writes": 21
+      },
+      "empty": {
+        "claim": "953e1956f65c33438c0bf060607f204ec71c717ba50816af6c0ec435aac2d83a",
+        "controller_stopped": true,
+        "el0": 25,
+        "events": [
+          [
+            1,
+            3,
+            2,
+            292
+          ],
+          [
+            2,
+            3,
+            8194,
+            584
+          ],
+          [
+            3,
+            3,
+            0,
+            0
+          ]
+        ],
+        "flushes": 1,
+        "input": "6a0bac4c8d30d08884bd56cc76706c825e432d3e9c079e5ff3e99f03df1e75f1",
+        "next": "2dad2885d970df176923fa1e5a0cf18f2da46ded8c6e98d365a344bd9baa88fe",
+        "output": "4652edc5e13a3e303b81877f8d0206c176a380a4ee41292cedc641a251f0df9b",
+        "power": {
+          "action": 0,
+          "global_flags": [
+            524288,
+            524288
+          ],
+          "guest_exit": "powered off",
+          "how": 8,
+          "normal_sync": true,
+          "nvram_sync": "kIOReturnNotReady",
+          "psci": "0x84000008",
+          "scratch_flags": 0
+        },
+        "reads": 584,
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "ticks": 5,
+        "writes": 12
+      },
+      "reopen": {
+        "claim": "48e50637bda828b52a697088a3ae1fc3de76e21bd231cd239a3a2487a041f6d9",
+        "controller_stopped": true,
+        "el0": 25,
+        "events": [
+          [
+            1,
+            1,
+            2,
+            292
+          ],
+          [
+            2,
+            1,
+            8194,
+            581
+          ],
+          [
+            3,
+            1,
+            1,
+            2
+          ]
+        ],
+        "flushes": 1,
+        "input": "af6147cc580babef595def6aabb030549261b53b61afdf3ad304610ba63547a5",
+        "next": "889c9fe56f0d8f8b006236092e2c00790b950d8f72d6306b53b9124a588a7d05",
+        "output": "468ed9279582d4ffebd4e0bee461dafd6e25b1e9f7364d12c64b1cbdbbe18dac",
+        "power": {
+          "action": 1,
+          "global_flags": [
+            524288,
+            524288
+          ],
+          "guest_exit": "warm reset",
+          "how": 0,
+          "normal_sync": true,
+          "nvram_sync": "kIOReturnNotReady",
+          "psci": "0x84000009",
+          "scratch_flags": 0
+        },
+        "reads": 581,
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "ticks": 5,
+        "writes": 26
+      }
+    },
+    "efi": {
+      "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+      "EFI/UniXNU/Payloads/DarwinBoot.efi": "07bf39638a6346670a9eb0ed568a32789a958d4a097882f68c78744f4535fc16",
+      "EFI/UniXNU/Payloads/kernel.macho": "cec68cd79af0e046584640c5cf6f92786c8d0049626e64beef6bf6b116bd8792",
+      "EFI/UniXNU/Payloads/kernel.macho.adt": "a02aea82b92e83f6a53e215eb37bb7f1c6d9f49d6b209db5ee1ea9975c31d3b2",
+      "EFI/UniXNU/Payloads/kernel.macho.trustcache": "d620567b5f14bb02b608a6823773049f9a86f5b47e8a7ca7ddafbf495542990a",
+      "EFI/UniXNU/Payloads/scratch.bin": "f02a1f444e47c1cfbbef7c9021242877a3451a69631c58d2407971a6b79a3b71",
+      "EFI/UniXNU/unixnu.toml": "496545ae400d1fc70d12e2be2bee3a7ce446d42749b65dd7daabcb77e82f4de9"
+    },
+    "kernel_marker_pages": [
+      165
+    ],
+    "logs": {
+      "cpu.log": "6167d20f4d2a86ecde8ab787941f4721ee1d8b1400beaa986d64115d61374882",
+      "create.zlib": "51a77a011bb25291ebf6d3deed152d19253332d37478d5a22ba1e356a9de8b1a",
+      "drop.zlib": "2126d827b552c96cbd269bb66c50f6b38880c839e8abfe1c9989fb20f4914bc8",
+      "empty.zlib": "398edc738b7a81f34fba7a708d6fc5edb26d709d128d3a8599ec80f311aa777d",
+      "reopen.zlib": "8581b55c67bd0d6e172371a8965fdf6e34d04287938503a44b8adfc582f2f101",
+      "run.json": "1c602b2bc7720ced023327aff07e8ff94057f50a59adc2df44edcac376f4171e",
+      "serial.log": "caca23a902b9ad0eac9d5cf2660062417feb45d879e698b4fb3adac801f9a26c"
+    },
+    "original_file_page": 176,
+    "qemu_exit": 0,
+    "qemu_pid": 59740
+  },
+  "host_restage": false,
+  "host_serial_commands": true,
+  "host_observes_before_restart": true,
+  "writable_warm_resume": true,
+  "cold_resume": false,
+  "nvram_saved": false,
+  "surface_executed": false,
+  "usb_staged": false,
+  "install_ready": false,
+  "erase_authorized": false,
+  "observations": [
+    "A single QEMU process, one freshly created 64 MiB synthetic NVMe, one read-only synthetic FAT. First boot is provisioned for the blank window only. No later EFI, ADT, menu or drive input from the host. Host checks stable snapshots and sends fixed serial commands including restart/off.",
+    "The firmware reads the 4 KiB volatile BAR2 on QEMU pci-testdev 00:05.0. It selects create for empty RAM or applies only the next store digest and reopen arguments to in-memory copies. Runtime RNG transfer, XNU copy and clear observed on all four boots.",
+    "Before arming the write fence, XNU compares the complete window to the independent claim, checks PCI RAM again and marks it busy. Only completed FUA writes update the expected page digests. After successful unmount and final Flush it rereads both GPTs and 8194 pages (259 reads), comparing each page and computing the next window digest.",
+    "Each full input and output digest from XNU matches the corresponding private raw snapshot. No NVMe request after STOP. Publication is bracketed by the final power dispatch and reset HVC. Last boot powers off without a successor. User file page 176 survives unlink as residual bytes; the kernel marker is separate."
+  ],
+  "limits": [
+    "The mailbox is volatile test RAM, not a durable log, NVRAM, authentication mechanism or anti-rollback protection. No arbitrary device, production boot or physical storage tested. Generation limit is three resets.",
+    "Custom static PID 1 and child with a dedicated development module, read-only md0 and synthetic role-0 APFS store. No Apple userspace, Data-role volume, cold recovery or installation. No seed values or seed digests reported."
+  ]
+}

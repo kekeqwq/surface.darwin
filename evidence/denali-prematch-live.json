@@ -1,0 +1,192 @@
+{
+  "scope": "IMG_0292. Title checked visually on the complete original. Static code boundaries are not a PC trace.",
+  "photos": {
+    "source.HEIC": "d1e5c4aaae11a29fdc4d52e141fe728ecedc44ebb3bd4c823c320be72c6d3c95",
+    "display.bmp": "68c1e6df9d81b0e14bb0e5b803db93f1bb2547bac0e6561556ddbc5577e62ad0"
+  },
+  "manual_entry_seen": "Denali XNU pre-match - terminal test",
+  "menu_args_from_receipt": "window-auto=0",
+  "inputs": {
+    "tools/denali_prematch_live.py": "5706c1743143ead6316ece187f28e60e9a0f36f53db72619769248d80c189709",
+    "tools/denali_oblique_photo.py": "d1dddf3c8ac01fd594eaadbffef6dd4019509f6bf56de60bbd8b1ac293305a7f",
+    "tools/denali_frame_photo.py": "9968b95e0941e8d317354b83a975ae3ac1cdfac1297d0a3446dbff2380e35db3",
+    "tools/denali_wire_photo.py": "632753c1e59eb84f478135ae129678c4b41dd510ab176cd8de0c53eae06fe56b",
+    "tools/denali_interval_photo.py": "48528c8fe1bc03862050d0e2190b4e48720054043c86cf341b31f45ea0970c7b",
+    "tools/denali_prematch_layout.py": "29cb6146b03ba9f21613f08af66e8d70abb03ac38745fafe471f5449afbdcc56",
+    "tools/denali_prematch_receipt.py": "43f5be00fa3beab5370ffe9ee9128289dc7d76886805798eb6b1c81a8b0cac34",
+    "tools/denali_prematch_usb.py": "c1289b6f13cad161bf0cb5f4dcde111db3114ce1adfa2fc567e4717a7e378b66"
+  },
+  "usb_evidence_sha256": "f16baf948b857edf523dd49279e4fc334b059385f837e7bfe3cf03be7112045b",
+  "receipt_sha256": "46715f96e9be2ee17d70c7545d3df52f43ea62e20da6979ee9effe7c8aeda625",
+  "fileset_sha256": "1b07ac5f65ade9f0e9cf1478f463baa6727df565a22fa0948eb66fc61b111959",
+  "prior_observation_sha256": "93b21735e83c4c8865b934cbeb4626999adff77cbc4a883684f762cfd6cd51ed",
+  "record": {
+    "step": 137,
+    "phase_on_return": 11,
+    "phase": 15,
+    "result_u32": 0,
+    "init": true,
+    "loaded": true,
+    "static": 2,
+    "engineering": 1,
+    "words": [
+      3535471105,
+      0,
+      4287216532
+    ],
+    "crc16": 48020,
+    "lower_42_to_49": [
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white"
+    ],
+    "lower_126_to_135": [
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green"
+    ],
+    "return_tiles": [
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan"
+    ],
+    "extra_centers": [
+      "green",
+      "green"
+    ],
+    "label": "S137",
+    "glyphs": {
+      "label": "S137",
+      "same_complete_grid": 130,
+      "candidate_grids": 177,
+      "radii": [
+        0,
+        1,
+        2
+      ],
+      "first_center": [
+        167.0,
+        1071.5
+      ],
+      "pitch": [
+        5.34375,
+        5.21015625
+      ],
+      "slope": -0.023391812865497075,
+      "shear": 0.08430799220272948,
+      "brightness": [
+        143,
+        211
+      ]
+    },
+    "tag_rgb": [
+      [
+        0,
+        206,
+        95
+      ],
+      [
+        14,
+        207,
+        99
+      ],
+      [
+        17,
+        204,
+        95
+      ],
+      [
+        0,
+        205,
+        96
+      ]
+    ],
+    "extra_xy": [
+      [
+        972,
+        1096
+      ],
+      [
+        993,
+        1096
+      ]
+    ]
+  },
+  "static_boundaries": {
+    "continuations_not_execution": {
+      "s48.return": "0x5263dcc",
+      "s126.return": "0x5263dd4",
+      "s127.return": "0x5263de0",
+      "s128.return": "0x5263e10",
+      "s49.return": "0x5263e1c",
+      "s129.return": "0x4b89398",
+      "s130.return": "0x4b89408",
+      "s131.return": "0x4b89430",
+      "s132.return": "0x4b8945c",
+      "s133.return": "0x4b894a4",
+      "s134.return": "0x4b97f1c",
+      "s135.return": "0x4b97f40",
+      "mbuf.return": "0x5263dd8",
+      "log.return": "0x5263e08",
+      "lock.return": "0x5263e14",
+      "finalize.return": "0x4b97f14",
+      "deferred.return": "0x4b97f2c",
+      "prefix.return": "0x4b893bc",
+      "prelink.return": "0x4b89428",
+      "plkdata.return": "0x4b89454",
+      "alloc.return": "0x4b8946c",
+      "stack.return": "0x4b89474",
+      "bootdata.return": "0x4b8949c",
+      "dataconst.return": "0x4b894cc",
+      "list.return": "0x5263e20",
+      "post.return": "0x5263e24",
+      "postlog.return": "0x5263e50",
+      "pelog.return": "0x5263e78",
+      "s136.return": "0x5263e80",
+      "pe.return": "0x5263e84",
+      "zalloc.return": "0x51ee180",
+      "s137.return": "0x51ee188",
+      "run.return": "0x4a1d2bc",
+      "draw.return": "0x49c0afc"
+    },
+    "hint_arg": "0x4b89030",
+    "matching_tail_branch": "0x51ee19c",
+    "matching_entry": "0x50e9770",
+    "terminal_stage": 137,
+    "wfe_sites": [
+      "0x49c0b20",
+      "0x49c0b28",
+      "0x49c0b38"
+    ]
+  },
+  "glyphs": "Original fixed-pitch reader rejected. Affine fit uses S and band geometry, three radii, exact glyphs.",
+  "machine_lockdown_returned": true,
+  "s049_observer_returned": true,
+  "post_wrappers_returned": true,
+  "post_test_execution_known": false,
+  "zalloc_iokit_lockdown_returned": true,
+  "stop_before_StartIOKitMatching": true,
+  "s137_observer_return_observed": false,
+  "matching_observed": false,
+  "irq_delivery_proven": false,
+  "bsd_observed": false,
+  "userspace_observed": false,
+  "install_ready": false
+}

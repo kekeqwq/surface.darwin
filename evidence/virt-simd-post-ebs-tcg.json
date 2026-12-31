@@ -1,0 +1,9 @@
+{
+  "command": "python3 -Bu tools/handoff_pixels.py --simd (pinned QEMU 11.1.2 on PATH)",
+  "run": "build/handoff-pixels-vgesaxn6",
+  "scope": "TCG with pinned UniXNU/DarwinBoot RELEASE chain, real ExitBootServices in the simulated firmware, synthetic payload only. No Apple kernel or physical media.",
+  "observation": "The synthetic payload reaches EL1 with the existing handoff guards satisfied, explicitly enables AdvSIMD access, checks both 64-bit halves, restores CPACR_EL1 and only then draws the full 64x64 checkerboard. Serial reports actual GOP boot video after ExitBootServices PASS.",
+  "frame": {"width": 800, "height": 600, "tile_sha256": "ce810a56212fd98b4f3b4fcb233bda78d4a9d37d2db0e3063b211fece39b8c28"},
+  "controls": "After factoring the arithmetic into probe/simd_check.inc, tools/virt_simd.py was freshly run in build/virt-simd-kukr790e: enabled passes both halves; disabled reports EC=07 at the first instruction, twice each.",
+  "limits": "Simulated post-handoff execution with explicit enable is not a test of inherited CPACR state. No Surface-specific payload built or deployed. Does not identify the cause of S107/E014."
+}

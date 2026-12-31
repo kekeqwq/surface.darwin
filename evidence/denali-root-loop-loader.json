@@ -1,0 +1,43 @@
+{
+  "scope": "Host byte and layout checks only. Attribute callbacks are simulated. No physical mapping or handoff.",
+  "inputs": {
+    "tests/denali_root_loop_loader.c": "7e2a04b685d2ce76ce65468f22f99eca7f8da40c8b4500f950b188c31f3adb99",
+    "tests/denali_parser_host.h": "adcbbce5877b361c2f3a76fd647bd4a0e0491b982895340aa9199b681833409d",
+    "probe/denali_head_attrs.h": "cf1916d958cb357736d1895b4ba40b5fb32c5c401ff1ad6b2d646060ba82fc47",
+    "tools/denali_root_loop_loader.py": "672330d8a8c2e5c190847683626d08cee92d6c6146562416595705273f28cc80"
+  },
+  "candidate_sha256": "4a20acc4697637552776ab46df48b04f3a92bf651549211f7c1cedc636870e67",
+  "compiled_fragments": {
+    "field-compare.inc": "34b11ec53bddc8244d532039b8e9c753e1b2925aeb05ef5def8619920ae71957",
+    "field-copy.inc": "e60230a22781003bc232ef092ee88c367f31a379d207f1dd140e38e244b5c11f",
+    "field-entry.inc": "85ec00910ac42cf55781a7a92e83e796d1337f54111c232d494a0b5b358d6879",
+    "field-layout.inc": "f9549243a0febdc4c8e70c6f11b573d9cb8d1438298c62a81b6303c10145b4e0",
+    "offsets.inc": "9f4c7cbb6e29e28acfae6520783bf45aeb3cff6cac7293600f12d478c4ddaa4c",
+    "pinned-parser.inc": "8ab78e3ade8205718889dfa00070aa4fa1666d14d360b1a59a89cb9a5b554d84"
+  },
+  "loader_source_sha256": "d45a28a62b3cd3ffd58d91d22b915606b87e016136d0c1719177540e62a553ef",
+  "segments": 10,
+  "fileset_bytes": 142622720,
+  "copied_bytes": 136986624,
+  "head_bytes": 243761152,
+  "projected_entry": "0x884b98488",
+  "projected_boot_args": "0x888808000",
+  "attribute_queries": 88,
+  "attribute_reads": 176,
+  "unique_pages": 105,
+  "incompatible_inputs_rejected": [
+    "S137 field",
+    "narrow TCG",
+    "wide TCG"
+  ],
+  "truncated_inputs_rejected": [
+    "fileset",
+    "ADT",
+    "trustcache"
+  ],
+  "changed_body_controls_rejected": 67,
+  "read_protected_page_controls_rejected": 105,
+  "address_and_undefined_sanitizers": true,
+  "firmware_verified": false,
+  "usb_access": false
+}

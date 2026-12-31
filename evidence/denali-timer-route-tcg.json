@@ -1,0 +1,86 @@
+{
+  "scope": "Three separate controls: GTDT reader in a test EFI application on QEMU, marker assembly in a diskless virt wrapper, and final two-item EFI menu hold. No Surface ROUTE execution or combined firmware-to-marker run claimed.",
+  "field_bundle": "build/timer-route-bundle-vj5qnjdx",
+  "manifest_sha256": "266f46412f6cf6c68d148eb2f478b22f17ed94e6d190105cb05eab35f18c6112",
+  "tcg_capture": "build/timer-route-tcg-gzs1hgwi",
+  "tcg_sha256": "583896ec020969c174eb6645cccda1e51c84f86ede52822ca6e4de3085d28670",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "field_marker_sha256": "dfc1575ab7fe433f6e752cb67879f601aeba4548d767cc1ca7bcbe1195d62dbe",
+  "field_driver_sha256": "dd5306bd90b50be2033ec9c0692cf5cc1d2cb2f9a9d5c5dcdaeee1c8d201e2c8",
+  "field_menu_sha256": "60d0dca148ed2aa8018df806144c09165e44af4e15dd0857a87e9791d41e6619",
+  "prior_menu_sha256": "9377298163c368d1b0dc9fcef749bc4bcd08377f25efcf2fdb7fa8c3f9c2eb60",
+  "prior_receipt_sha256": "b67e818318a398386fa20ed41fc00e45659ec02a4cf603e7e22aa6fbae55e7c7",
+  "motivation": "DWELL live: 8 reads spanning at least 8 ms saw pending, no PPI16..31 met the three-point predicate. Check the firmware declaration and visible interrupt state independently. Do not infer a sticky latch, or clear/reprogram anything to force a match.",
+  "reference_data": "evidence/denali-timer-route-reference.json",
+  "references": [
+    {
+      "finding": "The local Denali Linux DT sample in evidence/surface-host.txt lists INTIDs [29,30,27,26]. In the Linux binding, the third PPI is EL1 virtual: 16 + 11 = 27. This is not an ACPI or firmware observation.",
+      "sources": [
+        "https://github.com/torvalds/linux/blob/v6.18/arch/arm64/boot/dts/qcom/x1e80100.dtsi",
+        "https://github.com/torvalds/linux/blob/v6.18/Documentation/devicetree/bindings/timer/arm,arch_timer.yaml"
+      ]
+    },
+    {
+      "finding": "CNTV_CTL_EL0.ISTATUS is independent of IMASK. A read of 7 is consistent with an enabled, due timer with its interrupt output masked.",
+      "source": "https://developer.arm.com/documentation/ddi0601/latest/AArch64-Registers/CNTV-CTL-EL0--Counter-timer-Virtual-Timer-Control-Register"
+    },
+    {
+      "finding": "Disabled is not equivalent to not pending. Reading GICR_ISPENDR0 or GICR_ICPENDR0 reports pending state, not an independent software latch probe.",
+      "source": "https://developer.arm.com/documentation/ihi0069/latest/"
+    },
+    {
+      "finding": "GICR_IGROUPR0 can read as zero for non-secure accesses when GICD_CTLR.DS=0. Record CTLR low byte and TYPER low half in the same boot. CTLR[6] is RES0, not a DS alias in the two-state Non-secure view. Do not assign group or ownership from zeros.",
+      "source": "https://developer.arm.com/documentation/ddi0601/latest/External-Registers/GICR-IGROUPR0--Interrupt-Group-Register-0"
+    }
+  ],
+  "firmware": {
+    "header_sha256": "b53089ee69e7f130dabbb6f797bc8d84aa60d2dc4da03dc40fff30a3d9a0d2a0",
+    "test_app_sha256": "d3dcd18afde50028f9594e5ab2f405d079d0c4fc340ef634220ce54e772fe3f0",
+    "serial_sha256": {
+      "on": "d8f532a4ba129ece83ff3b548b5ec1af870c5972d1295b2509940e9f8281cde0",
+      "off": "c0b3953e300e0b48ce144c55e0fdc1115aa52c51484679f0767faa6c9ee85e1e"
+    },
+    "results": "ACPI on: virtual 27, non-secure physical 30, virtual flags bit 0 clear. ACPI off: no ACPI. Both return to BDS. Test-only application is not in the deployment.",
+    "limits": "Only ACPI 2.0 config GUID with bounded WB descriptor coverage, RSDP checksums and checksummed XSDT and unique GTDT v2/3. Unsupported, unsafe and missing tables produce unavailable, no default. The field driver reports before the M gate, not between final map and EBS. No timer addresses or interrupt number derived from ACPI is used to program hardware."
+  },
+  "marker": "CPU0 only, DAIF masked. Wake WAKER if necessary. Sample CONFIG, CNTV_CTL, ENABLE, PENDING, ACTIVE, IGROUPR0, GICD_CTLR and GICD_TYPER. No CNTV writes, no distributor or SGI/PPI writes, no IRQ delivery, no IAR, EOI, or secondary core.",
+  "rows": [
+    "Green completion tile, then WETMSIPA, GICD_CTLR bits 0..7, GICD_TYPER bits 0..15 (bit 0 first). SecurityExtn is the eleventh TYPER tile.",
+    "Pending and active, each PPI16..31 in ascending INTID order.",
+    "IGROUPR0 raw and enable, each PPI16..31 in ascending INTID order."
+  ],
+  "matrix_control": {
+    "entry": "10101010",
+    "color": "0xff00ff00",
+    "PAGI": [
+      "0010000000010100",
+      "0000100000001000",
+      "1000010010010001",
+      "0100000000000010"
+    ],
+    "GICD_CTLR_bits": "00001010",
+    "GICD_TYPER_bits": "0001000000000000",
+    "elf_sha256": "9e08fa30b9e25c65b028d7706fb27ebee915b123fea61b2dbd46818ccd812f72",
+    "trace_sha256": "ecb8bcc6919d3c0b41f9fe407fb9d61c3a488cd44777adc6577333a73ca90d2b",
+    "frame_sha256": "4bdd289c91af1cad16053cf6585f20c4705db84f0cba77bdd80c756821cfe8ae"
+  },
+  "two_state_control": {
+    "entry": "00101010",
+    "color": "0xff00ff00",
+    "PAGI": [
+      "0000000000010000",
+      "0000000000000000",
+      "0000000000000000",
+      "0000000000000000"
+    ],
+    "GICD_CTLR_bits": "00001000",
+    "GICD_TYPER_bits": "0001000000100000",
+    "elf_sha256": "6d48a1b6a58c3f21d73c7ac662d282541bd45c234e950a3d35bc1ebef312e49a",
+    "trace_sha256": "bbb2e9b5967479ae07b0c5a0dfd80a78fc798b2885876a90d544787a110b4dde",
+    "frame_sha256": "54443330cf6f2d5599cc31ee07aa1d4a7461b0453b9f40a84aeb608fe5d4f537"
+  },
+  "two_state_observation": "Only the QEMU secure=on test wrapper seeds and reads back Group 1NS PPI27 and Secure pending PPI28. The unmodified TCG marker then runs at NS EL1: pending shows PPI27 only, IGROUPR0 is zero, CTLR=0x10 and TYPER=0x037a0408. No EL3 setup in the field driver or marker. The ordinary due case reads CTLR=0x50, TYPER=0x037a0008.",
+  "checks": "16 cases + 5 repeats (due, sticky, matrix, two-state, fault). Verify the complete frame, ordered traces (including fixture vs marker security states), ELF, and field equivalence modulo boot_args, physical base, FB, GICR and GICD. No partial data on group-read fault or wrong frequency. Legacy snapshot and DWELL regressions matched. Two raw links, two GenFw conversions, reference driver conversion and EFI manual menu verified. No ROUTE media staging.",
+  "limits": "The due and sticky controls have identical screens on this read-only PPI survey. Raw masks cannot identify the source of a pending bit, ownership or handler delivery. This is not a masked-pulse experiment or XNU.",
+  "field_runtime": false
+}

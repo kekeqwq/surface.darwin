@@ -1,0 +1,19 @@
+{
+  "scope": "Read-only PPI27 precondition probe, QEMU virt only; no physical hardware.",
+  "capture": "build/timer-preflight-tcg-lzkc9muy",
+  "states": {
+    "quiescent": "green 0xff00ff00; all entry conditions pass, no CNTV/GIC write by the marker",
+    "context": "gray 0xff909090; CNTFRQ 20 MHz instead of 19.2 MHz",
+    "waker": "blue 0xff0000ff; GICR_WAKER busy",
+    "enabled": "yellow 0xffffff00; PPI27 ISENABLER0 bit 27",
+    "pending": "red 0xffff0000; PPI27 ISPENDR0 bit 27",
+    "active": "cyan 0xff00ffff; PPI27 ISACTIVER0 bit 27",
+    "edge": "magenta 0xffff00ff; ICFGR1 bit 23 edge-triggered",
+    "cntv": "purple 0xffa000ff; CNTV_CTL enable bit set with far-future compare"
+  },
+  "observation": "Each state was frame-checked byte-for-byte and trace-checked: no PPI27 level change, no ICC_IAR/ICC_EOIR/SGI, and CNTV writes only from fixture setup. quiescent, enabled and cntv repeated identically. The probe leaf has no stores, calls or CNTV/GIC writes; it only reads DAIF, CurrentEL, MPIDR, CNTFRQ, CNTV_CTL and the CPU0 redistributor frame.",
+  "field_bundle": "build/timer-probe-bundle-x_x297js",
+  "field_menu_sha256": "ea8da0511bece1cad76c3d40da8720a1b84deb717b2853d5c953fb0e9d2e1c0f",
+  "prior_menu_sha256": "4626f0328d1feb337edb9e7b57a52e55677cbf4fb4cc2908275b32c8029e88da",
+  "limits": "A green physical result only proves the entry state was quiescent at probe time; it does not arm the timer or prove delivery. The physical blue result from the timer-line test maps to one of these eight states, distinguished by the next photo."
+}

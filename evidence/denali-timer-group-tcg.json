@@ -1,0 +1,62 @@
+{
+  "scope": "New diskless QEMU-only DWELL replay motivated by the separate owner ROUTE survey. Not a reconstruction of the hardware state at the earlier DWELL boot. No field payload change or new media deployment.",
+  "command": "python3 -Bu tools/denali_timer_mask_tcg.py --group-control",
+  "capture": "build/timer-group-tcg-jgv4bsye",
+  "manifest_sha256": "f4417f8be4e20b9e7e556102e54f28d0c7d8608c1afcd1ebdbe535eff9e02ff4",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "field_dwell_sha256": "a212c9d4d9851febdea7c1b65dedd9daa3a8256466f6c58d471d58132bcfd06d",
+  "tcg_marker_text_sha256": "819be4887eb247282ed16aa4d486836580e16e41d5e2eb0429b8d03fafe69006",
+  "motivation": "evidence/denali-timer-route-live.json",
+  "fixture": "AArch64 virt, GICv3, 1 CPU, 19.2 MHz. Wrapper reads CTLR=0x50 and TYPER=0x037a0008; writes and reads back GICR_IGROUPR0=0 or 0xffff0000. Both forwarding groups disabled, PPI27 disabled. In sticky only, the wrapper also sets PPI27 pending in software. The timer is enabled and due at marker entry. All set-up writes are QEMU-only.",
+  "boundary": "Matched ARE=1, DS=1, SecurityExtn=0, forwarding disabled, PPI27 disabled, PPI group bits in G1 fixtures. CTLR low byte is 0x50 on virt, not the photographed 0xd0, and TYPER low half 0x0008, not 0x001f. QEMU is not a model of the specific distributor, firmware or board wiring.",
+  "observations": {
+    "g0-source": {
+      "entry": "10101010",
+      "result": "0xff00ff00",
+      "ppi_group": 0,
+      "rows": [
+        "00000000",
+        "0000000000010000"
+      ],
+      "post_setup_io_sha256": "1b6d039c25d52baef4d6544709a3e164e4a526ae55bc032368296baed76632ab",
+      "frame_sha256": "f52c3f870e8fdaccfdca0d26ab6d86dba2e3ed83b74fc8898b48878e56d76818"
+    },
+    "g1-source": {
+      "entry": "10101010",
+      "result": "0xff00ff00",
+      "ppi_group": 1,
+      "rows": [
+        "00000000",
+        "0000000000010000"
+      ],
+      "post_setup_io_sha256": "1b6d039c25d52baef4d6544709a3e164e4a526ae55bc032368296baed76632ab",
+      "frame_sha256": "f52c3f870e8fdaccfdca0d26ab6d86dba2e3ed83b74fc8898b48878e56d76818"
+    },
+    "g0-sticky": {
+      "entry": "10101010",
+      "result": "0xffffff00",
+      "ppi_group": 0,
+      "rows": [
+        "11111111",
+        "0000000000000000"
+      ],
+      "post_setup_io_sha256": "ab113d3f36e7b055e5a808a6379e2896382057e83a7eb6fcb89426b8ba4f817e",
+      "frame_sha256": "e7c7cdb3d3f62091b891118833cbf58630ea5b7d58bf3500bc3f9856460e4413"
+    },
+    "g1-sticky": {
+      "entry": "10101010",
+      "result": "0xffffff00",
+      "ppi_group": 1,
+      "rows": [
+        "11111111",
+        "0000000000000000"
+      ],
+      "post_setup_io_sha256": "ab113d3f36e7b055e5a808a6379e2896382057e83a7eb6fcb89426b8ba4f817e",
+      "frame_sha256": "e7c7cdb3d3f62091b891118833cbf58630ea5b7d58bf3500bc3f9856460e4413"
+    }
+  },
+  "validation": "4 cases and 4 repeats. The same DWELL marker code in all 8 guests; full ELF/frame checks and complete ordered MMIO and timer line events. Each trace independently verifies the CPU checkpoints for eight masked reads spanning >=153600 ticks. Per source condition, full frame and ordered I/O excluding the four group-setup events and CPU timing records match across group assignments and the original DWELL controls.",
+  "finding": "In virt, Group 1 with forwarding disabled does not by itself reproduce persistent pending samples on an IMASK pulse. The timer line is traced rising, falling and rising in both variants. Without the extra software pending, masked reads are all low. With the extra pending, all are high. This does not identify the cause on the Surface.",
+  "hardware_execution": false,
+  "internal_media_modified": false
+}

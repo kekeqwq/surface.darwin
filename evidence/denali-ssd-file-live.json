@@ -1,0 +1,55 @@
+{
+  "usb_evidence_sha256": "1278da2158c7c514d440dd6a61e7c9d38ac958cf695eab5bb21f85f1670f5609",
+  "usb_readback_sha256": "0f4c51331af36e24a2e7ffa9d8a7e7c69c104928e108a3066190278fc31967e6",
+  "menu_sha256": "d67c3ab51008e36b869a89c43c6ab7887933cc255094307b7af38472c1f60708",
+  "bundle_sha256": "517192cb44d676cef6f1ff33e12bfb5f4c97f0253983e9bf473217905628f142",
+  "method": "Transcribed two distinct UEFI result pages. Shutdown is not attested by a photo.",
+  "prior_ssd01_sha256": "0a8bf66d44a46eea5fb4d456d699be23ff26a400014590daa25ec4f8433f4cd1",
+  "controller": "0006:01:00.0",
+  "id": "144d:a80b",
+  "nsid": 1,
+  "sectors": 2000409264,
+  "sector_size": 512,
+  "primary_backup_match": true,
+  "table_crc32": "af746724",
+  "esp": [
+    2048,
+    1822719
+  ],
+  "p2": [
+    1822720,
+    2000408575
+  ],
+  "file": "DNA4C75E.BIN",
+  "bytes": 65536,
+  "create": {
+    "photo_sha256": "11d8b39041f4fee0615356ecc6cec30688efc9fec15cfe9f426360df9db5113b",
+    "ticket": "SSD02 NEW + FLUSH + REOPEN PASS",
+    "new_file": true,
+    "file_flush": true,
+    "device_flush": true,
+    "reopen_match": true
+  },
+  "read": {
+    "photo_sha256": "7a4ff556e624b4b641d70efa6d7b8cfafb31b55b653876f55e7b797ecbaa7471",
+    "ticket": "SSD03 READ PASS",
+    "bytes_and_eof_match": true,
+    "writes": 0,
+    "fat_chain_match": true,
+    "matched_sectors": 128,
+    "first_disk_lba": "0x00080080",
+    "mcfg_segment": 6,
+    "base": "0x70000000",
+    "buses": [
+      0,
+      1
+    ],
+    "bar0_host": "0x70300000",
+    "bar0_bus": "0x70300000",
+    "bar0_size": "0x4000"
+  },
+  "power_cycle_independently_verified": false,
+  "native_xnu_storage_verified": false,
+  "system_partition_changed_by_trial": false,
+  "install_ready": false
+}

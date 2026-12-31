@@ -339,7 +339,7 @@ def audit(out):
             'fixture': fixture_meta, 'derived': {name: sha(dest/name) for name in sources(out)}}
 
 
-def verify_trace(case, cpu, observed, symbols):
+def verify_trace(case, cpu, observed, symbols, *, userspace=False):
     cpu = block.unique_entries(cpu)
     rows = data.records(cpu, symbols, EVENT)
     print(case, 'events:', rows)
@@ -348,7 +348,12 @@ def verify_trace(case, cpu, observed, symbols):
                 '_denali_apfs_published', SEED]
     if case == 'match':
         expected += [data.ATTACH, MODE, '_mount', '_vnode_setasfirmlink']
-    expected += ['_load_init_program_at_path', '_panic']
+    expected += ['_load_init_program_at_path']
+    if userspace:
+        require(not set(observed).intersection(('_panic', '_panic_with_options', '_panic_trap_to_debugger')),
+                'panic during volatile userspace trial')
+    else:
+        expected.append('_panic')
     require([p for p in observed if p in expected] == expected and data.REQUEST in observed and
             '_vfs_fsadd' in observed and observed.index('_vfs_fsadd') < observed.index(SEED), 'APFS init call path')
     drive, = data.records(cpu, symbols, RAM)

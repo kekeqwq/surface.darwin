@@ -1,0 +1,120 @@
+{
+  "scope": "One Surface single-CPU terminal observation, not the C2 phase control.",
+  "record": {
+    "label": "S111",
+    "tags_without_crc": [
+      1,
+      1,
+      0,
+      1
+    ],
+    "label_crc": false,
+    "tag_rgb": [
+      [
+        0,
+        229,
+        38
+      ],
+      [
+        0,
+        218,
+        5
+      ],
+      [
+        207,
+        56,
+        77
+      ],
+      [
+        0,
+        216,
+        18
+      ]
+    ],
+    "blue_loader_tiles": 4,
+    "photos": {
+      "source.jpg": "a06074fdeb0437e16535e9a96bb6e3cf57fe29f0897e76cac14b769b86d7bef2",
+      "display.bmp": "81e6956d882abe2d0a447566e715f62ad21426acbe1db789d64b0498b64e92ba"
+    },
+    "receipt_sha256": "9fe05dcbfbfb008a9a098008830f50f46224aaff02cab45fdb1794ac3f46d401",
+    "fileset_sha256": "d166ee64df6f24c6abc535229dcf8b102fdef748d2e831b45db279a8b726a83a",
+    "stock_trustcache_sha256": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "method_present": true,
+    "startfunc_returned": true,
+    "return_code": null,
+    "v2_observed_by_halt": false
+  },
+  "candidate_sha256": "044842879d0ea5c552fe7db3dbb65f4281647e27b18ba5e6f7625f8299a78ded",
+  "usb_evidence_sha256": "08564cfe5ee266a40968c9e81d52149fa6c1ce21f632b05275fe7d18c30fb87b",
+  "source_script": "tools/denali_method_live.py",
+  "label_centers": [
+    [
+      93,
+      1276
+    ],
+    [
+      123,
+      1276
+    ],
+    [
+      153,
+      1275
+    ],
+    [
+      184,
+      1275
+    ]
+  ],
+  "label_windows": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "tag_centers": [
+    [
+      3890,
+      1214
+    ],
+    [
+      3920,
+      1214
+    ],
+    [
+      3950,
+      1214
+    ],
+    [
+      3979,
+      1214
+    ]
+  ],
+  "tag_radii": [
+    0,
+    2,
+    5
+  ],
+  "meaning": "Original AppleImage4 startfunc returned to the loader. Step 111 stops intentionally before the result is tested. The v2 assignment was not observed by this point; later registration is possible.",
+  "not_established": [
+    "return code",
+    "subsequent module or policy success",
+    "trust cache load",
+    "BSD entry",
+    "root authentication",
+    "macOS boot"
+  ],
+  "install_ready": false,
+  "erase_authorized": false
+}

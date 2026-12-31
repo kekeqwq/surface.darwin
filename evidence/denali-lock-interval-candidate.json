@@ -1,0 +1,696 @@
+{
+  "scope": "Offline candidate only. Manual single-CPU observation, no change to trust decisions. S049 stops even on display refusal. No matching, storage handoff or system boot.",
+  "bundle": "build/lock-interval-bundle-_w9jnsgr",
+  "manifest_sha256": "c9aacc0c474cff899af12870a2f29187d72521fd051de35173295322ed5fea1b",
+  "manifest": {
+    "builds": [
+      "interval-field-vfgp6d0k",
+      "interval-field-63qvhrge"
+    ],
+    "narrow_builds": [
+      "interval-window-c0k90i2s",
+      "interval-window-3hsex9cp"
+    ],
+    "files": {
+      "EFI/UniXNU/Payloads/LockInterval.efi": "747ff482f3c3d7c66b2c7b0ecf0a30c6be621bbd2e552403a93bc0d07f4bd959",
+      "EFI/UniXNU/Payloads/lock-interval.macho": "ee56d3d42433107ac4840880b54c4660297dfc0d8ec14ee9c69455568ce885c4",
+      "EFI/UniXNU/Payloads/lock-interval.macho.adt": "580719dc2c400aecc666cfca6213e08f2a44fd53beb0a086f7d607f52764e14d",
+      "EFI/UniXNU/Payloads/lock-interval.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+      "EFI/UniXNU/unixnu.toml": "7e392f1085bdd7439a26a7fe64662d145a9de12b92ace844420a5f53907d8f5a"
+    },
+    "prior_receipt": "69b475fbb5ab2d3c06cc517fbf0af878de55a5f2a80f748ae686e75a61bfd257",
+    "prior_live": "3c984e85a737bec15f7f97c7994d2e08c788e720031e0689687f3d5bc2b32196",
+    "early_vm": "fc31231a465d176090475c2af017c1811482b826ce8dda66164313b41cc010a7",
+    "window": "41f8839066f39073db9ed7585f553e25a02f84ca49eafd968051947edb1721f9",
+    "control": "06dc33efe52a13d272f6450e8de50dd52af236d5c3eedf93de21d599ede8e1a7",
+    "layout": {
+      "retained": {
+        "_bootstrap_pagetables": [
+          "__DATA_CONST",
+          "0xdd7000",
+          65536
+        ],
+        "_const_boot_args": [
+          "__DATA_CONST",
+          "0xdd53a0",
+          1152
+        ],
+        "_BootArgs": [
+          "__DATA_CONST",
+          "0xdd5820",
+          8
+        ],
+        "_PE_state": [
+          "__DATA_CONST",
+          "0xe8c830",
+          176
+        ],
+        "_invalid_ttep": [
+          "__DATA_CONST",
+          "0xdd5238",
+          8
+        ],
+        "_trust_cache_static_init": [
+          "__DATA_CONST",
+          "0xe160f8",
+          1
+        ],
+        "_trust_cache_static_loaded": [
+          "__DATA_CONST",
+          "0xe160f9",
+          7
+        ],
+        "_num_static_trust_caches": [
+          "__DATA_CONST",
+          "0xe15f70",
+          4
+        ],
+        "_num_engineering_trust_caches": [
+          "__DATA_CONST",
+          "0xe15f74",
+          4
+        ],
+        "_denali_status_glyph.glyphs": [
+          "__TEXT",
+          "0x19d734",
+          91
+        ],
+        "_denali_field_phase": [
+          "__DATA",
+          "0x58d67c0",
+          4
+        ],
+        "_stored_phase": [
+          "__DATA",
+          "0x59d88d0",
+          4
+        ],
+        "_stored_result": [
+          "__DATA",
+          "0x59d88d4",
+          4
+        ],
+        "_denali_startup_mark": [
+          "__TEXT_EXEC",
+          "0x49c0a84",
+          208
+        ],
+        "_denali_vm_mark": [
+          "__TEXT_EXEC",
+          "0x4b8774c",
+          1512
+        ],
+        "_denali_status_draw": [
+          "__TEXT_EXEC",
+          "0x4b87d34",
+          464
+        ],
+        "_denali_return_draw": [
+          "__TEXT_EXEC",
+          "0x5212b38",
+          1288
+        ],
+        "_kernel_bootstrap_thread": [
+          "__TEXT_EXEC",
+          "0x52639f0",
+          1324
+        ],
+        "_machine_lockdown": [
+          "__TEXT_EXEC",
+          "0x4b97ef4",
+          120
+        ],
+        "_arm_vm_prot_finalize": [
+          "__TEXT_EXEC",
+          "0x4b8936c",
+          376
+        ]
+      },
+      "excluded": {
+        "__BOOTDATA": [
+          "0x8730000",
+          "0xd4000"
+        ],
+        "__KLD": [
+          "0x531c000",
+          "0x4000"
+        ],
+        "__KLDDATA": [
+          "0x8728000",
+          "0x8000"
+        ],
+        "__LINKEDIT": [
+          "0x7708000",
+          "0xc58000"
+        ]
+      },
+      "display_tables_pa": [
+        "0x880de1000",
+        "0x880de2000",
+        "0x880de3000"
+      ],
+      "static_continuations_not_execution": {
+        "s48.return": "0x5263dc4",
+        "s126.return": "0x5263dcc",
+        "s127.return": "0x5263dd8",
+        "s128.return": "0x5263e08",
+        "s49.return": "0x5263e14",
+        "s129.return": "0x4b8938c",
+        "s130.return": "0x4b893fc",
+        "s131.return": "0x4b89448",
+        "s132.return": "0x4b89468",
+        "s133.return": "0x4b89498",
+        "s134.return": "0x4b97f1c",
+        "s135.return": "0x4b97f40",
+        "mbuf.return": "0x5263dd0",
+        "log.return": "0x5263e00",
+        "lock.return": "0x5263e0c",
+        "finalize.return": "0x4b97f14",
+        "deferred.return": "0x4b97f2c",
+        "prefix.return": "0x4b893b0",
+        "prelink.return": "0x4b8941c",
+        "plkdata.return": "0x4b89440",
+        "alloc.return": "0x4b89458",
+        "stack.return": "0x4b89460",
+        "bootdata.return": "0x4b89490",
+        "dataconst.return": "0x4b894c0",
+        "draw.return": "0x49c0afc"
+      },
+      "steps": [
+        48,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        49
+      ],
+      "s049_returns": false,
+      "shared_objects": {
+        "arm_vm_init": "9ad0ab191edcc4919d163d926407c0cb1bff2577a950e067cd600173a5db9490",
+        "machine_routines": "ffcbd81e6b658df94fa793e3c3c3a4ea3ef10900d71a0f4dfcb6c09ad065b8d0",
+        "return": "b81b0c7fbc899186df9646bed8db257469e1a90c6f4285e33a51137547bc17f2"
+      }
+    },
+    "raw": "a4f4227d8589e9c11f30b44c122e8fd3ad763998900bcd9bacb04f0643d29ee7",
+    "loader_source": "bd7e1c6612ed5828c42e5df3f492651f8f715f7d843cd4d526793c76b1298b30",
+    "menu_log": "7cb40cdfc538e3023265335aefbbe1942c715d918ee183044614a03dae87139c",
+    "usb_staged": false,
+    "field_runtime": false,
+    "install_ready": false,
+    "erase_authorized": false
+  },
+  "code_blocks": 55,
+  "inputs": {
+    "tools/denali_interval.py": "0e0e3f51c101fc3316f93dffeddc8e2a7b80e14220de72224e9ae3f40cfad36a",
+    "tools/denali_interval_pins.py": "c50fdfb96eee0a9e166d8a70be634d66d9835b6dfe5a8f8bb7a0d4e3e1e863bf",
+    "tools/denali_interval_layout.py": "5c98e08742cabb9870c3cb6b121528e9ba109ce2da525d9a59265f2440c9f96d",
+    "tools/denali_interval_tcg.py": "001b12a104b01df5ebddc4f86e63a547bb82bd267e2b865cd4deeb9a5cf9a8b3",
+    "tools/denali_interval_control.py": "e0ceeb1e3ebfce5aecc1618af082f430d183aa110bf5d7a408da06f1bd527b96",
+    "tools/denali_interval_loader.py": "256dbad82262204b2d1481b6e03a600a32013ec936c4f9c267289113230e7e2b",
+    "tools/denali_interval_bundle.py": "47567e5a9e76b73cc3a7be0062c2bffc7866bfcb83fa50e99cb0c0c155d481f7",
+    "probe/denali_interval.h": "9e2531e135d3811e8e7cd0e8502eca1ed4489d82ffae36393bfb4c5f19bf27cd",
+    "probe/test_interval.c": "f72394e298efb95db82052da4a5508317c01266d62c8c01d5dde0e1f25c0fcd8",
+    "probe/test_counts.c": "020779e9b87f9d740de24ec49f383bbb1fb9e579c9d90a8df898d2d241006c9b",
+    "probe/denali_status_text.h": "18d564dafc8d5a0843d4cb1e7f5c73a2838a37f89466b9a7ded3b64b337385d3",
+    "probe/denali_marker_gate.c": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6",
+    "probe/denali_marker_dispatch.c": "c1772111ca00ee8e063ff53e13db7e3f5870e9d2b16330de96bdded12a73dce7",
+    "probe/denali_marker_confirm.h": "5a690f768369f5a9075fe4113cb92eb20e2fe9828a6ae2b185e775c64fadbd42",
+    "probe/denali_vm_display_table.inc": "39cc0f514a86cc62ce976003d0c56fa183d64c67266409f69f16c5d3c67af3b3",
+    "tools/denali_counts_live.py": "a3d52bf4506130c4458e4fbc2f43f182caefede36e9db512c72186d11eb79c29",
+    "tools/denali_lockdown_tcg.py": "e12e08593694d02fc4564c28489ee0dbac997ec6d856486d4590f55b8534af21",
+    "tools/denali_counts_bundle.py": "358b8f17611e03a428dcc1a29d4ec377e88a321aa572c14d0d7a9efa29b801bc",
+    "tools/denali_counts_usb.py": "27a6be94128ddc096f3d5ba835c7dd9fbad9f4bdca5b9ceda2f25d20442b84f8",
+    "tools/denali_timer_clear_active_usb.py": "f84ee491086779d14813378c1fcf1030fba364ea7504a31398731364d2243c91",
+    "tools/denali_counts_window.py": "679a3efae8a9fc61123646ace41f284c24abd1cd02d41ff7b08d77bb73d86aca",
+    "tools/denali_counts_gop.py": "bf301eb4a585c4cf0e8b8a84b436f68f07131631b9d2fc2609368ba4b35511a1",
+    "tools/denali_matching_tcg.py": "2e3f29f3b079919d9da1d4e0d1ee16709020342e1622572c3785bc8ecdf19fba",
+    "tools/denali_counts_control.py": "523b88fac41870bed9740afa9fa23a4e6b7cfa41a3e04b3c9f6f3c9fabe529e6",
+    "tools/denali_ec0_control.py": "9e5f47e99f7421b6eb01b545c7777eab8902f289bd56d37f8c14327e60cefad3",
+    "tools/denali_gic_field_bundle.py": "7fe051a84e81f7ac85683b3688d26ca5c5111869440117607aab2b00562f9f05",
+    "tools/denali_shadow.py": "d20647dd14717edeef6af6af58703d4153ccbf59fc97bb9977fb416d771d592a"
+  },
+  "stages": {
+    "126": "S048 observer returned",
+    "127": "mbuf_tag_init returned",
+    "128": "bootstrap log completed",
+    "129": "arm_vm_prot_finalize entered",
+    "130": "before PRELINK_TEXT protection",
+    "131": "before CPU stack allocation",
+    "132": "exception stack replaced",
+    "133": "before DATA_CONST protection",
+    "134": "arm_vm_prot_finalize returned",
+    "135": "deferred release returned"
+  },
+  "field_maps_sha256": [
+    "a047322541b562113ea7720af59d76f6f0ccffa9238c97b81de8ca6e8fc1cf63",
+    "96be67b019e6acc31e48a46b1f1a19bc3e6fdfa7edd215235d3be06d92a9d315"
+  ],
+  "window_maps_sha256": [
+    "3164e8fd177b80372f6081361b505733302bc1c06419165c9c6cb8183bdcd1d0",
+    "687e32d3370e970baa5bfb10aad2a96677b211ba4d648f767a482c65902001a3"
+  ],
+  "observed_predecessor_sha256": "3c984e85a737bec15f7f97c7994d2e08c788e720031e0689687f3d5bc2b32196",
+  "prior_usb_sha256": "85a1bb1db459f45953f03684db0f2189d343189d6ffb868c0e9438d12aca6d55",
+  "prior_loader_source": "3f54c7da25f4f3d3b578029d1ed127db734beedf2d8e5e78cb5372ae0f071a4e",
+  "prior_count": 125,
+  "overlay_bytes": 143166964,
+  "stock_cache_entries": [
+    18568,
+    144,
+    87
+  ],
+  "control": {
+    "counts": {
+      "elf": "6256de592f62617f1db19eb30b996cd3865fcc5389cd92065170b922d2aa0e70",
+      "uart": "b806db83160ba789963373f8fefe58132e382e821cae17e4a2178e52c1d9f8d5",
+      "cases": {
+        "complete": {
+          "step": 46,
+          "phase_on_return": 11,
+          "phase": 15,
+          "result_u32": 0,
+          "init": true,
+          "loaded": true,
+          "static": 2,
+          "engineering": 1,
+          "words": [
+            3535471105,
+            0,
+            4281220989
+          ],
+          "bank_fnv32": 414047373
+        },
+        "called-empty": {
+          "step": 47,
+          "phase_on_return": 11,
+          "phase": 15,
+          "result_u32": 0,
+          "init": true,
+          "loaded": false,
+          "static": 0,
+          "engineering": 0,
+          "words": [
+            3533373440,
+            0,
+            4281327110
+          ],
+          "bank_fnv32": 2685605325
+        },
+        "static-only": {
+          "step": 48,
+          "phase_on_return": 11,
+          "phase": 15,
+          "result_u32": 0,
+          "init": true,
+          "loaded": true,
+          "static": 2,
+          "engineering": 0,
+          "words": [
+            3535471104,
+            0,
+            4281364548
+          ],
+          "bank_fnv32": 3765321805
+        },
+        "one-plus-two": {
+          "step": 49,
+          "phase_on_return": 11,
+          "phase": 15,
+          "result_u32": 0,
+          "init": true,
+          "loaded": true,
+          "static": 1,
+          "engineering": 2,
+          "words": [
+            3535470850,
+            0,
+            4281446587
+          ],
+          "bank_fnv32": 1214447629
+        },
+        "not-called-error": {
+          "step": 49,
+          "phase_on_return": 9,
+          "phase": 9,
+          "result_u32": 3691020311,
+          "init": false,
+          "loaded": false,
+          "static": 0,
+          "engineering": 0,
+          "words": [
+            3532193792,
+            3691020311,
+            4180790350
+          ],
+          "bank_fnv32": 1212030797
+        },
+        "max-exact": {
+          "step": 49,
+          "phase_on_return": 15,
+          "phase": 15,
+          "result_u32": 4294967295,
+          "init": true,
+          "loaded": true,
+          "static": 254,
+          "engineering": 254,
+          "words": [
+            3535798014,
+            4294967295,
+            4281427440
+          ],
+          "bank_fnv32": 3801372173
+        },
+        "saturated": {
+          "step": 48,
+          "phase_on_return": 11,
+          "phase": 15,
+          "result_u32": 0,
+          "init": true,
+          "loaded": true,
+          "static": null,
+          "engineering": null,
+          "words": [
+            3535536127,
+            0,
+            4281358106
+          ],
+          "bank_fnv32": 1972978957
+        },
+        "saturated-static": {
+          "step": 49,
+          "phase_on_return": 11,
+          "phase": 15,
+          "result_u32": 1,
+          "init": true,
+          "loaded": true,
+          "static": null,
+          "engineering": 1,
+          "words": [
+            3535535873,
+            1,
+            4281410506
+          ],
+          "bank_fnv32": 3109057485
+        },
+        "absent": null,
+        "not-returned": null,
+        "phase-regression": null,
+        "bad-phase": null,
+        "bad-save": null,
+        "before": null,
+        "after": null
+      }
+    },
+    "interval": {
+      "elf": "6b776d986f09ca6e0263869e800c306b58bfc4afc4b46d8462dc0cd0a6dd4e99",
+      "uart": "8ff043584b1d587ae9463a873dce92cce5408d678e431085782eb12fa5b3a5d0",
+      "cases": [
+        {
+          "step": 126,
+          "words": [
+            3535471105,
+            0,
+            4286460354
+          ],
+          "bank": 3967887885,
+          "glyph": 1085362749,
+          "tiles": [
+            620021101,
+            1034437997,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 127,
+          "words": [
+            3535471105,
+            0,
+            4286513907
+          ],
+          "bank": 108447949,
+          "glyph": 2582884813,
+          "tiles": [
+            910034285,
+            1655760237,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 128,
+          "words": [
+            3535471105,
+            0,
+            4286578956
+          ],
+          "bank": 3457518861,
+          "glyph": 3920942061,
+          "tiles": [
+            570508653,
+            1291486573,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 129,
+          "words": [
+            3535471105,
+            0,
+            4286657085
+          ],
+          "bank": 777934669,
+          "glyph": 1809238589,
+          "tiles": [
+            3487696237,
+            3559056749,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 130,
+          "words": [
+            3535471105,
+            0,
+            4286736238
+          ],
+          "bank": 2423762573,
+          "glyph": 295116797,
+          "tiles": [
+            337724781,
+            1188971885,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 131,
+          "words": [
+            3535471105,
+            0,
+            4286796895
+          ],
+          "bank": 4279952013,
+          "glyph": 286748365,
+          "tiles": [
+            892700013,
+            2861229421,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 132,
+          "words": [
+            3535471105,
+            0,
+            4286893512
+          ],
+          "bank": 3676249933,
+          "glyph": 3695346317,
+          "tiles": [
+            1270498669,
+            4163274093,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 133,
+          "words": [
+            3535471105,
+            0,
+            4286971641
+          ],
+          "bank": 982727565,
+          "glyph": 294572093,
+          "tiles": [
+            2534720877,
+            1688135021,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 134,
+          "words": [
+            3535471105,
+            0,
+            4287015850
+          ],
+          "bank": 2707495053,
+          "glyph": 2562962829,
+          "tiles": [
+            3289154925,
+            1847412077,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 135,
+          "words": [
+            3535471105,
+            0,
+            4287076507
+          ],
+          "bank": 3875303821,
+          "glyph": 1795021981,
+          "tiles": [
+            2028848493,
+            2169824621,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 125,
+          "words": null,
+          "bank": 2407478637,
+          "glyph": 1232039917,
+          "tiles": [
+            2407478637,
+            2407478637,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 136,
+          "words": null,
+          "bank": 2407478637,
+          "glyph": 1538897389,
+          "tiles": [
+            2407478637,
+            2407478637,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 4294967295,
+          "words": null,
+          "bank": 2407478637,
+          "glyph": 2407478637,
+          "tiles": [
+            2407478637,
+            2407478637,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 126,
+          "words": null,
+          "bank": 2407478637,
+          "glyph": 1085362749,
+          "tiles": [
+            620021101,
+            1034437997,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 135,
+          "words": null,
+          "bank": 2407478637,
+          "glyph": 1795021981,
+          "tiles": [
+            2028848493,
+            2169824621,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 132,
+          "words": null,
+          "bank": 2407478637,
+          "glyph": 3695346317,
+          "tiles": [
+            1270498669,
+            4163274093,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 133,
+          "words": [
+            3532324864,
+            3691020311,
+            4286968295
+          ],
+          "bank": 3915318413,
+          "glyph": 294572093,
+          "tiles": [
+            2534720877,
+            1688135021,
+            2407478637,
+            2407478637
+          ]
+        },
+        {
+          "step": 134,
+          "words": [
+            3535535873,
+            0,
+            4287029744
+          ],
+          "bank": 1171428557,
+          "glyph": 2562962829,
+          "tiles": [
+            3289154925,
+            1847412077,
+            2407478637,
+            2407478637
+          ]
+        }
+      ]
+    }
+  },
+  "manual_entry": "Denali XNU lockdown interval - terminal test",
+  "default_entry": "cpu-features",
+  "timeout": -1,
+  "manual_key": "M",
+  "offline_rehearsal": {
+    "real_prior_menu": true,
+    "other_prior_files_simulated": 124,
+    "overlay_files": 5,
+    "result_count": 130
+  },
+  "surface_executed": false,
+  "internal_media_modified": false,
+  "install_ready": false,
+  "erase_authorized": false,
+  "tcg_sha256": "ae06204dc212b9558cbdd262a4825e9fbf7dc025c25f5712f93509638741de92"
+}

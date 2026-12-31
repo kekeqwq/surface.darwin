@@ -1,0 +1,293 @@
+{
+  "baseline": "5713e5e4d28728a18b9daa646bce13e00a499da71fdea2d6629bf00256bba214",
+  "diagnostic": "qemu-system-aarch64: aio failed: Input/output error\ndisk1: I/O error.\n",
+  "erase_authorized": false,
+  "hardware_execution": false,
+  "injection": "[inject-error]\nevent = \"write_aio\"\niotype = \"write\"\nsector = \"32800\"\nerrno = \"5\"\nonce = \"on\"\n",
+  "install_ready": false,
+  "interpretation": "CID 322, LBA 32800: last 4096-byte NXSB write failed with status 0x280. No bitmap publication. Each EL0 call returned zero despite the reported I/O error. Cold writers refused the stale claim before mount; no APFS fallback selection is inferred.",
+  "ledger": "build/darwin-barrier-a14c41ci/ledger-io-mokcvji9",
+  "order": [
+    "full",
+    "full-cold",
+    "global",
+    "global-cold"
+  ],
+  "physical_power_loss": false,
+  "results": {
+    "boots": {
+      "full": {
+        "block0": {
+          "catalog_page": 167,
+          "catalog_xid": 3,
+          "extents": [
+            [
+              165,
+              1,
+              17
+            ]
+          ],
+          "records": 13,
+          "saved": false,
+          "temporary": false,
+          "xid": 4
+        },
+        "commands": 318,
+        "completed_writes_ok": 18,
+        "el0": 14,
+        "failed_cid": 322,
+        "failed_lba": 32800,
+        "flushes": 2,
+        "host_signal": "SIGKILL",
+        "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+        "ioctls": [
+          51,
+          2149082134,
+          2149082134
+        ],
+        "logs": {
+          "checkpoint.conf": "5f2f0a690e21eefc9f6d67162679ebb4aebd5c4eefbf74d0affc2cfa6bf98091",
+          "cpu.log": "8bdc2a40a3ba29f4d4ab2d0c621dda3eccd3a8749a755e88939502023653842e",
+          "run.json": "9580fcf1650b37a4c4b59cb24ad158aec8eb407936dfd816841597d4d7145454",
+          "serial.log": "d2af0bff1f9d62b87a3a31bf539aa0e58e68c981cd9c74bd4511bee33c0737b2",
+          "snapshot.zlib": "e84db797fa522c415da5d9d7ac3eeb993256cf4e37628d137962d8530a4d4394"
+        },
+        "map_xid": 5,
+        "nxsb_page2_xid": 1,
+        "output": "03771767612f74d1fd9eb50b6fe37abb6df584a20d62ffcd0d369557469679c8",
+        "overlay_pages": 17,
+        "qemu_pid": 39892,
+        "receipts": [
+          [
+            102,
+            2,
+            1,
+            1
+          ],
+          [
+            103,
+            2,
+            1,
+            0
+          ]
+        ],
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "status": 640,
+        "submitted_writes": 19,
+        "successor_published": false
+      },
+      "full-cold": {
+        "controller_stopped": true,
+        "el0": 19,
+        "flushes": 0,
+        "input": "03771767612f74d1fd9eb50b6fe37abb6df584a20d62ffcd0d369557469679c8",
+        "logs": {
+          "cpu.log": "9b7a6b6565ff4b416451a4c206a5eba2f0c789c5ed8ccaa0b049b182db7b7cc7",
+          "run.json": "6c68ad58dc105ba2e8f417415906f72c2ad1700effc214904e4eb8eae2909eaa",
+          "serial.log": "0d5e7b369f3f12113d78841846058c05ab841cac25f184a6456fef2cfce0db5b",
+          "snapshot.zlib": "e84db797fa522c415da5d9d7ac3eeb993256cf4e37628d137962d8530a4d4394"
+        },
+        "output": "03771767612f74d1fd9eb50b6fe37abb6df584a20d62ffcd0d369557469679c8",
+        "qemu_pid": 40537,
+        "reads": 292,
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "store_events": [
+          [
+            1,
+            1,
+            15,
+            292
+          ],
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            1
+          ]
+        ],
+        "ticks": 5,
+        "writes": 0
+      },
+      "global": {
+        "block0": {
+          "catalog_page": 167,
+          "catalog_xid": 3,
+          "extents": [
+            [
+              165,
+              1,
+              17
+            ]
+          ],
+          "records": 13,
+          "saved": false,
+          "temporary": false,
+          "xid": 4
+        },
+        "commands": 318,
+        "completed_writes_ok": 18,
+        "el0": 14,
+        "failed_cid": 322,
+        "failed_lba": 32800,
+        "flushes": 2,
+        "host_signal": "SIGKILL",
+        "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+        "ioctls": [
+          2149082134,
+          2149082134
+        ],
+        "logs": {
+          "checkpoint.conf": "5f2f0a690e21eefc9f6d67162679ebb4aebd5c4eefbf74d0affc2cfa6bf98091",
+          "cpu.log": "71398e90a2b60640df6b8298ab7526ca9822615515ec53c003885a11250b16c6",
+          "run.json": "dd64c4c6f7f9c7ebdb42689a743a44e974c5b86b27a78a36811e2e68ed7c3cba",
+          "serial.log": "3a508a929766fd7f206aa49c328de131fd30e98b039ee9d7cf92dc806ac395e6",
+          "snapshot.zlib": "617b85d35a922987929d51c0cc4e3b0cba508cb3d1efad6df31cf3b2a06d4290"
+        },
+        "map_xid": 5,
+        "nxsb_page2_xid": 1,
+        "output": "10b7d827deb873f1d47b90e480156f33b95a0fc3de2a70a73f847836191cb808",
+        "overlay_pages": 17,
+        "qemu_pid": 40878,
+        "receipts": [
+          [
+            102,
+            3,
+            1,
+            1
+          ],
+          [
+            103,
+            3,
+            1,
+            0
+          ]
+        ],
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "status": 640,
+        "submitted_writes": 19,
+        "successor_published": false
+      },
+      "global-cold": {
+        "controller_stopped": true,
+        "el0": 19,
+        "flushes": 0,
+        "input": "10b7d827deb873f1d47b90e480156f33b95a0fc3de2a70a73f847836191cb808",
+        "logs": {
+          "cpu.log": "6749fc07b3cb6241358b38710d487fa49c4b1d49d1320aeda4d4906f08d82874",
+          "run.json": "670000242631267bc7cdf566496a6705747397bee5e4b585680c09cc2e0629af",
+          "serial.log": "005227d9d93d81aadc8422f13c9ef9238857a2537daba3f2fb12daf5766bb7d1",
+          "snapshot.zlib": "617b85d35a922987929d51c0cc4e3b0cba508cb3d1efad6df31cf3b2a06d4290"
+        },
+        "output": "10b7d827deb873f1d47b90e480156f33b95a0fc3de2a70a73f847836191cb808",
+        "qemu_pid": 41578,
+        "reads": 292,
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "store_events": [
+          [
+            1,
+            1,
+            15,
+            292
+          ],
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            1
+          ]
+        ],
+        "ticks": 5,
+        "writes": 0
+      }
+    },
+    "efi": {
+      "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+      "EFI/UniXNU/Payloads/DarwinBoot.efi": "07bf39638a6346670a9eb0ed568a32789a958d4a097882f68c78744f4535fc16",
+      "EFI/UniXNU/Payloads/kernel.macho": "22dc5bfd8917f57162539b50d82c9c2023824ab492e3c6573221cacc1d01d267",
+      "EFI/UniXNU/Payloads/kernel.macho.adt": "a02aea82b92e83f6a53e215eb37bb7f1c6d9f49d6b209db5ee1ea9975c31d3b2",
+      "EFI/UniXNU/Payloads/kernel.macho.trustcache": "bbdad72ef870ded6dfbf8f1f5d2471d2eb1432068df3dcd8a7b08c036c4ddc91",
+      "EFI/UniXNU/Payloads/scratch.bin": "6568dc3b2a3e7fe5fcc5610d58427c59224ad7bd3df357d842ad0bb9d441af2f",
+      "EFI/UniXNU/unixnu.toml": "496545ae400d1fc70d12e2be2bee3a7ce446d42749b65dd7daabcb77e82f4de9"
+    }
+  },
+  "scope": "QEMU TCG, fresh synthetic NVMe per writer and a cold claim refusal per failed snapshot. No physical I/O.",
+  "torn_write": false,
+  "verified_sha256": "0d8bbe3f9dae76b6f9c275d912940484a9a611275dea10c78dcd83b64fc98860",
+  "writable_cold_resume": false
+}

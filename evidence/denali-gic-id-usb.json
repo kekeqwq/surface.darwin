@@ -1,0 +1,50 @@
+{
+  "scope": "Single manual synthetic GIC ID marker. A completed transfer does not show a board read.",
+  "candidate_sha256": "931357d87a31a6bb9b247ba128ca1d2ab9baeed22b70df39bd7625668cc994c6",
+  "manifest_sha256": "11aab4b94fad941785ea5e130c3568398dd910e3c46331759d4218f98339e1fb",
+  "controls_sha256": "b7a60d642be24dd16cb860fb6bb8921d1a4bc33cf6b25bbfe0163e19c1071a78",
+  "deployment_tool_sha256": "7e714e970610dfcfe0db344c244f495798da1f35d320c6b0f8891f7e1b106f8b",
+  "prior_live_sha256": "3eb05826a636fe2688b4d0b3a9906548e862ed24abdf908e2a85b969f7e19829",
+  "prior_usb_sha256": "f16baf948b857edf523dd49279e4fc334b059385f837e7bfe3cf03be7112045b",
+  "prior_receipt_sha256": "46715f96e9be2ee17d70c7545d3df52f43ea62e20da6979ee9effe7c8aeda625",
+  "receipt_sha256": "5feee8401a1cdf7e1085285be5f443bc89a58f56c55c06f908df96110fb1dab8",
+  "deployment_log_sha256": "f37991ddab43163803a13a071b8bcd0fe14218fdf6e1939ebd1fb9b08f3260ce",
+  "attachment": {
+    "attachment_sha256": "7a2647afe288a5ab6011a3c502693978ba6c3a0b85c11493423bd21dce853069",
+    "new_session": true,
+    "new_interface_and_media": true,
+    "same_serial_vendor_product_and_topology": true,
+    "same_pinned_port": true,
+    "forced_unmount": false,
+    "usb_reset": false
+  },
+  "preflight_files": 146,
+  "read_only_remount_files": 150,
+  "prior_non_menu_files_preserved": 145,
+  "rollback": "EFI/UniXNU/unixnu.before-gic-id.toml",
+  "rollback_sha256": "fb33454088f14bcf41676434f04c14570d219bbb45b1cdb1ea1f975c2e091afb",
+  "overlay_sha256": {
+    "EFI/UniXNU/Payloads/GicId.efi": "25003a34ba3329a927a580507b99bb88d239c55593fb41385dcb6bbb849258c2",
+    "EFI/UniXNU/Payloads/gic-id.macho": "98b02e3198aa6f75a2c7d364a988107972f1c64207fb92721382663b4c56a6b6",
+    "EFI/UniXNU/Payloads/gic-id.macho.adt": "7a58e1e6234b3bfc3d8e038fecef7e355c48dafd32a33c063927f66a96bb5b52",
+    "EFI/UniXNU/unixnu.toml": "39e2b7eefe740425943b4e2d7705206c5c7082323604f0c318bf3409e40690a9"
+  },
+  "manual_entry": "Denali GIC ID - read-only terminal test",
+  "args": "window-auto=0",
+  "ejected": true,
+  "internal_media_modified": false,
+  "first_entry_confirmation": true,
+  "required_key": "M",
+  "default": "cpu-features",
+  "timeout_ms": -1,
+  "payload": "standalone",
+  "expected_gicd_reads": [
+    "0x1700ffe8",
+    "0x17000000",
+    "0x17000004"
+  ],
+  "xnu_transfer": false,
+  "gic_write_requested": false,
+  "hardware_execution": false,
+  "install_ready": false
+}

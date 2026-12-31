@@ -1,0 +1,401 @@
+{
+  "experiment": "Diskless QEMU C2: distinguish caller phase independently of synthetic EC0 content",
+  "builds": [
+    "build/denali-phase-sim-sucydl7j",
+    "build/denali-phase-sim-c1p3fd7x"
+  ],
+  "ledger": "build/denali-phase-sim-sucydl7j/ledger-jc8v540r",
+  "verified_sha256": "a50453dee0ad2a892c2fd262576e4a98625dd228a8e22a7447aac709196c6b76",
+  "source_recipe": [
+    "c++",
+    "f9b7b4c488e5399e7e6cf076855f214faeba81891e1eac9a1f25bd67a0c9a371",
+    "6bf2e72c199a8fdde9c48b6988c31e9ce9551fc83195063ff16763c15880f36e"
+  ],
+  "reproducible_sha256": {
+    "c2/sleh.c": "fea501a6058dc734f4ea8b1461dea3b04c7438a77aacf374cd14497feea1ab92",
+    "c2/sleh.o": "4b73044566ccf391f6e2f087d9beeb6412fbd7709987bbd184cddc8e7ac41b43",
+    "c2/pe_serial.o": "569217596fc163b7710848ec88ea47e486bed1d792d589a37e9e27e1ba1e4734",
+    "c2/mach.development.bcm2837": "70be1ec46b4373626c23e26ef065f1ac28efcfc425c645d0642d8ed883eb6547",
+    "c2-fileset/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+    "c2-fileset/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "c2/OSKext.cpp": "5943e6cb5de2eec397030e07c40ac726c6635b7f85095bc471af4d711fb0cb9a",
+    "c2/OSKext.cpo": "42b4339c7403c0c07f1db27cc591127bda45547882c11c6a589b33f343339bd9"
+  },
+  "headers": {
+    "denali_ec0_packet.h": "d5b0f60dadba9a99192bd070af4bf3d91c6043d9fce771307c011636d34d5379",
+    "denali_ec0_tcg.inc": "6d0746a76faf60e0f13b392bdffab5380e224608c3400628883dd989d453a900",
+    "denali_dispatch_fault.h": "4038cdcd87d89a167311e136613404e601aeccf9fbc1daa42ffce650b031c3e3",
+    "denali_ec0_phase.inc": "a7cb89e079e3083c3cd70130e92427099f8d93413260a353ac696f53b2f8627a"
+  },
+  "calibration_sha256": "046ce09366c6ef6356683f851cc194310072532f7b7a726aa307128bb81ff2a9",
+  "commands": [
+    "bash tools/darwin.sh --phase-replay build/denali-phase-sim-sucydl7j/ledger-jc8v540r",
+    "bash tools/darwin.sh --ec0-phase \"$HOME/.cache/surface.darwin/work/denali-xsn4s0os\""
+  ],
+  "method": [
+    "Same PL011 and sleh.o as the independent calibration; original startup.o. Two reproducible builds with only OSKext.cpo, pe_serial.o and sleh.o privately recompiled. No additional development trust input.",
+    "In OSKext::start after successful constructor initialization, bracket the original startfunc(kmod_info, kmodStartData) statement for com.apple.security.AppleImage4. No injection into that module, its trust data or registration API. No alteration of result or error handling.",
+    "Run one local NOP or local 0xffffffff from the caller before the call or after return. The observer arms only for that local instruction. Trace the existing XNU img4_interface_register checkpoint inside the call.",
+    "Read the last eight GOP rows, checking all 6400 pixels, and compare independent traces of context, COPYIN and panic using the previous calibration."
+  ],
+  "phase_event_columns": [
+    "stage",
+    "placement (1=before, 2=after)",
+    "original result",
+    "FPEN snapshot"
+  ],
+  "stages": [
+    "constructor succeeded, reached the dispatch block",
+    "immediately before startfunc",
+    "immediately after startfunc returned",
+    "leaving the caller test block"
+  ],
+  "results": {
+    "after-high": {
+      "capture": {
+        "cpu.log": "1c45884f27a282a9d0db9b71d6d0b4f16e793f3ea481007b6c8b0616489e9e0f",
+        "qemu.log": "dbe5c78766acca1f7f25d146fa34726ce5c874f0fcc01e7ab109d20cea41ddad",
+        "run.json": "23cc76eb98cd548afd9d0723fdb8d90e663ec2040fed2616955dc2b6caec39b9",
+        "serial.log": "b997e5c41a62c430fc3ca6e86974d48511fb5b93c1d2c0d9182c5bf9bba1466b",
+        "strip.bin": "fafe298ba71303578f2982a4d4db389d0ae6914b5fdba870bd59130a229d295a"
+      },
+      "copyin_size": 4,
+      "efi_normalized": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+        "EFI/UniXNU/unixnu.toml": "8c8dfeb519aada215db71bf84e2c8908a5823ad48b6e7b5a3aa53d70694e89cf"
+      },
+      "endpoint": "XNU undefined instruction panic",
+      "esr": 33554432,
+      "events": [
+        [
+          0,
+          4,
+          1,
+          1
+        ],
+        [
+          3,
+          4,
+          1,
+          3
+        ],
+        [
+          1,
+          33554432,
+          516,
+          3
+        ],
+        [
+          2,
+          2763587896,
+          4294967295,
+          3741611985
+        ]
+      ],
+      "img4_interface_register_count": 1,
+      "instruction": 4294967295,
+      "kc_offset": 79233336,
+      "packet": [
+        2763587896,
+        4294967295,
+        3741611985
+      ],
+      "phase_events": [
+        [
+          0,
+          2,
+          0,
+          3
+        ],
+        [
+          1,
+          2,
+          0,
+          3
+        ],
+        [
+          2,
+          2,
+          0,
+          3
+        ]
+      ],
+      "placement_path": [
+        "_OSRuntimeInitializeCPP",
+        "_denali_phase_point",
+        "_denali_phase_point",
+        "_img4_interface_register",
+        "_denali_phase_point",
+        "_denali_ec0_trial",
+        "_denali_ec0_event",
+        "_denali_ec0_event",
+        "_denali_ec0_high"
+      ],
+      "qemu_pid": 19009,
+      "raw_adt_sha256": "9461b90043d815e42e406261fb24b701d886210d19be88437b1efd36fe5b6fe3",
+      "returned_before_trial": true,
+      "seed_sha256": "3f9ea332e7ab9603b30c3e07c8becc33f747eb6f532098fcb4d329a20881b010",
+      "synchronous_before_probe": 27
+    },
+    "after-nop": {
+      "capture": {
+        "cpu.log": "f5586f21c25832c43c2eb2687b7c0f15c682858b50ae45cc6c377960f27023b5",
+        "qemu.log": "dbe5c78766acca1f7f25d146fa34726ce5c874f0fcc01e7ab109d20cea41ddad",
+        "run.json": "bdec1d338eee1a32c260363b6ed0f4e3fd4042bce90661a191c2f6b122fbdc51",
+        "serial.log": "07e743dde3bbfa5365f70a924f5ccda37890804e877c5c81e0823b9c6a140f0a",
+        "strip.bin": "c65206769723a13afe80c0d925531639ceef9c2eb97eee3b1b542739ec40597f"
+      },
+      "efi_normalized": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+        "EFI/UniXNU/unixnu.toml": "4900aff0aef11dcd69cb92b8b1481fc3a5c760bb0612584a49dc8b5120097c0d"
+      },
+      "endpoint": "bsd_init",
+      "events": [
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          3,
+          1,
+          1,
+          3
+        ],
+        [
+          4,
+          1,
+          0,
+          0
+        ]
+      ],
+      "img4_interface_register_count": 1,
+      "instruction": 3573751839,
+      "kc_offset": 79233320,
+      "packet": null,
+      "phase_events": [
+        [
+          0,
+          2,
+          0,
+          3
+        ],
+        [
+          1,
+          2,
+          0,
+          3
+        ],
+        [
+          2,
+          2,
+          0,
+          3
+        ],
+        [
+          3,
+          2,
+          0,
+          3
+        ]
+      ],
+      "placement_path": [
+        "_OSRuntimeInitializeCPP",
+        "_denali_phase_point",
+        "_denali_phase_point",
+        "_img4_interface_register",
+        "_denali_phase_point",
+        "_denali_ec0_trial",
+        "_denali_ec0_event",
+        "_denali_ec0_event",
+        "_denali_ec0_nop",
+        "_denali_ec0_event",
+        "_denali_phase_point"
+      ],
+      "qemu_pid": 18689,
+      "raw_adt_sha256": "c1bca9352b9c1f015b23f0695450bf20a41e800435aed76889c0b4d279fe19a7",
+      "returned_before_trial": true,
+      "seed_sha256": "e5da5005123bbee32df8ca56ccf238b1b41fea07c16e3ca0267e47ec82724b2d",
+      "synchronous_before_probe": 27
+    },
+    "before-high": {
+      "capture": {
+        "cpu.log": "3f50243e150b31ae2538828c15445d0c71f0f2d29e239ea26d1c96506699d7c0",
+        "qemu.log": "dbe5c78766acca1f7f25d146fa34726ce5c874f0fcc01e7ab109d20cea41ddad",
+        "run.json": "8ec615a296cf4c3d5a8d9f3a6f5ad85deeee0d38f0d8424c3642c8dce7be5510",
+        "serial.log": "65bf2281c6b68775c6fbec5efe1299e51da91a0006386fb8bfe0932d25b4c2be",
+        "strip.bin": "fafe298ba71303578f2982a4d4db389d0ae6914b5fdba870bd59130a229d295a"
+      },
+      "copyin_size": 4,
+      "efi_normalized": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+        "EFI/UniXNU/unixnu.toml": "527d2dbaa8b98dcf400fae7bcf07065ef924ec65a1c3018213ec40a07b5dbd60"
+      },
+      "endpoint": "XNU undefined instruction panic",
+      "esr": 33554432,
+      "events": [
+        [
+          0,
+          4,
+          1,
+          1
+        ],
+        [
+          3,
+          4,
+          1,
+          3
+        ],
+        [
+          1,
+          33554432,
+          516,
+          3
+        ],
+        [
+          2,
+          2763587896,
+          4294967295,
+          3741611985
+        ]
+      ],
+      "img4_interface_register_count": 0,
+      "instruction": 4294967295,
+      "kc_offset": 79233336,
+      "packet": [
+        2763587896,
+        4294967295,
+        3741611985
+      ],
+      "phase_events": [
+        [
+          0,
+          1,
+          0,
+          3
+        ]
+      ],
+      "placement_path": [
+        "_OSRuntimeInitializeCPP",
+        "_denali_phase_point",
+        "_denali_ec0_trial",
+        "_denali_ec0_event",
+        "_denali_ec0_event",
+        "_denali_ec0_high"
+      ],
+      "qemu_pid": 18531,
+      "raw_adt_sha256": "8fce10f7d3124be195ad4c255cfffee7ec7df5aaef27d215a9ecfee22b383b31",
+      "returned_before_trial": false,
+      "seed_sha256": "e2e1d0004f57313e5a1b9a6c776f593964cab2d0cadfdb730ee8e1dff48e478c",
+      "synchronous_before_probe": 27
+    },
+    "before-nop": {
+      "capture": {
+        "cpu.log": "e94015c6e802720fe14bb4f0703c879fe9b6a798114fa93965317edd846c828a",
+        "qemu.log": "dbe5c78766acca1f7f25d146fa34726ce5c874f0fcc01e7ab109d20cea41ddad",
+        "run.json": "a45e308a479ec853d2b3fee796605f61dc23bd5e43f56296990ea672251aadc0",
+        "serial.log": "412848a112f5ba041fdf30dd9aeb01820709bdcc17c77925303a1c946dd5a3d6",
+        "strip.bin": "c65206769723a13afe80c0d925531639ceef9c2eb97eee3b1b542739ec40597f"
+      },
+      "efi_normalized": {
+        "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+        "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+        "EFI/UniXNU/Payloads/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+        "EFI/UniXNU/Payloads/kernel.macho.adt": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+        "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+        "EFI/UniXNU/unixnu.toml": "52fb4f6155a3e2160809e0fa92e96f19f2674ebe529299e90333d2e526ac073e"
+      },
+      "endpoint": "bsd_init",
+      "events": [
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          3,
+          1,
+          1,
+          3
+        ],
+        [
+          4,
+          1,
+          0,
+          0
+        ]
+      ],
+      "img4_interface_register_count": 1,
+      "instruction": 3573751839,
+      "kc_offset": 79233320,
+      "packet": null,
+      "phase_events": [
+        [
+          0,
+          1,
+          0,
+          3
+        ],
+        [
+          1,
+          1,
+          0,
+          3
+        ],
+        [
+          2,
+          1,
+          0,
+          3
+        ],
+        [
+          3,
+          1,
+          0,
+          3
+        ]
+      ],
+      "placement_path": [
+        "_OSRuntimeInitializeCPP",
+        "_denali_phase_point",
+        "_denali_ec0_trial",
+        "_denali_ec0_event",
+        "_denali_ec0_event",
+        "_denali_ec0_nop",
+        "_denali_ec0_event",
+        "_denali_phase_point",
+        "_img4_interface_register",
+        "_denali_phase_point",
+        "_denali_phase_point"
+      ],
+      "qemu_pid": 18362,
+      "raw_adt_sha256": "661cd44fa4024da8f7137bcaaaa0dbe613f682e42b1424678b12985387c32803",
+      "returned_before_trial": false,
+      "seed_sha256": "7d2617efdb6479d7908f2a72f66798183dd27b2808c82763a63c76ec405aa911",
+      "synchronous_before_probe": 27
+    }
+  },
+  "finding": "Both high-word trials produce exactly a4b90138 ffffffff df0477d1, even though only the after-trial follows the interface registration and successful return. A PC inside a shared helper and even a complete exception record do not encode its calling history. Both NOP controls reach bsd_init.",
+  "limits": [
+    "The test instruction is in a local helper and never executed inside AppleImage4. No observation here locates the old field fault, supplies the missing word, or identifies an actual failure cause. Existing E014 cannot establish callback entry or return.",
+    "All guests were stopped by the host at a checkpoint. No field hook, exceptional-resume path, macOS userspace, disk, deployment, or production policy change."
+  ],
+  "surface_executed": false,
+  "usb_staged": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

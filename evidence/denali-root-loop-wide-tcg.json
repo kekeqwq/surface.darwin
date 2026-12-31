@@ -1,0 +1,789 @@
+{
+  "scope": "Diskless TCG. Console-traced guests supply the PCs. Separate runs without character traces supply final RAM hashes.",
+  "gop": [
+    800,
+    600,
+    3200
+  ],
+  "logical_window": [
+    2880,
+    64,
+    11520
+  ],
+  "image": "fab4f6a4eb4403dae957d4a9993203e4519c1d34efca2e13e8a601fc2f910137",
+  "narrow_sha256": "b28c4d9443c614f9f3828805d06667e30686ea609460738c77b3a9031c2fa45c",
+  "common_records": 592,
+  "protection_calls": 26,
+  "graphics": {
+    "capture": {
+      "cpu.log": "f8370c055ad110aea6960c3c8b193d933c0c88716f6cb75cc7ed02d83ba99602",
+      "serial.log": "ca8c8e66d0f6d686c533ca51d0b6bfa42320d6e7da47db3a64534323948958ea",
+      "qemu.log": "ac0fcaa8d6d4ed7f681395d92b64c698ce83519fbc46e7f5be285f7beff1c8fe",
+      "banks.bin": "560366d96c93c11f8496c5c0a76ef2c018b26c0542d2bd629a0d586c5ad117a1",
+      "run.json": "ecead84ef9d819056d697d97c159d33d4b9ccc3a1d9db92ec643d2da67347e17"
+    },
+    "independent_ram_sha256": "560366d96c93c11f8496c5c0a76ef2c018b26c0542d2bd629a0d586c5ad117a1",
+    "menu": "6472873e3344a613b05ae0a671fb6081d31d4bd1909fea463b6c7690297030b1",
+    "records_without_character_paints": 2401,
+    "screen_mode_and_acquire": [
+      1,
+      4
+    ],
+    "console_trace": {
+      "paint_calls": 0
+    },
+    "frames": [
+      {
+        "stage": "S046",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff2e3f7d"
+        ],
+        "query": [
+          46,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 0,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S047",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff2f0c4c"
+        ],
+        "query": [
+          47,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 0,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S048",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff301f01"
+        ],
+        "query": [
+          48,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 0,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S126",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff7e31c2"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 1,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S127",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff7f02f3"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 2,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S128",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff80010c"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 3,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S129",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff81323d"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 4,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S130",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff82676e"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 5,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S131",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff83545f"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 6,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S132",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff84cdc8"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 7,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S133",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff85fef9"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 8,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S134",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff86abaa"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 9,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S135",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff87989b"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 10,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S049",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff312c30"
+        ],
+        "query": [
+          49,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 10,
+        "green_136_to_137": 0,
+        "white_s049": true
+      },
+      {
+        "stage": "S136",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff8888a5"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 10,
+        "green_136_to_137": 1,
+        "white_s049": true
+      },
+      {
+        "stage": "S137",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff89bb94"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 10,
+        "green_136_to_137": 2,
+        "white_s049": true
+      },
+      {
+        "stage": "S138",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff8aeec7"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 10,
+        "green_136_to_137": 2,
+        "white_s049": true
+      },
+      {
+        "stage": "S140",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff8c4461"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 10,
+        "green_136_to_137": 2,
+        "white_s049": true
+      }
+    ],
+    "terminal": {
+      "compared": 121856,
+      "unchanged": 121856,
+      "changed": 0,
+      "by_column": {
+        "16-111": 0,
+        "128-383": 0,
+        "384-607": 0,
+        "608-639": 0,
+        "640-799": 0,
+        "2048-2559": 0
+      },
+      "unexplained": 0
+    },
+    "status_draws": 111,
+    "progress_samples_per_frame": 279,
+    "s137_marker_return": true,
+    "s138_marker_return": true,
+    "s140_marker_return": false,
+    "factory_non_null": true,
+    "zalloc_return": true,
+    "root_registration_or_irq_or_psci_in_filtered_trace": false
+  },
+  "text": {
+    "capture": {
+      "cpu.log.zlib": "12852d561d392e6ea355da126df7360e2839937bb5fb4e23586b73b4e3439d39",
+      "serial.log": "6a8bc2b3c4bbd1f3b3799cf5f593ccac1bef60ddc355c744cdcf4d1a087dc815",
+      "qemu.log": "a8705776a0607b2b15243bda981401eb78be46b9a82daf22b24c93c18a06fcdd",
+      "banks.bin": "f40ba893b50414ff74b0ad69b6273b9c0087d607862c05b78a7f9b42a5bad1fd",
+      "run.json": "9c79493ff0644945f9c0c84a91365b276d0da14a280308c0d25b15eb75ac192b"
+    },
+    "independent_ram_sha256": "f40ba893b50414ff74b0ad69b6273b9c0087d607862c05b78a7f9b42a5bad1fd",
+    "menu": "bbc2ee61679a1fdcb04c1bdca4dfc8773f1fb91f412ca832e55c1a0890aec915",
+    "records_without_character_paints": 2401,
+    "screen_mode_and_acquire": [
+      2,
+      4
+    ],
+    "console_trace": {
+      "paint_calls": 291638,
+      "calls_after_stage": [
+        [
+          29,
+          205633
+        ],
+        [
+          30,
+          14596
+        ],
+        [
+          107,
+          42785
+        ],
+        [
+          73,
+          6231
+        ],
+        [
+          74,
+          7838
+        ],
+        [
+          76,
+          3149
+        ],
+        [
+          54,
+          2960
+        ],
+        [
+          59,
+          7157
+        ],
+        [
+          49,
+          1289
+        ]
+      ],
+      "pixel_writes_to_active_slots": 43086,
+      "writes_after_stage": [
+        [
+          107,
+          16711
+        ],
+        [
+          73,
+          415
+        ],
+        [
+          74,
+          1111
+        ],
+        [
+          76,
+          1913
+        ],
+        [
+          54,
+          4582
+        ],
+        [
+          59,
+          13524
+        ],
+        [
+          49,
+          4830
+        ]
+      ],
+      "physical_cells": 800,
+      "expanded_sha256": "7b9d737ece8a8d6c523a8cbb44f7e7af5eb5bb9a673b903bf8a62332945625a1",
+      "expanded_bytes": 216653812
+    },
+    "frames": [
+      {
+        "stage": "S046",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff2e3f7d"
+        ],
+        "query": [
+          46,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 0,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S047",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff2f0c4c"
+        ],
+        "query": [
+          47,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 0,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S048",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff301f01"
+        ],
+        "query": [
+          48,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 0,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S126",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff7e31c2"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 1,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S127",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff7f02f3"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 2,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S128",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff80010c"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 3,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S129",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff81323d"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 4,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S130",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff82676e"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 5,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S131",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff83545f"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 6,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S132",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff84cdc8"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 7,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S133",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff85fef9"
+        ],
+        "query": [
+          50,
+          7,
+          7,
+          180
+        ],
+        "green_126_to_135": 8,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S134",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff86abaa"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 9,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S135",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff87989b"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 10,
+        "green_136_to_137": 0,
+        "white_s049": false
+      },
+      {
+        "stage": "S049",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff312c30"
+        ],
+        "query": [
+          49,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 10,
+        "green_136_to_137": 0,
+        "white_s049": true
+      },
+      {
+        "stage": "S136",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff8888a5"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 8,
+        "green_136_to_137": 1,
+        "white_s049": true
+      },
+      {
+        "stage": "S137",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff89bb94"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 8,
+        "green_136_to_137": 2,
+        "white_s049": true
+      },
+      {
+        "stage": "S138",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff8aeec7"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 8,
+        "green_136_to_137": 2,
+        "white_s049": true
+      },
+      {
+        "stage": "S140",
+        "words": [
+          "d2bb0201",
+          "00000000",
+          "ff8c4461"
+        ],
+        "query": [
+          50,
+          7,
+          0,
+          180
+        ],
+        "green_126_to_135": 8,
+        "green_136_to_137": 2,
+        "white_s049": true
+      }
+    ],
+    "terminal": {
+      "compared": 121856,
+      "unchanged": 115120,
+      "changed": 6736,
+      "by_column": {
+        "16-111": 0,
+        "128-383": 2462,
+        "384-607": 745,
+        "608-639": 0,
+        "640-799": 708,
+        "2048-2559": 2821
+      },
+      "unexplained": 0
+    },
+    "status_draws": 111,
+    "progress_samples_per_frame": 279,
+    "s137_marker_return": true,
+    "s138_marker_return": true,
+    "s140_marker_return": false,
+    "factory_non_null": true,
+    "zalloc_return": true,
+    "root_registration_or_irq_or_psci_in_filtered_trace": false
+  },
+  "field_execution": false,
+  "install_ready": false
+}

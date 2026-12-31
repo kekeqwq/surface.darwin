@@ -1,0 +1,13 @@
+{
+  "bundle_record": "evidence/denali-gic-field-readiness.json",
+  "receipt": "build/gic-field-bundle-9t3rccpz/usb-readback.json",
+  "target": "One external physical USB SanDisk Cruzer Force, removable, 30,765,219,840 bytes, MS-DOS FAT32 DENALIP2, volume UUID 26DAAD03-FA85-3B91-8017-5CDD1C7624DD; disk4s1 at the time of verification.",
+  "deployment": "Read-only preflight verified prior menu and ten rollback/fallback/older payload files. Saved the active SIMD menu locally and to EFI/UniXNU/unixnu.before-gic.toml, wrote and verified the three new payloads, then switched the active menu. Unmounted, remounted read-only, verified 15 files against preflight and local bundle hashes, and ejected disk4.",
+  "active_menu_sha256": "06965b04e8b9a07d6812dfaaba3e0dd9d483f2acc6b6dd7c55978a0824643d5a",
+  "rollback_menu_sha256": "73bd072a796ca0ff568a67dfec0bff93288e60685e2142b4883b5c06c27d0653",
+  "operator": "Manual USB boot; select Denali GIC survey - read-only terminal test, confirm, and press M only when MARKER LIVE: M within 30s is visible. Capture full screen; if parked, power off with the long press. No security-policy or internal storage changes.",
+  "usb_staged": true,
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false
+}

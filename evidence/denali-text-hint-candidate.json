@@ -1,0 +1,93 @@
+{
+  "scope": "Manual single-CPU terminal diagnostic only. No automatic boot or installation.",
+  "bundle": "build/text-hint-bundle-lc1i_8bs",
+  "manifest_sha256": "6fbf2ddb2630a59b846a3be8b41e322757051dd4b5cc114b39ea7d92902b1da4",
+  "manifest": {
+    "builds": [
+      "text-hint-field-ihox6_ch",
+      "text-hint-field-_pdykyu5"
+    ],
+    "narrow_builds": [
+      "hint-local-tcg-gffybcgb",
+      "hint-local-tcg-9v5yjhey"
+    ],
+    "files": {
+      "EFI/UniXNU/Payloads/TextHint.efi": "28669b3b7f8cda7e5a738939a4a500c51b9d65344c1a55c69bd13361f574e24a",
+      "EFI/UniXNU/Payloads/text-hint.macho": "7f3e2c65b4cc76492564c5135b64aad55eed2882b2233ef2c9a7639f2793f9f5",
+      "EFI/UniXNU/Payloads/text-hint.macho.adt": "e08ab68ad01d8a83acc632d33067590790dfce07ed16665a73edbf951f7a8f1c",
+      "EFI/UniXNU/Payloads/text-hint.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+      "EFI/UniXNU/unixnu.toml": "5fb463887cb0e0c8978a8585ae725184185403acdf943aa76397174c27b74eca"
+    },
+    "prior_receipt": "a8b9f58465e9a40d3af332d6b0e7876a4b0fd890f191181530113918b4c1794f",
+    "prior_live": "0bf2725aadaf0052b9371d239055b891ff14306caa69da27b752d9f700716f64",
+    "early_vm": "35c86d563766e6793856ef1e052cd9401d4e1c8bb445415f5315a5ad63862029",
+    "walk": "cba9ee07bc6bc2cbac5b8727cea3f6b362638fee9bbf5ae852c1aeb5a4b6bb8d",
+    "control": "06dc33efe52a13d272f6450e8de50dd52af236d5c3eedf93de21d599ede8e1a7",
+    "layout": {
+      "field": "7f3e2c65b4cc76492564c5135b64aad55eed2882b2233ef2c9a7639f2793f9f5",
+      "native": "204a0f259498184d13f105893cb504c00b0cda1dd258e045721f8ab5abf9d90b",
+      "object": "ef7b9f339d01a31c374ced13ddcb6ee57e8344eae7d54c732a699ef74d4ac0a7",
+      "members": "e456175d45024ffd242d4b1ddf93eeb2414ed0808cc10ff161d5d9698648e94f",
+      "baseline_field": "ef7159edb3d07ae613bf88142f62f5935fdeb39c8e521a8e0f8b25cfc6ab6b2f",
+      "map_rows": 128271,
+      "unchanged_efi_bodies": 55,
+      "added_efi_body": [
+        "0x4b88c38",
+        1844,
+        "611a887c1568a8a08e73e0fd4fa046588a271d1750b62b2afae58378632f9af4"
+      ],
+      "only_inner_text_exec_word_at": "0x4b89024",
+      "sibling_tcg": "cba9ee07bc6bc2cbac5b8727cea3f6b362638fee9bbf5ae852c1aeb5a4b6bb8d",
+      "hint_off_observation": "0bf2725aadaf0052b9371d239055b891ff14306caa69da27b752d9f700716f64"
+    },
+    "raw": "b444520e5ed81a174b7092f59ad8a21d686d843c9bf42be5f66ff96c3935e586",
+    "loader_source": "1bc77a526ebed237729358d01e78fb521fba5f7277e5c41f27d399dfcaa06815",
+    "menu_log": "06a78a801c6ddb291e35c25ad4234b99ba419c69990d84adf52cc359eeff8884",
+    "usb_staged": false,
+    "field_runtime": false,
+    "install_ready": false,
+    "erase_authorized": false
+  },
+  "tcg_sha256": "a66b1de44f740a6599877e5b00e71aa17960c5fab521902b32957371feb9a93f",
+  "inputs": {
+    "tools/denali_interval_photo.py": "48528c8fe1bc03862050d0e2190b4e48720054043c86cf341b31f45ea0970c7b",
+    "tools/denali_interval_layout.py": "5c98e08742cabb9870c3cb6b121528e9ba109ce2da525d9a59265f2440c9f96d",
+    "tools/denali_interval_loader.py": "256dbad82262204b2d1481b6e03a600a32013ec936c4f9c267289113230e7e2b",
+    "tools/denali_interval_bundle.py": "47567e5a9e76b73cc3a7be0062c2bffc7866bfcb83fa50e99cb0c0c155d481f7",
+    "tools/denali_interval_usb.py": "dc1df00509765dcab54cdaa1c1bee3a11b8ad5ed9af209d94603ec1de4a685bd",
+    "tools/denali_protection.py": "af937b07c0ca4e41b8cb02fe6b0d8ece70146d50f3f0ffa1fbb581aa88279b45",
+    "tools/denali_protection_tcg.py": "e5ec92ca114efbfafe0ccd6187d5cc78f6782dca0c7a6975231a4433969b47cb",
+    "tools/denali_protection_bundle.py": "7bb4d3e92095a47ef5537d0060375ef465020ebdbc90caeff63241a38d48f919",
+    "tools/denali_protection_evidence.py": "f1609cc7df60481895e45b575771154f6f7018e26aae4bee92598921a988e1d5",
+    "tools/denali_protection_usb.py": "ceffa5f005d97eec2daaa5c5365a6610c52db48a6eeacf878686c8c3929da22a",
+    "tools/denali_timer_clear_active_usb.py": "f84ee491086779d14813378c1fcf1030fba364ea7504a31398731364d2243c91",
+    "tools/denali_counts_usb.py": "27a6be94128ddc096f3d5ba835c7dd9fbad9f4bdca5b9ceda2f25d20442b84f8",
+    "tools/denali_hint_live.py": "070c43289a8cd08a1525f7e88d291cf47e6267ac5b1b7161cd7c1ddc02ab1951",
+    "tools/denali_hint_menu.py": "507a36b9c727d9d4ace8fe609621a3a8b9ca8225d5eb57cf5c005e97fcd37efb",
+    "tools/denali_hint_receipt.py": "3a03d56a54eb3b10d9eb5cf978e369f2776d1b9d0d687161cd6b7246b56a6e0d",
+    "tools/denali_hint_usb.py": "017f52e31fed07d289221ecf513e1aa1a9033eaa52712155ab7c21ac6f52e692",
+    "tools/denali_hint_local.py": "42eb78a354098dea3285730c501840697999f5d91305a3d0fe6dd2adf8451170",
+    "tools/denali_hint_walk.py": "eaab0f8aaa97eaacf210eb9321f65ec4e14faeb82bb4a3bb02df340648fe2995",
+    "tools/denali_hint_walk_verify.py": "8d7102955dc4d030f97feb35fa82cef45a13315cffdec724800b0f509274f2bb",
+    "tools/denali_text_hint.py": "bfe6fb2dee05705c4db3538dd1a62de2e7b6e08d8b4933450a2cb90fff283355",
+    "tools/denali_text_hint_tcg.py": "427802974713e4de2860d2ff84b5f7c0ebd3a7bf6fac28b41cfdee9268dbc2b1",
+    "tools/denali_text_hint_bundle.py": "e70ddf7737695dc9b85bd60f0f5aa6baf632dfabbf606f16e3443f183b8281c5",
+    "tools/denali_text_hint_evidence.py": "a63d789841499cd8abfe1518eb8ab3bc4e31533a18663d8ad87fa240d16cecde"
+  },
+  "manual_entry": "Denali XNU text hint - terminal test",
+  "default": "cpu-features",
+  "timeout_ms": -1,
+  "autoload": false,
+  "required_key": "M",
+  "args": "window-auto=0",
+  "stop": "S049",
+  "changed_body": "_arm_vm_prot_init",
+  "comparison_bodies": 56,
+  "rehearsal": {
+    "prior": 136,
+    "after": 141,
+    "backup": "EFI/UniXNU/unixnu.before-text-hint.toml",
+    "prior_payloads": "placeholders",
+    "prior_menu_and_new_files": "real"
+  }
+}

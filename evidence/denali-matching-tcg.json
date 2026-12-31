@@ -1,0 +1,237 @@
+{
+  "scope": "Four separate one-CPU QEMU TCG boots, method C2 fileset only. Extra PC filters only. No Surface execution, no NVMe, no md0, no new field image.",
+  "prior_method_evidence_sha256": "b87d05b48ed993efb8ed8b18d9efb5515f81a7710df2291720d2eff0df538411",
+  "prior_ledger_sha256": "f7a23a780d75bf3113c08336195a8c3b389b334ed940f3bfaa5d21c6971b4c65",
+  "field_excluded_sha256": "6c97d51865940b6779cfcb60e75b204594ff7ce6b7580d7ce4e27944f582d8e6",
+  "fileset_sha256": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+  "map_sha256": "8e12c4c44acdd7979b924eb8dc8d2c630f0e65d34e48844635a7bdebe2e146ab",
+  "native_sha256": "70be1ec46b4373626c23e26ef065f1ac28efcfc425c645d0642d8ed883eb6547",
+  "source_sha256": {
+    "tools/denali_matching_tcg.py": "2e3f29f3b079919d9da1d4e0d1ee16709020342e1622572c3785bc8ecdf19fba",
+    "tools/denali_method_tcg.py": "ac79b3cbef6ad9e27da7a43d06cc4ff180efd4f49b018264d2575aa7ce13a3f5",
+    "tools/denali_ec0_trace.py": "1953adc20077378ec6dcb98ebeed15789baab280954f7df890cef61bb748cef5",
+    "tools/denali_ec0_tcg.py": "9083e6296f3a3330251e3f43c130032f25f843c3975a21846841e69e14076587",
+    "tools/c2.py": "4ccd251d1035dba85806e2defd6a8ab420b102104108ceb652ce332d11e8aa39",
+    "tools/probe.py": "c5b021763197bffdbd064652b366c93cbddc79083620e12d28b10ebc308d32e9",
+    "tools/virt_darwin.py": "5fec4ea5b05e5ff4d94c5b1494d84dac478d856215ccf58429125309c8843065"
+  },
+  "reference_sha256": {
+    "pexpert/arm/pe_init.c": "dbd806a1c6dc82ccbbcd2238c1376a9aaf46c016eae1a1260b1a253dfe606565",
+    "iokit/Kernel/IOStartIOKit.cpp": "4d3be81524800bf3eb8e3058c98c2dd0524496907d11396d18f0b8094967dcfb",
+    "iokit/Kernel/IOPlatformExpert.cpp": "2dff047ecfb18cdedcdc6f9f97c8fa6f730e088176598865c586b91545f74a56",
+    "iokit/Kernel/IOService.cpp": "eb88d26393116579f86932497fe99961db55ed095a5e33457d9c166392bc9154",
+    "iokit/Kernel/IOServicePrivate.h": "94bc19d0d81e1b65bfddba5281f25aa9282abd19e40bf01a71103bd5f51cc902",
+    "iokit/Kernel/IOCPU.cpp": "832013e8681fab08cc9552a060a631786b372716a3b78ef3ed1b1edf544a9d13",
+    "ArmCpu/ArmCpu.cpp": "8cc7acb1cbdc20017647cd62c265d209cc0dfa1793c0b1c060fbd1acd6d12030",
+    "build/armcpu/libArmCpu.a": "ba48c799dcec2f6f96f31d01ad8145289c4c95bbe38d4c8679a94b482cd1bb01"
+  },
+  "comparison": "profile and appended are the two positive /chosen/crypto-hash-method layouts from the pinned three-arm experiment. Same C2 kernel, original trust cache and existing after-nop observer. Each run reconstructs six inputs, firmware, argv and original symbol list. Only the CPU filter is extended; the host stops a fresh process at each endpoint.",
+  "index_units": "Zero-based filtered PC rows including the physical entry, not instructions, cycles or time. Never combine row indices from different processes.",
+  "matching": [
+    "Three registerService/startMatching/startJob triplets already precede machine_lockdown. Distinguish the later root job by its receiver, type 10, options 0 and call sites, not a global registration count.",
+    "POST returned 0. PE_lockdown_iokit calls zalloc_iokit_lockdown then tail-branches to StartIOKitMatching. On the root path startIOServiceMatching returns true. The bootstrap reaches its PE return PC and calls vm_set_restrictions(1) before the matching worker calls doServiceMatch with that same root object.",
+    "After lockdown and before ArmCpu::start, the filtered subset shows 25 OSRuntimeInitializeCPP entries with distinct first arguments, each preceded by five synchronous handler/observer pairs with the same context per pair and ESR 0x9600004f. These are not 125 panics, and no faulting PC or cause is inferred.",
+    "The selected IOService candidate and provider are matched through probe, startCandidate, ArmCpu::start and IOCPU::start. The separate prepareGic symbol was not entered: the three observed call sites are in ArmCpu::start itself. mapGic, initDistributor and wakeRedistributor(true) returned 1 before BSD entry in all four traces.",
+    "The short captures stop at BSD entry; they have no CPU interrupt action registration, ml_processor_register, enableGic or driver return record. Null activation does not indicate a failed driver.",
+    "Only the longer runs observe IOCPU::start returning true before bsd_init. After bsd_bufferinit entry: controller registration, interrupt handler installation, registerInterrupt returns zero, ml_processor_register enters processor_boot and initCPU(true) calls enableGic. The raw label controller.return is the site after the next controller call, not a registration status.",
+    "Each counted CPU0 PPI27 pair requires IAR1=27, EOIR1=27, then IAR1=1023. Exactly one such triplet is bracketed by enableGic entry and its return PC, before ml_processor_register returns 0. The next triplets follow the frame-matched ArmCpu::start return of 1. Firmware events before physical entry excluded.",
+    "The longer guests subsequently enter IOKitBSDInit and IOFindBSDRoot. This is a search entry, not a root volume or a successful return. Neither a scheduling guarantee nor permission to let a field kernel match devices or change interrupt state."
+  ],
+  "runs": {
+    "bsd_entry": {
+      "verified_sha256": "f75a597920f274e7b8f92363a187051b4119286dbebbf24b596f281dfbf8c142",
+      "replay": "python3 -Bu tools/denali_matching_tcg.py --replay build/denali-phase-sim-sucydl7j/ledger-matching-02_oyu7_",
+      "guests": {
+        "appended": {
+          "activation": null,
+          "capture": {
+            "cpu.log": "6d25b5be1db24219f843b587cf51274ecf1a3893a2db7795d283fc0300efd9ba",
+            "qemu.log": "e48e9d83340d650627965df17401c5d71421226287389d724f9ebb8cdef97ed1",
+            "run.json": "fac327a01534240dcc5266e51699ac5e75570479091790357c218baedbbec123",
+            "serial.log": "aa4aa74f20279d53f39b2f82eb2968d7353c2fc4dd7e83bfb89480a8679e9dd9"
+          },
+          "efi_normalized": {
+            "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+            "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+            "EFI/UniXNU/Payloads/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+            "EFI/UniXNU/Payloads/kernel.macho.adt": "633d7a42b9819723c1dab370bde7a43479a369287d33aaeef8c221b570d9eb3f",
+            "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+            "EFI/UniXNU/unixnu.toml": "4900aff0aef11dcd69cb92b8b1481fc3a5c760bb0612584a49dc8b5120097c0d"
+          },
+          "filtered_cpu_rows": 609,
+          "matching": {
+            "arm_start": 600,
+            "bsd_entry": 608,
+            "cpp_calls": 25,
+            "gic_returns": [
+              1,
+              1,
+              1
+            ],
+            "io_cpu_start": 607,
+            "lockdown": 240,
+            "max_cpus": 1,
+            "paired_sync": 125,
+            "pe_return": 253,
+            "root_job": 250,
+            "root_worker_match": 264
+          },
+          "pid": 59669
+        },
+        "profile": {
+          "activation": null,
+          "capture": {
+            "cpu.log": "a35a01037b4002e3bcc576e3f3cd168ef61cb71208bd9f87ec1aeaa6b4e0a42e",
+            "qemu.log": "e48e9d83340d650627965df17401c5d71421226287389d724f9ebb8cdef97ed1",
+            "run.json": "4a1d0f3ced40eb7a7d1a6a495f81c90a9ab1173b5dd4687ede322ee47519bbcb",
+            "serial.log": "90f618903ad9f79d8fb63d5e969e681833b6ab315db6b3b159ec94dc4ec596fe"
+          },
+          "efi_normalized": {
+            "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+            "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+            "EFI/UniXNU/Payloads/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+            "EFI/UniXNU/Payloads/kernel.macho.adt": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+            "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+            "EFI/UniXNU/unixnu.toml": "4900aff0aef11dcd69cb92b8b1481fc3a5c760bb0612584a49dc8b5120097c0d"
+          },
+          "filtered_cpu_rows": 634,
+          "matching": {
+            "arm_start": 625,
+            "bsd_entry": 633,
+            "cpp_calls": 25,
+            "gic_returns": [
+              1,
+              1,
+              1
+            ],
+            "io_cpu_start": 632,
+            "lockdown": 244,
+            "max_cpus": 1,
+            "paired_sync": 125,
+            "pe_return": 257,
+            "root_job": 254,
+            "root_worker_match": 268
+          },
+          "pid": 59474
+        }
+      }
+    },
+    "root_search": {
+      "verified_sha256": "ac2aef5c5d340c712c7b6391ed09c7f4ecbeedcd1aa011b7fd0a1eff74cb652c",
+      "replay": "python3 -Bu tools/denali_matching_tcg.py --root-search --replay build/denali-phase-sim-sucydl7j/ledger-cpu-root-0p2ylm1h",
+      "guests": {
+        "appended": {
+          "activation": {
+            "controller_entry": 636,
+            "driver_result": 1,
+            "driver_return": 653,
+            "enable_entry": 646,
+            "enable_return": 647,
+            "init_cpu_boot": true,
+            "interrupt_action_rc": 0,
+            "io_cpu_return": 1,
+            "iokit_bsd_entry": 789,
+            "ml_entry": 642,
+            "ml_rc": 0,
+            "ml_return": 648,
+            "pairs_at_or_after_driver_return": 297,
+            "pairs_inside_enable": 1,
+            "ppi27_pairs": 298,
+            "root_search_entry": 792
+          },
+          "capture": {
+            "cpu.log": "77e3869ecee3d0683cb07eca5a10edf48d5cbcdb9ad76a4fb4568227b520663f",
+            "qemu.log": "88c09dcc55fa8c151b3f6998e67e16735296f5762b27e825040980593eda114d",
+            "run.json": "6afb95785beaf40aa53aafc9d677105d46d54c5c7dd2693d0fb1f15dfe2e8486",
+            "serial.log": "03afa014f61e65e84678c96a93175ad66c241e240d6208fa96f225b88af0be85"
+          },
+          "efi_normalized": {
+            "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+            "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+            "EFI/UniXNU/Payloads/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+            "EFI/UniXNU/Payloads/kernel.macho.adt": "633d7a42b9819723c1dab370bde7a43479a369287d33aaeef8c221b570d9eb3f",
+            "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+            "EFI/UniXNU/unixnu.toml": "4900aff0aef11dcd69cb92b8b1481fc3a5c760bb0612584a49dc8b5120097c0d"
+          },
+          "filtered_cpu_rows": 793,
+          "matching": {
+            "arm_start": 598,
+            "bsd_entry": 607,
+            "cpp_calls": 25,
+            "gic_returns": [
+              1,
+              1,
+              1
+            ],
+            "io_cpu_start": 605,
+            "lockdown": 238,
+            "max_cpus": 1,
+            "paired_sync": 125,
+            "pe_return": 251,
+            "root_job": 248,
+            "root_worker_match": 262
+          },
+          "pid": 60589
+        },
+        "profile": {
+          "activation": {
+            "controller_entry": 637,
+            "driver_result": 1,
+            "driver_return": 654,
+            "enable_entry": 647,
+            "enable_return": 648,
+            "init_cpu_boot": true,
+            "interrupt_action_rc": 0,
+            "io_cpu_return": 1,
+            "iokit_bsd_entry": 795,
+            "ml_entry": 643,
+            "ml_rc": 0,
+            "ml_return": 649,
+            "pairs_at_or_after_driver_return": 295,
+            "pairs_inside_enable": 1,
+            "ppi27_pairs": 296,
+            "root_search_entry": 798
+          },
+          "capture": {
+            "cpu.log": "7fd6e749f4c40e70547d130dcb1f4c2d8a44dbe2e259a3daf531cdbf97de9058",
+            "qemu.log": "88c09dcc55fa8c151b3f6998e67e16735296f5762b27e825040980593eda114d",
+            "run.json": "882e7690a021c5f424431a555e5023b74ed63b0b68907735e18142f7b90b667a",
+            "serial.log": "5c875b0f0f8a788d578a93a1fd5b85c3f7b0adac5eb046fbe54d346db5219359"
+          },
+          "efi_normalized": {
+            "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+            "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+            "EFI/UniXNU/Payloads/kernel.macho": "25ca73e917431c6999a4c743210934c868884ccb570cc3a5ea0d24d826a3c1df",
+            "EFI/UniXNU/Payloads/kernel.macho.adt": "785a93c92e90c1bb6a55c54380b79ba5f5e72e2f85c751c8ee678a4940220aa0",
+            "EFI/UniXNU/Payloads/kernel.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+            "EFI/UniXNU/unixnu.toml": "4900aff0aef11dcd69cb92b8b1481fc3a5c760bb0612584a49dc8b5120097c0d"
+          },
+          "filtered_cpu_rows": 799,
+          "matching": {
+            "arm_start": 625,
+            "bsd_entry": 634,
+            "cpp_calls": 25,
+            "gic_returns": [
+              1,
+              1,
+              1
+            ],
+            "io_cpu_start": 632,
+            "lockdown": 244,
+            "max_cpus": 1,
+            "paired_sync": 125,
+            "pe_return": 257,
+            "root_job": 254,
+            "root_worker_match": 268
+          },
+          "pid": 60324
+        }
+      }
+    }
+  },
+  "hardware_execution": false,
+  "usb_modified": false,
+  "root_mounted": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

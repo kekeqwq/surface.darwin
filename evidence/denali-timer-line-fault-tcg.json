@@ -1,0 +1,13 @@
+{
+  "scope": "Diskless QEMU virt EL1, CPU0 only. Fault-injection controls extend the masked virtual timer line check. Not a field payload.",
+  "command": "python3 -Bu tools/denali_timer_line_tcg.py",
+  "capture": "build/timer-line-tcg-4nnyguk_",
+  "witness": "Each fault variant and the nonfaulting normal case booted twice from fresh QEMU instances with identical ELF and observations. The fixture classified exact current-EL alignment data aborts using ESR, FAR and the trapped PC's phase. IRQ/FIQ stayed masked, with no acknowledge, EOI or SGI.",
+  "cases": {
+    "before_arm": {"elf_sha256": "134d692613bda3d4f6072afa75a5927ef4b5684bfc0ff70f941a4cdce54c8af0", "witness": "No PPI27 line activity. Control and comparator independently read back unchanged."},
+    "after_pending": {"elf_sha256": "f76fc18c02d53bf06aa739ff336eef53a04e8ae463bb425c7e894d7c44ec4b69", "witness": "PPI27 went high then low, execution resumed only at cleanup, and the saved timer control and comparator both read back. Distinct recovered-fault receipt, not success."},
+    "during_cleanup": {"elf_sha256": "0d84a6cf0e2be63115a49ddc15c1ea9a77a9f44964993bc14685d3ab1a35ab7f", "witness": "The injected abort occurred after disabling the source but before comparator restoration. QEMU observed the line fall, but the fixture did not resume and emitted RESTORE UNCONFIRMED, never PASS."}
+  },
+  "host_tests": {"passed": 337, "subtests_passed": 260},
+  "limits": "Injected alignment faults qualify these three QEMU recovery paths, not the physical fault environment or the Denali terminal display adapter. No IRQ delivery, real timer or GIC state change, USB change, or SMP enablement. Field build must use its own bounded trap/terminal wrapper and omit all injected faults."
+}

@@ -1,0 +1,7 @@
+{
+  "bundle_record": "denali-simd-marker-bundle.json",
+  "scope": "Staged only on external USB Cruzer Force / DENALIP2 (30,765,219,840 bytes). Surface internal drive not accessed. Hardware execution pending.",
+  "verification": "Verified previous menu and payload hashes before write; installed payloads before switching active menu. Unmounted, remounted read-only and checked 11 files, including the new driver, Mach-O and ADT, active and backup menus, CPU probe, previous XNU payloads and fallback loader. USB ejected.",
+  "rollback": "Previous menu saved as EFI/UniXNU/unixnu.before-simd.toml and in the local build directory. Previous XNU payloads untouched; that menu is not active while the separate SIMD driver is selected.",
+  "operator": "Select Denali SIMD handoff - terminal test, confirm, then press M only when MARKER LIVE: M within 30s appears. Capture top-left checkerboard and adjacent tile in one photo, also keep full screen if no tile or on refusal. If parked after handoff, power off manually. No Secure Boot or disk changes."
+}

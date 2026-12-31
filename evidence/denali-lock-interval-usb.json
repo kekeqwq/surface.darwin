@@ -1,0 +1,66 @@
+{
+  "scope": "One controlled update of the designated external test USB. Not evidence of Surface execution.",
+  "candidate": "evidence/denali-lock-interval-candidate.json",
+  "candidate_sha256": "8730fb8462c8bac9a2f57db9bb07c3d7516c2981b3fa16e69e346449ce7fb73e",
+  "manifest_sha256": "c9aacc0c474cff899af12870a2f29187d72521fd051de35173295322ed5fea1b",
+  "deployment_tool_sha256": "dc1df00509765dcab54cdaa1c1bee3a11b8ad5ed9af209d94603ec1de4a685bd",
+  "prior_usb_sha256": "85a1bb1db459f45953f03684db0f2189d343189d6ffb868c0e9438d12aca6d55",
+  "prior_receipt_sha256": "69b475fbb5ab2d3c06cc517fbf0af878de55a5f2a80f748ae686e75a61bfd257",
+  "prior_live_sha256": "3c984e85a737bec15f7f97c7994d2e08c788e720031e0689687f3d5bc2b32196",
+  "attachment": {
+    "single_reserved_attachment": true,
+    "new_session": true,
+    "new_device_interface_and_media_ids": true,
+    "matched_serial_vendor_product_port_and_topology": true,
+    "forced_unmount": false,
+    "usb_reset": false,
+    "attachment_sha256": "8a1601bd4840a9fa1346d980c0266f64afb7b7ca45ccca7e5a18793de0294bf8"
+  },
+  "offline_package": {
+    "initial_exit": 1,
+    "reason": "Additional 400 MiB reserve unavailable before offline package creation. No device transaction.",
+    "initial_log_sha256": "29f35ee58ec947333864d0be5cf3e7e3bdb0cc13666153e573863cb6ebb21de6",
+    "space_gate_relaxed": false,
+    "package_exit": 0,
+    "local_verification_exit": 0
+  },
+  "transfer": {
+    "exit": 0,
+    "elapsed_s": 276.96,
+    "transfer_sha256": "805728eb8f9997abaa79ab133f1964687c9d2e78762890378191e503478bda99"
+  },
+  "receipt": "build/lock-interval-bundle-_w9jnsgr/usb-readback.json",
+  "receipt_sha256": "4a8edcf42dcde3adbd0d65ba32c70d9a2c14eafd6a30871b9da11ddaa90e4934",
+  "volume": "DENALIP2",
+  "prior_count": 125,
+  "read_only_verified": 130,
+  "unchanged_nonmenu": 124,
+  "overlay_sha256": {
+    "EFI/UniXNU/Payloads/LockInterval.efi": "747ff482f3c3d7c66b2c7b0ecf0a30c6be621bbd2e552403a93bc0d07f4bd959",
+    "EFI/UniXNU/Payloads/lock-interval.macho": "ee56d3d42433107ac4840880b54c4660297dfc0d8ec14ee9c69455568ce885c4",
+    "EFI/UniXNU/Payloads/lock-interval.macho.adt": "580719dc2c400aecc666cfca6213e08f2a44fd53beb0a086f7d607f52764e14d",
+    "EFI/UniXNU/Payloads/lock-interval.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "EFI/UniXNU/unixnu.toml": "7e392f1085bdd7439a26a7fe64662d145a9de12b92ace844420a5f53907d8f5a"
+  },
+  "usb_rollback": "EFI/UniXNU/unixnu.before-lock-interval.toml",
+  "rollback_sha256": "1373d9559120581343dabb46ed2a66ecb989784570062161948f83aa321344d1",
+  "receipt_fields": {
+    "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+    "whole_bytes": 30765219840,
+    "disk_at_deployment": "disk5",
+    "partition_at_deployment": "disk5s1",
+    "local_rollback": "build/lock-interval-bundle-_w9jnsgr/lock-interval-usb-prior-hu3sannz/unixnu.before-lock-interval.toml",
+    "ejected": true,
+    "hardware_execution": false,
+    "internal_media_modified": false
+  },
+  "manual_entry": "Denali XNU lockdown interval - terminal test",
+  "manual_key": "M",
+  "default_entry": "cpu-features",
+  "timeout": -1,
+  "ejected": true,
+  "hardware_execution": false,
+  "internal_media_modified": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

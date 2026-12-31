@@ -1,0 +1,230 @@
+{
+  "erase_authorized": false,
+  "guest_shutdown": false,
+  "hardware_execution": false,
+  "host_supplies_pinned_read_only_claim": true,
+  "host_terminated": true,
+  "init": [
+    "56e20b913da17410d89bd19a39eda860a0074cbdf9ce3b6eb2a28fb4e6a8273b",
+    "c6f3ab7561397c45b7a91928655ff7aa7aa7ff23",
+    "/usr/appleinternal/sbin/launchd.denali"
+  ],
+  "install_ready": false,
+  "interpretation": "304 XNU NVMe reads through controller stop, separate from 98 earlier reads. APFS sees 17 overlay pages, not the new NXSB. Surviving file bytes are not a directory entry.",
+  "job": [
+    "aebe0766e057d9be5a25b47c225aaca46f3fb806d284e361ca85ee25116b9df1",
+    "2fa5fe813bfec6e10a7b21cb1a61d0c35c2e287c",
+    "/bin/denali-job"
+  ],
+  "ledger": "build/darwin-recover-nlq53kpk/ledger-fault-eqekyv43",
+  "order": [
+    "fault-full",
+    "fault-global"
+  ],
+  "physical_power_loss": false,
+  "probe": "57bf22ba79cef655b010e2f5fbfe4eeb117f90df414e60ee37ebde977931bff5",
+  "ramblock_mode": 1,
+  "reader_reference_sha256": "75b2958eae1169ade008da73f4f3e69f21077f61f6ad4079695af001ab822fd1",
+  "results": {
+    "boots": {
+      "fault-full": {
+        "best_at": 7,
+        "bytes_verified": 0,
+        "efi": {
+          "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+          "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+          "EFI/UniXNU/Payloads/kernel.macho": "6aad760fec5b68024db25c6f6ab35504bbc75983565c8ba6f0916142690f30d9",
+          "EFI/UniXNU/Payloads/kernel.macho.adt": "a5c504ad92ae7bc537edd12f92f075c59188b855f36d84d80c9bf4e6fbe8c84d",
+          "EFI/UniXNU/Payloads/kernel.macho.trustcache": "9216aaae8f1bb07d1205770c76064aae6e8bdffdf7a15c71aaebeb56213ef3f4",
+          "EFI/UniXNU/Payloads/scratch.bin": "9d02c8ca961af3d16cdbd9fc77e527a8f053b5d7f9efeea986b56353808e7fe9",
+          "EFI/UniXNU/unixnu.toml": "0e26914ffa4b3ae1e512d3e4c42275fbb3cb257dbbfd0a3afc8a6841d7b3f8d7"
+        },
+        "el0": 21,
+        "eof": false,
+        "flushes": 0,
+        "input": "03771767612f74d1fd9eb50b6fe37abb6df584a20d62ffcd0d369557469679c8",
+        "largest_xid": 5,
+        "logs": {
+          "cpu.log": "75951cf023611429c365e4c6f232b3b1dcc13db9cf6a09e58f2c55724913ceb0",
+          "run.json": "35832a1d0ebacb753a372a3f7e7d57442d6f991680af220bc15b42f69091b1bf",
+          "serial.log": "5bfffeefe9c433c78492211729c0f0ab19f29ad6b004f90c0b495b20e9ae64b9"
+        },
+        "output": "03771767612f74d1fd9eb50b6fe37abb6df584a20d62ffcd0d369557469679c8",
+        "overlay_pages": 17,
+        "preload": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            25,
+            4
+          ],
+          [
+            139,
+            1
+          ],
+          [
+            153,
+            2
+          ],
+          [
+            167,
+            1
+          ],
+          [
+            178,
+            8
+          ]
+        ],
+        "qemu_pid": 99229,
+        "ram_read": [],
+        "read_only": true,
+        "reads": 304,
+        "reads_before_controller": 98,
+        "residual_data_page": 176,
+        "saved": false,
+        "selected_xid": 4,
+        "store_events": [
+          [
+            1,
+            2,
+            0,
+            292
+          ],
+          [
+            2,
+            6,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            1
+          ]
+        ],
+        "superblock_xid": 4,
+        "temporary": false,
+        "ticks": 5,
+        "unmount_flags": 0,
+        "writes": 0
+      },
+      "fault-global": {
+        "best_at": 7,
+        "bytes_verified": 0,
+        "efi": {
+          "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+          "EFI/UniXNU/Payloads/DarwinBoot.efi": "d06cc12f902e6a9e92683d8d22ff51634c3cc9d87db3411ac1a770adad650352",
+          "EFI/UniXNU/Payloads/kernel.macho": "6aad760fec5b68024db25c6f6ab35504bbc75983565c8ba6f0916142690f30d9",
+          "EFI/UniXNU/Payloads/kernel.macho.adt": "472f3d2de741ab4992420f2595cd8eda52b651118db29d6513055ebae9f1f627",
+          "EFI/UniXNU/Payloads/kernel.macho.trustcache": "9216aaae8f1bb07d1205770c76064aae6e8bdffdf7a15c71aaebeb56213ef3f4",
+          "EFI/UniXNU/Payloads/scratch.bin": "9d02c8ca961af3d16cdbd9fc77e527a8f053b5d7f9efeea986b56353808e7fe9",
+          "EFI/UniXNU/unixnu.toml": "0e26914ffa4b3ae1e512d3e4c42275fbb3cb257dbbfd0a3afc8a6841d7b3f8d7"
+        },
+        "el0": 21,
+        "eof": false,
+        "flushes": 0,
+        "input": "10b7d827deb873f1d47b90e480156f33b95a0fc3de2a70a73f847836191cb808",
+        "largest_xid": 5,
+        "logs": {
+          "cpu.log": "d31bb0c36225450158c9afd2284946339fbd79396de69aaac5e552f37fa8a4af",
+          "run.json": "2c0946617df62d1a59e55b5b66425a8ff8dfc8180c97cdd1439e33da5b3c1695",
+          "serial.log": "15f4a5ed8f6ef4affb6138d9e4fddab0d3977e064459faf7085c1ad359bde2f7"
+        },
+        "output": "10b7d827deb873f1d47b90e480156f33b95a0fc3de2a70a73f847836191cb808",
+        "overlay_pages": 17,
+        "preload": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            25,
+            4
+          ],
+          [
+            139,
+            1
+          ],
+          [
+            153,
+            2
+          ],
+          [
+            167,
+            1
+          ],
+          [
+            178,
+            8
+          ]
+        ],
+        "qemu_pid": 99231,
+        "ram_read": [],
+        "read_only": true,
+        "reads": 304,
+        "reads_before_controller": 98,
+        "residual_data_page": 176,
+        "saved": false,
+        "selected_xid": 4,
+        "store_events": [
+          [
+            1,
+            2,
+            0,
+            292
+          ],
+          [
+            2,
+            6,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            1
+          ]
+        ],
+        "superblock_xid": 4,
+        "temporary": false,
+        "ticks": 5,
+        "unmount_flags": 0,
+        "writes": 0
+      }
+    },
+    "source": "7ae7366cd89db44f44cadff1d0c9c9522fc7273a2e41a9d44b9029979dc10c1e"
+  },
+  "scope": "QEMU-only: two independent read-only APFS mounts after an injected final checkpoint write EIO. Each reader saw largest xid 5, best xid 4 @ 7, and neither name. No write admission.",
+  "selection": "nx_mount:1506: disk1 checkpoint search: largest xid 5, best xid 4 @ 7",
+  "serial_tx": [
+    "df",
+    "get",
+    "df",
+    "job",
+    "ticks"
+  ],
+  "stable": "nx_mount:1533: disk1 stable checkpoint indices: desc 6 data 10",
+  "verified_sha256": "fdf1b658a50df9ea0896930c9968d5b7dd81ad3e7c0b917cbab05361e6744b92",
+  "writable_cold_resume": false,
+  "write_fence_armed": false
+}

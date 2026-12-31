@@ -1,0 +1,56 @@
+{
+  "scope": "SanDisk media only. SSD and XNU have separate manual entries and results.",
+  "manifest_sha256": "517192cb44d676cef6f1ff33e12bfb5f4c97f0253983e9bf473217905628f142",
+  "ssd_efi_sha256": [
+    "6b04d068ecbdbfb87fb1639834a42ecfd648763162b58dde66dad20bb9b3ceb4",
+    "b1195b41ae6f21b9321de8c741eafeb3dacd09dd7ba429816a6ca782e01aca7e"
+  ],
+  "xnu_candidate_sha256": "82acbaf825afb071cecb80299f70c7f5696dd9f6a0ddcc9c8baf082162f43aac",
+  "prior_root_live_sha256": "e156b2d38bbc5ad3557fac8adceff0a9ef917adb4219134628ce6cdab759432b",
+  "deployment_tool_sha256": "375980017c9e907b151e5cbe6ffcd80cb41b4aef49a5e10d0b56c8c1c9fc3101",
+  "prior_live_sha256": "0a8bf66d44a46eea5fb4d456d699be23ff26a400014590daa25ec4f8433f4cd1",
+  "prior_usb_sha256": "e34193a21393f629f0a7d05ce74f71a8b371681a47817956b602c836fa74fe71",
+  "prior_receipt_sha256": "538f80469eaf84d9cc49958441012665afce46ae0a29aa77e6c45e878ccd6e82",
+  "receipt_sha256": "0f4c51331af36e24a2e7ffa9d8a7e7c69c104928e108a3066190278fc31967e6",
+  "deployment_log_sha256": "f2a2b6a615b0ecc779011020bcf6ebddf66df939b88b9b5e896a3f26ce06e6e4",
+  "attachment": {
+    "attachment_sha256": "27868a0c889fdcba6a2f6e94b0af5cf3130e73a8a1131ed02b8fa0eb4ed57c1f",
+    "new_session": true,
+    "new_interface_and_media": true,
+    "same_serial_vendor_product_and_topology": true,
+    "same_pinned_port": true,
+    "forced_unmount": false,
+    "usb_reset": false
+  },
+  "preflight_files": 156,
+  "read_only_remount_files": 163,
+  "prior_non_menu_files_preserved": 155,
+  "rollback": "EFI/UniXNU/unixnu.before-ssd-file.toml",
+  "rollback_sha256": "47dc92d7241a44190c65c28922f6cbf417d8d643ec300260282aeda35959ab18",
+  "overlay_sha256": {
+    "EFI/UniXNU/Payloads/CpuMap.efi": "9a8b46ecb1af7824b5085077e80906ac4433009322a2ac942b7a08368a730328",
+    "EFI/UniXNU/Payloads/SsdNew.efi": "6b04d068ecbdbfb87fb1639834a42ecfd648763162b58dde66dad20bb9b3ceb4",
+    "EFI/UniXNU/Payloads/SsdRead.efi": "b1195b41ae6f21b9321de8c741eafeb3dacd09dd7ba429816a6ca782e01aca7e",
+    "EFI/UniXNU/Payloads/cpu-map.macho": "0b3fd53e6159531e77c97cbff202cca9f4afaefa92940ba4623bc37ce1f99d6b",
+    "EFI/UniXNU/Payloads/cpu-map.macho.adt": "bb15811ded7818c0de9e652e811a0d2fbe98d66f16c2d332d34185b35aff2e46",
+    "EFI/UniXNU/Payloads/cpu-map.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+    "EFI/UniXNU/unixnu.toml": "d67c3ab51008e36b869a89c43c6ab7887933cc255094307b7af38472c1f60708"
+  },
+  "manual_entries": [
+    "SSD02 - create new 64 KiB test file on internal ESP",
+    "SSD03 - after power off, read file only",
+    "Denali SSD GPT - read only",
+    "Denali XNU CPU map - terminal test",
+    "CPU features - read-only EFI"
+  ],
+  "default": "cpu-features",
+  "timeout": -1,
+  "ejected": true,
+  "internal_media_modified": false,
+  "ssd_write_path": "manual SSD02, only a new 64 KiB file on the Surface ESP",
+  "trial_file": "DNA4C75E.BIN",
+  "raw_writes": false,
+  "disk_erase": false,
+  "hardware_execution": false,
+  "install_ready": false
+}

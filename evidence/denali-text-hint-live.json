@@ -1,0 +1,127 @@
+{
+  "scope": "IMG_0290. Menu title read separately from the full photo. No inference from the older S049.",
+  "photos": {
+    "source.HEIC": "5e7f4f2e407682a3a0ef5a5693344df3fe951c2a71b0f687c211c8e9f728504d",
+    "display.bmp": "9971b9f43332459073b3694dc9c5d61b60b1f8c9dee7ad93755f04f87873f9ab"
+  },
+  "manual_entry_seen": "Denali XNU text hint - terminal test",
+  "menu_args_from_receipt": "window-auto=0",
+  "inputs": {
+    "tools/denali_text_hint_live.py": "8e1991c5bce56c5b5e192e9d119af34e462b55a0eb1057bac226be9ba9234232",
+    "tools/denali_frame_photo.py": "9968b95e0941e8d317354b83a975ae3ac1cdfac1297d0a3446dbff2380e35db3",
+    "tools/denali_wire_photo.py": "632753c1e59eb84f478135ae129678c4b41dd510ab176cd8de0c53eae06fe56b",
+    "tools/denali_interval_photo.py": "48528c8fe1bc03862050d0e2190b4e48720054043c86cf341b31f45ea0970c7b",
+    "tools/denali_hint_live.py": "070c43289a8cd08a1525f7e88d291cf47e6267ac5b1b7161cd7c1ddc02ab1951",
+    "tools/denali_text_hint_receipt.py": "adfde7ec3614d36f5c78bb8a4f87419f3ac3eec25ede0f2de957e2357ffe8fde"
+  },
+  "usb_evidence_sha256": "83fd8a98584c158c6fc3befaeeb4fe4f02a82daf7cb66f6415f176dbb177254b",
+  "receipt_sha256": "45b0261e0f850caa0433a18393e793ef19453129427c75eb62f8894514861a94",
+  "fileset_sha256": "7f3e2c65b4cc76492564c5135b64aad55eed2882b2233ef2c9a7639f2793f9f5",
+  "prior_observation_sha256": "0bf2725aadaf0052b9371d239055b891ff14306caa69da27b752d9f700716f64",
+  "record": {
+    "step": 49,
+    "phase_on_return": 11,
+    "phase": 15,
+    "result_u32": 0,
+    "init": true,
+    "loaded": true,
+    "static": 2,
+    "engineering": 1,
+    "words": [
+      3535471105,
+      0,
+      4281412656
+    ],
+    "crc16": 11312,
+    "lower_42_to_49": [
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white"
+    ],
+    "lower_126_to_135": [
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green"
+    ],
+    "return_tiles": [
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan"
+    ],
+    "extra_centers": [
+      "unlit",
+      "unlit"
+    ],
+    "label": "S049",
+    "glyph_dark_max_light_min": [
+      [
+        162,
+        193
+      ],
+      [
+        172,
+        193
+      ],
+      [
+        155,
+        190
+      ],
+      [
+        155,
+        192
+      ],
+      [
+        162,
+        187
+      ]
+    ],
+    "tag_rgb": [
+      [
+        81,
+        238,
+        132
+      ],
+      [
+        82,
+        236,
+        134
+      ],
+      [
+        90,
+        235,
+        136
+      ],
+      [
+        98,
+        234,
+        138
+      ]
+    ]
+  },
+  "glyphs": "Automatic grid rejected. Two fixed grids sampled at radii 0,1 and 0,1,2. Exact font only.",
+  "machine_lockdown_returned": true,
+  "s049_visible": true,
+  "s049_restore_observed": false,
+  "prior_s130_fault_pc_known": false,
+  "field_page_tables_read": false,
+  "post_observed": false,
+  "matching_observed": false,
+  "install_ready": false
+}

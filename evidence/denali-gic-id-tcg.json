@@ -1,0 +1,359 @@
+{
+  "scope": "Two repeated diskless EL1 matrices. No board version inferred and no media access.",
+  "control_sha256": "648e44071596a7f312b4d336fdef30b59bae708c49a3c7efb74bbf6a8cf67da5",
+  "qemu": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "images": {
+    "field": "98b02e3198aa6f75a2c7d364a988107972f1c64207fb92721382663b4c56a6b6",
+    "virt": "6b9f31d67d947a9809b0128f14447f2146603ae17f12279a06706165ca305514"
+  },
+  "source": {
+    "denali_handoff_marker.S": "e85544a9b6f6609ce6f5d292d02774ce06bcd8eebe01a76fbc61bcf3c803ea74",
+    "tcg_handoff_pixels.inc": "7540302f421a21cd1da7ad362405e3d688900a0ccf7368e61200ba6af8a8aef4",
+    "denali_gic_id.inc": "6ea54f6f2cf467ffa6a32f42fca2f1d400f61060d52ca6270b3622689d7ac4a7",
+    "denali_gic_id_tcg.S": "7cfbda067b503183177a2e444dde355b3eb8a24b6f2be91e142df3464139b9d6",
+    "gic_survey_tcg_entry.S": "cc5de0643ad64df62f40a4f9c7f8e2e4ffa7ba93074098a38f08bd580857dc00"
+  },
+  "tools": {
+    "denali_gic_id.py": "6d854f162a7c7b56dd20f9a93f9e2c673915e1086e61e2762583367773256279",
+    "denali_gic_id_tcg.py": "0436702163952a50808b287431d624bb6b17336c6dac807a16f6dcd475daa794",
+    "denali_gic_survey_tcg.py": "63790a4f0f22b02d15282c2f58d43c7da642e2ddf79867b5a6fdf87d8a475bc6",
+    "denali_timer_icc_tcg.py": "6598869af92b154ca8ccd9e944b7b61494430669f7420bc670ddc73ebf3f4b0c",
+    "denali_handoff_marker.py": "58980d8e68b712c31d7e5817f1e4fa9e6d680d34ed87102f51d81a3566a3896f"
+  },
+  "trace": [
+    "gicv3_redist_set_irq",
+    "gicv3_icc_iar0_read",
+    "gicv3_icc_iar1_read",
+    "gicv3_icc_eoir_write",
+    "gicv3_icc_generate_sgi",
+    "arm_gt_cval_write",
+    "arm_gt_ctl_write",
+    "gicv3_redist_read",
+    "gicv3_redist_write",
+    "gicv3_redist_badread",
+    "gicv3_redist_badwrite",
+    "gicv3_icc_dir_write",
+    "arm_gt_tval_write",
+    "gicv3_dist_read",
+    "gicv3_dist_write",
+    "gicv3_dist_badread",
+    "gicv3_dist_badwrite",
+    "gicv3_icc_*"
+  ],
+  "guest_runs": 30,
+  "bytes_checked_per_guest": 737280,
+  "full_frame_twice": true,
+  "field_executed": false,
+  "variant_delta": [
+    "0x5c",
+    "0x184",
+    "0x508",
+    "0x50c",
+    "0x518",
+    "0x51c"
+  ],
+  "cases": {
+    "virt": {
+      "sha256": {
+        "guest.text": "15c8b4bea280e91e37d3687f67a1d8489d8c9f35c2200810594766a52b457085",
+        "survey.elf": "d39323a4c9b46eaa5fd7e3141dddf362cf761cd674471e6e588468e76296649b",
+        "frame.raw": "01d8dfb1ddf737196f036ee35dfab00de25aafe338662e52b57f05e182de42b5",
+        "qemu.log": "c81347adba7e01de3bd011f7a1e18742d9187099ca1ca765f1ebe0d386605a5e"
+      },
+      "reads": [
+        "0xffe8",
+        "0x0",
+        "0x4"
+      ],
+      "green_tiles": 3,
+      "dist_writes": 0,
+      "ram_control": false,
+      "terminal": "complete",
+      "observation": {
+        "words": [
+          "0000003b",
+          "00000050",
+          "037a0008"
+        ],
+        "crc16": "646f",
+        "arch_rev": 3,
+        "armcpu_version_condition": true,
+        "ctlr_bit31": 0,
+        "typer_low5": 8
+      }
+    },
+    "two-state": {
+      "sha256": {
+        "guest.text": "15c8b4bea280e91e37d3687f67a1d8489d8c9f35c2200810594766a52b457085",
+        "survey.elf": "265303e180475f2b954dc25ebc0e845f3c8e30612efdb2d871794c0d50ad2650",
+        "frame.raw": "c249edee1f72772d53b17024f615455fdb9d6797a184ca589e62c82423acdfb0",
+        "qemu.log": "ee5c8c470168f53528d47ac7903927c5e2dd96d8424cdddb2a0ab437ae56ecbb"
+      },
+      "reads": [
+        "0xffe8",
+        "0x0",
+        "0x4"
+      ],
+      "green_tiles": 3,
+      "dist_writes": 0,
+      "ram_control": false,
+      "terminal": "complete",
+      "observation": {
+        "words": [
+          "0000003b",
+          "00000010",
+          "037a0408"
+        ],
+        "crc16": "b9c3",
+        "arch_rev": 3,
+        "armcpu_version_condition": true,
+        "ctlr_bit31": 0,
+        "typer_low5": 8
+      }
+    },
+    "zero": {
+      "sha256": {
+        "guest.text": "af508727080f02fe723b886a04c287c41c817a465ce7d1a6aeb29574aafab1c9",
+        "survey.elf": "2ad356d11afc0e310c023975476741270d33bc4552a4cab0da3ce4664aae3f63",
+        "frame.raw": "0daccb835694b281751ceba6c8a7eea9c4ae85b4bf7014f5120a30cd6faa865f",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reads": [],
+      "green_tiles": 3,
+      "dist_writes": 0,
+      "ram_control": true,
+      "terminal": "complete",
+      "observation": {
+        "words": [
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "crc16": "84f9",
+        "arch_rev": 0,
+        "armcpu_version_condition": false,
+        "ctlr_bit31": 0,
+        "typer_low5": 0
+      }
+    },
+    "ones": {
+      "sha256": {
+        "guest.text": "af508727080f02fe723b886a04c287c41c817a465ce7d1a6aeb29574aafab1c9",
+        "survey.elf": "f2e44acb22a02d16df439c332c217d91c4206c82ac43a89d173161d2140007bd",
+        "frame.raw": "58ae3d3e1f3340ecfc74c7d813a287bfad6eb709edd412e57096cc6eb8c21408",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reads": [],
+      "green_tiles": 3,
+      "dist_writes": 0,
+      "ram_control": true,
+      "terminal": "complete",
+      "observation": {
+        "words": [
+          "ffffffff",
+          "ffffffff",
+          "ffffffff"
+        ],
+        "crc16": "47d8",
+        "arch_rev": 15,
+        "armcpu_version_condition": false,
+        "ctlr_bit31": 1,
+        "typer_low5": 31
+      }
+    },
+    "mixed": {
+      "sha256": {
+        "guest.text": "af508727080f02fe723b886a04c287c41c817a465ce7d1a6aeb29574aafab1c9",
+        "survey.elf": "d069ff045307abfbef7df10c0399d6ac2f778092775cf409f87f8e18e947dd06",
+        "frame.raw": "da9ae654e97c9c41cec4e4f18fc93a8d4772aa695c8022e6b6ed19ab30f366a6",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reads": [],
+      "green_tiles": 3,
+      "dist_writes": 0,
+      "ram_control": true,
+      "terminal": "complete",
+      "observation": {
+        "words": [
+          "a501473e",
+          "800000d0",
+          "016b001f"
+        ],
+        "crc16": "4b16",
+        "arch_rev": 3,
+        "armcpu_version_condition": true,
+        "ctlr_bit31": 1,
+        "typer_low5": 31
+      }
+    },
+    "other-revision": {
+      "sha256": {
+        "guest.text": "af508727080f02fe723b886a04c287c41c817a465ce7d1a6aeb29574aafab1c9",
+        "survey.elf": "e7e9aee70a17b47937d92420b9d484ddcfd7ab4504c8bed242f90e9168ca8238",
+        "frame.raw": "51af48e119cd0c3e7d87db110af066f27ebe4402d7c8e91f46344bcdd3596992",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reads": [],
+      "green_tiles": 3,
+      "dist_writes": 0,
+      "ram_control": true,
+      "terminal": "complete",
+      "observation": {
+        "words": [
+          "10320a4b",
+          "735789a6",
+          "9b873d42"
+        ],
+        "crc16": "ae72",
+        "arch_rev": 4,
+        "armcpu_version_condition": false,
+        "ctlr_bit31": 0,
+        "typer_low5": 2
+      }
+    },
+    "data0": {
+      "sha256": {
+        "guest.text": "c503ae2979450ba4f3ae313b9c37a0566bba0ab7ed1f9b60bbf1e66401198afc",
+        "survey.elf": "6b35b287bc2a8d311a13128c11862365fe43534a801110156fadead5f6503c55",
+        "frame.raw": "4fcdde37aa2b5dac8a805516f2c1f322a68b98269646a25b1d1d2bb8a470acb0",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reads": [],
+      "green_tiles": 0,
+      "dist_writes": 0,
+      "ram_control": false,
+      "terminal": "data abort",
+      "observation": null
+    },
+    "data1": {
+      "sha256": {
+        "guest.text": "89af5a566d8f44f1f80349de292ea9ea5d8bc00e44e3c3bb11a862545c6ba03b",
+        "survey.elf": "b8e9f61b239c360f884e61332a64dc4b3bea0e9a27d2fafd551c2481ca0413a0",
+        "frame.raw": "f2b7f20ae3f4d34dc1d7b248cd469b851743b8bf937e225638e2f0ac6041db2b",
+        "qemu.log": "c38d90c7733df7aca64acfff43c47cb294410b9615d11273466e0938e521aefb"
+      },
+      "reads": [
+        "0xffe8"
+      ],
+      "green_tiles": 1,
+      "dist_writes": 0,
+      "ram_control": false,
+      "terminal": "data abort",
+      "observation": null
+    },
+    "data2": {
+      "sha256": {
+        "guest.text": "8481cc9333f55f7ec2786cd867cf450885d9964486977c18325c389df8aa19eb",
+        "survey.elf": "e6b635ba622d4561df458da9348169c03f949ec3e80f1ef47d23d0a9e98d88ef",
+        "frame.raw": "f33010931d043f4c6a510424a027d391fd38b1fd36243be1487c5feed24fe7ec",
+        "qemu.log": "edc67d912be3f9cb408f18dd77696c1abb868fcafd5dfaa8ad371e56fe3aea6f"
+      },
+      "reads": [
+        "0xffe8",
+        "0x0"
+      ],
+      "green_tiles": 2,
+      "dist_writes": 0,
+      "ram_control": false,
+      "terminal": "data abort",
+      "observation": null
+    },
+    "undef0": {
+      "sha256": {
+        "guest.text": "8bad5e73da837f3b799cbbdd42bdffe3d931ab821752cdfe8e49b9e6efb1c285",
+        "survey.elf": "c3729ed7afe3eaab6f12ff30ea1c3984e09da94c306436cbfe37c33f5f17ded4",
+        "frame.raw": "083ceae7e2df31742d974108c61031ce8c71617934cd2c87822d12dab7a64b3e",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reads": [],
+      "green_tiles": 0,
+      "dist_writes": 0,
+      "ram_control": false,
+      "terminal": "other exception",
+      "observation": null
+    },
+    "undef1": {
+      "sha256": {
+        "guest.text": "e26b67426119110ef619b91fc0cfbe839dd9f42c74338b7c0cad45424e97a303",
+        "survey.elf": "889e04e2dfeeac172a8cd1391e46793b4e53f433833ac4d2447c1c0dd22b0208",
+        "frame.raw": "7542b8500441b4937c5344d16f0e02e1e6c29fd789c2dd44e3775b05977f9720",
+        "qemu.log": "c38d90c7733df7aca64acfff43c47cb294410b9615d11273466e0938e521aefb"
+      },
+      "reads": [
+        "0xffe8"
+      ],
+      "green_tiles": 1,
+      "dist_writes": 0,
+      "ram_control": false,
+      "terminal": "other exception",
+      "observation": null
+    },
+    "undef2": {
+      "sha256": {
+        "guest.text": "f7ef7e2ee6b1d659518e05dd5b491d1a7e5ea0c16a628578ac9e788b242fda3e",
+        "survey.elf": "68050b3246c23cc3bced5a95febcc1e229b31860ad3bd446e8ab2fd91190624b",
+        "frame.raw": "c4c799d27a1844ae2ebf69fd6dccecfc2774be5b38bd084a840106c7220538e2",
+        "qemu.log": "edc67d912be3f9cb408f18dd77696c1abb868fcafd5dfaa8ad371e56fe3aea6f"
+      },
+      "reads": [
+        "0xffe8",
+        "0x0"
+      ],
+      "green_tiles": 2,
+      "dist_writes": 0,
+      "ram_control": false,
+      "terminal": "other exception",
+      "observation": null
+    },
+    "after": {
+      "sha256": {
+        "guest.text": "68ab83bfb4c8420fac3dcce18cac9c376cfe63bf99d5360e5540861cd07b3ee5",
+        "survey.elf": "da96ce1b9c97940a3b6d80697f678c93ee2d5f49c9f8f80ae34be4215701d85b",
+        "frame.raw": "c4c799d27a1844ae2ebf69fd6dccecfc2774be5b38bd084a840106c7220538e2",
+        "qemu.log": "c81347adba7e01de3bd011f7a1e18742d9187099ca1ca765f1ebe0d386605a5e"
+      },
+      "reads": [
+        "0xffe8",
+        "0x0",
+        "0x4"
+      ],
+      "green_tiles": 2,
+      "dist_writes": 0,
+      "ram_control": false,
+      "terminal": "other exception",
+      "observation": null
+    },
+    "after-tiles": {
+      "sha256": {
+        "guest.text": "b421266fb996b125256863491622e0246d3b26bf081f1b6f4ebe070e213a5090",
+        "survey.elf": "56ef88d6177188d78238e16751053c2b2f988b2a76257a4f254950336f51d870",
+        "frame.raw": "98425399500d802520c886d2c81ca7081c27861b3c2c4cc872bf396e876a55e5",
+        "qemu.log": "c81347adba7e01de3bd011f7a1e18742d9187099ca1ca765f1ebe0d386605a5e"
+      },
+      "reads": [
+        "0xffe8",
+        "0x0",
+        "0x4"
+      ],
+      "green_tiles": 3,
+      "dist_writes": 0,
+      "ram_control": false,
+      "terminal": "other exception",
+      "observation": null
+    },
+    "affinity": {
+      "sha256": {
+        "guest.text": "5b734e8a7e3a676b211be3696b3fe1c63864249fcea28dde7ea77bf4c5897aa8",
+        "survey.elf": "6c0ab6ee94cb50cbb1eefcbc628b8a68948cceab5c4dca341f3a85979af83ee2",
+        "frame.raw": "50842d528adadd5b37554e2449bfce64c33c17820eedbda1e276d2124baf2c7f",
+        "qemu.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reads": [],
+      "green_tiles": 0,
+      "dist_writes": 0,
+      "ram_control": false,
+      "terminal": "checkerboard only",
+      "observation": null
+    }
+  }
+}

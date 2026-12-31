@@ -1,0 +1,229 @@
+{
+  "usb_evidence_sha256": "e34193a21393f629f0a7d05ce74f71a8b371681a47817956b602c836fa74fe71",
+  "usb_readback_sha256": "538f80469eaf84d9cc49958441012665afce46ae0a29aa77e6c45e878ccd6e82",
+  "menu_sha256": "47dc92d7241a44190c65c28922f6cbf417d8d643ec300260282aeda35959ab18",
+  "source_sha256": "ed2a3e0947558cca0e271f3bfb03b7b2c1e4be62232f4fe494dcb261ab2e0981",
+  "bitmap_sha256": "94262e4ca0457eae7b8b5c74c486b64c3c14eea736d174583dd29096b5fde304",
+  "method": "IMG_0297 manual title and glyph, projected and bytewise reads, CRC and lower row",
+  "manual_title": "Denali XNU root loop - terminal test",
+  "glyph": "S140",
+  "observation": {
+    "step": 140,
+    "phase_on_return": 11,
+    "phase": 15,
+    "result_u32": 0,
+    "init": true,
+    "loaded": true,
+    "static": 2,
+    "engineering": 1
+  },
+  "words": [
+    "d2bb0201",
+    "00000000",
+    "ff8c4461"
+  ],
+  "crc16": "4461",
+  "grid": {
+    "anchors": [
+      [
+        342,
+        1186
+      ],
+      [
+        2174,
+        1184
+      ],
+      [
+        3855,
+        1180
+      ]
+    ],
+    "octets": [
+      [
+        [
+          369,
+          1185
+        ],
+        [
+          601,
+          1184
+        ]
+      ],
+      [
+        [
+          671,
+          1184
+        ],
+        [
+          901,
+          1182
+        ]
+      ],
+      [
+        [
+          966,
+          1182
+        ],
+        [
+          1202,
+          1182
+        ]
+      ],
+      [
+        [
+          1266,
+          1182
+        ],
+        [
+          1499,
+          1184
+        ]
+      ],
+      [
+        [
+          1596,
+          1184
+        ],
+        [
+          1823,
+          1184
+        ]
+      ],
+      [
+        [
+          1886,
+          1184
+        ],
+        [
+          2111,
+          1184
+        ]
+      ],
+      [
+        [
+          2174,
+          1184
+        ],
+        [
+          2397,
+          1183
+        ]
+      ],
+      [
+        [
+          2460,
+          1182
+        ],
+        [
+          2683,
+          1181
+        ]
+      ],
+      [
+        [
+          2779,
+          1180
+        ],
+        [
+          3003,
+          1179
+        ]
+      ],
+      [
+        [
+          3068,
+          1178
+        ],
+        [
+          3284,
+          1178
+        ]
+      ],
+      [
+        [
+          3345,
+          1178
+        ],
+        [
+          3560,
+          1180
+        ]
+      ],
+      [
+        [
+          3616,
+          1180
+        ],
+        [
+          3826,
+          1180
+        ]
+      ]
+    ],
+    "tags": [
+      [
+        3892,
+        1180
+      ],
+      [
+        3917,
+        1180
+      ],
+      [
+        3941,
+        1180
+      ],
+      [
+        3966,
+        1180
+      ]
+    ]
+  },
+  "lower": {
+    "lower_42_to_49": [
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white",
+      "white"
+    ],
+    "lower_126_to_135": [
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green",
+      "green"
+    ],
+    "return_tiles": [
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan",
+      "cyan"
+    ],
+    "extra_centers": [
+      "green",
+      "green"
+    ],
+    "root_slots": [
+      "green",
+      "black",
+      "green"
+    ]
+  },
+  "root_work_loop_created": true,
+  "stop_before": "root registerService",
+  "native_io_verified": false,
+  "install_ready": false
+}

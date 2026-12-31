@@ -56,7 +56,7 @@ MD_SIZE = 16 << 20
 
 
 def fixture(tmp, mode):
-    """Create only a disposable RAM image with no program or system files. Never take a device argument."""
+    """Create only a disposable RAM image from the local test tree. Never take a device argument."""
     if mode == 'blank':
         return bytes(MD_SIZE)
     require(mode == 'hfs', 'unknown memory disk fixture')
@@ -74,7 +74,9 @@ def fixture(tmp, mode):
 
 def stage(tmp, out, fileset, md=None, *, virt_ro=False, root_bundle=None, store_case=None, gop_phase=None,
           apfs_case=None, commit=None, app_case=None, pair_case=None, recovery_guard=False, hid_case=None, system_case=None,
-          triad_case=None, composite_window=False, composite_publish=False):
+          triad_case=None, composite_window=False, composite_publish=False, virt_smp=False, virt_xcall=None,
+          virt_init=False):
+    require(virt_xcall is None or (virt_smp and virt_xcall in (1, 2)), 'xcall requires the C2 two-vCPU fixture')
     require(not composite_window or virt_ro is True, 'window is isolated to the read-only fixture')
     require(not composite_publish or composite_window, 'publisher requires the composite window')
     triad = triad_case is not None
@@ -110,6 +112,10 @@ def stage(tmp, out, fileset, md=None, *, virt_ro=False, root_bundle=None, store_
     apfs = apfs_case is not None
     probes = sum([virt_ro, block, store, display, apfs, app, pair, hid, system, triad])
     require(not probes or (fileset and (not md or composite_window) and probes == 1), 'separate NVMe probe')
+    require(type(virt_init) is bool and (not virt_init or (fileset is True and md is None and
+            apfs and not persistent and virt_xcall is None and probes == 1)), 'volatile APFS PID 1 fixture only')
+    require(not virt_smp or (fileset is True and md is None and (not probes or virt_init)),
+            'isolated C2 SMP fixture only')
     require(not display or type(gop_phase) is int and gop_phase in (1, 3, 4), 'unexpected TCG GOP phase')
     require(not apfs or apfs_case in ('match', 'foreign'), 'unexpected APFS case')
     if fileset:
@@ -144,7 +150,27 @@ def stage(tmp, out, fileset, md=None, *, virt_ro=False, root_bundle=None, store_
     sys.modules[spec.name] = generator
     spec.loader.exec_module(generator)
     dtb = tmp / 'virt.dtb'
-    subprocess.run(['dtc', '-I', 'dts', '-O', 'dtb', '-o', dtb, ROOT / 'probe/virt.dts'], timeout=10, check=True)
+    dts = ROOT / 'probe/virt.dts'
+    if virt_smp:
+        source = dts.read_text()
+        dts = tmp / 'virt-smp.dts'
+        # Extend the existing QEMU-only fixture; never import the Denali affinity or conduit.
+        dts.write_text(source + '''
+&{/cpus} {
+    cpu@1 {
+        device_type = "cpu";
+        compatible = "arm,armv8";
+        reg = <1>;
+    };
+};
+/ {
+    psci {
+        compatible = "arm,psci-0.2";
+        method = "hvc";
+    };
+};
+''')
+    subprocess.run(['dtc', '-I', 'dts', '-O', 'dtb', '-o', dtb, dts], timeout=10, check=True)
     config = {'payload': {'adt': {'chip_id': '6050', 'owned_memory_size': 0x20000000}}, 'adt': ctx.board['adt']}
     # QEMU virt has no Apple CTRR. XNU's ml_unsafe_kernel_text_init needs an explicit u32, not an absent key.
     config['adt'].setdefault('chosen', {}).setdefault('u32', {})['kernel-ctrr-to-be-enabled'] = 0
@@ -193,8 +219,13 @@ def stage(tmp, out, fileset, md=None, *, virt_ro=False, root_bundle=None, store_
     require(set(mappings) == expected and 'text-fixups' not in chosen and
             chosen['kernel-ctrr-to-be-enabled'] == bytes(4) and
             chosen['darwinboot-memory-size'] == struct.pack('<Q', 512 << 20) and
-            [k for k in nodes if k.startswith('/cpus/')] == ['/cpus/cpu0'] and
+            [k for k in nodes if k.startswith('/cpus/')] ==
+            (['/cpus/cpu0', '/cpus/cpu1'] if virt_smp else ['/cpus/cpu0']) and
             nodes['/arm-io/intc']['AAPL,phandle'] == nodes['/arm-io/intc']['interrupt-parent'], 'TCG ADT')
+    if virt_smp:
+        require([(nodes[f'/cpus/cpu{i}']['reg'], nodes[f'/cpus/cpu{i}']['state']) for i in range(2)] ==
+                [(bytes(4), b'running\0'), (struct.pack('<I', 1), b'waiting\0')] and
+                nodes['/psci']['method'] == b'hvc\0', 'wrong C2 SMP affinity, state, or conduit')
     boot = tmp / 'synthetic/EFI/BOOT'
     boot.mkdir(parents=True)
     payload = boot.parent / 'UniXNU/Payloads'
@@ -209,6 +240,13 @@ def stage(tmp, out, fileset, md=None, *, virt_ro=False, root_bundle=None, store_
     report['args'] = ARGS + (' rd=md0' if md else '') + (' denali-tcg-ro=1' if virt_ro else '')
     if composite_publish:
         report['args'] += ' offline-apfs-load=1'
+    if virt_smp:
+        args = report['args'].split()
+        for flag in ('cpus=1', 'smp=0', 'armcpu-self-ipi=0'):
+            args.remove(flag)
+        report['args'] = ' '.join(args + ['smp=1', 'armcpu-self-ipi=1', 'smp-gic=0'])
+    if virt_xcall is not None:
+        report['args'] += f' denali-c2-xcall={virt_xcall}'
     if pair or triad:
         (payload/'kernel.macho.vroot').write_bytes(policies)
         report['policies_sha256'] = sha(payload/'kernel.macho.vroot')

@@ -1,0 +1,91 @@
+{
+  "scope": "Local synthetic single-CPU readout. Three 32-bit GICD loads after manual confirmation. No XNU.",
+  "manifest": {
+    "files": {
+      "EFI/UniXNU/Payloads/GicId.efi": "25003a34ba3329a927a580507b99bb88d239c55593fb41385dcb6bbb849258c2",
+      "EFI/UniXNU/Payloads/gic-id.macho": "98b02e3198aa6f75a2c7d364a988107972f1c64207fb92721382663b4c56a6b6",
+      "EFI/UniXNU/Payloads/gic-id.macho.adt": "7a58e1e6234b3bfc3d8e038fecef7e355c48dafd32a33c063927f66a96bb5b52",
+      "EFI/UniXNU/unixnu.toml": "39e2b7eefe740425943b4e2d7705206c5c7082323604f0c318bf3409e40690a9"
+    },
+    "manual_entry": "Denali GIC ID - read-only terminal test",
+    "default": "cpu-features",
+    "timeout_ms": -1,
+    "auto_load": false,
+    "second_key": "M",
+    "prior_observation_sha256": "3eb05826a636fe2688b4d0b3a9906548e862ed24abdf908e2a85b969f7e19829",
+    "prior_usb_sha256": "f16baf948b857edf523dd49279e4fc334b059385f837e7bfe3cf03be7112045b",
+    "prior_receipt_sha256": "46715f96e9be2ee17d70c7545d3df52f43ea62e20da6979ee9effe7c8aeda625",
+    "menu_log_sha256": "7e9717d8917a3ac9bb61757722e52ebe347191761110a765480dc2dac83e47c3",
+    "baseline_driver": "8c10ac4de442eb971530a4d1a73be0840a031d746082a8803c0bb1161729474d",
+    "driver_source_sha256": "45ef33fe55c62818a8c98cd0adb84b118d37fae4f2ac53f28b54ddabdd387e09",
+    "raw_driver_sha256": "394662b8b0fdbb10376af1ebb3792d711e41c5a0763f99fc51c211d00485153d",
+    "two_builds": true,
+    "tcg": "648e44071596a7f312b4d336fdef30b59bae708c49a3c7efb74bbf6a8cf67da5",
+    "armcpu": "86f42bbc9daaa7e155f7290f0ad61a2152bc4b96959983b8b5ede23eb5604455",
+    "reads": [
+      {
+        "name": "GICD_PIDR2",
+        "address": "0x1700ffe8",
+        "width": 4
+      },
+      {
+        "name": "GICD_CTLR",
+        "address": "0x17000000",
+        "width": 4
+      },
+      {
+        "name": "GICD_TYPER",
+        "address": "0x17000004",
+        "width": 4
+      }
+    ],
+    "gic_writes": 0,
+    "xnu_loaded": false,
+    "rehearsal": {
+      "before": 146,
+      "after": 150,
+      "old_non_menu": "placeholders",
+      "backup": "EFI/UniXNU/unixnu.before-gic-id.toml"
+    },
+    "hardware_execution": false,
+    "internal_storage_access": false,
+    "install_ready": false
+  },
+  "manifest_sha256": "11aab4b94fad941785ea5e130c3568398dd910e3c46331759d4218f98339e1fb",
+  "bundle": "build/gic-id-bundle-nek9v_mr",
+  "inputs": {
+    "tools/denali_gic_id.py": "6d854f162a7c7b56dd20f9a93f9e2c673915e1086e61e2762583367773256279",
+    "tools/denali_gic_id_tcg.py": "0436702163952a50808b287431d624bb6b17336c6dac807a16f6dcd475daa794",
+    "tools/denali_gic_id_bundle.py": "2f92545de57b16172a06e84c1121ddf11bd2d59b11245f74adc392101738bfc4",
+    "tools/denali_gic_id_evidence.py": "615c5057e5f51484d64ec326f79499a03261a05d42dfb16db7c1af31e1c0fdba",
+    "tools/denali_gic_field_bundle.py": "7fe051a84e81f7ac85683b3688d26ca5c5111869440117607aab2b00562f9f05",
+    "tools/denali_handoff_marker.py": "58980d8e68b712c31d7e5817f1e4fa9e6d680d34ed87102f51d81a3566a3896f",
+    "tools/denali_gic_survey_tcg.py": "63790a4f0f22b02d15282c2f58d43c7da642e2ddf79867b5a6fdf87d8a475bc6",
+    "tools/denali_shadow.py": "d20647dd14717edeef6af6af58703d4153ccbf59fc97bb9977fb416d771d592a",
+    "tools/denali_timer_clear_active_usb.py": "f84ee491086779d14813378c1fcf1030fba364ea7504a31398731364d2243c91",
+    "tools/denali_prematch_live.py": "5706c1743143ead6316ece187f28e60e9a0f36f53db72619769248d80c189709",
+    "tools/denali_oblique_photo.py": "d1dddf3c8ac01fd594eaadbffef6dd4019509f6bf56de60bbd8b1ac293305a7f",
+    "tools/denali_prematch_receipt.py": "43f5be00fa3beab5370ffe9ee9128289dc7d76886805798eb6b1c81a8b0cac34",
+    "tools/denali_prematch_usb.py": "c1289b6f13cad161bf0cb5f4dcde111db3114ce1adfa2fc567e4717a7e378b66",
+    "tools/denali_protection_usb.py": "ceffa5f005d97eec2daaa5c5365a6610c52db48a6eeacf878686c8c3929da22a",
+    "tools/denali_interval_usb.py": "dc1df00509765dcab54cdaa1c1bee3a11b8ad5ed9af209d94603ec1de4a685bd",
+    "tools/marker_live.py": "ebc93c507f6a9567a039bd2cdb635a23ee6ee6b387a0cb2560cceed426de138a",
+    "tools/marker_rehearsal.py": "e726f1963f2ac8580bdcc2769b16821e6a1022610b4aa6a1ac24815f38cc59b1",
+    "probe/denali_marker_gate.c": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6",
+    "probe/denali_marker_dispatch.c": "c1772111ca00ee8e063ff53e13db7e3f5870e9d2b16330de96bdded12a73dce7",
+    "probe/denali_marker_confirm.h": "5a690f768369f5a9075fe4113cb92eb20e2fe9828a6ae2b185e775c64fadbd42",
+    "tests/test_denali_gic_id.py": "546ecf30c101bd09212caf3ef7700cb60b636874f072e10db68b534731172ac3",
+    "probe/denali_handoff_marker.S": "e85544a9b6f6609ce6f5d292d02774ce06bcd8eebe01a76fbc61bcf3c803ea74",
+    "probe/tcg_handoff_pixels.inc": "7540302f421a21cd1da7ad362405e3d688900a0ccf7368e61200ba6af8a8aef4",
+    "probe/denali_gic_id.inc": "6ea54f6f2cf467ffa6a32f42fca2f1d400f61060d52ca6270b3622689d7ac4a7",
+    "probe/denali_gic_id_tcg.S": "7cfbda067b503183177a2e444dde355b3eb8a24b6f2be91e142df3464139b9d6",
+    "probe/gic_survey_tcg_entry.S": "cc5de0643ad64df62f40a4f9c7f8e2e4ffa7ba93074098a38f08bd580857dc00"
+  },
+  "driver_delta": "embedded page and one console digit only",
+  "tcg_report_sha256": "b7a60d642be24dd16cb860fb6bb8921d1a4bc33cf6b25bbfe0163e19c1071a78",
+  "usb_staged": false,
+  "physical_execution": false,
+  "general_matching": false,
+  "irq_delivery_tested": false,
+  "install_ready": false
+}

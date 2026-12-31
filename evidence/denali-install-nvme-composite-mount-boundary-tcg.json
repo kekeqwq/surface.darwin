@@ -1,0 +1,12 @@
+{
+  "scope": "Fresh single-core TCG replay, read-only composite NVMe and HFS+ md0 bootstrap; no hardware media or system authentication changes",
+  "build": "build/nvme-composite-xnu-qgopil_a",
+  "capture": "build/nvme-composite-xnu-qgopil_a/nvme-composite-guest-zdwjx7io",
+  "fileset_sha256": "966f615d40dbb980607953706a81130f127445798dbb34e9f10edce24febe572",
+  "boundary": "Stage 42 reports decimal 19 at the native VFS type-lookup failure (vfsp == NULL). Stage 5 reports the same decimal 19 to mount caller. No stages 40/41 at VFS_MOUNT dispatch/return. XNU sys/errno.h defines ENODEV=19 and ENOTEMPTY=66.",
+  "finding": "IOMedia publication and VBLK node do not register a filesystem. In the exploratory trace, APFS kext load returned 0xdc008017 and vfsconf had zero APFS entries even though an APFS probe object matched. The final explicit boundary result is ENODEV, not an APFS callback result. Compare startup and component load order against the earlier independent synthetic APFS experiment; no evidence yet of the underlying registration failure mechanism.",
+  "writes": 0,
+  "flushes": 0,
+  "mounted_readonly": false,
+  "install_ready": false
+}

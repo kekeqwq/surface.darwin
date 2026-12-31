@@ -1,0 +1,90 @@
+{
+  "scope": "Offline, manual, single-CPU terminal diagnostic. No automatic boot or installation.",
+  "bundle": "build/protection-bundle-jv38d5a4",
+  "manifest_sha256": "4e785abce50fb1c9609bfb38ea4dba34514ad91b6f097896a14799ce0ac491bf",
+  "manifest": {
+    "builds": [
+      "protection-field-r1amovsx",
+      "protection-field-0g6nmpz2"
+    ],
+    "narrow_builds": [
+      "protection-window-hytdimv3",
+      "protection-window-eul0aoyj"
+    ],
+    "files": {
+      "EFI/UniXNU/Payloads/ProtectionSplit.efi": "0a692e6221560172aca672bfc4b0ad7949a9f2e28be27b3480bb3e0a36a2ac6a",
+      "EFI/UniXNU/Payloads/protection-split.macho": "ef7159edb3d07ae613bf88142f62f5935fdeb39c8e521a8e0f8b25cfc6ab6b2f",
+      "EFI/UniXNU/Payloads/protection-split.macho.adt": "1a0570f3dcfc6427ae322101ace45a94ae1aea4629a6df16ece3bc2f0144b7cb",
+      "EFI/UniXNU/Payloads/protection-split.macho.trustcache": "002db2e6ee9000c891bad43247bfa9c55ad6d3b2ee62e6c0b9e1965e78926da6",
+      "EFI/UniXNU/unixnu.toml": "486cd900a11585644dca36cf1466a65e9fc1c86632b541aef8243f02c5e15d41"
+    },
+    "prior_receipt": "4a8edcf42dcde3adbd0d65ba32c70d9a2c14eafd6a30871b9da11ddaa90e4934",
+    "prior_live": "b196e884e80a667e7a928dc32c48495ce42c5799f9cbad203e02446ddc777aa6",
+    "early_vm": "a0dfbf639829d797fef53383e0283117b19ab47ab7c71d342d8ec2a1083e0a0c",
+    "window": "2fc689511e88b67f9d7062ef689968f6a9f7c8fd13ae561205700a214e6c2d75",
+    "control": "06dc33efe52a13d272f6450e8de50dd52af236d5c3eedf93de21d599ede8e1a7",
+    "layout": {
+      "field": {
+        "map_rows": 128271,
+        "member_digest": "371f7f90eb62dc963839ddaced03726086e602c24f5c72789adb0dd739d70f54",
+        "return_offsets": {
+          "s131.return": "0x4b89424",
+          "plkdata.return": "0x4b89448",
+          "s132.return": "0x4b89450",
+          "alloc.return": "0x4b89460",
+          "stack.return": "0x4b89468"
+        }
+      },
+      "window": {
+        "map_rows": 128273,
+        "member_digest": "9fcae95f90aa56d3923b49cd4a4c0f2a1dd525470fe1afa0eb6f577cdb9227ef",
+        "return_offsets": {
+          "s131.return": "0x4b89098",
+          "plkdata.return": "0x4b890bc",
+          "s132.return": "0x4b890c4",
+          "alloc.return": "0x4b890d4",
+          "stack.return": "0x4b890dc"
+        }
+      }
+    },
+    "raw": "9b167ed2bdb3f9ba8f50abb5713423ecd4c9e1612b59b391a0066cce99e9a36e",
+    "loader_source": "7ed67cca0f802322aaa154630aec9e3ab11fd2407191cb5405e2071d6370147d",
+    "menu_log": "a91f8207dbbdec2b1266a547c7d0e0da74c426cc1503af980e700e7a67f4b944",
+    "usb_staged": false,
+    "field_runtime": false,
+    "install_ready": false,
+    "erase_authorized": false
+  },
+  "tcg_sha256": "cd02e66bed81cece284d10a959a12c496780a168b0dd981cd011dd398f6ade6e",
+  "inputs": {
+    "tools/denali_interval_live.py": "9f9f4afd5c63c9dfb90d21b7de2328d0c971f4d480e6c65050b32e74b5b2215d",
+    "tools/denali_interval_photo.py": "48528c8fe1bc03862050d0e2190b4e48720054043c86cf341b31f45ea0970c7b",
+    "tools/denali_interval_control.py": "e0ceeb1e3ebfce5aecc1618af082f430d183aa110bf5d7a408da06f1bd527b96",
+    "tools/denali_interval_tcg.py": "001b12a104b01df5ebddc4f86e63a547bb82bd267e2b865cd4deeb9a5cf9a8b3",
+    "tools/denali_interval_layout.py": "5c98e08742cabb9870c3cb6b121528e9ba109ce2da525d9a59265f2440c9f96d",
+    "tools/denali_interval_loader.py": "256dbad82262204b2d1481b6e03a600a32013ec936c4f9c267289113230e7e2b",
+    "tools/denali_interval_bundle.py": "47567e5a9e76b73cc3a7be0062c2bffc7866bfcb83fa50e99cb0c0c155d481f7",
+    "tools/denali_interval_usb.py": "dc1df00509765dcab54cdaa1c1bee3a11b8ad5ed9af209d94603ec1de4a685bd",
+    "tools/denali_protection.py": "af937b07c0ca4e41b8cb02fe6b0d8ece70146d50f3f0ffa1fbb581aa88279b45",
+    "tools/denali_protection_tcg.py": "e5ec92ca114efbfafe0ccd6187d5cc78f6782dca0c7a6975231a4433969b47cb",
+    "tools/denali_protection_bundle.py": "7bb4d3e92095a47ef5537d0060375ef465020ebdbc90caeff63241a38d48f919",
+    "tools/denali_protection_evidence.py": "f1609cc7df60481895e45b575771154f6f7018e26aae4bee92598921a988e1d5",
+    "tools/denali_timer_clear_active_usb.py": "f84ee491086779d14813378c1fcf1030fba364ea7504a31398731364d2243c91",
+    "tools/denali_counts_usb.py": "27a6be94128ddc096f3d5ba835c7dd9fbad9f4bdca5b9ceda2f25d20442b84f8"
+  },
+  "manual_entry": "Denali XNU protection split - terminal test",
+  "default": "cpu-features",
+  "timeout_ms": -1,
+  "autoload": false,
+  "required_key": "M",
+  "stop": "S049",
+  "changed_body": "_arm_vm_prot_finalize",
+  "comparison_bodies": 55,
+  "rehearsal": {
+    "prior": 130,
+    "after": 135,
+    "backup": "EFI/UniXNU/unixnu.before-protection-split.toml",
+    "prior_payloads": "placeholders",
+    "prior_menu_and_new_files": "real"
+  }
+}

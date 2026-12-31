@@ -1,0 +1,11 @@
+{
+  "scope": "One-vCPU diskless QEMU virt; freestanding EL1 CPU0 virtual timer line check. No GIC writes inside the check, no IRQ delivery test, no field payload.",
+  "command": "python3 -Bu tools/denali_timer_line_tcg.py",
+  "capture": "build/timer-line-tcg-87czlg62",
+  "elf_sha256": "372c1695edaf8032b64a8cfe1e275af5bf6e5b3463d0439121d3df96bcf3a215",
+  "observation": "Two fresh boots with IRQ/FIQ masked and PPI27 disabled observed both timer ISTATUS and CPU0 redistributor pending. QEMU independently traced CPU0 PPI27 level 1 then 0, with no IAR, EOI or SGI events. The check restored CNTV_CVAL and writable CNTV_CTL bits; the wrapper independently re-read a nonzero original comparator value and IMASK bit.",
+  "controls": "Disarmed comparator timed out with no PPI27 line activity and restored state. A pre-enabled PPI27 and a pre-enabled timer each caused refusal with no PPI27 line activity, leaving the original comparator and control values intact.",
+  "guards": "Only the wrapper wakes the virtual redistributor and sets up the negative fixtures. The check requires CPU0 at EL1 with IRQ/FIQ masked, redistributor affinity zero and awake, PPI27 level-triggered and disabled/nonpending/inactive, disabled CNTV, and a 19.2 MHz counter. Waits use a tick deadline and finite iteration cap. Disassembly check rejects stores and non-CNTV system-register writes in the probe.",
+  "host_tests": {"passed": 336, "subtests_passed": 260},
+  "limits": "Pending is not IRQ entry. No Surface timer registers, GIC or disks were accessed. Before packaging a field probe, independently qualify local trap handling and post-arm cleanup; do not run this as-is on hardware or enable PPI27/interrupt delivery. Dual-core release remains closed."
+}

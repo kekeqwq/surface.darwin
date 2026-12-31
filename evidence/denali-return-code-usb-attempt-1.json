@@ -1,0 +1,18 @@
+{
+  "scope": "First connection following S111. Failed initial normal unmount, before staging. Not a deployment receipt.",
+  "candidate_sha256": "9706a2e45e07df18bf098a44cc5e208cee16704d408b4a32a7c2de7f2aa886ff",
+  "prior_readback_sha256": "9fe05dcbfbfb008a9a098008830f50f46224aaff02cab45fdb1794ac3f46d401",
+  "volume": "DENALIP2",
+  "operation": "initial diskutil unmount",
+  "returncode": 1,
+  "dissenter": "loginwindow",
+  "preflight_readonly_mount": false,
+  "backup_written": false,
+  "payload_written": false,
+  "menu_switched": false,
+  "forced_unmount": false,
+  "ejected_by_deployer": false,
+  "new_attachment_required": true,
+  "install_ready": false,
+  "erase_authorized": false
+}

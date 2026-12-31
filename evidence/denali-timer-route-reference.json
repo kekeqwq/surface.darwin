@@ -1,0 +1,58 @@
+{
+  "scope": "Third-party Surface Pro 11 X1E80100 firmware declaration, Linux sources and architectural interpretation. Not a GTDT reading from the owner's device, not a Surface execution report.",
+  "public_gtdt": {
+    "variant_note": "https://raw.githubusercontent.com/aarch64-laptops/build/53f0518d694fadacaaad40a30ac65c31784459f2/misc/microsoft-surface-pro-11/note.txt",
+    "source": "https://raw.githubusercontent.com/aarch64-laptops/build/53f0518d694fadacaaad40a30ac65c31784459f2/misc/microsoft-surface-pro-11/acpi/gtdt.dsl",
+    "identity": "The repository directory says microsoft-surface-pro-11 and note.txt identifies the X1E80100 variant. GTDT itself identifies QCOM / QCOMEDK2, not a serial number or an exact match to this unit or firmware.",
+    "representation": "ACPICA Raw Table Data from the cited text, not a downloaded firmware image. SHA-256 of 156 decoded bytes. The XSDT, configuration table and EFI map used in host tests are synthetic.",
+    "raw_hex": [
+      "475444549C00000002E551434F4D2020",
+      "51434F4D45444B328083000051434F4D",
+      "01000000FFFFFFFFFFFFFFFF00000000",
+      "1D000000040000001E00000004000000",
+      "1B000000040000001A00000004000000",
+      "FFFFFFFFFFFFFFFF0000000000000000",
+      "00000000000000000000000000000000",
+      "00000000000000000000000000000000",
+      "00000000000000000000000000000000",
+      "000000000000000000000000"
+    ],
+    "sha256": "fc0c7b263f827ec2e888a47f17e7db1421a7afbe9a2bcf16b6ba4af24e0382a8",
+    "revision": 2,
+    "length": 156,
+    "checksum_byte": "0xe5",
+    "sum_mod_256": 0,
+    "EL1_secure": 29,
+    "EL1_nonsecure": 30,
+    "EL1_virtual": 27,
+    "EL2_nonsecure": 26,
+    "virtual_flags": "0x4",
+    "flags_meaning": "GTDT virtual flags bit 0=0 level, bit 1=0 active high, bit 2=1 always-on capability. No observation of actual line state or power behavior.",
+    "flags_ref": "https://uefi.org/sites/default/files/resources/ACPI_Spec_6_5_Aug29.pdf#page=268",
+    "limits": "Platform Timer Count=0 and Platform Timer Offset=0. ACPICA warns about a zero-length subtable at offset 96; the remaining 60 bytes are zero. The fixed-field reader validates bounds and the checksum over all 156 bytes. It never walks platform timers or claims whole-table conformance."
+  },
+  "linux": {
+    "local": "evidence/surface-host.txt",
+    "finding": "Linux v6.18 X1E80100: PPI relative indices 13,14,11,10; the third is EL1 virtual (INTID 27). The DTS declares level-low, unlike the third-party ACPI sample. For PPIs, gic_set_type forwards level to gic_configure_irq, which clears the edge bit for either level polarity. check_ppi_trigger accepts both. No proof of physical inversion or of a fault from the labels alone.",
+    "sources": [
+      "https://github.com/torvalds/linux/blob/v6.18/arch/arm64/boot/dts/qcom/x1e80100.dtsi",
+      "https://github.com/torvalds/linux/blob/v6.18/Documentation/devicetree/bindings/timer/arm,arch_timer.yaml",
+      "https://github.com/torvalds/linux/blob/v6.18/drivers/irqchip/irq-gic-v3.c",
+      "https://github.com/torvalds/linux/blob/v6.18/drivers/irqchip/irq-gic-common.c",
+      "https://github.com/torvalds/linux/blob/v6.18/drivers/clocksource/arm_arch_timer.c"
+    ]
+  },
+  "gic": {
+    "spec": "https://documentation-service.arm.com/static/67eaa4d098aa3c3b6eea7351",
+    "pending": "IHI 0069H.b §§4.1.2, 4.7.3 and GICR_ISPENDR0 / GICR_ICPENDR0: accessible reads reflect pending or active-and-pending. Disabled does not prevent pending. Neither is a readout of the software latch alone.",
+    "visibility": "GICD_CTLR, GICD_TYPER, GICR_IGROUPR0, GICR_WAKER: Non-secure two-state CTLR[6] is RES0, not a DS alias. SecurityExtn[10] reads zero in single-state operation, even on two-state-capable hardware with DS set. With DS=0, NS reads of WAKER and IGROUPR0 return zero, and Secure PPIs can be invisible. Affinity routing also conditions SGI/PPI accessibility.",
+    "prior_local": "evidence/denali-gic-field-live.json: GICD_TYPER=0x016b001f (SecurityExtn=0) in a different boot. Read it again, not as a substitute for the ROUTE sample.",
+    "raw_level": "No portable raw input register identified. GIC-500 TRM §3.13 describes an implementation-defined GICR_PPISR, while the GIC-600 TRM Table 4-29 reserves that location. Not used on X1E80100.",
+    "examples": [
+      "https://documentation-service.arm.com/static/5e9085b8c8052b1608761814#page=64",
+      "https://documentation-service.arm.com/static/5e7ddb7fa3736a0d2e8619bb#page=136"
+    ]
+  },
+  "hardware_execution": false,
+  "internal_media_modified": false
+}

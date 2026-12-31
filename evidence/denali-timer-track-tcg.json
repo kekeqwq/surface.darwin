@@ -1,0 +1,313 @@
+{
+  "scope": "CPU0 TRACK + PAIR synthetic measurement. Scripted host tests, independent QEMU virt EFI application with real exits, and an actual field driver menu rehearsal. Not Surface execution.",
+  "predecessor": "evidence/denali-timer-cadence-live.json",
+  "prior_receipt_sha256": "5942a82c07b105a5e8e66719335e0968115621406386c0f122184b53d4f84b7d",
+  "prior_menu_sha256": "d7c084f5094710db8fdf975d3a70f3634c555c9c54cc644dcd228c1adb11155c",
+  "field_bundle": "build/timer-track-bundle-f87hae07",
+  "manifest_sha256": "adb7c01d6ecfecab5a3956944b8adcc6932876ecc1a1ea0fddb8b680dd2883e1",
+  "tcg_capture": "build/timer-track-tcg-2o6vb68q",
+  "tcg_sha256": "ed7fb7c08207f61bca8016059bcc3ae77179a8101319674a558baf585f7b1ef2",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "header_and_gate_sha256": {
+    "denali_timer_track.h": "da8c3924e63d2a60f6a8d0900371f080bbb7707326154096fa1e8a480618b3d2",
+    "denali_timer_cadence.h": "02d378cf541a0ce988fb90b60f6d230ed74caa09d39bf9787793760e41e0fee3",
+    "denali_timer_pair.h": "68b3b9eaaae522afdcec2b35c2db0a72038af95d6c94042cc2b20e59c05dbf72",
+    "denali_marker_gate.c": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6"
+  },
+  "field_driver_sha256": "2a8ae8d658cf4ec1c5a0b02cbcd9d5a16ddfabdb33a0eb2a7c81316d4bbf1b97",
+  "field_marker_sha256": "e47488f3ac20e1a392dc62c9aab2eefec5e33f32d0310deeaa73d004770e915e",
+  "field_raw_link_sha256": "1b97ed72095e250f5d49f7b5830cacc0de213c1daebdc3fee8dbf79dc0dde1b4",
+  "field_adt_sha256": "7a58e1e6234b3bfc3d8e038fecef7e355c48dafd32a33c063927f66a96bb5b52",
+  "field_menu_sha256": "122e65e742d79d2d29f676e0c60e38bba296d5c39f8fa489305d4ebe716d5c26",
+  "field_source_sha256": "8b03521242d2cd5c54dae915586f13d02584ec7f320fa385ab22184a88d9781b",
+  "menu_serial_sha256": "0c39d9c4bb43d5d362eca76e72bede3b191307cd37fcb1f558391260c2ca11f9",
+  "genfw_sha256": "e7be589f85db32ec1e12219eed2cac302aa89abc5eeabc99d4fc44e72e642b5a",
+  "build": "python3 -Bu tools/denali_timer_snapshot.py --track --build build/GenFw-local build/timer-track-tcg-2o6vb68q",
+  "verification": "Two identical raw links and two identical GenFw conversions; SIMD conversion control. ARM64 subsystem 11, 43008 bytes, entry RVA 0x7ad0, timestamp zero. PAIR and CADENCE raw rebuilds retained their prior digests. Menu rehearsal loaded TrackMarker.efi with CPU features default and no timeout. No stale key injection in this driver.",
+  "text_sha256": "eb291a4f6ba075cd87eb4354c00ccfccc05506efa1f71952aa93faef9363f9da",
+  "collector_sha256": "a6df0398283cef4ca02160dcd54c3bff67ed3a8a63f9af37ba3392de665b7f47",
+  "gate_sha256": "280f52639cde3c14ea4a233f131df60cbaa5187fe3431ceab9e1a03d32ba3819",
+  "field_sampling": [
+    "Raw and final .text checked: TRACK collector RVA [0x54b0,0x5714), line formatter 0x5714, context check 0x5800. Gate RVA [0x1000,0x1644) unchanged from PAIR and CADENCE. Same terminal synthetic page and ADT. Check the ARMED label and three lines, not just the pixels.",
+    "After one fresh M, before ARMED and all final maps. Initial DAIF only, no change to firmware masks while observing. EL1, affinity zero and 19200000 Hz checked before and after. ISB-bracketed CTL/CVAL/CNTVCT/CVAL/CTL reads. Enabled and unmasked required; discard torn CVAL or ISTATUS. No expected period, no services or output in the sampling loop; no CNTV writes, GIC accesses or new vectors.",
+    "Stop on first coherent read at least 31680000 ticks (1.65 s) after first coherent read. Limit 38400000 ticks (2 s) from first read and 67108864 polls. No claim on elapsed wall time of firmware interruptions, console or EBS. Print only after collecting; refuse before exit on error."
+  ],
+  "console": [
+    "T = elapsed ticks, largest gap between coherent reads, skipped reads, initial DAIF & 0x3c0, number N of changes. D = sum, min, max, equal adjoining step pairs, coherent read gap straddling first maximum, signed first and last CVAL minus count. Sum = elapsed + last lead - first lead.",
+    "H = first three distinct observed steps and their counts (zero pairs if unused), then additive check word. All 19 hexadecimal words sum to zero mod 2^32. More than three sizes are allowed: N and total still cover all changes. Not a trace of individual writes.",
+    "TRACK STOP 1 context, 2 disabled/masked, 3 counter reversal, 4 tick limit, 5 poll budget, 6 backward compare, no time progress across changes or sum overflow, 7 sentinel or lead out of range. Incomplete console output is not a valid result."
+  ],
+  "controls": [
+    "fixed",
+    "alternating",
+    "broken",
+    "multiple",
+    "irregular",
+    "unchanged",
+    "torn",
+    "initial-torn",
+    "limit",
+    "context",
+    "changed-context",
+    "disabled",
+    "masked",
+    "control-flip",
+    "backward",
+    "timeout",
+    "stalled",
+    "decreasing",
+    "no-time",
+    "overflow",
+    "range",
+    "sentinel",
+    "output-1",
+    "output-2",
+    "output-3"
+  ],
+  "host": "ASan/UBSan scripted samples versus independent batch reduction. Controls include a two-size alternation, the same range with broken alternation, a compound step, more sizes than histogram slots, no change, torn reads, both limits and each output failure.",
+  "efi_runs": [
+    {
+      "name": "efi",
+      "application_sha256": "eeba04bcb5de0259881d31ab3c62b2c7e1f6ee6b72b4afd4f39d8bed0b191c31",
+      "serial_sha256": "410cb18562a5872c8aa3dfbfe2876bb7c93c735f7955a361e76c2d9c1f955bf1",
+      "ticks": 31680000,
+      "largest_coherent_gap": 60212,
+      "skipped": 135,
+      "initial_daif": 512,
+      "changes": 164,
+      "compare_sum": 31488000,
+      "step_min": 192000,
+      "step_max": 192000,
+      "equal_neighbors": 163,
+      "gap_at_first_max": 481,
+      "leads": [
+        152577,
+        -39423
+      ],
+      "bins": [
+        [
+          192000,
+          164
+        ]
+      ],
+      "other_changes": 0,
+      "other_ticks": 0,
+      "strictly_alternating_two": false,
+      "console": [
+        "TRACK T DT GAP SKIP DAIF N 01E36600 0000EB34 00000087 00000200 000000A4",
+        "TRACK D 01E07800 0002EE00 0002EE00 000000A3 000001E1 00025401 FFFF6601",
+        "TRACK H 0002EE00 000000A4 00000000 00000000 00000000 00000000 FC30AC77"
+      ],
+      "exit_readback": {
+        "accepted_attempt": 1,
+        "CNTV_CTL_normalized": [
+          1,
+          0
+        ],
+        "CVAL_equal": true,
+        "writable_CTL_equal": false,
+        "pre_count_minus_compare_ticks": -133442,
+        "post_count_minus_compare_ticks": -117134,
+        "counter_span_ticks": 16308,
+        "post_count_minus_pre_compare_ticks": -117134,
+        "compare_delta_ticks": 0
+      },
+      "frame_sha256": "3e5e3513d1d265a7a2363b4989a459a2768ba3b5320ca056a1bb6e9ae673480b",
+      "record_sha256": "2a5c980938ee70b075d288e70223de4d490bd858ea67ce93a3e460912fd213c3",
+      "comparison": {
+        "range": {
+          "low_ticks": 192000,
+          "high_ticks": 192000,
+          "exit_compare_change": 0,
+          "minimum_steps_required": 0,
+          "maximum_steps_possible": 0,
+          "fits_interval": true
+        },
+        "minimum_stride": {
+          "candidate_ticks": 192000,
+          "exit_compare_change": 0,
+          "compatible_with_forward_multiples": true
+        }
+      }
+    },
+    {
+      "name": "efi-repeat",
+      "application_sha256": "eeba04bcb5de0259881d31ab3c62b2c7e1f6ee6b72b4afd4f39d8bed0b191c31",
+      "serial_sha256": "cf32cb7523e83ca908cfb74319070fd14ffc7aeaf42a6a605c50af4ba890e345",
+      "ticks": 31680000,
+      "largest_coherent_gap": 71250,
+      "skipped": 116,
+      "initial_daif": 512,
+      "changes": 165,
+      "compare_sum": 31680000,
+      "step_min": 192000,
+      "step_max": 192000,
+      "equal_neighbors": 164,
+      "gap_at_first_max": 1116,
+      "leads": [
+        10000,
+        10000
+      ],
+      "bins": [
+        [
+          192000,
+          165
+        ]
+      ],
+      "other_changes": 0,
+      "other_ticks": 0,
+      "strictly_alternating_two": false,
+      "console": [
+        "TRACK T DT GAP SKIP DAIF N 01E36600 00011652 00000074 00000200 000000A5",
+        "TRACK D 01E36600 0002EE00 0002EE00 000000A4 0000045C 00002710 00002710",
+        "TRACK H 0002EE00 000000A5 00000000 00000000 00000000 00000000 FC2EFCD0"
+      ],
+      "exit_readback": {
+        "accepted_attempt": 1,
+        "CNTV_CTL_normalized": [
+          1,
+          0
+        ],
+        "CVAL_equal": true,
+        "writable_CTL_equal": false,
+        "pre_count_minus_compare_ticks": 11097,
+        "post_count_minus_compare_ticks": 27847,
+        "counter_span_ticks": 16750,
+        "post_count_minus_pre_compare_ticks": 27847,
+        "compare_delta_ticks": 0
+      },
+      "frame_sha256": "7005ae929c93befe78ab9a4041871b24315f56f2215eba989681e90143a26c1d",
+      "record_sha256": "a9f18737b79413f8b33703e5a4449f82bb341791a0030e8ed88c6de570b49dca",
+      "comparison": {
+        "range": {
+          "low_ticks": 192000,
+          "high_ticks": 192000,
+          "exit_compare_change": 0,
+          "minimum_steps_required": 0,
+          "maximum_steps_possible": 0,
+          "fits_interval": true
+        },
+        "minimum_stride": {
+          "candidate_ticks": 192000,
+          "exit_compare_change": 0,
+          "compatible_with_forward_multiples": true
+        }
+      }
+    },
+    {
+      "name": "stale",
+      "application_sha256": "9b31945d8af4bd3eaef2e91c997dc9266393c0f941433a4b0a42427006186d64",
+      "serial_sha256": "4ffd6d9996f6154514aa3d061d43d7c375f4a9f7f8beba682f4b1018f0126c05",
+      "ticks": 31680000,
+      "largest_coherent_gap": 18403,
+      "skipped": 129,
+      "initial_daif": 512,
+      "changes": 164,
+      "compare_sum": 31488000,
+      "step_min": 192000,
+      "step_max": 192000,
+      "equal_neighbors": 163,
+      "gap_at_first_max": 2039,
+      "leads": [
+        152788,
+        -39212
+      ],
+      "bins": [
+        [
+          192000,
+          164
+        ]
+      ],
+      "other_changes": 0,
+      "other_ticks": 0,
+      "strictly_alternating_two": false,
+      "console": [
+        "TRACK T DT GAP SKIP DAIF N 01E36600 000047E3 00000081 00000200 000000A4",
+        "TRACK D 01E07800 0002EE00 0002EE00 000000A3 000007F7 000254D4 FFFF66D4",
+        "TRACK H 0002EE00 000000A4 00000000 00000000 00000000 00000000 FC314812"
+      ],
+      "exit_readback": {
+        "accepted_attempt": 2,
+        "CNTV_CTL_normalized": [
+          0,
+          0
+        ],
+        "CVAL_equal": true,
+        "writable_CTL_equal": true,
+        "pre_count_minus_compare_ticks": -124923,
+        "post_count_minus_compare_ticks": -109154,
+        "counter_span_ticks": 15769,
+        "post_count_minus_pre_compare_ticks": -109154,
+        "compare_delta_ticks": 0
+      },
+      "frame_sha256": "127e6a6484b3d4b14ba4f1667b32cf0f4839bee62a191a6e684df03d9157a981",
+      "record_sha256": "c3bcd433f9c3b86f69235308d29031bf6b2290cd30de2829b726ce4c2ba27988",
+      "comparison": null
+    },
+    {
+      "name": "stale-repeat",
+      "application_sha256": "9b31945d8af4bd3eaef2e91c997dc9266393c0f941433a4b0a42427006186d64",
+      "serial_sha256": "ea785ca3989373b212c31d735a68c8d62c33e8cc3c987a5e701ec328329f6f1f",
+      "ticks": 31680000,
+      "largest_coherent_gap": 38308,
+      "skipped": 121,
+      "initial_daif": 512,
+      "changes": 165,
+      "compare_sum": 31680000,
+      "step_min": 192000,
+      "step_max": 192000,
+      "equal_neighbors": 164,
+      "gap_at_first_max": 827,
+      "leads": [
+        104884,
+        104884
+      ],
+      "bins": [
+        [
+          192000,
+          165
+        ]
+      ],
+      "other_changes": 0,
+      "other_ticks": 0,
+      "strictly_alternating_two": false,
+      "console": [
+        "TRACK T DT GAP SKIP DAIF N 01E36600 000095A4 00000079 00000200 000000A5",
+        "TRACK D 01E36600 0002EE00 0002EE00 000000A4 0000033B 000199B4 000199B4",
+        "TRACK H 0002EE00 000000A5 00000000 00000000 00000000 00000000 FC2C9952"
+      ],
+      "exit_readback": {
+        "accepted_attempt": 2,
+        "CNTV_CTL_normalized": [
+          0,
+          0
+        ],
+        "CVAL_equal": true,
+        "writable_CTL_equal": true,
+        "pre_count_minus_compare_ticks": -80384,
+        "post_count_minus_compare_ticks": -64615,
+        "counter_span_ticks": 15769,
+        "post_count_minus_pre_compare_ticks": -64615,
+        "compare_delta_ticks": 0
+      },
+      "frame_sha256": "f89a3f4a3fd8d20fead4008a6a67a4ca1e916c4ed858628c6598023c011e56e2",
+      "record_sha256": "568e36c22c8f4d61d4675fe50d6ce17245af6f3daf72ea84f6ecb6e1967d5d32",
+      "comparison": null
+    },
+    {
+      "name": "wrong-frequency",
+      "application_sha256": "eeba04bcb5de0259881d31ab3c62b2c7e1f6ee6b72b4afd4f39d8bed0b191c31",
+      "serial_sha256": "0862bef87653e83521e8926d934b8af53157003b073962d9413864bf1f705207",
+      "result": "aborted, returned to BDS",
+      "console": [
+        "TRACK STOP 00000001"
+      ]
+    }
+  ],
+  "limits": [
+    "EFI runs use the independent virt application and known QEMU EDK2 fixture, not board allocation checks or the live M gate. Both normal exits accept attempt 1. Both deliberately wrong first keys lead to attempt 2; ignore retries for comparisons. Wrong frequency returns to BDS before PAIR. The fixture's 192000 ticks are not a requirement on Surface.",
+    "Compare only with a complete, green, nonsaturated first-attempt PAIR from the same boot. A change may include more than one update. Even if the range test fits, the particular sequence or cause is unproved. No continuous observation across printing, map validation or EBS. Not a GIC test or XNU."
+  ],
+  "hardware_execution": false,
+  "usb_staged": false
+}

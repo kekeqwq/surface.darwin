@@ -1,0 +1,292 @@
+{
+  "scope": "CPU0 PERIOD + PAIR local controls only. Sanitized host scripts, separate QEMU virt EFI application including real exit and bad-key controls, and menu rehearsal of the field driver. Not a Surface run.",
+  "predecessor": "evidence/denali-timer-track-live.json",
+  "prior_receipt_sha256": "08f18105e69f2fe3bc16c1cf0837f83c3afed2b1911ac529fef6505095274222",
+  "prior_menu_sha256": "122e65e742d79d2d29f676e0c60e38bba296d5c39f8fa489305d4ebe716d5c26",
+  "field_bundle": "build/timer-period-bundle-5ijst0nn",
+  "manifest_sha256": "d4b5f1ce4404a4c6b653f2c0765b60fb32c35c528b954fdbf7193e8b53eb4c76",
+  "tcg_capture": "build/timer-period-tcg-s8jutiu3",
+  "tcg_sha256": "61585425bd364d6f633a13060c3d052b40b3edf992f3bea7159c557a95459135",
+  "qemu_sha256": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "header_and_gate_sha256": {
+    "denali_timer_track.h": "da8c3924e63d2a60f6a8d0900371f080bbb7707326154096fa1e8a480618b3d2",
+    "denali_timer_cadence.h": "02d378cf541a0ce988fb90b60f6d230ed74caa09d39bf9787793760e41e0fee3",
+    "denali_timer_pair.h": "68b3b9eaaae522afdcec2b35c2db0a72038af95d6c94042cc2b20e59c05dbf72",
+    "denali_marker_gate.c": "06976d68729377aaaf0b850795b4930ce6b61a5cbb3c1dee393d7b72afa84cd6",
+    "denali_timer_period.h": "a23f5a7a3935d885a011835d93cc8bf80e213b7897466ad02c1131dd5fc81832"
+  },
+  "timer_protocol_sha256": "bb7f8e25df36f8b80ba8cbf82817affd70f27089ea1f77ebc3c21174e1b0129a",
+  "timer_protocol": "EDK2 cfb93724a06ff86ff5ba971413368a7809ee42a5 MdePkg/Include/Protocol/Timer.h. EFI_TIMER_ARCH_PROTOCOL_GUID 26baccb3-6f42-11d4-bce7-0080c73c8881; GetTimerPeriod is the third function, 100 ns units, successful zero means disabled. The DXE timer is not necessarily CNTV. This source is not the Surface firmware.",
+  "field_driver_sha256": "44838e0d2a91495361fe9c446ad154964a99ffbdc5d3f662b38f8cb0f129ec54",
+  "field_marker_sha256": "e47488f3ac20e1a392dc62c9aab2eefec5e33f32d0310deeaa73d004770e915e",
+  "field_raw_link_sha256": "4f88208e54b686796862205a52507ab143f845a1b5288cea60f2be99224e67e4",
+  "field_adt_sha256": "7a58e1e6234b3bfc3d8e038fecef7e355c48dafd32a33c063927f66a96bb5b52",
+  "field_menu_sha256": "e59ac8e70be19ecd74504647b6e9f2fb0784ddc957f89a98d4d520566531714d",
+  "field_source_sha256": "7cc70de4e03b21782a42cc525a2641ded3b0bf404262a79699d104f7a15a63fd",
+  "menu_serial_sha256": "2b8eb765aeaea1bf01db3e680ae26fabdd5a33e126062281245ddfda211120ee",
+  "genfw_sha256": "e7be589f85db32ec1e12219eed2cac302aa89abc5eeabc99d4fc44e72e642b5a",
+  "build": "python3 -Bu tools/denali_timer_snapshot.py --period --build build/GenFw-local build/timer-period-tcg-s8jutiu3",
+  "verification": "Two raw links and both GenFw conversions identical per stage. SIMD reference reproduced. ARM64 subsystem 11, 43520 bytes, entry RVA 0x7ba8, stamp zero. PAIR, CADENCE and TRACK driver rebuilds retain prior hashes. Menu rehearsal installed the driver and showed two entries, CPU features default, no timeout. Stale key injection only in separate test application.",
+  "text_sha256": "e32e2cabf5d7b1048df31ceedcd1ac6d19f69603122c628ae689b611107ecce1",
+  "getter_sha256": "fcef808a481a9d50a98f642354963634cdae54e4cd7b98963514ec6165074941",
+  "collector_sha256": "599f5978ed4b2f62fb9cadd5c62a595d928e9d90af5e6749983a9eb72554ae32",
+  "gate_sha256": "280f52639cde3c14ea4a233f131df60cbaa5187fe3431ceab9e1a03d32ba3819",
+  "field_sampling": [
+    "Fresh M, before ARMED and before all final maps. Each side of the reference window: verify EL1, affinity 0, 19.2 MHz and perform a fresh LocateProtocol followed, when available, by GetTimerPeriod. No registration or setter. Failure to get a period is recorded separately, not a substitute period. Firmware masks left in effect.",
+    "In the loop, same bounded duration as TRACK: at least 31680000 ticks from first coherent read, limits 38400000 ticks from first read and 67108864 polls. Require both CTLs enabled and unmasked. Skip torn CVAL or ISTATUS. Only after successful final context check and second lookup print T,D,P. Sampling or console failure refuses before EBS.",
+    "PE .text pinned: direct calls include context, getter, collector, error output or final context/getter and three data lines, then later dispatch. Getter RVA [0x5548,0x561c) has exactly two BLR sites: BootServices +0x140 LocateProtocol and Timer +0x10 GetTimerPeriod. Collector [0x561c,0x581c) no calls, no MSR. No CNTV writes, GIC accesses, new vectors or EBS hooks. First 1604 bytes at RVA 0x1000 unchanged from deployed PAIR."
+  ],
+  "console": [
+    "19 hex words sum to zero modulo 2^32. T = elapsed ticks, largest gap between coherent reads, skipped readings, initial DAIF, observed CVAL changes. D = sum, min, max, signed first and last CVAL minus count, signed lower and upper offset. Sum = elapsed + last lead - first lead. Zero changes means no bounds.",
+    "P = status, low 32 and high 32 of period, twice, then checksum. 0 success, 1 no locate, 2 locate failed, 3 missing/misaligned interface, 4 missing getter, 5 get failed, 6 untouched or all ones. Ignore value on failure. Successful zero is a disabled DXE timer. PERIOD STOP codes as in TRACK, with 7 also covering offset overflow.",
+    "For each change to v, the count at a hypothesized relative rearm must fall between the preceding coherent count a and current coherent count b, inclusive. Then v-b <= P <= v-a. D reports max(v-b) and min(v-a). Lower > upper is a valid empty intersection. Only test the nominal period when both getters succeed with the same positive value: floor and ceiling of value*48/25 ticks. No implication if agreement is coincidental."
+  ],
+  "controls": [
+    "fixed",
+    "alternating",
+    "broken",
+    "multiple",
+    "irregular",
+    "unchanged",
+    "torn",
+    "initial-torn",
+    "limit",
+    "context",
+    "changed-context",
+    "disabled",
+    "masked",
+    "control-flip",
+    "backward",
+    "timeout",
+    "stalled",
+    "decreasing",
+    "no-time",
+    "overflow",
+    "range",
+    "sentinel",
+    "output-1",
+    "output-2",
+    "output-3",
+    "bracket",
+    "empty",
+    "upper-overflow",
+    "no-locate",
+    "not-found",
+    "null",
+    "no-get",
+    "get-error",
+    "untouched",
+    "zero",
+    "changed",
+    "high-word",
+    "lost",
+    "misaligned"
+  ],
+  "host": "ASan/UBSan tests compare to batch interval intersections, including a feasible [191998,192001] and infeasible [192098,192002] case. Separate before/after protocol objects. Missing, changed, disabled, wide, misaligned, untouched, failed and lost protocol inputs; no setter installed. Stalled count, overflow, torn reads, timeout and each output failure checked.",
+  "efi_runs": [
+    {
+      "name": "efi",
+      "application_sha256": "98bcf15dd1981ca57cb02cd13e054e6a2e611217d4a1165a7f7419570fa651fa",
+      "serial_sha256": "8472770f7546584fda9996e81dbc9bc4ef1a328ae8719609e6a3bffd8624fa7a",
+      "ticks": 31680000,
+      "largest_coherent_gap": 21212,
+      "skipped": 118,
+      "initial_daif": 512,
+      "changes": 165,
+      "compare_sum": 31680000,
+      "step_min": 192000,
+      "step_max": 192000,
+      "leads": [
+        -1731,
+        -1731
+      ],
+      "offset_bounds": [185115, 125135],
+      "getter_status": [0, 0],
+      "period_100ns": [100000, 100000],
+      "console": [
+        "PERIOD T DT GAP SKIP DAIF N 01E36600 000052DC 00000076 00000200 000000A5",
+        "PERIOD D 01E36600 0002EE00 0002EE00 FFFFF93D FFFFF93D 0002D31B 0001E8CF",
+        "PERIOD P 00000000 000186A0 00000000 00000000 000186A0 00000000 FC2B4665"
+      ],
+      "exit_readback": {
+        "accepted_attempt": 1,
+        "CNTV_CTL_normalized": [1, 0],
+        "CVAL_equal": true,
+        "writable_CTL_equal": false,
+        "pre_count_minus_compare_ticks": -168596,
+        "post_count_minus_compare_ticks": -153481,
+        "counter_span_ticks": 15115,
+        "post_count_minus_pre_compare_ticks": -153481,
+        "compare_delta_ticks": 0
+      },
+      "frame_sha256": "59510cc62cb2bc920b844c3815ed26e2937ee540fc5031e654bdaacc1574f3f8",
+      "record_sha256": "69bd84322670ddbdfe4a92cdafc0087ea8510f71bb544f154d5570f10cf5a326",
+      "offset_test": {
+        "positive_integer_possible": false,
+        "nominal_floor_ceil_ticks": [
+          192000
+        ],
+        "nominal_fits": false
+      },
+      "exit_range": {
+        "low_ticks": 192000,
+        "high_ticks": 192000,
+        "exit_compare_change": 0,
+        "minimum_steps_required": 0,
+        "maximum_steps_possible": 0,
+        "fits_interval": true
+      }
+    },
+    {
+      "name": "efi-repeat",
+      "application_sha256": "98bcf15dd1981ca57cb02cd13e054e6a2e611217d4a1165a7f7419570fa651fa",
+      "serial_sha256": "8943729af0f8e122fae7dc4a9abc5c9bae76818a9a5cafcd74c4b1bd0823429f",
+      "ticks": 31680000,
+      "largest_coherent_gap": 53981,
+      "skipped": 128,
+      "initial_daif": 512,
+      "changes": 165,
+      "compare_sum": 31680000,
+      "step_min": 192000,
+      "step_max": 192000,
+      "leads": [9827, 9827],
+      "offset_bounds": [187769, 125173],
+      "getter_status": [0, 0],
+      "period_100ns": [100000, 100000],
+      "console": [
+        "PERIOD T DT GAP SKIP DAIF N 01E36600 0000D2DD 00000080 00000200 000000A5",
+        "PERIOD D 01E36600 0002EE00 0002EE00 00002663 00002663 0002DD79 0001E8F5",
+        "PERIOD P 00000000 000186A0 00000000 00000000 000186A0 00000000 FC2A618A"
+      ],
+      "exit_readback": {
+        "accepted_attempt": 1,
+        "CNTV_CTL_normalized": [1, 0],
+        "CVAL_equal": true,
+        "writable_CTL_equal": false,
+        "pre_count_minus_compare_ticks": 11077,
+        "post_count_minus_compare_ticks": 28346,
+        "counter_span_ticks": 17269,
+        "post_count_minus_pre_compare_ticks": 28346,
+        "compare_delta_ticks": 0
+      },
+      "frame_sha256": "28da2bc1a623de99d405ec98f2925147aa04bbdbd5a781ab8c9514ebcf7b4cf6",
+      "record_sha256": "59db38ed61e1374e827be11a72e0f53b487d6a25184376ae3eb0a074c6120b58",
+      "offset_test": {
+        "positive_integer_possible": false,
+        "nominal_floor_ceil_ticks": [
+          192000
+        ],
+        "nominal_fits": false
+      },
+      "exit_range": {
+        "low_ticks": 192000,
+        "high_ticks": 192000,
+        "exit_compare_change": 0,
+        "minimum_steps_required": 0,
+        "maximum_steps_possible": 0,
+        "fits_interval": true
+      }
+    },
+    {
+      "name": "stale",
+      "application_sha256": "f446e9ac82c1721a886e4ba2782d849d5393b194b3878ee50363077444e76172",
+      "serial_sha256": "c8e6c13b57d221dc3fb86dc81a65f8d0a448d132c46c435b1127d265905c5b5a",
+      "ticks": 31680000,
+      "largest_coherent_gap": 85039,
+      "skipped": 132,
+      "initial_daif": 512,
+      "changes": 165,
+      "compare_sum": 31680000,
+      "step_min": 192000,
+      "step_max": 192000,
+      "leads": [113807, 113807],
+      "offset_bounds": [191057, 125961],
+      "getter_status": [0, 0],
+      "period_100ns": [100000, 100000],
+      "console": [
+        "PERIOD T DT GAP SKIP DAIF N 01E36600 00014C2F 00000084 00000200 000000A5",
+        "PERIOD D 01E36600 0002EE00 0002EE00 0001BC8F 0001BC8F 0002EA51 0001EC09",
+        "PERIOD P 00000000 000186A0 00000000 00000000 000186A0 00000000 FC26ABF0"
+      ],
+      "exit_readback": {
+        "accepted_attempt": 2,
+        "CNTV_CTL_normalized": [0, 0],
+        "CVAL_equal": true,
+        "writable_CTL_equal": true,
+        "pre_count_minus_compare_ticks": -93730,
+        "post_count_minus_compare_ticks": -78557,
+        "counter_span_ticks": 15173,
+        "post_count_minus_pre_compare_ticks": -78557,
+        "compare_delta_ticks": 0
+      },
+      "frame_sha256": "76f6e1806e540b63ddf430eadbdbe78021d5e6b43c0d71354a23f43e3d249bd7",
+      "record_sha256": "541c44ea25e94302bb375d7aab5a30fc0507d4f1759e3cc73b620b9f919c7a77",
+      "offset_test": {
+        "positive_integer_possible": false,
+        "nominal_floor_ceil_ticks": [
+          192000
+        ],
+        "nominal_fits": false
+      },
+      "exit_range": null
+    },
+    {
+      "name": "stale-repeat",
+      "application_sha256": "f446e9ac82c1721a886e4ba2782d849d5393b194b3878ee50363077444e76172",
+      "serial_sha256": "2e1004d28c578ee127fc1aeb273f36e20dca2e28f3c1854cd133c9ac66c4d34e",
+      "ticks": 31680000,
+      "largest_coherent_gap": 25519,
+      "skipped": 133,
+      "initial_daif": 512,
+      "changes": 165,
+      "compare_sum": 31680000,
+      "step_min": 192000,
+      "step_max": 192000,
+      "leads": [82327, 82327],
+      "offset_bounds": [188423, 126443],
+      "getter_status": [0, 0],
+      "period_100ns": [100000, 100000],
+      "console": [
+        "PERIOD T DT GAP SKIP DAIF N 01E36600 000063AF 00000085 00000200 000000A5",
+        "PERIOD D 01E36600 0002EE00 0002EE00 00014197 00014197 0002E007 0001EDEB",
+        "PERIOD P 00000000 000186A0 00000000 00000000 000186A0 00000000 FC2892C7"
+      ],
+      "exit_readback": {
+        "accepted_attempt": 2,
+        "CNTV_CTL_normalized": [0, 0],
+        "CVAL_equal": true,
+        "writable_CTL_equal": true,
+        "pre_count_minus_compare_ticks": -63847,
+        "post_count_minus_compare_ticks": -48981,
+        "counter_span_ticks": 14866,
+        "post_count_minus_pre_compare_ticks": -48981,
+        "compare_delta_ticks": 0
+      },
+      "frame_sha256": "6d75d2d6fcd832a033a1b9eb191e21d071ad977a12262328ec30dac2a63a02e2",
+      "record_sha256": "f39c3b1956f14dca7f6a724fddc735eb06a5e5b90e9532932472d3c3df2180cb",
+      "offset_test": {
+        "positive_integer_possible": false,
+        "nominal_floor_ceil_ticks": [
+          192000
+        ],
+        "nominal_fits": false
+      },
+      "exit_range": null
+    },
+    {
+      "name": "wrong-frequency",
+      "application_sha256": "98bcf15dd1981ca57cb02cd13e054e6a2e611217d4a1165a7f7419570fa651fa",
+      "serial_sha256": "0b53b335ab2fb2e96728caf745706b64ab115206bc3f04c1c30f43e3dafa2f7b",
+      "result": "aborted, returned to BDS",
+      "console": [
+        "PERIOD STOP 00000001"
+      ]
+    }
+  ],
+  "limits": [
+    "Each successful virt run reported 100000 in 100 ns units on both sides of the window. All four had 165 increments of 192000 ticks. All four intersections were empty. This distinguishes a period report from evidence of relative rearming. Not a platform expectation. Wrong frequency returned to BDS without PAIR. Do not use a retried PAIR in the comparison.",
+    "Not a continuous trace, not inside EBS. Relative model assumes forward counts, no intervening change-and-return within a coherent sample and reference count inside the bracket. It cannot identify writers, prove a timer mapping, rule out an earlier saved counter or diagnose PPI27. Real board allocation checks and manual M are not part of the virt application."
+  ],
+  "hardware_execution": false,
+  "usb_staged": false
+}

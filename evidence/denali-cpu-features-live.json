@@ -1,0 +1,16 @@
+{
+  "payload_record": "denali-cpu-features-usb.json",
+  "observation_source": "Operator photo IMG_0202.jpeg, visually reviewed",
+  "scope": "Surface Pro 11 Denali, independent read-only EFI probe before ExitBootServices",
+  "registers": {
+    "EL": "0x1",
+    "CNTFRQ_EL0": "0x124f800",
+    "MIDR_EL1": "0x512f0011",
+    "ID_AA64PFR0_EL1": "0x1101200023111111",
+    "ID_AA64ISAR0_EL1": "0x1221111110212120",
+    "ID_AA64MMFR0_EL1": "0x2100122100001024"
+  },
+  "other_observations": "GOP 2880x1920, stride 2880, format 1. EFI memory map status 0, 0x2cd0 bytes with 0x30-byte descriptor stride and version 1. This P0 scan found no qualifying contiguous 6 GiB run in the scanned range and performed no allocation test.",
+  "comparison": "As in the Cortex-A76 TCG fixture, EL is 1 and PFR0 FP and AdvSIMD fields both advertise 1; the three raw ID registers differ. The hardware counter frequency is 19.2 MHz vs 62.5 MHz in that fixture.",
+  "limits": "CPU FEATURES END and DENALI-P0 RETURN in 10s are visible. The photo does not show DONE or the eventual return. Capability advertisement before ExitBootServices does not establish runtime access or identify the cause of S107/E014. No need to repeat this probe for the register readout."
+}

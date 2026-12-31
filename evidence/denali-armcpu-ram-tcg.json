@@ -1,0 +1,472 @@
+{
+  "scope": "Two runs in guarded QEMU RAM. The six version instructions and complete 292-byte distributor method run separately. Neither mapping nor actual device semantics are simulated.",
+  "board_run": false,
+  "device_mmio_observed": false,
+  "irq_delivery_tested": false,
+  "prior": "86f42bbc9daaa7e155f7290f0ad61a2152bc4b96959983b8b5ede23eb5604455",
+  "inputs": {
+    "probe/denali_armcpu_ram.S": "d8591b6921b482cea1c0a8cc0e1473169219770a0d770b2ab78258066130ceb0",
+    "tools/denali_armcpu_ram_tcg.py": "92d4efaa382a2c1c7d13f989a6f2dff4302799ea1d60ca5748d26b72192f09fc",
+    "tools/denali_armcpu_ram_verify.py": "3725b095a9251b4966abdb8f08b086e5c8232b8b187d79701dc37e91a3d2ee69",
+    "tools/denali_gic_survey_tcg.py": "63790a4f0f22b02d15282c2f58d43c7da642e2ddf79867b5a6fdf87d8a475bc6"
+  },
+  "dist_sha256": "969557c9aaf01713540457a98e4d1765462e9f531afe1cfbf02491a6f0cbfa72",
+  "version_instructions_sha256": "c9eaf9fb6eedfebc8662f8278b1bb0675cde388a2b35a36d29bf1366feb6e3e1",
+  "qemu": "9f230475f901fd2c1fe8d7cf2dd4b00bb909cfd256219efd702b35860a0f304d",
+  "linked": {
+    "initial.bin": "61eac7d8a628088612ee53716e389196b8ea7ad642a8ac4f7099510cca5bc784",
+    "code.bin": "1ddadd2f67f09d61ca8c29dd6918bb72cb119653ba0ecc5218efbb01a54215bd",
+    "survey.elf": "8bfe6bec85af8f0acb93cb6778d1f1060fafcf723202a25802fd505007128d38"
+  },
+  "captures": {
+    "first": {
+      "run.json": "ec72e3351fa143a6333929aafbc9a4d999ff2436973ec7b79a72a735e936fead",
+      "frame.raw": "db64e8e6cb45dffed7d289aac2c01ad1671b1b7255b06adf471fdd9e161323f7",
+      "qemu.log": "72f58e75346604f5ccadbe16b457dcc14e59df3e011a8855b32cd49443f9ab1b"
+    },
+    "repeat": {
+      "run.json": "9be3b0270a790da91d6c698a8bbb286387883b3aa051275a37713ab4913d5d50",
+      "frame.raw": "db64e8e6cb45dffed7d289aac2c01ad1671b1b7255b06adf471fdd9e161323f7",
+      "qemu.log": "09f463ea0422e5106ac367c8f06129daa2b809bae78edcf3beac42e5e977ef0c"
+    }
+  },
+  "comparison": {
+    "cntvct_delta": 2375,
+    "x10_counter_samples": 158,
+    "x11_counter_samples": 152,
+    "other_registers_pstate_and_pcs_identical": true
+  },
+  "rows_each": 3096,
+  "all_ram_bytes_checked_per_run": 737280,
+  "lane_zero": "virt inputs only",
+  "lane_one": "Prior field TYPER, prior CTLR low byte with all upper bits synthesized as zero.",
+  "timeout": "Synthetic stuck bit 31 tests only the first wait. No second-wait timeout injected.",
+  "version_inputs": "Each low byte paired with upper bits 0 or 0xa53c7f00. Both landing pads are test code.",
+  "per_run": {
+    "version_inputs": 512,
+    "branch_equal": 32,
+    "branch_not_equal": 480,
+    "distributor_calls": 38,
+    "successful": 37,
+    "disable_stores": 597,
+    "lanes": [
+      {
+        "input_ctl": "0x50",
+        "typer": "0x37a0008",
+        "ctl_stores": [
+          "0x50",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 8,
+        "last_offset": "0x1a0"
+      },
+      {
+        "input_ctl": "0xd0",
+        "typer": "0x16b001f",
+        "ctl_stores": [
+          "0xd0",
+          "0xd0"
+        ],
+        "return": 1,
+        "disable_stores": 31,
+        "last_offset": "0x1fc"
+      },
+      {
+        "input_ctl": "0x3",
+        "typer": "0x16b001f",
+        "ctl_stores": [
+          "0x0",
+          "0x10"
+        ],
+        "return": 1,
+        "disable_stores": 31,
+        "last_offset": "0x1fc"
+      },
+      {
+        "input_ctl": "0x22",
+        "typer": "0x0",
+        "ctl_stores": [
+          "0x20",
+          "0x30"
+        ],
+        "return": 1,
+        "disable_stores": 0,
+        "last_offset": null
+      },
+      {
+        "input_ctl": "0x1234567b",
+        "typer": "0xffffffff",
+        "ctl_stores": [
+          "0x12345678",
+          "0x12345678"
+        ],
+        "return": 1,
+        "disable_stores": 31,
+        "last_offset": "0x1fc"
+      },
+      {
+        "input_ctl": "0x40",
+        "typer": "0x32100000",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 0,
+        "last_offset": null
+      },
+      {
+        "input_ctl": "0x41",
+        "typer": "0x32100001",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 1,
+        "last_offset": "0x184"
+      },
+      {
+        "input_ctl": "0x42",
+        "typer": "0x32100002",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 2,
+        "last_offset": "0x188"
+      },
+      {
+        "input_ctl": "0x43",
+        "typer": "0x32100003",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 3,
+        "last_offset": "0x18c"
+      },
+      {
+        "input_ctl": "0x40",
+        "typer": "0x32100004",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 4,
+        "last_offset": "0x190"
+      },
+      {
+        "input_ctl": "0x41",
+        "typer": "0x32100005",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 5,
+        "last_offset": "0x194"
+      },
+      {
+        "input_ctl": "0x42",
+        "typer": "0x32100006",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 6,
+        "last_offset": "0x198"
+      },
+      {
+        "input_ctl": "0x43",
+        "typer": "0x32100007",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 7,
+        "last_offset": "0x19c"
+      },
+      {
+        "input_ctl": "0x40",
+        "typer": "0x32100008",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 8,
+        "last_offset": "0x1a0"
+      },
+      {
+        "input_ctl": "0x41",
+        "typer": "0x32100009",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 9,
+        "last_offset": "0x1a4"
+      },
+      {
+        "input_ctl": "0x42",
+        "typer": "0x3210000a",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 10,
+        "last_offset": "0x1a8"
+      },
+      {
+        "input_ctl": "0x43",
+        "typer": "0x3210000b",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 11,
+        "last_offset": "0x1ac"
+      },
+      {
+        "input_ctl": "0x40",
+        "typer": "0x3210000c",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 12,
+        "last_offset": "0x1b0"
+      },
+      {
+        "input_ctl": "0x41",
+        "typer": "0x3210000d",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 13,
+        "last_offset": "0x1b4"
+      },
+      {
+        "input_ctl": "0x42",
+        "typer": "0x3210000e",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 14,
+        "last_offset": "0x1b8"
+      },
+      {
+        "input_ctl": "0x43",
+        "typer": "0x3210000f",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 15,
+        "last_offset": "0x1bc"
+      },
+      {
+        "input_ctl": "0x40",
+        "typer": "0x32100010",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 16,
+        "last_offset": "0x1c0"
+      },
+      {
+        "input_ctl": "0x41",
+        "typer": "0x32100011",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 17,
+        "last_offset": "0x1c4"
+      },
+      {
+        "input_ctl": "0x42",
+        "typer": "0x32100012",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 18,
+        "last_offset": "0x1c8"
+      },
+      {
+        "input_ctl": "0x43",
+        "typer": "0x32100013",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 19,
+        "last_offset": "0x1cc"
+      },
+      {
+        "input_ctl": "0x40",
+        "typer": "0x32100014",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 20,
+        "last_offset": "0x1d0"
+      },
+      {
+        "input_ctl": "0x41",
+        "typer": "0x32100015",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 21,
+        "last_offset": "0x1d4"
+      },
+      {
+        "input_ctl": "0x42",
+        "typer": "0x32100016",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 22,
+        "last_offset": "0x1d8"
+      },
+      {
+        "input_ctl": "0x43",
+        "typer": "0x32100017",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 23,
+        "last_offset": "0x1dc"
+      },
+      {
+        "input_ctl": "0x40",
+        "typer": "0x32100018",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 24,
+        "last_offset": "0x1e0"
+      },
+      {
+        "input_ctl": "0x41",
+        "typer": "0x32100019",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 25,
+        "last_offset": "0x1e4"
+      },
+      {
+        "input_ctl": "0x42",
+        "typer": "0x3210001a",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 26,
+        "last_offset": "0x1e8"
+      },
+      {
+        "input_ctl": "0x43",
+        "typer": "0x3210001b",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 27,
+        "last_offset": "0x1ec"
+      },
+      {
+        "input_ctl": "0x40",
+        "typer": "0x3210001c",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 28,
+        "last_offset": "0x1f0"
+      },
+      {
+        "input_ctl": "0x41",
+        "typer": "0x3210001d",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 29,
+        "last_offset": "0x1f4"
+      },
+      {
+        "input_ctl": "0x42",
+        "typer": "0x3210001e",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 30,
+        "last_offset": "0x1f8"
+      },
+      {
+        "input_ctl": "0x43",
+        "typer": "0x3210001f",
+        "ctl_stores": [
+          "0x40",
+          "0x50"
+        ],
+        "return": 1,
+        "disable_stores": 31,
+        "last_offset": "0x1fc"
+      },
+      {
+        "input_ctl": "0x80000003",
+        "typer": "0x16b001f",
+        "ctl_stores": [
+          "0x80000000"
+        ],
+        "return": 0,
+        "disable_stores": 0,
+        "first_wait_timeout": true
+      }
+    ]
+  }
+}

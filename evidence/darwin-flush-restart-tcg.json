@@ -1,0 +1,524 @@
+{
+  "capture_sha256": "9c862976fc94d65a56d09bdc41bf81310272b33c3ab0e2ea1de95d68865cac4e",
+  "cli_replay_log_sha256": "9d8f3a0ff47b33f834691dbf531c759be838161ad736ffec0fe0ae0766db280b",
+  "cold_mount_tested": false,
+  "erase_authorized": false,
+  "failed_guest_issued_reset": false,
+  "failed_guest_published_successor": false,
+  "feedback_profile": false,
+  "finding": [
+    "Both completed all 34 writes. Only the third Flush failed in the injected arm: CID 338, opcode 0, status 0x280, W0 -7.",
+    "No generic aio diagnostic in either console. Both unmount calls returned 0. Both original PID 1 processes requested restart.",
+    "The failure skipped all 259 final reads. At the PE callback RamBlock failures and cycle_ready were both zero.",
+    "The callback returned -1 to the XNU halt loop before dispatch or ticket finish. The host stopped only that VM.",
+    "NVMe stopped and lost bus mastering in both arms. Separate volatile PCI test RAM retained MSE on rejection.",
+    "Only the healthy guest published generation 1, disabled test RAM decoding and requested PSCI SYSTEM_RESET."
+  ],
+  "flush_failure_injected": true,
+  "guest_reboot_completed": false,
+  "hardware_execution": false,
+  "host_command_exit_codes": {
+    "control": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "flush": [
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "install_ready": false,
+  "kernel_layout_sha256": "95a1d996c0adea095da49c4cede1115efb20ed3688ac61ab1f9fab56e6115a5f",
+  "last_command": "restart",
+  "ledger": "build/darwin-ticket-ueq285x5/ledger-flush-restart-01vimv37",
+  "no_reboot": true,
+  "physical_power_loss": false,
+  "pid1_received_storage_status": false,
+  "results": {
+    "boots": {
+      "clean": {
+        "block0": {
+          "catalog_page": 178,
+          "catalog_xid": 5,
+          "extents": [
+            [
+              165,
+              1,
+              17
+            ],
+            [
+              176,
+              1,
+              18
+            ]
+          ],
+          "records": 17,
+          "saved": true,
+          "temporary": false,
+          "xid": 6
+        },
+        "bus_master_disabled": true,
+        "callback_path": [
+          "gate.type",
+          "gate.ram",
+          "gate.ready",
+          "gate.allow"
+        ],
+        "cid322_status": 0,
+        "cid338_signed_w0": 0,
+        "cid338_status": 0,
+        "cid597_status": 0,
+        "commands": 593,
+        "completed_writes_ok": 34,
+        "controller_stopped": true,
+        "cpu_rows": 2327,
+        "device_ioctls": 7,
+        "direct_returns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "driver_returns": 592,
+        "el0_before_request": 22,
+        "entry_sp_mod16": [
+          0,
+          8,
+          0
+        ],
+        "execution": {
+          "host_signal": null,
+          "qemu_exit": 0,
+          "sent": 6
+        },
+        "file_page": 176,
+        "final_readback": 259,
+        "firmware_reads": 136,
+        "flushes": 3,
+        "flushes_ok": 3,
+        "global_forced_mounts": 2,
+        "guest_reboot_completed": false,
+        "how": 0,
+        "inline_header_cid": 7,
+        "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+        "job_exit_after_stop": 23,
+        "logs": {
+          "checkpoint.conf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "cpu.log": "8ff5f3812cdf96b2dfe59c725b2d8e104a743dd6ba5f333e6b06e89f6b22160e",
+          "run.json": "3f295b5c4f2d0d1e1f293351127ed1e7f538a064ed720787442318b903a0b988",
+          "serial.log": "25373f806bd7586449dddea4b2c0d07c102182f97abf5c7f2c5d06f1c1c497e2",
+          "snapshot.zlib": "7a9e9fcb4fb3cc2428c5702182aeca1a073a383ef27ec47a91e29321227d1094"
+        },
+        "map_xid": 5,
+        "marker_page": 165,
+        "md0_restored": true,
+        "normal_sync": true,
+        "nxsb_page2_xid": 5,
+        "output": "17ddccaca00c455728be8583ae33d18938d5f7a15a71ea77c44a9b5d2fe534e4",
+        "overlay_pages": 31,
+        "pe_return_signed_w0": null,
+        "psci_calls": 6,
+        "psci_reset_requested": true,
+        "qemu_pid": 68499,
+        "ram_failures_at_gate": 0,
+        "ramblock_errors": 0,
+        "raw_spin_entries": 0,
+        "reads": 556,
+        "ready_at_gate": 1,
+        "returned_to_halt_loop": false,
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "scratch_forced": false,
+        "second_firmware_boot": false,
+        "store_events": [
+          [
+            1,
+            1,
+            0,
+            292
+          ],
+          [
+            2,
+            3,
+            0,
+            49
+          ],
+          [
+            3,
+            34,
+            3,
+            1
+          ]
+        ],
+        "submitted_writes": 34,
+        "successor_published": true,
+        "syscall": 159,
+        "syscall_reboot": 55,
+        "ticket_before_request": [
+          [
+            1,
+            0,
+            1,
+            292
+          ],
+          [
+            2,
+            0,
+            8194,
+            556
+          ]
+        ],
+        "ticket_events": [
+          [
+            1,
+            0,
+            1,
+            292
+          ],
+          [
+            2,
+            0,
+            8194,
+            556
+          ],
+          [
+            3,
+            0,
+            1,
+            1
+          ]
+        ],
+        "ticket_finish_called": true,
+        "ticket_mse_cleared_at_dispatch": true,
+        "ticks": 5,
+        "unmount_flags": 0,
+        "vfs_projection": 487,
+        "vfs_returns": {
+          "_VFS_SYNC": 0,
+          "_VFS_UNMOUNT": 0,
+          "_mac_mount_check_umount": 0,
+          "_safedounmount": 0,
+          "_unmount": 0,
+          "_vflush": 0
+        },
+        "wait_mode": 1,
+        "withref": 1
+      },
+      "flush": {
+        "block0": {
+          "catalog_page": 178,
+          "catalog_xid": 5,
+          "extents": [
+            [
+              165,
+              1,
+              17
+            ],
+            [
+              176,
+              1,
+              18
+            ]
+          ],
+          "records": 17,
+          "saved": true,
+          "temporary": false,
+          "xid": 6
+        },
+        "bus_master_disabled": true,
+        "callback_path": [
+          "gate.type",
+          "gate.ram",
+          "gate.ready",
+          "gate.other",
+          "gate.deny"
+        ],
+        "cid322_status": 0,
+        "cid338_signed_w0": -7,
+        "cid338_status": 640,
+        "cid597_status": null,
+        "commands": 334,
+        "completed_writes_ok": 34,
+        "controller_stopped": true,
+        "cpu_rows": 1804,
+        "direct_returns": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "driver_returns": 333,
+        "el0_before_request": 22,
+        "entry_sp_mod16": [
+          0,
+          8,
+          0
+        ],
+        "execution": {
+          "host_signal": "SIGTERM",
+          "qemu_exit": 0,
+          "sent": 6
+        },
+        "file_page": 176,
+        "final_readback": 0,
+        "firmware_reads": 136,
+        "flushes": 3,
+        "flushes_ok": 2,
+        "global_forced_mounts": 2,
+        "guest_reboot_completed": false,
+        "how": 0,
+        "inline_header_cid": 7,
+        "input": "6ace667147e1669a6040b1ca01e48a312fcfcb5b57785d59fad652f8ff949c28",
+        "job_exit_after_stop": 23,
+        "logs": {
+          "checkpoint.conf": "3dac3c6ee0be15a0578de9f8248ac48f09818783379cd625714663ec3603225d",
+          "cpu.log": "0ed0e7380328d3c1f432008e09b107da6d95aaadfd3852161dee31f806213b9d",
+          "run.json": "93f0531ea3c550b747237c6198811d61e398a8364eb685b37e280b55ce67e339",
+          "serial.log": "e9984e51c1d045609682a8dda5eee7530d452da076b351388373a5f611ba525f",
+          "snapshot.zlib": "cbcd858a341428e435de4419acd0920436a7998519c813fba2008760bc3bce5d"
+        },
+        "map_xid": 5,
+        "marker_page": 165,
+        "md0_restored": true,
+        "normal_sync": true,
+        "nxsb_page2_xid": 5,
+        "output": "a8a77eb26e399e9c908a47f655c9dd564684fe04e340d4d4ce8208e21b6f7685",
+        "overlay_pages": 31,
+        "pe_return_signed_w0": -1,
+        "psci_calls": 5,
+        "psci_reset_requested": false,
+        "qemu_pid": 66793,
+        "ram_failures_at_gate": 0,
+        "ramblock_errors": 0,
+        "raw_spin_entries": 678,
+        "reads": 297,
+        "ready_at_gate": 0,
+        "returned_to_halt_loop": true,
+        "rng": {
+          "adt_cleared": true,
+          "pe_receipt": [
+            1,
+            256,
+            256,
+            15
+          ],
+          "verified_copy": true,
+          "virtio_pushed_bytes": [
+            4,
+            4,
+            4,
+            4,
+            256
+          ]
+        },
+        "scratch_forced": false,
+        "second_firmware_boot": false,
+        "store_events": [
+          [
+            1,
+            1,
+            0,
+            292
+          ],
+          [
+            2,
+            3,
+            1,
+            49
+          ],
+          [
+            3,
+            34,
+            2,
+            1
+          ]
+        ],
+        "submitted_writes": 34,
+        "successor_published": false,
+        "syscall": 159,
+        "syscall_reboot": 55,
+        "ticket_before_request": [
+          [
+            1,
+            0,
+            1,
+            292
+          ]
+        ],
+        "ticket_events": [
+          [
+            1,
+            0,
+            1,
+            292
+          ]
+        ],
+        "ticket_finish_called": false,
+        "ticket_mse_cleared_at_dispatch": false,
+        "ticks": 5,
+        "unmount_flags": 0,
+        "vfs_projection": 226,
+        "vfs_returns": {
+          "_VFS_SYNC": 0,
+          "_VFS_UNMOUNT": 0,
+          "_mac_mount_check_umount": 0,
+          "_safedounmount": 0,
+          "_unmount": 0,
+          "_vflush": 0
+        },
+        "wait_mode": 1,
+        "withref": 1
+      }
+    },
+    "comparison": {
+      "changed_logical_pages": [
+        178,
+        181,
+        184
+      ],
+      "metadata": {
+        "178": {
+          "checksum_bytes": 8,
+          "different_bytes": 62,
+          "outside_live_records": 24,
+          "time_field_bytes": 30
+        },
+        "181": {
+          "checksum_bytes": 8,
+          "different_bytes": 11,
+          "outside_live_records": 0,
+          "time_field_bytes": 3
+        },
+        "184": {
+          "checksum_bytes": 8,
+          "different_bytes": 17,
+          "outside_live_records": 0,
+          "time_field_bytes": 9
+        }
+      },
+      "user_page_identical": true
+    },
+    "controls_sha256": "fba1d6a56b5fffbc6dfccc5299a061e92e495eb2274a3928e4a6c8aa0e994a0e",
+    "efi": {
+      "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+      "EFI/UniXNU/Payloads/DarwinBoot.efi": "07bf39638a6346670a9eb0ed568a32789a958d4a097882f68c78744f4535fc16",
+      "EFI/UniXNU/Payloads/kernel.macho": "cec68cd79af0e046584640c5cf6f92786c8d0049626e64beef6bf6b116bd8792",
+      "EFI/UniXNU/Payloads/kernel.macho.adt": "a02aea82b92e83f6a53e215eb37bb7f1c6d9f49d6b209db5ee1ea9975c31d3b2",
+      "EFI/UniXNU/Payloads/kernel.macho.trustcache": "d620567b5f14bb02b608a6823773049f9a86f5b47e8a7ca7ddafbf495542990a",
+      "EFI/UniXNU/Payloads/scratch.bin": "f02a1f444e47c1cfbbef7c9021242877a3451a69631c58d2407971a6b79a3b71",
+      "EFI/UniXNU/unixnu.toml": "496545ae400d1fc70d12e2be2bee3a7ce446d42749b65dd7daabcb77e82f4de9"
+    },
+    "extra_ticket_returns": {
+      "gpt.first": [
+        86343964,
+        "_sp11_nvme_read"
+      ],
+      "gpt.last": [
+        86344100,
+        "_sp11_nvme_read"
+      ],
+      "gpt.scan": [
+        86338196,
+        "_sp11_nvme_read"
+      ],
+      "initial.read": [
+        86342468,
+        "_sp11_nvme_read"
+      ],
+      "setup.flush": [
+        86345804,
+        "_sp11_nvme_flush"
+      ],
+      "store.read": [
+        86344620,
+        "_sp11_nvme_read"
+      ]
+    },
+    "layout": {
+      "callback_lr": 85307628,
+      "data_delta": 79233024,
+      "gate_sites": {
+        "final.flush": 86346836,
+        "final.read": 86346396,
+        "gate.allow": 82752904,
+        "gate.deny": 82752868,
+        "gate.other": 82752892,
+        "gate.ram": 82752852,
+        "gate.ready": 82752876,
+        "gate.type": 82752840,
+        "halt.spin": 79265924
+      },
+      "loaded_fields": {
+        "_cycle_ready": 94177308,
+        "_denali_el0_scratch": 93712016,
+        "_native_ram_block_failures": 93913848
+      },
+      "ticket_event_lr": 86340052
+    },
+    "references": {
+      "last-flush": "afa280a2e16f73d1f3156d7d99b13bedcbd22584484148f76f0d72ba629a27e3",
+      "restart-gate": "30be8f127c4cb5c60ff140c9a3dd72efc707a83a1bb68cac86889a72b2a2b2a6"
+    }
+  },
+  "rules": {
+    "clean": "",
+    "flush": "[set-state]\nevent = \"flush_to_disk\"\nstate = \"1\"\nnew_state = \"2\"\n[set-state]\nevent = \"flush_to_disk\"\nstate = \"2\"\nnew_state = \"3\"\n[inject-error]\nevent = \"flush_to_disk\"\nstate = \"3\"\niotype = \"flush\"\nerrno = \"5\"\nonce = \"on\"\n"
+  },
+  "same_inputs_except_rule": true,
+  "scope": "Two new single-core QEMU TCG guests on private synthetic NVMe. Original ticket PID 1, no feedback.",
+  "second_firmware_boot": false,
+  "sources": {
+    "tools/virt_flush_restart_io.py": "ddf91329388cdbed2d76196a8794f7c78c72127e73310aa99173ff62009ea06e",
+    "tools/virt_flush_restart_trace.py": "fd10bdf600d0f4251ffa71a06a6cf74c58e835291c932c987c3e34c6b97f4a88",
+    "tools/virt_flush_restart_verify.py": "4489e3f703e3e745da92ec5ec0797c1a86b900cc457143aacc9886a33d64c424",
+    "tools/virt_reset_evidence.py": "f6ad5a8ac5e27e8cb8c88738b3402b7ba8fcdfc09de8192a97e2ff21720cb5af"
+  },
+  "terminal_bus_sha256": "646cf160f107cd138fd784bc005666ab4bf88ab4acf976ca1c50e91c18d54766",
+  "usb_staged": false,
+  "verified_sha256": "61b478fb09c295a6ef563d1e366d3b455db8f79a374be287b06ff8269ebaccbf",
+  "writable_cold_resume": false,
+  "xnu_sources": {
+    "bsd/kern/kern_shutdown.c": "da2bd5c24e0729eca4663870ed0af4c5ff048961011c2aadecf5e1d44f827127",
+    "iokit/Kernel/IOPlatformExpert.cpp": "2dff047ecfb18cdedcdc6f9f97c8fa6f730e088176598865c586b91545f74a56",
+    "osfmk/arm64/machine_routines.c": "412d6c3f6e7aa99b4168bb559302feb1c9ad3d2889238d5f2a85f290c03400b5"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "authorization_verified": false,
+  "current": {
+    "create": {
+      "catalog_page": 178,
+      "catalog_xid": 5,
+      "extents": [
+        [
+          165,
+          1,
+          17
+        ],
+        [
+          176,
+          1,
+          18
+        ]
+      ],
+      "overlay_pages": 31,
+      "records": 17,
+      "saved": true,
+      "temporary": false,
+      "user_bytes_present": true,
+      "xid": 6
+    },
+    "cut-bad-claim": {
+      "catalog_page": 167,
+      "catalog_xid": 3,
+      "extents": [
+        [
+          165,
+          1,
+          17
+        ]
+      ],
+      "overlay_pages": 2,
+      "records": 13,
+      "saved": false,
+      "temporary": false,
+      "user_bytes_present": true,
+      "xid": 4
+    },
+    "cut-create": {
+      "catalog_page": 167,
+      "catalog_xid": 3,
+      "extents": [
+        [
+          165,
+          1,
+          17
+        ]
+      ],
+      "overlay_pages": 2,
+      "records": 13,
+      "saved": false,
+      "temporary": false,
+      "user_bytes_present": true,
+      "xid": 4
+    },
+    "drop": {
+      "catalog_page": 197,
+      "catalog_xid": 9,
+      "extents": [
+        [
+          165,
+          1,
+          17
+        ]
+      ],
+      "overlay_pages": 76,
+      "records": 13,
+      "saved": false,
+      "temporary": false,
+      "user_bytes_present": true,
+      "xid": 10
+    },
+    "empty": {
+      "catalog_page": 197,
+      "catalog_xid": 9,
+      "extents": [
+        [
+          165,
+          1,
+          17
+        ]
+      ],
+      "overlay_pages": 84,
+      "records": 13,
+      "saved": false,
+      "temporary": false,
+      "user_bytes_present": true,
+      "xid": 11
+    },
+    "loss-bad-claim": {
+      "catalog_page": 178,
+      "catalog_xid": 5,
+      "extents": [
+        [
+          165,
+          1,
+          17
+        ],
+        [
+          176,
+          1,
+          18
+        ]
+      ],
+      "overlay_pages": 31,
+      "records": 17,
+      "saved": true,
+      "temporary": false,
+      "user_bytes_present": true,
+      "xid": 6
+    },
+    "loss-create": {
+      "catalog_page": 178,
+      "catalog_xid": 5,
+      "extents": [
+        [
+          165,
+          1,
+          17
+        ],
+        [
+          176,
+          1,
+          18
+        ]
+      ],
+      "overlay_pages": 31,
+      "records": 17,
+      "saved": true,
+      "temporary": false,
+      "user_bytes_present": true,
+      "xid": 6
+    },
+    "reopen": {
+      "catalog_page": 187,
+      "catalog_xid": 7,
+      "extents": [
+        [
+          165,
+          1,
+          17
+        ],
+        [
+          176,
+          1,
+          18
+        ]
+      ],
+      "overlay_pages": 56,
+      "records": 17,
+      "saved": true,
+      "temporary": false,
+      "user_bytes_present": true,
+      "xid": 8
+    },
+    "seed": {
+      "catalog_page": 167,
+      "catalog_xid": 3,
+      "extents": [
+        [
+          165,
+          1,
+          17
+        ]
+      ],
+      "records": 13,
+      "saved": false,
+      "temporary": false,
+      "xid": 4
+    }
+  },
+  "mounted": false,
+  "sources": {
+    "darwin-ticket-cut-tcg": "a2550db537f86417a1a9d8333c93ef72ee0b2d118e26bc955b19365589279fc3",
+    "darwin-ticket-loss-tcg": "22b9bee1124025f97c3928a39a7e4e1672637513ab05944d9c90667529aed56b",
+    "darwin-ticket-tcg": "9960d03ae8617b87f794e65b4bc9cf19266aacd8af482e9dca4c127ac8e5d75d"
+  }
+}

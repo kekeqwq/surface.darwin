@@ -1,0 +1,32 @@
+{
+  "scope": "Historical first STATUS deployment attempt only. The initial unmount refusal and zero writes refer to that attachment, not the subsequent successful deployment after reattachment.",
+  "candidate": "evidence/denali-timer-status-tcg.json",
+  "field_bundle": "build/timer-status-bundle-x3c_wf60",
+  "manifest_sha256": "22ebc5741f7538534e7a9a0ecf68cc4d93c7bda161638f40720d09e64f4623d4",
+  "previous": "evidence/denali-timer-source-usb.json",
+  "prior_receipt_sha256": "87fba631bae27d9510cafbfe77a6acbf34789a1784e7fc753c3fd48a38f029be",
+  "prior_file_count": 71,
+  "prior_menu_sha256": "1c9f9e45ac4bc8e7eedc587c88584365532b9db53460820763f6d4b4d08dad10",
+  "expected_file_count": 75,
+  "expected_menu_sha256": "b53bccef72a4cb0cc3737f99df3ba68d5a30cfe8e304d9d43a01e17b3b6f5064",
+  "local_rehearsal": "71 paths in a temporary directory (mock contents except the actual SOURCE menu), three verified payloads and actual STATUS menu. 75 paths verified after the menu switch, SOURCE backup intact and no pending menu. Not a USB preflight.",
+  "attachment": {
+    "observed": "External removable Cruzer Force, FAT32 DENALIP2, disk4 and disk4s1 on this attachment only. Repeated identity checks agreed.",
+    "whole_bytes": 30765219840,
+    "volume_uuid": "26DAAD03-FA85-3B91-8017-5CDD1C7624DD",
+    "whole_appearance_utc": "2026-12-27T08:37:07.386503Z",
+    "partition_appearance_utc": "2026-12-27T08:37:07.388545Z",
+    "node_ctime_utc": "2026-12-27T08:37:07Z"
+  },
+  "attempt_started_utc": "2026-12-27T09:34:50.438619Z",
+  "stage": "stopped_before_read_only_remount",
+  "reason": "Volume DENALIP2 on disk4s1 failed to unmount: dissented by PID 458 (/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow). Initial diskutil unmount returned 1 before preflight, backup, payload or menu writes. No force or retry.",
+  "empty_local_directory": "build/timer-status-bundle-x3c_wf60/status-usb-prior-5r5671_i",
+  "receipt_created": false,
+  "usb_staged": false,
+  "usb_files_written": 0,
+  "ejected": false,
+  "hardware_execution": false,
+  "internal_media_modified": false,
+  "subsequent_deployment": "evidence/denali-timer-status-usb.json"
+}

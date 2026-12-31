@@ -1,0 +1,400 @@
+{
+  "scope": "Five fresh QEMU TCG processes. A test EFI fixture restores a reconstructed sender page to a blank synthetic PCI BAR. No persistence over reset or power loss is demonstrated.",
+  "firmware": "Full raw PCI transcript checked before the first kernel PC, including five final BAR enable/restore pairs.",
+  "kernel": "Complete filtered NVMe sequences, callbacks and completions checked against each CPU packet. Only these additional NVMe trace classes are omitted from the separate legacy VFS replay.",
+  "build_sha256": "9cac7ec1443499dac74182b0e14d5f0d8a7f981b85034e90f1ed3de96a792ec6",
+  "parent_sha256": "1c2d3d4e35cf820df216fe10d2ea2099680af83348da8e3c271cde37ab401b63",
+  "capture_sha256": "52c22a33b8865ebf8a7540505759bda82539db045a62fe69215f32fd44ba6831",
+  "verification_sha256": "5ce9b872a231c18b8989bbecb1da8d128cbc5604d6e0d14ac15f7998e10989c2",
+  "guests": {
+    "cut": {
+      "firmware_reads": 136,
+      "firmware_pci_sha256": "039668e8019ca5476c16ba27ada41f1320267fde8ad76bdf2ba04229e53b32af",
+      "rng_requests": [
+        4,
+        4,
+        4,
+        4,
+        256
+      ],
+      "reader": "Success",
+      "kernel_records": 782,
+      "bar_unchanged": true,
+      "final_bar_command": 0,
+      "reads": 304,
+      "completed_including_admin": 308,
+      "store_events": [
+        [
+          1,
+          2,
+          0,
+          292
+        ],
+        [
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          1
+        ]
+      ],
+      "controller_stopped": true,
+      "bus_master_disabled": true,
+      "claim_matches_bar": true,
+      "selected_xid": 6,
+      "read_only": true,
+      "bytes_verified": 4096,
+      "eof": true,
+      "ram_read": [
+        [
+          1408,
+          8
+        ]
+      ],
+      "unmount_flags": 0,
+      "ticks": 5,
+      "preload": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          25,
+          8
+        ],
+        [
+          139,
+          2
+        ],
+        [
+          153,
+          4
+        ],
+        [
+          167,
+          1
+        ],
+        [
+          178,
+          11
+        ]
+      ],
+      "overlay_pages": 31,
+      "disk_source": "cut",
+      "page_source": "cut",
+      "page_sha256": "5f21308c31e7718ef3b28d0760cec85e2d0a13b1931a263a00f59cc74c4f56c0",
+      "medium_before_and_after": "c292d4decd3d6e6e4579e19144623740fb5baf5d628ca2461adfc3b7e4ef2333",
+      "recipe": "0ee18421509f8561aa28a40d95ef04061041dfe2bf1150b6a67805d8bc03657a",
+      "logs": {
+        "run.json": "7a5e3edd55b1873c7a9e6820131bead431ff772d12199b85671bdec5ba3428e5",
+        "serial.log": "4b41f53ad8cfab178b1f3a30285fce6613a792f3c5a8f320fc11ca5648c52590",
+        "cpu.log": "3aa6407a3a2fb9084b54cd529bfaf27d1cc0d21c793a4d7f713a06ff816423e0"
+      },
+      "data_mounted": true,
+      "writes": 0,
+      "flushes": 0
+    },
+    "request": {
+      "firmware_reads": 136,
+      "firmware_pci_sha256": "039668e8019ca5476c16ba27ada41f1320267fde8ad76bdf2ba04229e53b32af",
+      "rng_requests": [
+        4,
+        4,
+        4,
+        4,
+        256
+      ],
+      "reader": "Success",
+      "kernel_records": 782,
+      "bar_unchanged": true,
+      "final_bar_command": 0,
+      "reads": 304,
+      "completed_including_admin": 308,
+      "store_events": [
+        [
+          1,
+          2,
+          0,
+          292
+        ],
+        [
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          1
+        ]
+      ],
+      "controller_stopped": true,
+      "bus_master_disabled": true,
+      "claim_matches_bar": true,
+      "selected_xid": 6,
+      "read_only": true,
+      "bytes_verified": 4096,
+      "eof": true,
+      "ram_read": [
+        [
+          1408,
+          8
+        ]
+      ],
+      "unmount_flags": 0,
+      "ticks": 5,
+      "preload": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          25,
+          8
+        ],
+        [
+          139,
+          2
+        ],
+        [
+          153,
+          4
+        ],
+        [
+          167,
+          1
+        ],
+        [
+          178,
+          11
+        ]
+      ],
+      "overlay_pages": 31,
+      "disk_source": "request",
+      "page_source": "request",
+      "page_sha256": "b15425fcdbeaf4de0127aebdc8ff33a8a4cb247ffe4c6a80a690b632c643258a",
+      "medium_before_and_after": "57f63dee6180df0b837e662051665aabdb7fd8af00ef0c75d28a76bb8940bdfa",
+      "recipe": "f828d77793f0d7d060ec77d39a6b83fde145892cf0b914b363ca10551a5eaad9",
+      "logs": {
+        "run.json": "237368ea35eb16da4c3f6a220b5d377b7a613420717234389d2f4d0ee801377a",
+        "serial.log": "9078c89a063c1ffdcabddac15b324a1576474af48e01ea701b0c4249b915f245",
+        "cpu.log": "b16bce7ce010093d489ccb42f11c1503e1510e01ca37d3770c75fb41d41783db"
+      },
+      "data_mounted": true,
+      "writes": 0,
+      "flushes": 0
+    },
+    "open": {
+      "firmware_reads": 136,
+      "firmware_pci_sha256": "039668e8019ca5476c16ba27ada41f1320267fde8ad76bdf2ba04229e53b32af",
+      "rng_requests": [
+        4,
+        4,
+        4,
+        4,
+        256
+      ],
+      "reader": "Success",
+      "kernel_records": 782,
+      "bar_unchanged": true,
+      "final_bar_command": 0,
+      "reads": 304,
+      "completed_including_admin": 308,
+      "store_events": [
+        [
+          1,
+          2,
+          0,
+          292
+        ],
+        [
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          1
+        ]
+      ],
+      "controller_stopped": true,
+      "bus_master_disabled": true,
+      "claim_matches_bar": true,
+      "selected_xid": 6,
+      "read_only": true,
+      "bytes_verified": 4096,
+      "eof": true,
+      "ram_read": [
+        [
+          1408,
+          8
+        ]
+      ],
+      "unmount_flags": 0,
+      "ticks": 5,
+      "preload": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          25,
+          8
+        ],
+        [
+          139,
+          2
+        ],
+        [
+          153,
+          4
+        ],
+        [
+          167,
+          1
+        ],
+        [
+          178,
+          11
+        ]
+      ],
+      "overlay_pages": 31,
+      "disk_source": "open",
+      "page_source": "open",
+      "page_sha256": "6f62faf1acdaee7228113a83a089b4fa788fa9c870ca6520964a9e26f45a31bb",
+      "medium_before_and_after": "9f5815627115435a268bfb8ce05ee8f74bc0e8e3c3c47049ae95d2cee9c08a58",
+      "recipe": "e09bc9f66d169d3a7bc9a991e0e60ed8f228e9ee3b328f961eda2f90c5ef8db1",
+      "logs": {
+        "run.json": "27daaeb4a54d33010d41238c710978586347678d0bc04a2abdc125b1b04ee75e",
+        "serial.log": "9ee6fc06b83e96289ab2987ca01f8a29a3736738fa1f43375cb577557f61ddf2",
+        "cpu.log": "913b79c573a89837aa3036ec20385d89f38b0d8e23eb32cb9c299e81fa33f5b2"
+      },
+      "data_mounted": true,
+      "writes": 0,
+      "flushes": 0
+    },
+    "busy": {
+      "firmware_reads": 136,
+      "firmware_pci_sha256": "039668e8019ca5476c16ba27ada41f1320267fde8ad76bdf2ba04229e53b32af",
+      "rng_requests": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "reader": "Compromised Data",
+      "kernel_records": 0,
+      "bar_unchanged": true,
+      "final_bar_command": 0,
+      "reads": 0,
+      "claim_matches_bar": null,
+      "controller_stopped": null,
+      "disk_source": "open",
+      "page_source": "open",
+      "page_sha256": "c4b96792514d47cae1a3c9ba132c279005770e967911b70862d9f197dcc55089",
+      "medium_before_and_after": "9f5815627115435a268bfb8ce05ee8f74bc0e8e3c3c47049ae95d2cee9c08a58",
+      "recipe": "d28ada752fb7dfed46e263f8ef0779803d29189dfb0105197eb25009f1b7547d",
+      "logs": {
+        "run.json": "c77c0d912f0ca084ac3d552fc4569db15c48ba31cea4594b19cbc3c4138f6b48",
+        "serial.log": "1cfd3a0c3a26aaaabf0f590e2cda8437f49ff426ed0f48388f7da4951789f16b",
+        "cpu.log": "1b5ee657783803e1431e2e833818b1d84fd8fdd471445e7749b613ad4a664334"
+      },
+      "data_mounted": false,
+      "writes": 0,
+      "flushes": 0
+    },
+    "mismatch": {
+      "firmware_reads": 136,
+      "firmware_pci_sha256": "039668e8019ca5476c16ba27ada41f1320267fde8ad76bdf2ba04229e53b32af",
+      "rng_requests": [
+        4,
+        4,
+        4,
+        4,
+        256
+      ],
+      "reader": "Success",
+      "kernel_records": 640,
+      "bar_unchanged": true,
+      "final_bar_command": 0,
+      "reads": 292,
+      "completed_including_admin": 296,
+      "store_events": [
+        [
+          1,
+          2,
+          15,
+          292
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          1
+        ]
+      ],
+      "controller_stopped": true,
+      "bus_master_disabled": true,
+      "claim_matches_bar": true,
+      "ticks": 3,
+      "data_path": "root_device",
+      "child_exit": 23,
+      "disk_source": "cut",
+      "page_source": "request",
+      "page_sha256": "b15425fcdbeaf4de0127aebdc8ff33a8a4cb247ffe4c6a80a690b632c643258a",
+      "medium_before_and_after": "c292d4decd3d6e6e4579e19144623740fb5baf5d628ca2461adfc3b7e4ef2333",
+      "recipe": "ff07cf3cfcb7d32c113fdb9eb82bf40d9c2c384edb6e963d1ce449efb0aacd10",
+      "logs": {
+        "run.json": "09f80afac770c59bd084ad732919c0abd5666bd826784beebf2d447df352c8a9",
+        "serial.log": "3bb3a1a009dc85457178704a2e2702cd74ef78b7aecff4d9a2793b6d96650595",
+        "cpu.log": "ff3d91d0d5f00fe1f34be354b510ca7ca0a57591857adaa7815f22d49437cb2d"
+      },
+      "data_mounted": false,
+      "writes": 0,
+      "flushes": 0
+    }
+  },
+  "physical_device": false,
+  "actual_reset": false,
+  "durable_storage_proven": false
+}

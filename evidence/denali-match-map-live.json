@@ -1,0 +1,308 @@
+{
+  "usb_evidence_sha256": "1278da2158c7c514d440dd6a61e7c9d38ac958cf695eab5bb21f85f1670f5609",
+  "usb_readback_sha256": "0f4c51331af36e24a2e7ffa9d8a7e7c69c104928e108a3066190278fc31967e6",
+  "menu_sha256": "d67c3ab51008e36b869a89c43c6ab7887933cc255094307b7af38472c1f60708",
+  "bundle_sha256": "517192cb44d676cef6f1ff33e12bfb5f4c97f0253983e9bf473217905628f142",
+  "photo_sha256": "753875a17626e84ca8959d9609125a0dd524c064d8edf95a07f08ea33bc75ca7",
+  "manual_title": "Denali XNU CPU map - terminal test",
+  "manual_glyph": "S146",
+  "decoder_sha256": "8fa19416e94c65a6f238eb7da345db4a1075afdeee06ecc2f644c886d2da594c",
+  "frame": {
+    "scope": "Image only. Verify title, printed S code and deployment separately.",
+    "bitmap_sha256": "ea282bfcc5d7df5052b2b40f91e1e8ab56ddeed5d0cf9bd1ba88e592b4212586",
+    "shape": [
+      4032,
+      3024
+    ],
+    "observation": {
+      "step": 146,
+      "phase": 15,
+      "words": [
+        "d2bb0201",
+        "00000000",
+        "ff92641d"
+      ],
+      "crc16": "641d",
+      "meaning": "mapGic returned true"
+    },
+    "lit": [
+      138,
+      140,
+      141,
+      142,
+      143,
+      144,
+      146,
+      149
+    ],
+    "colors": {
+      "138": "green",
+      "139": "black",
+      "140": "green",
+      "141": "green",
+      "142": "green",
+      "143": "green",
+      "144": "green",
+      "145": "black",
+      "146": "green",
+      "147": "black",
+      "148": "black",
+      "149": "green",
+      "150": "black"
+    },
+    "points": {
+      "138": [
+        153,
+        1058
+      ],
+      "139": [
+        195,
+        1058
+      ],
+      "140": [
+        237,
+        1057
+      ],
+      "141": [
+        3579,
+        1036
+      ],
+      "142": [
+        3620,
+        1036
+      ],
+      "143": [
+        3663,
+        1036
+      ],
+      "144": [
+        3705,
+        1036
+      ],
+      "145": [
+        3747,
+        1036
+      ],
+      "146": [
+        3790,
+        1036
+      ],
+      "147": [
+        3831,
+        1036
+      ],
+      "148": [
+        3872,
+        1036
+      ],
+      "149": [
+        3915,
+        1037
+      ],
+      "150": [
+        3957,
+        1037
+      ]
+    },
+    "older": {
+      "lower_42_to_49": [
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white"
+      ],
+      "lower_126_to_135": [
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green",
+        "green"
+      ],
+      "return_tiles": [
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan",
+        "cyan"
+      ],
+      "extra_centers": [
+        "green",
+        "green"
+      ]
+    },
+    "band": {
+      "anchors": [
+        [
+          294,
+          1014
+        ],
+        [
+          2101,
+          1004
+        ],
+        [
+          3845,
+          994
+        ]
+      ],
+      "octets": [
+        [
+          [
+            319,
+            1014
+          ],
+          [
+            543,
+            1011
+          ]
+        ],
+        [
+          [
+            611,
+            1010
+          ],
+          [
+            832,
+            1007
+          ]
+        ],
+        [
+          [
+            897,
+            1006
+          ],
+          [
+            1127,
+            1004
+          ]
+        ],
+        [
+          [
+            1189,
+            1005
+          ],
+          [
+            1422,
+            1005
+          ]
+        ],
+        [
+          [
+            1517,
+            1006
+          ],
+          [
+            1747,
+            1006
+          ]
+        ],
+        [
+          [
+            1810,
+            1006
+          ],
+          [
+            2038,
+            1004
+          ]
+        ],
+        [
+          [
+            2101,
+            1004
+          ],
+          [
+            2329,
+            1002
+          ]
+        ],
+        [
+          [
+            2392,
+            1002
+          ],
+          [
+            2622,
+            998
+          ]
+        ],
+        [
+          [
+            2720,
+            998
+          ],
+          [
+            2951,
+            994
+          ]
+        ],
+        [
+          [
+            3018,
+            994
+          ],
+          [
+            3244,
+            992
+          ]
+        ],
+        [
+          [
+            3306,
+            992
+          ],
+          [
+            3532,
+            994
+          ]
+        ],
+        [
+          [
+            3593,
+            994
+          ],
+          [
+            3815,
+            994
+          ]
+        ]
+      ],
+      "tags": [
+        [
+          3884,
+          994
+        ],
+        [
+          3911,
+          994
+        ],
+        [
+          3937,
+          993
+        ],
+        [
+          3963,
+          993
+        ]
+      ]
+    }
+  },
+  "root_registration_returned": true,
+  "armcpu_mapgic_returned_true": true,
+  "irq_delivery_verified": false,
+  "bsd_reached": false,
+  "native_xnu_storage_verified": false,
+  "install_ready": false
+}

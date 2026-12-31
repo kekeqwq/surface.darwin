@@ -1,0 +1,22 @@
+{
+  "scope": "Historical failed attempt with the retired CTLR-only bundle. The booleans and stage here refer only to that attempt. See subsequent_deployment for the separate successful CTLR + TYPER deployment on a new attachment.",
+  "candidate": "evidence/denali-timer-route-tcg.json",
+  "field_bundle": "build/timer-route-bundle-vj5qnjdx",
+  "manifest_sha256": "266f46412f6cf6c68d148eb2f478b22f17ed94e6d190105cb05eab35f18c6112",
+  "retired_attempt_bundle": "build/timer-route-bundle-nw2ya7bt",
+  "retired_attempt_manifest_sha256": "291d9f126ff56c7dd3af4b80adf5802ee61eae94efd0d69018548a169ca6cf18",
+  "previous": "evidence/denali-timer-dwell-usb.json",
+  "prior_receipt_sha256": "b67e818318a398386fa20ed41fc00e45659ec02a4cf603e7e22aa6fbae55e7c7",
+  "prior_file_count": 47,
+  "prior_menu_sha256": "9377298163c368d1b0dc9fcef749bc4bcd08377f25efcf2fdb7fa8c3f9c2eb60",
+  "expected_file_count": 51,
+  "expected_menu_sha256": "60d0dca148ed2aa8018df806144c09165e44af4e15dd0857a87e9791d41e6619",
+  "stage": "stopped_before_read_only_remount",
+  "reason": "diskutil unmount disk4s1 dissented by PID 458 (loginwindow), exit 1. No forced unmount or retry on this attachment. Empty local route-usb-prior-szyg9_vv; no usb-readback.json.",
+  "usb_staged": false,
+  "usb_files_written": 0,
+  "ejected": false,
+  "hardware_execution": false,
+  "internal_media_modified": false,
+  "subsequent_deployment": "evidence/denali-timer-route-usb.json"
+}

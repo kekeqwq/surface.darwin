@@ -1,0 +1,27 @@
+{
+  "scope": "First Denali P2 field candidate: single-core, terminal, post-EBS GIC identity survey. Prepared on the Mac only; no USB staging or hardware run.",
+  "bundle": "build/gic-field-bundle-9t3rccpz",
+  "manifest": "build/gic-field-bundle-9t3rccpz/verified.json",
+  "menu_trace": "build/gic-field-bundle-9t3rccpz/menu-serial.log",
+  "tcg_capture": "build/gic-survey-tcg-zvtcmbua",
+  "mmio_reads": [
+    {"address": "0x17000004", "bits": 32, "register": "GICD_TYPER"},
+    {"address": "0x17080008", "bits": 64, "register": "GICR_TYPER at redistributor base"},
+    {"address": "0x170c0008", "bits": 64, "register": "GICR_TYPER at one-stride offset; affinity unknown until observed"}
+  ],
+  "preflight": {
+    "payload_and_driver": "ARM64 EFI driver, byte-identical local rebuilds and conversions. Driver embeds and compares exact marker bytes before handoff. Existing SIMD marker digest unchanged. Marker checks EL1, disabled MMU/caches, exact layout/geometry and boot CPU affinity zero before GIC access. GIC accesses are exactly three type-register loads; all stores are framebuffer writes. No IAR, SGI, timer programming, PSCI, SPI writes or disk operations in the marker.",
+    "single_core_and_manual": "Synthetic ADT contains only /cpus/cpu0, no PSCI or sidecar mappings. Read-only TCG FAT reached the candidate driver's menu without launching; timeout -1, nonterminal CPU features default, GIC entry requires menu confirmation then separate M arm gate.",
+    "display_and_stop": "Two diskless QEMU virt runs of the survey assembly with virt addresses reproduced the entire framebuffer, including raw values 0x37a0008, 0x1000001 and 0x101000111. Injected second-load alignment data abort kept only row 1 and drew red; undefined instruction gave magenta without rows. Both were terminal. These are not Denali register values or a field-driver EBS run.",
+    "rollback": "Exact active SIMD menu reconstruction pinned to SHA-256 73bd072a796ca0ff568a67dfec0bff93288e60685e2142b4883b5c06c27d0653. Local backup included; physical original must independently match before any write.",
+    "physical_target": "diskutil list external physical returned no media; /Volumes showed only Macintosh HD and Recovery. Physical write identity and post-write read-only verification remain unperformed."
+  },
+  "runbook": "RUNBOOK.md#已完成实机单核只读-gic-调查",
+  "host_tests": {"passed": 334, "subtests_passed": 260},
+  "local_bundle_ready": true,
+  "usb_staged": false,
+  "field_runtime": false,
+  "field_smp_authorized": false,
+  "install_ready": false,
+  "erase_authorized": false
+}

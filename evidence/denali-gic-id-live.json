@@ -1,0 +1,46 @@
+{
+  "source": "IMG_0294.HEIC",
+  "source_sha256": "4fa3c6e294666eee8e73984fccefaaa81e7709b1df7489cb061f4b77bd7bc4b3",
+  "bitmap_sha256": "2ebaaf532ba1d5e3ba6d04955b9e729736b84bb0eb4e3d1afbfaa5ae6394df9a",
+  "decoder_sha256": "6a3ca17dc617490b61e87ff1d3283ee98ce45d97ba4cbe837e05d99d763d91c2",
+  "usb_evidence_sha256": "4a5ba122f761d66ee6c8b9eb54330b72bc75d5f17f3c87ea86b11b6d05cc5b66",
+  "receipt_sha256": "5feee8401a1cdf7e1085285be5f443bc89a58f56c55c06f908df96110fb1dab8",
+  "manual_entry_seen": "Denali GIC ID - read-only terminal test",
+  "green_checks": 6,
+  "matching_separator_samples": 6,
+  "repaired_bits": 0,
+  "banks": [
+    "00000030000000d0016b001fb9e9",
+    "ffffffcfffffff2ffe94ffe04616"
+  ],
+  "observation": {
+    "words": [
+      "00000030",
+      "000000d0",
+      "016b001f"
+    ],
+    "crc16": "b9e9",
+    "arch_rev": 3,
+    "armcpu_version_condition": true,
+    "ctlr_bit31": 0,
+    "typer_low5": 31
+  },
+  "reads": [
+    {
+      "register": "GICD_PIDR2",
+      "address": "0x1700ffe8",
+      "value": "0x00000030"
+    },
+    {
+      "register": "GICD_CTLR",
+      "address": "0x17000000",
+      "value": "0x000000d0"
+    },
+    {
+      "register": "GICD_TYPER",
+      "address": "0x17000004",
+      "value": "0x016b001f"
+    }
+  ],
+  "scope": "Standalone single-CPU marker. Title checked visually. No XNU, interrupt delivery or SSD result."
+}

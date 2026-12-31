@@ -1,0 +1,425 @@
+{
+  "scope": "One owner photo, Denali OLED synthetic SOURCE + ROUTE. GTDT, four pre-map console lines and the post-EBS marker belong to this one boot. Not the old ROUTE run, not PAIR or XNU.",
+  "photo": "rex-clipboard-70ddd995-0a5f-4d16-9e9b-414fe3689a32.jpg",
+  "photo_sha256": "5b8c9dafbeb2c8ff9aecb6c9588115932840d219dace50d903ab2714b00135bd",
+  "deployment": "evidence/denali-timer-source-usb.json",
+  "bundle": "build/timer-source-bundle-6mar9dhp",
+  "driver_sha256": "42231ae99277021c4982a4c1ce29686e7c01007ede2fffff3ceb7cadbd878603",
+  "marker_sha256": "dfc1575ab7fe433f6e752cb67879f601aeba4548d767cc1ca7bcbe1195d62dbe",
+  "receipt_sha256": "87fba631bae27d9510cafbfe77a6acbf34789a1784e7fc753c3fd48a38f029be",
+  "observed": [
+    "DARWINBOOT: command line: window-auto=0",
+    "DARWINBOOT: MARKER LIVE: read UEFI source enables, then survey PPIs; terminal, NOT XNU",
+    "GTDT: virtual=27 flags=0x4 physical=30 rev=2",
+    "MARKER LIVE: M within 30s = exit UEFI and halt. Other key cancels.",
+    "MARKER ARMED: final checks, then EBS. Expected: PPI27 SOURCE + ROUTE: status / pending active / group enable",
+    "Right edge crops the version line ending, not the version tag or any diagnostic number. Checkerboard and green completion tile. All three rows visible; old console characters show between tiles."
+  ],
+  "gtdt": {
+    "virtual_id": 27,
+    "flags": "0x4",
+    "non_secure_physical_id": 30,
+    "revision": 2
+  },
+  "lines": [
+    "SOURCE T DT GAP SKIP DAIF N 01E36600 0001317B 000000A2 00000300 000000A5",
+    "SOURCE D 01E37464 0002EE15 0002EE19 0001343B 0001429F 0002EC7C 0002EE16",
+    "SOURCE P 00000000 000186A0 00000000 00000000 000186A0 00000000 FC26B500",
+    "SOURCE I 26 27 29 30 A1 A2 B1 B2 06060606 03030303 06060606 03030303 3D4C0B2E"
+  ],
+  "observation": {
+    "ticks": 31680000,
+    "largest_coherent_gap": 78203,
+    "skipped": 162,
+    "initial_daif": 768,
+    "changes": 165,
+    "compare_sum": 31683684,
+    "step_min": 192021,
+    "step_max": 192025,
+    "leads": [78907, 82591],
+    "offset_bounds": [191612, 192022],
+    "getter_status": [0, 0],
+    "period_100ns": [100000, 100000],
+    "interrupt_codes": {
+      "A1": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "A2": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "B1": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "B2": [
+        3,
+        3,
+        3,
+        3
+      ]
+    }
+  },
+  "frequency_hz": 19200000,
+  "offset_test": {
+    "positive_integer_possible": true,
+    "nominal_floor_ceil_ticks": [
+      192000
+    ],
+    "nominal_fits": true
+  },
+  "comparison": {
+    "26": {
+      "firmware_enabled": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "post_enable": 0,
+      "post_pending": 0,
+      "post_active": 0,
+      "post_group_bit": 1
+    },
+    "27": {
+      "firmware_enabled": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "post_enable": 0,
+      "post_pending": 1,
+      "post_active": 0,
+      "post_group_bit": 1
+    },
+    "29": {
+      "firmware_enabled": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "post_enable": 0,
+      "post_pending": 0,
+      "post_active": 0,
+      "post_group_bit": 1
+    },
+    "30": {
+      "firmware_enabled": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "post_enable": 0,
+      "post_pending": 0,
+      "post_active": 0,
+      "post_group_bit": 1
+    }
+  },
+  "analysis": {
+    "window_check": "0xfc26b500",
+    "ordered_irq_check": "0x3d4c0b2e",
+    "window_ms": 1650,
+    "largest_gap_ms": 4.073072916666667,
+    "mean_step_ticks": 192022.32727272727,
+    "excess_ticks": 3684,
+    "source_order": [
+      26,
+      27,
+      29,
+      30
+    ],
+    "irq_codes_hex": [
+      "06060606",
+      "03030303",
+      "06060606",
+      "03030303"
+    ],
+    "pre_map_source_enable_obtained": false
+  },
+  "result": "green",
+  "result_code": 0,
+  "WETMSIPA": "10101010",
+  "register_bits": {
+    "GICD_CTLR_0_7": "00001011",
+    "GICD_TYPER_0_15": "1111100000000000",
+    "GICR_ISPENDR0_16_31": "0000000000010000",
+    "GICR_ISACTIVER0_16_31": "0000000000000000",
+    "GICR_IGROUPR0_16_31": "1111111111111111",
+    "GICR_ISENABLER0_16_31": "0000000000000000"
+  },
+  "readback": {
+    "CNTV_CTL_EL0_low3": 5,
+    "GICD_CTLR_low8": "0xd0",
+    "GICD_TYPER_low16": "0x001f",
+    "PPI16_to_31_masks": {
+      "pending": "0x0800",
+      "active": "0x0000",
+      "group": "0xffff",
+      "enable": "0x0000"
+    },
+    "pending_INTIDs_16_31": [
+      27
+    ],
+    "PPI27": {
+      "edge": false,
+      "enabled": false,
+      "pending": true,
+      "active": false,
+      "group": 1
+    }
+  },
+  "interpretation": [
+    "Both checks pass. DXE period getters succeeded and each reported 100000 units of 100 ns. CVAL sum = 31680000 + 82591 - 78907. A 192000-tick relative offset fits [191612,192022]. Step maximum 192025 is an observation from this boot only.",
+    "All four v1 bytes were 06 on both sides: LocateProtocol succeeded, instance and getter present, but all eight GetInterruptSourceState calls returned something other than EFI_SUCCESS. The probe supplied an output sentinel of 0xff. Both v2 lookups returned non-success (03 replicated across the four slots per lookup); no v2 getter called. These are local categories, not raw EFI_STATUS. No enable state was obtained, not even a negative result.",
+    "WAKER wake write and barrier completed; bits 1/2 polled clear. Post-handoff CNTV enabled, unmasked and due. PPI27 level, disabled, pending, inactive, Group 1. Distributor group forwarding disabled. All displayed bits agree with the independent earlier ROUTE photo; no claim of continuity or same-boot pre/post enable transition."
+  ],
+  "limits": [
+    "Green completes the ROUTE survey only, not the protocol queries. Neither raw failure codes nor output bytes from failed getters were printed. Cannot distinguish unsupported, error, warning or another status. No pending source, interrupt delivery or physical wiring inferred.",
+    "No PAIR mailbox, accepted attempt number, in-exit sampling or CVAL delta across EBS. No firmware notification registration, timer programming, PPI store, IRQ/FIQ unmask, IAR/EOI/DIR or second CPU by the probe."
+  ],
+  "samples": {
+    "bmp_sha256": "e88b93ca67e1112d9dabd7baf5dcee61b2c79c535dcc305cd625b704c0087369",
+    "decode_sha256": "b3c4a77f79702b01a78242a79371f7462d91818d2e3b7c1ee3063c06ca014a4c",
+    "method": "4032x3024 Display P3 JPEG via sips to top-down 24-bit BMP. For j=0,1,2 scan x=777..3619 (859..3619 below), y=round(920-.0168*(x-815)+j*(80+.0003*(x-815))). Vertical RGB medians over -15,-13,..,15. Horizontal runs >=30 px, then horizontal medians and vertical runs >=28 px within ±45 of the guide. At all 97 centers every 25x25 patch for the nine shifts dx,dy in {-8,0,8} gave 625/625 matches. Overlapping patches, one photo.",
+    "key": "G: g>165 and max(r,b)<130. 0: b>=197 and b-max(r,g)>=80. 1: min(r,g,b)>=155 and max-min<=75. Exclude G, low bit at left.",
+    "second_check": "Interpolate (895,919) to (3553,874), (896,1000) to (3477,956), (896,1080) to (3479,1037). t=(i+[i>=16]+[j=0 and i>=8])/(32+[j=0]). Median G >135 for 19x19 patches matches all 96 bits. green_check=[max blue G,min white G].",
+    "rows": [
+      {
+        "centers_xy": [
+          [815, 921],
+          [896, 919],
+          [979, 917],
+          [1056, 916],
+          [1139, 914],
+          [1217, 913],
+          [1299, 912],
+          [1377, 910],
+          [1460, 909],
+          [1621, 907],
+          [1701, 905],
+          [1782, 903],
+          [1861, 903],
+          [1941, 901],
+          [2024, 900],
+          [2102, 898],
+          [2183, 897],
+          [2344, 895],
+          [2425, 893],
+          [2505, 892],
+          [2586, 890],
+          [2667, 889],
+          [2750, 888],
+          [2830, 887],
+          [2910, 885],
+          [2991, 884],
+          [3071, 883],
+          [3152, 882],
+          [3232, 881],
+          [3312, 879],
+          [3392, 878],
+          [3472, 877],
+          [3552, 875]
+        ],
+        "median_rgb": [
+          [0, 250, 0],
+          [248, 250, 241],
+          [9, 1, 235],
+          [252, 248, 241],
+          [9, 1, 232],
+          [251, 252, 240],
+          [9, 1, 232],
+          [254, 254, 243],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [253, 250, 241],
+          [9, 1, 232],
+          [254, 252, 242],
+          [253, 253, 241],
+          [254, 253, 241],
+          [254, 253, 240],
+          [254, 254, 241],
+          [254, 254, 242],
+          [253, 253, 243],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 230],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232]
+        ],
+        "decoded": "G10101010000010111111100000000000",
+        "min_agreement": 625,
+        "min_shifted_agreement": 625,
+        "green_check": [1, 247]
+      },
+      {
+        "centers_xy": [
+          [897, 1000],
+          [977, 998],
+          [1058, 996],
+          [1139, 995],
+          [1221, 993],
+          [1298, 992],
+          [1379, 991],
+          [1461, 989],
+          [1541, 989],
+          [1622, 986],
+          [1701, 985],
+          [1781, 984],
+          [1864, 983],
+          [1943, 981],
+          [2024, 980],
+          [2105, 979],
+          [2266, 976],
+          [2345, 975],
+          [2427, 973],
+          [2509, 973],
+          [2587, 971],
+          [2670, 970],
+          [2749, 968],
+          [2832, 967],
+          [2913, 966],
+          [2993, 966],
+          [3072, 963],
+          [3153, 962],
+          [3235, 961],
+          [3314, 959],
+          [3395, 958],
+          [3475, 957]
+        ],
+        "median_rgb": [
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [10, 1, 232],
+          [10, 0, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [254, 253, 240],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 235],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 230],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 235],
+          [9, 1, 230],
+          [9, 1, 230],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232]
+        ],
+        "decoded": "00000000000100000000000000000000",
+        "min_agreement": 625,
+        "min_shifted_agreement": 625,
+        "green_check": [1, 253]
+      },
+      {
+        "centers_xy": [
+          [896, 1080],
+          [976, 1079],
+          [1056, 1077],
+          [1137, 1076],
+          [1217, 1074],
+          [1298, 1073],
+          [1378, 1072],
+          [1462, 1070],
+          [1539, 1069],
+          [1620, 1068],
+          [1701, 1066],
+          [1782, 1065],
+          [1864, 1064],
+          [1946, 1062],
+          [2024, 1061],
+          [2108, 1059],
+          [2268, 1057],
+          [2349, 1055],
+          [2429, 1054],
+          [2510, 1053],
+          [2591, 1051],
+          [2673, 1050],
+          [2752, 1049],
+          [2834, 1048],
+          [2916, 1047],
+          [2994, 1045],
+          [3076, 1044],
+          [3156, 1042],
+          [3237, 1041],
+          [3318, 1040],
+          [3398, 1039],
+          [3477, 1037]
+        ],
+        "median_rgb": [
+          [248, 248, 238],
+          [248, 248, 237],
+          [252, 253, 240],
+          [252, 251, 240],
+          [253, 253, 241],
+          [253, 250, 238],
+          [254, 255, 240],
+          [254, 254, 241],
+          [252, 250, 239],
+          [254, 252, 240],
+          [254, 254, 241],
+          [253, 252, 241],
+          [254, 253, 242],
+          [254, 253, 239],
+          [254, 255, 240],
+          [254, 255, 240],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 232],
+          [9, 1, 230],
+          [9, 1, 232],
+          [9, 1, 230]
+        ],
+        "decoded": "11111111111111110000000000000000",
+        "min_agreement": 625,
+        "min_shifted_agreement": 625,
+        "green_check": [1, 247]
+      }
+    ]
+  },
+  "hardware_execution": true,
+  "internal_media_modified": false
+}
