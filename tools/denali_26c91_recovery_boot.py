@@ -222,7 +222,7 @@ static int same(const void *a,const void *b,unsigned n) { return CompareMem(a,b,
 
 
 # Only the dedicated display collection may bind the 212 graphics exports.
-PREBOOT_TAGS = frozenset({'Z14', 'Z15', 'Z16', 'Z17', 'Z18', 'Z19'})
+PREBOOT_TAGS = frozenset({'Z14', 'Z15', 'Z16', 'Z17', 'Z18', 'Z19', 'Z20'})
 AES_TAGS = frozenset({'Z11', 'Z12', 'Z13'}) | PREBOOT_TAGS
 COVER_TAGS = frozenset({'Z06', 'Z07', 'Z08', 'Z09', 'Z10'}) | AES_TAGS
 PANEL_TAGS = frozenset({'Z04', 'Z05'}) | COVER_TAGS
@@ -235,7 +235,9 @@ def pinned(folder, generate=rk.sources, *, tag='Y91'):
     report = json.loads(image.with_name('verified.json').read_text())
     expected_branches = 0
     if tag in PANEL_TAGS:
-        if tag == 'Z19':
+        if tag == 'Z20':
+            import denali_26c91_z20_chain as panel
+        elif tag == 'Z19':
             import denali_26c91_z19_map as panel
         elif tag in ('Z17', 'Z18'):
             import denali_26c91_yoga_aes as panel

@@ -1,0 +1,89 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Z19 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "53c1cd1db403b022fe458298313d35962c045df50e93f69c7798720b7af2a5af",
+  "kernel_sha256": "29657210053dd5e3cf6e9c02052778eceec6ddbe5c35fc72b5f44f3b08617571",
+  "provider_source_sha256": "a1bceec52d26727ef074e106566ce8286b739a81ad5d5d77a8ebf9cae8397693",
+  "build_evidence_sha256": "e790132dd256347a03ae19b0ab12bc2f57cbf234d90dd8a5b7912cb6d09090b8",
+  "internal_writes_enabled": false,
+  "IMG_0340": {
+    "source": "operator-supplied JPEG (clipboard)",
+    "pixels": [
+      1440,
+      1080
+    ],
+    "source_sha256": "c078edc53098bf7acebdb7b826a6189e2b7acd8b41faa14e5d1198b16adcef00",
+    "packet_decoded": false,
+    "note": "Rows transcribed from the photo; the D3 colour packet was not decoded."
+  },
+  "panel_rows": [
+    " S240  INIT EXEC RETURNED       IO 00000011    IRQ 000018CF    INFO 00000005",
+    " PANIC   CALL 04B7BF68 FORMAT 0022D714",
+    " MAP VA 00000073FA000000 PMAP FFFFFFF4D7AC06A0 U HIGH",
+    " CHAIN",
+    " CHAIN2",
+    " BASE     00000001 DEFAULT  FFFFFFFF NAMED    FFFFFFFF FLAGS    04101001",
+    " LBA MISS FFFFFFFF SECTORS  00000000 FIRST    0003B932 SECOND   0003B967",
+    " GOP      00000000 STAGE    0000000A SURFACE  00000000 DT START 00010001",
+    " SAM BUS  00000001 PID1     00000005 PROBE    01010001 PM       04000000",
+    " EXEC     20010000 CALLS    00000164 ROLES    00000001 FRAMES   00000000",
+    " SAMPLE   00000000 SVC      000001A3 OTHER EC 24000376 PID1 BSD 004A0000",
+    " LAST ERR 02170005 REGION   01260000 SPAWN    00000000 SP ERR   00000000",
+    " QUERY    0A000000 MIB      000100A8 NODE     000000A8 QUERIES  00000010",
+    " PATH    KERN.DYLD_FLAGS",
+    " COPY     00000001 MATCH    00000000 BLOCK    00000000 BLOCKS   00000000",
+    " AES      00000001 KAT      00000001 INTERFACE00000001 REGISTER 00000001",
+    " SSD      00000000 WHOLE    00000000 BSD      00000000 ACCESS   00000000",
+    " DEFAULTS 00000001 APPLE4   00000002 IMAGE4   00000002 AES WAIT 00000004",
+    " A WAIT   04000000 A BLOCK  00000001 I WAIT   04000019 I BLOCK  0000000E"
+  ],
+  "software_service": {
+    "probe_state": 1,
+    "kat": 1,
+    "interface": 1,
+    "registered": 1
+  },
+  "image4": {
+    "defaults": 1,
+    "apple4_stage": 2,
+    "image4_stage": 2,
+    "aes_wait": 4
+  },
+  "userspace_stage": "S240 INIT EXEC RETURNED",
+  "exec_stage": 536936448,
+  "launch_calls": 356,
+  "user_roles": 1,
+  "graphics_frames": 0,
+  "syscalls": 419,
+  "other_ec": 603980662,
+  "last_path": "KERN.DYLD_FLAGS",
+  "queries": 16,
+  "panic": {
+    "observed": true,
+    "call_offset": 79150952,
+    "format_offset": 2283284,
+    "site_va": "0xfffffff00bb7ff68",
+    "symbol": "_pmap_enter_options_internal+0xa58",
+    "format": "%s: attempt to map illegal VA 0x%llx in pmap %p @%s:%d",
+    "source": "pmap.c:6300",
+    "arguments_on_panel": true,
+    "check": "v < pmap->min || v >= pmap->max || v < pt_attr_pagezero_size"
+  },
+  "map_arguments": {
+    "va": "0x00000073FA000000",
+    "va_page_aligned": true,
+    "pmap": "0xfffffff4d7ac06a0",
+    "pmap_is_kernel_pmap": false,
+    "pmap_kind": "user",
+    "range_check": "HIGH",
+    "chain_entries": 0
+  },
+  "recovery_ui_observed": false,
+  "installer_ui_observed": false,
+  "disk_utility_observed": false,
+  "samsung_media_sample_available": false,
+  "diagnosis": "The Z19 display hook fired on the same pmap illegal-VA panic: the kernel tried to map VA 0x73FA000000 (page aligned) into the user pmap 0xfffffff4d7ac06a0 and the HIGH check failed (VA >= pmap->max). CHAIN and CHAIN2 are empty because the Z19 frame-pointer walk rejected kernel stack addresses below 0xfffffff000000000, while arm64 kernel stacks live in kernel_map from 0xffffffe000000000.",
+  "followup": "Z20 accepts kernel stack frames from 0xffffff8000000000, shows pmap->max on row 2, and prints the raw frame pointer and first frame words on row 3 if the chain is still empty.",
+  "limits": "Driver counters are aggregate. Rows were read from an operator photo without packet decoding. The caller chain was not captured by Z19. No recovery UI, Disk Utility or internal install was observed."
+}
