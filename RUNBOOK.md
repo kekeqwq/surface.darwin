@@ -1,6 +1,21 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z21 · 去除 arm64e PAC 后记录帧指针调用链
+## 待实测 · Z22 · 39 位用户地址空间（512 GiB）
+
+[Z21 实机](evidence/denali-26c91-z21-live.json) 的 CHAIN/CHAIN2 给出完整调用链，说明 panic 是普通用户态 EL0 同步缺页：`_fleh_synchronous → _sleh_synchronous → _handle_user_abort → _vm_fault$XNU_INTERNAL → _vm_fault_internal → _vm_fault_pmap_enter_with_object_lock → _pmap_enter_options_check → _pmap_enter_options_addr → _pmap_enter_options_internal+0xa58`，非法 VA `0x0000007BFC000000`（约 496 GiB）。Z19–Z21 的 VA（0x73FA000000 / 0x7AD2000000 / 0x7BFC000000）都是同一 455–512 GiB 区间（libmalloc xzone 的 24 GiB 范围组）的 ASLR 变体。本内核为 4 KiB 页 + `__ARM64_PMAP_SUBPAGE_L1__`，`T0SZ_BOOT=26` 使用户 pmap 上限只有 256 GiB（38 位），而 macOS 的 vm_map 上限为 47 位。
+
+Z22 保留内核 pmap 的 38 位表（T0SZ/T1SZ 26），只给所有非内核 pmap 换用 39 位 4 KiB 页表属性 `pmap_pt_attr_4k_39`（根 L1 512 项，VA 掩码 39 位，`pmap->max = 0x8000000000`）；`pmap_switch_user_ttb` 在加载用户 TTBR0 前把 `TCR_EL1.T0SZ` 从 26 切到 25 并刷新本地 TLB，TTBR1 内核遍历不变；`sleh.c` 的 FPAC2 毒化掩码同步改为 39 位。驱动、I/O、策略与启动行为不变；信任缓存、ADT、启动参数与 Z21 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z22-build.json)与[介质回执](evidence/denali-26c91-z22-usb.json)。
+
+| 面板字段 | Z22 预期 | 含义 |
+| --- | --- | --- |
+| 第 1 行 PANIC | 不再出现（若仍出现，CALL/FORMAT 随内核偏移变化） | 用户 pmap 上限已扩到 512 GiB |
+| 第 2 行 MAP | 若仍 PANIC：VA / PMAP / K 或 U / MAX 0000008000000000 / ZERO 或 LOW 或 HIGH 或 OTHER | 39 位用户上限 |
+| 第 3–4 行 CHAIN / CHAIN2 | 若仍 PANIC：16 个内核返回地址偏移 | 定位新的失败点 |
+| 第 5–18 行 | 继承 Z21 面板 | AES、SSD、DEFAULTS 等同前 |
+
+选 Z22，短按电源确认，下一次提示按 M。若出现 PANIC，立即拍顶部彩条和完整 19 行，重点是第 1–4 行。若无红字停在文字上，等约 15 秒再拍。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+
+## 已实测 · Z21 · PAC 去签名后得到完整调用链
 
 [Z20 实机](evidence/denali-26c91-z20-live.json)显示 `MAP VA 0000007AD2000000 PMAP FFFFFFF771C52B78 U MAX 0000004000000000 HIGH`：pmap 是真实的用户 pmap，上限 256 GiB（38 位用户 VA），非法 VA 远超上限。栈范围修正生效，第 3 行回退打印 `CHAIN FP FFFFFFF2865AC710 NEXT FFFFFFF2865AC730 LR 0000E6F00C28A664`：FP 与 NEXT 都是有效的内核栈地址，但保存的 LR 只按 48 位掩码，arm64e 的 `pacibsp` 把 PAC 位留在第 47–40 位，真实返回地址 `0xfffffff00c28a664`（`_panic+0x3c`，即调用 `panic_trap_to_debugger` 的位置）被读成 `0x0000E6F00C28A664`，未通过内核文本范围检查，CHAIN 仍为空。
 
@@ -13,7 +28,7 @@ Z21 只改显示钩子：对首帧和每个遍历帧的保存 LR 先用 `__built
 | 第 3 行 CHAIN | 8 个 8 位十六进制偏移；若仍为空则为 FP / NEXT / LR（已去签名） | 帧指针链最早的 8 个内核返回地址（相对 0xfffffff007004000） |
 | 第 4 行 CHAIN2 | 8 个 8 位十六进制偏移 | 后续 8 个返回地址 |
 
-选 Z21，短按电源确认，下一次提示按 M。若出现 PANIC，立即拍顶部彩条和完整 19 行，重点是第 1–4 行。若无红字停在文字上，等约 15 秒再拍。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+[Z21 实机](evidence/denali-26c91-z21-live.json) 已确认：PAC 去签名生效，MAP 行 `VA 0000007BFC000000 PMAP FFFFFFF6B5B6E9A8 U MAX 0000004000000000 HIGH`，CHAIN = `05286664 04B7BFAC 04B7D4F0 04A7DDA4 04A80018 04A82BFC 04A84030 04B9D424`，CHAIN2 = `052C6C7C 04B9C874`，与 Z21 内核符号逐项吻合（`_Assert+0x0`、`_pmap_enter_options_internal+0xA58`、`_pmap_enter_options_addr+0x94`、`_pmap_enter_options_check+0xE8`、`_vm_fault_pmap_enter_with_object_lock+0x250`、`_vm_fault_internal+0x2A9C`、`_vm_fault$XNU_INTERNAL+0x48`、`_handle_user_abort+0x138`、`_sleh_synchronous+0x4E8`、`_fleh_synchronous+0x18`）。根因是用户态缺页落在 455–512 GiB 的 xzone 区间而 38 位用户 pmap 上限只有 256 GiB，修复见 Z22。
 
 ## 已实测 · Z20 · 显示 pmap->max，调用链因 PAC 未去除仍为空
 

@@ -30,7 +30,8 @@ ADDITIONAL={'com.apple.driver.AppleTopCaseDriverV2','com.apple.filesystems.smbfs
 
 def load(base, name):
     folder=base/'upstream-abi'
-    folder.mkdir(mode=0o700,exist_ok=True)
+    if not folder.is_dir():
+        folder.mkdir(mode=0o700,exist_ok=True)
     rel,pin=FILES[name]
     path=folder/name
     require(folder.resolve()==folder and folder.stat().st_uid==os.getuid(),'different directory')
