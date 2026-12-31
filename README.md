@@ -2,7 +2,7 @@
 
 **2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** [Z12 实机](evidence/denali-26c91-z12-live.json)已观察到整盘 IOMedia 和 BSD 名称、主次设备号，容量与 512 字节块长都正确，访问为只读。软件 AES 自检和注册通过。第 90 秒 PID 1 仍在第 40 次 BSD 调用，第 6 次查询名为 `security.mac.img4.ignition_blob`，未见子进程或图形帧。[Z07](evidence/denali-26c91-z07-live.json) 已从 Apple 恢复卷装入 `/sbin/launchd`。[Z06](evidence/denali-26c91-z06-live.json) 已启动屏幕服务和 Type Cover 总线。[Z05](evidence/denali-26c91-z05-live.json) 通过 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i) 系统快照和 BaseSystem 的两次认证，切换到 Apple 恢复卷。三星内盘的[测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)已完成，原分区保留。
 
-**[Z15 Recovery](evidence/denali-26c91-z15-usb.json) 已写入并回读。** [Z13](evidence/denali-26c91-z13-live.json) 出现 Image4 初始化报错。[Z14](evidence/denali-26c91-z14-live.json) 已读到安装盘的 [Preboot 信息](evidence/denali-26c91-preboot.json)，随后在 AppleImage4 报错。Z15 增加错误类别及软件 AES 完成、拒绝计数。恢复界面和磁盘工具尚未出现，内盘仍只读。见[现场步骤](RUNBOOK.md)。
+**[Z16 Recovery](evidence/denali-26c91-z16-usb.json) 已写入并回读。** [Z14](evidence/denali-26c91-z14-live.json) 已读到安装盘的 [Preboot 信息](evidence/denali-26c91-preboot.json)。[Z15](evidence/denali-26c91-z15-live.json) 将 AppleImage4 启动报错定位到加密失败。软件驱动自检之外观察到一次请求被拒绝。Z16 对照 IOKit 返回码和驱动的拒绝类别。恢复界面和磁盘工具尚未出现，内盘仍只读。见[现场步骤](RUNBOOK.md)。
 
 **已按 [Yoga Slim 7x 流程](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)制备系统盘。** Apple [VZMacOSInstaller](https://developer.apple.com/documentation/virtualization/vzmacosinstaller) 完成 26C91 安装。[磁盘清单](evidence/denali-26c91-apple.json)确认两份 GPT 一致、主 APFS 中有配对的系统与数据卷、Preboot、一个系统快照以及独立的 iSC 容器。[分块核对](evidence/denali-26c91-yoga-source.json)共需传输 23.19 GiB，重建时还须将标记为全零的范围置零。镜像保存在本地，尚未写入 Surface。Yoga 维护者报告的是从早期版本升级的 26C60。
 
