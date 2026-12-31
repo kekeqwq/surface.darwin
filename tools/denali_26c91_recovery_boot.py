@@ -236,7 +236,7 @@ def pinned(folder, generate=rk.sources):
 
 
 def arguments(tag):
-    require(re.fullmatch(r'Y9[1-9]', tag), 'recovery variant')
+    require(re.fullmatch(r'(?:Y9[1-9]|Z[0-9]{2})', tag), 'recovery variant')
     args = ARGS if tag in ('Y91', 'Y92') else ARGS+' dtrace_kernel_symbol_mode=0'
     return args.removeprefix('rd=md0 ') if tag >= 'Y96' else args
 

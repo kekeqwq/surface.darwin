@@ -1,8 +1,14 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Y99 · 只读挂载恢复卷
+## 待实测 · Z00 · 核对恢复卷类型与挂载点
 
-[本轮 U 盘](evidence/denali-26c91-y99-usb.json)手选 Y99，短按电源键确认，出现提示后按 M。拍下顶部 S 编号、INFO、APFS、MEDIA 和两行 LOG。如果出现恢复界面，打开「磁盘工具 → 显示 → 显示所有设备」。当前内盘驱动只读。
+[本轮 U 盘](evidence/denali-26c91-z00-usb.json)手选 Z00，短按电源键确认，出现提示后按 M。拍下顶部 S 编号、INFO、APFS、MEDIA、两行 LOG 以及下方的 BASE 行。若进入恢复界面，打开「磁盘工具 → 显示 → 显示所有设备」。内置三星仍只读。
+
+[Z00](tools/denali_26c91_pivot.py) 在调用文件系统期间使用 XNU 的 `/System/Volumes/BaseSystem` 挂载点名称和挂载中标志，成功后再发布为根。BASE 来自 APFS 导入根哈希时的类型参数，DEFAULT 和 NAMED 记录两次快照查找日志中的错误号，FLAGS 是进入文件系统前的 VFS 挂载标志。尚未取得的值显示为 FFFFFFFF。数值来自三条已按文件集核对的日志格式，不读取字符串参数的内容。
+
+## 已实测 · Y99 · 只读挂载恢复卷
+
+[IMG_0321](evidence/denali-26c91-y99-live.json) 对应 [Y99](evidence/denali-26c91-y99-usb.json)。S228，INFO 01000003，MEDIA 3B，SEEN ED，FOUND 89，COUNT 1A。可见日志新增外置媒体容器和 sysctl 注册项，未显示 Y98 的 APFS mountroot 日志。最后三项仍然是快照查找失败，panic 位置相同。未到达挂载返回点。
 
 [Y99](tools/denali_26c91_base_mount.py) 从已打开的块设备调用 `VFS_MOUNT`，使用 XNU 的 BaseSystem 内核挂载参数。只对已匹配的恢复卷使用这条路径。成功后 MEDIA 增加 `0x40`，核对设备和只读标志，将挂载点设为根。S229 对应挂载返回成功，S232 的 INFO 是 `FSIOC_KERNEL_ROOTAUTH` 在 BaseSystem 模式下的返回值，非零立即停止。S249 保留挂载错误。进入用户空间和看到磁盘工具仍须分别实测。
 
