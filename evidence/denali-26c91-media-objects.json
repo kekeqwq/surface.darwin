@@ -1,0 +1,25 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "observer_sha256": "6f3f7362265b0573130c0a4c0b836f98ca5dd74f2589d8990e72bad9afdd5e01",
+  "source_sha256": {
+    "DenaliRecoveryDisk.cpp": "3528950eeea16b30580e8145c96a71f9d9ce40a30fec352b54d575565bdb8710",
+    "DenaliRecoveryStorage.cpp": "fb4bae4a8243794e19bc270ca8ed54a944704211ac60faa7980cd8788ce0c29e",
+    "ArmCpu.cpp": "50954dd14e7b13868366a2cd4abb8f8cd359f8ff1b03228fd7435326b71d4707"
+  },
+  "device": "Samsung NVMe NS1",
+  "medium": "Solid State",
+  "sectors": 2000409264,
+  "logical_bytes": 512,
+  "required_for_complete_read_only_sample": {
+    "SSD": 7,
+    "WHOLE": 7,
+    "BSD": 7,
+    "ACCESS": 1
+  },
+  "cross_compiled": true,
+  "internal_writes_enabled": false,
+  "linked_into_boot_image": false,
+  "hardware_sample_observed": false,
+  "disk_utility_observed": false
+}

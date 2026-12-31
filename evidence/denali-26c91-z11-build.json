@@ -47,6 +47,6 @@
   "internal_writes_enabled": false,
   "hardware_test_performed_by_this_check": false,
   "runtime_selftests_performed_by_this_check": false,
-  "driver_recipe_sha256": "f2b169c1097f1ed4d5de1b23c8ee093ed6c553a8155bb7dfd14dfb0b5ad67064",
+  "driver_recipe_sha256": "a350b8fa729446db68a2c6b874a898eb77a892fdac1a5117056d7177b78f17fe",
   "upstream_provider_sha256": "84ff85ab76455324126b7c1e2016c2f9e843a6130426abaecb58de0dbb808a5c"
 }
