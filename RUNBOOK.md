@@ -10,7 +10,7 @@ Z25 保留全部 Z24 改动，重新编译 `stack.c`（`EXTRA` 追加 `('stack',
 - 所有链表头先校验再解引用：`stack_alloc_try()` 的 `cache->free` 与 `stack_free_list`、`stack_alloc_internal()` 的 `stack_free_list`、`stack_free_stack()` 的 `cache->free`/`stack_free_list` 与入链的 `stack` 本身、`stack_collect()` 的 `stack_free_list`；头不合法时记录并清空该链表（`free=0,count=0`），`stack_alloc_try()` 于是回退到 `thread->reserved_stack` 或返回 FALSE 让 `thread_invoke` 把线程排入队列、由 `stack_alloc()`（`thread_stack_queue_invoke`）经 `stack_alloc_internal()` 走 `kernel_memory_allocate` 分配新栈；
 - 诊断全局量（`stack.c` 定义、`ArmCpu.cpp` 读取）：`denali_stack_bad_head`（被拒头/栈的完整 64 位）、`denali_stack_bad_next`（被拒 next 槽原始 64 位）、`denali_stack_events`（拒绝次数）、`denali_stack_count`（拒绝时的 count）、`denali_stack_ok`（已校验放行的栈数）、`denali_stack_resets`（清空链表次数）。正常面板第 14 行改为 ` STK  EVT/CNT/OK/RST`；故障时第 13 行在帧数 ≤7 时显示同一组 STK 计数，第 14 行显示 ` STK  HDHI/HDLO/NXHI/NXLO`（坏头与坏 next 的高/低 32 位）。
 
-驱动、I/O、只读三星策略与启动参数不变；信任缓存、ADT 与 Z24 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z25-build.json)；写入 SanDisk 后补介质回执。
+驱动、I/O、只读三星策略与启动参数不变；信任缓存、ADT 与 Z24 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z25-build.json)与[介质回执](evidence/denali-26c91-z25-usb.json)（已只读写入 SanDisk 并自动弹出）。
 
 | 面板字段 | Z25 预期 | 含义 |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ Z25 保留全部 Z24 改动，重新编译 `stack.c`（`EXTRA` 追加 `('stack',
 | 第 13 行 | ` CALL2` | 无更多帧（共 6 帧） |
 | 第 14 行 | `PHI 00000000 PLO 00000000 SLH 00000040 SLL 00000000` | 设备对 `x16` 做 `xpacd` 得 `0x00000040_00000000`；主机 arm64e 对同值结果为 `0x000027C0_00000000`（差异记入证据 `limits`） |
 
-结论：Z24 的 kobject 非陷阱回收与 exec errno 钩子都未触发（没有 IPC 端口 PAC 故障，启动越过 `bsd_init()` 到 `bsdinit_task()`），但调度器在 `_thread_invoke+0x1D8` 为 `thread->kernel_stack == 0` 的线程调用 `stack_alloc_try()` 时，per-CPU 栈缓存（CPU0 基址 0）交出的头 `0x????F9599000` 不是合法栈基址：内核栈由 `kernel_memory_allocate(…, kernel_stack_size + ptoa(3), stack_addr_mask=0x7FFF, …)` 分配后再 `stack += ptoa(2)`，基址必为 0x2000 mod 0x8000（当前线程 SP 0x????F940CDD0 反推基址 0x????F940A000 合法），而 `0xF9599000 & 0x7FFF = 0x1000`；且该头栈的 `stack.next` 槽原始值 `0x000BA7C0_00000000` 低 32 位为 0。Z23 的端口 `iol_pointer`（`0x0012C540_00000000`）与本次 `stack.next` 是不同结构、不同字段的同一形态：已签名内核指针在内存中低 32 位被清零。Z22、Z23、Z24 分别在 PID 1 启动/exec 阶段的不同指针结构上失败，说明随 Z22 的 39 位用户 pmap 改动出现的回归不是单点；根因仍未定位。Z25 已构建并生成启动包（[构建回执](evidence/denali-26c91-z25-build.json)），待写入 SanDisk，用于让栈缓存去签名、校验并自愈，并记录坏头/坏 next 以判断损坏是否复发。
+结论：Z24 的 kobject 非陷阱回收与 exec errno 钩子都未触发（没有 IPC 端口 PAC 故障，启动越过 `bsd_init()` 到 `bsdinit_task()`），但调度器在 `_thread_invoke+0x1D8` 为 `thread->kernel_stack == 0` 的线程调用 `stack_alloc_try()` 时，per-CPU 栈缓存（CPU0 基址 0）交出的头 `0x????F9599000` 不是合法栈基址：内核栈由 `kernel_memory_allocate(…, kernel_stack_size + ptoa(3), stack_addr_mask=0x7FFF, …)` 分配后再 `stack += ptoa(2)`，基址必为 0x2000 mod 0x8000（当前线程 SP 0x????F940CDD0 反推基址 0x????F940A000 合法），而 `0xF9599000 & 0x7FFF = 0x1000`；且该头栈的 `stack.next` 槽原始值 `0x000BA7C0_00000000` 低 32 位为 0。Z23 的端口 `iol_pointer`（`0x0012C540_00000000`）与本次 `stack.next` 是不同结构、不同字段的同一形态：已签名内核指针在内存中低 32 位被清零。Z22、Z23、Z24 分别在 PID 1 启动/exec 阶段的不同指针结构上失败，说明随 Z22 的 39 位用户 pmap 改动出现的回归不是单点；根因仍未定位。Z25 已写入 SanDisk 并弹出（[构建回执](evidence/denali-26c91-z25-build.json)、[介质回执](evidence/denali-26c91-z25-usb.json)），用于让栈缓存去签名、校验并自愈，并记录坏头/坏 next 以判断损坏是否复发。
 
 ## 已实测 · Z23 · PAC 失败的操作数与调用帧：exec 失败清理时端口 label 指针异常
 
