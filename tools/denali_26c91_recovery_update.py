@@ -171,6 +171,9 @@ VERSIONS = {
     'Y93': ('Y93', ROOT/'evidence/denali-26c91-y92-usb.json', media.WORK/'boot-2onffifk/usb-readback.json',
             '405a8f16087673631a446b86721764edfe081cb0d3064f9cc3570df6ad3cc310',
             'boot-pvvddwxx', '6eb6271a2b406df0d182b3ca476dc4d07d72ef389600ee3d9da6c41c7e5369ba'),
+    'Y94': ('Y94', ROOT/'evidence/denali-26c91-y93-usb.json', media.WORK/'boot-pvvddwxx/usb-readback.json',
+            'b36f2d47d5c8ded069a9c0707e2814ca8476ec5e4a248b190fd7eaefbd072d39',
+            'boot-upodqj1d', '66f1e5250071f58e0f03a17a4d30ecc0f142468753c035b323c2f4702c0f4174'),
 }
 
 

@@ -1,0 +1,21 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "url": "https://updates.cdn-apple.com/2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw",
+  "bytes": 25731481818,
+  "sha256": "92b0957141a4685d6beed7c9b8c58b2384ca18c28c3bac627b0aa9e0c45845e8",
+  "manifest_sha256": "c041140b13e70c8619aa6cddd5ec73adc9bcae198af2b1c9c48527b915fe2182",
+  "recovery_index_sha256": "cd429265a33c59e94c9a5fcbd7721da96c9718b71f266e758cda7f1ca8c6e277",
+  "base_system_aea_sha256": "960faf94fb051ae7c485aa45ccf1f3874ab2a1df2bb406394e5b87c5ee58cbfa",
+  "recovery_zip_crc_checked": [
+    "BaseSystem",
+    "Ap,BaseSystemTrustCache",
+    "BaseSystemVolume"
+  ],
+  "manifest_member_sha384_checked": [
+    "Ap,BaseSystemTrustCache",
+    "BaseSystemVolume"
+  ],
+  "apple_install_completed_by_this_step": false,
+  "surface_write": false
+}

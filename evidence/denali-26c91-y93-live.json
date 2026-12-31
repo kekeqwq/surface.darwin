@@ -1,0 +1,57 @@
+{
+  "scope": "Y93. setconf returned. APFS reported a null payload during root mount.",
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Y93 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "b36f2d47d5c8ded069a9c0707e2814ca8476ec5e4a248b190fd7eaefbd072d39",
+  "kernel_sha256": "fadc35239cad62fbd4be64bf9f252b7b103ee32d8b935ce5d27513682dface3f",
+  "decoder_sha256": "27296d307686fa26a286b06c8d52e7e62d7ab16abf49c58cd602ded32fd176e3",
+  "IMG_0314": {
+    "bitmap_sha256": "a6b37e71ca02d91804b11e3c1e29c79cbbe66317011d9b4f6c00ebbd4f42690c",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        518,
+        582
+      ],
+      [
+        2267,
+        526
+      ],
+      [
+        3843,
+        482
+      ]
+    ],
+    "words": [
+      "d3800044",
+      "03000000",
+      "ffe4c1ad"
+    ],
+    "phase": 15,
+    "crc16": "c1ad",
+    "step": 228,
+    "completions_mod_8388608": 68,
+    "timer_interrupt_seen": true,
+    "info_hex": "03000000",
+    "source_sha256": "c9156da0d22aab3fd402371d9482400813e2b51e4b365ec7a1ebddaaa29ffa14",
+    "geometry": "upper row only"
+  },
+  "manual_transcription": {
+    "IMG_0313_sha256": "14f62beac37891d9d430abac5f4b1eb4940db05db1ff6d6aecc89534f14dfcb2",
+    "both": "S228 MOUNT BASESYSTEM PANIC CALL 047A5258",
+    "IMG_0314": "FORMAT 00D3CC0C IO 00000044 IRQ 000000E2 INFO 03000000"
+  },
+  "call_and_format_owner": "com.apple.filesystems.apfs",
+  "root_requested": "md0",
+  "rootdev_hex": "03000000",
+  "root_selection_observed": true,
+  "root_mount_observed": false,
+  "pid1_observed": false,
+  "disk_utility_observed": false,
+  "installer_ui_observed": false,
+  "internal_media_write": false
+}

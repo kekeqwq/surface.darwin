@@ -1,8 +1,16 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Y93 · 限制恢复内核的动态跟踪
+## 待实测 · Y94 · 传入 Apple 的恢复卷认证数据
 
-[新版 U 盘](evidence/denali-26c91-y93-usb.json)手选 Y93，按电源键确认，出现提示后按 M。若停留两分钟，拍下完整屏幕，保留顶部右侧 INFO 和可能出现的 FAULT 或 PANIC 行。若进入图形界面，请打开磁盘工具并显示所有设备，保留现有分区。
+[U 盘回读](evidence/denali-26c91-y94-usb.json)覆盖 209 条路径和 11 个摘要。手选第 1 项 Y94，按电源键确认，再按 M。若停住两分钟，拍下全屏包括顶部 INFO 和第二行。若进入恢复界面，请打开「磁盘工具 → 显示 → 显示所有设备」，保留现有分区。S229 只代表根挂载函数返回成功。
+
+[Y94 的启动程序](tools/denali_26c91_recovery_boot.py)沿用 Y93 的内核和信任缓存，只更新启动程序、设备树和菜单。读取 26C91 清单中 BaseSystemVolume 对应的 IM4P，核对 SHA-384，向 /chosen 提供完整 208 字节的 csys 载荷，声明 recoveryos。只在 md0 同时承担根卷和 BaseSystem 时使用同一份记录。已安装的系统卷需使用自身的认证数据。
+
+## 已实测 · Y93 · S228 MOUNT BASESYSTEM
+
+[IMG_0313 和 IMG_0314](evidence/denali-26c91-y93-live.json) 显示 S228，IO 68，IRQ 226。全屏原图上排色块解出 `d3800044 03000000 ffe4c1ad`，CRC16 为 c1ad。此时 setconf 已返回，INFO 为 rootdev。CALL 047A5258 对应的调用点和 FORMAT 00D3CC0C 均在 APFS 驱动内，报错为全局载荷指针为空。未观察到根卷挂载成功。
+
+[Y93 回读记录](evidence/denali-26c91-y93-usb.json)确认本次启动所用的内核集合、设备树、引导程序和菜单。
 
 [构建脚本](tools/denali_26c91_recovery_trace.py)在菜单和 EFI 中固定 `dtrace_kernel_symbol_mode=0`，即 XNU 的 `DTRACE_KERNEL_SYMBOLS_NEVER`。在该模式下，SDT 和 FBT 的限制检查会提前拒绝探针，沿用原有的设备初始化顺序。正常的异常处理和内盘只读策略保持不变。若 XNU 在异常报告时有有效的 64 位保存状态，FAULT 行显示当前内核集合内的 PC、LR 偏移及 ESR。否则仍保留通用 PANIC 报告点。两种输出中偏移超界均显示 FFFFFFFF。
 

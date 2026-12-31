@@ -95,6 +95,49 @@ def tree():
     return bytes(b)
 
 
+def recovery_tree(tag):
+    original = tree()
+    if tag in ('Y91', 'Y92', 'Y93'):
+        return original
+    # The only root in this entry is the Apple BaseSystem APFS extent in md0.
+    # Its boot-root and BaseSystem lookups must see the same unmodified csys
+    # payload. Never reuse this pair for an installed System volume.
+    _, record, _ = recovery.metadata(full_record=True)
+    _, digest, _ = recovery.metadata()
+    require(len(record) == 208 and record[16:48] == digest and
+            sha(recovery.REPORT) == CHECK and json.loads(recovery.REPORT.read_bytes())[
+                'catalog_root_matches_manifest_member'] is True, 'unverified volume payload')
+    props = {'system-volume-auth-blob': record, 'base-system-volume-auth-blob': record,
+             'osenvironment': b'recoveryos\0'}
+    before = adt.decode(original)
+    require(struct.unpack_from('<II', original, 320) == (11, 2) and
+            not props.keys() & before['/chosen'].keys() and
+            struct.unpack_from('<II', original, 10252) == (3, 0), 'unexpected chosen node')
+    added = b''.join(boot.prop(name, data) for name, data in props.items())
+    result = bytearray(original)
+    struct.pack_into('<I', result, 320, 11 + len(props))
+    result[10252:10252] = added
+    before['/chosen'].update(props)
+    require(len(result) <= 12288 and adt.decode(result) == before and
+            result[10252+len(added):] == original[10252:], 'recovery tree changed geometry')
+    return bytes(result)
+
+
+def relocate_tree_fields(src, blob):
+    # /chosen properties precede memory-map. The seed, DRAM and exclusions
+    # precede the insertion, so only the two memory-map slots move.
+    delta = len(blob) - 11644
+    require(0 <= delta <= 644 and delta % 4 == 0, 'ADT page count')
+    for key, offset in (('TrustCache', 10344), ('RAMDisk', 10396)):
+        require(blob[offset+delta-36:offset+delta+16] == boot.prop(key, bytes(16)),
+                'changed memory-map slot')
+    for address, occurrences in ((11644, 2), (10344, 1), (10396, 3), (10404, 2)):
+        pattern = rf'\b{address}\b'
+        src, count = re.subn(pattern, str(address+delta), src)
+        require(count == occurrences, 'unexpected loader reference to '+str(address))
+    return src
+
+
 def source(paths, g, first):
     src = (TEMPLATE/'DarwinBoot.c').read_text()
     includes = '''#include "denali_marker_confirm.h"
@@ -199,10 +242,11 @@ def package(folder, generate=rk.sources, tag='Y91'):
     out = overlay/PAYLOAD
     out.mkdir(parents=True)
     paths = {k: out/k.replace('Y91', tag) for k in (TREE, TRUST, STEM)}
-    paths[TREE].write_bytes(tree())
+    blob = recovery_tree(tag)
+    paths[TREE].write_bytes(blob)
     paths[TRUST].write_bytes(trust_cache(image.with_name('kernel.macho.trustcache')))
     shutil.copyfile(image, paths[STEM])
-    src = source(paths, g, first)
+    src = relocate_tree_fields(source(paths, g, first), blob)
     if arguments(tag) != ARGS:
         src = one(src, ARGS, arguments(tag))
     if tag != 'Y91':

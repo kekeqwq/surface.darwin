@@ -15,10 +15,36 @@ from r0 import require
 from sources import ROOT
 
 
-def read(raw):
+def isolated_band(sample, width, height):
+    # A cyan status glyph may touch the last tile of an octet. Restrict only
+    # the geometric edge search to the upper row. All subsequent measurements,
+    # including colors, tags and the CRC, use the original bitmap.
+    require(1800 <= width <= 8192 and 64 <= height <= 8192 and width*height <= 36000000, 'shape')
+    matches = []
+    greens = wire.patches(sample, width, height, 'green')
+    purples = wire.patches(sample, width, height, 'purple')
+    for start in greens:
+        for end in purples:
+            x0, y0 = start[:2]
+            x1, y1 = end[:2]
+            def edge(x, y):
+                if abs((y-y0)*(x1-x0)-(y1-y0)*(x-x0))*220 > (x1-x0)**2:
+                    return (0, 0, 0)
+                r, g, b = sample(x, y)
+                if g > 100 and abs(r-b) > 80 and g-max(r, b) < 45:
+                    return (255, 160, 35) if r > b else (0, 200, 255)
+                return r, g, b
+            band = wire.strip(edge, width, height, start, end)
+            if band:
+                matches.append(band)
+    require(len(matches) == 1, 'incomplete or ambiguous upper row')
+    return matches[0]
+
+
+def read(raw, *, isolate=False):
     width, height = struct.unpack_from('<ii', raw, 18)
     sample = wire.bmp(raw)
-    band = band_for(sample, width, abs(height))
+    band = (isolated_band if isolate else band_for)(sample, width, abs(height))
     words, phase = wire.row(sample, band.anchors, 0)
     require(phase == 15 and all(wire.row(sample, band.anchors, n) == (words, phase) for n in (2, 4)),
             'phase or sampling disagreement')
@@ -50,7 +76,7 @@ def read(raw):
     return result
 
 
-def photo(path):
+def photo(path, *, isolate=False):
     require(path.is_file() and not path.is_symlink() and path.suffix.lower() in ('.heic', '.jpg', '.jpeg', '.bmp')
             and path.stat().st_size < (144 if path.suffix.lower() == '.bmp' else 32) << 20, 'local camera file')
     raw = path.read_bytes()
@@ -65,11 +91,16 @@ def photo(path):
                            check=True, timeout=40, stdout=subprocess.DEVNULL)
             require(dest.stat().st_size <= 144 << 20, 'large bitmap')
             bmp = dest.read_bytes()
-        return read(bmp) | {'source_sha256': hashlib.sha256(raw).hexdigest()}
+        info = read(bmp, isolate=isolate) | {'source_sha256': hashlib.sha256(raw).hexdigest()}
+        if isolate:
+            info['geometry'] = 'upper row only'
+        return info
 
 
 if __name__ == '__main__':
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('image', type=Path)
-    print(json.dumps(photo(parser.parse_args().image), indent=2))
+    parser.add_argument('--isolate', action='store_true', help='limit geometry detection to the upper row')
+    args = parser.parse_args()
+    print(json.dumps(photo(args.image, isolate=args.isolate), indent=2))

@@ -44,7 +44,7 @@ FILES = ('System/Library/CoreServices/SystemVersion.plist', 'sbin/launchd', 'usr
          'System/Library/dyld/dyld_shared_cache_arm64e')
 
 
-def metadata():
+def metadata(*, full_record=False):
     import collection
     sys.path.insert(0, str(collection.CORE/'scripts'))
     from unixnu.ipsw import im4p_payload
@@ -72,7 +72,7 @@ def metadata():
     require(len(root) == 208 and struct.unpack_from('<4I', root) == (2, 0, 1, 32), 'APFS root record')
     version, count = struct.unpack_from('<I16xI', trust)
     require(version == 2 and len(trust) == 24+count*24 == 26736, 'Apple recovery trust cache')
-    return entries, root[16:48], trust
+    return entries, (root if full_record else root[16:48]), trust
 
 
 def prepare(entries):
