@@ -147,8 +147,11 @@ def validated(dest, bundle, tag, old):
                     'Surface must verify both complete images before handoff')
         _, base, _ = media.recovery.metadata(full_record=True)
         standard = boot.recovery_tree(tag, record=base)
-        require((overlay/names[boot.TREE]).read_bytes() == dual.tree(standard, g['end'], base),
-                'different System/Recovery identities')
+        expected_tree = dual.tree(standard, g['end'], base)
+        if tag in boot.PREBOOT_TAGS:
+            import denali_26c91_preboot as preboot
+            expected_tree = preboot.extend(expected_tree)
+        require((overlay/names[boot.TREE]).read_bytes() == expected_tree, 'different System/Recovery identities')
     require(g['end'] == (overlay/names[boot.STEM]).stat().st_size and
             (g['used'], g['head']) == geometry(g['end'])[:2] and
             (overlay/names[boot.TRUST]).stat().st_size == boot.rk.TRUST_BYTES, 'bad memory geometry')
@@ -414,6 +417,9 @@ VERSIONS = {
     'Z13': ('Z13', ROOT/'evidence/denali-26c91-z12-usb.json', media.WORK/'boot-ht56dayy/usb-readback.json',
             'a1b6fbbfd342e62155ea47e994bd1b36ecf87d2c5c229a862961664751779f85',
             'boot-_rkolb5n', 'c4610df7f231138583a8d680da6132a6841f45e7cf5913081f75c205964594ad'),
+    'Z14': ('Z14', ROOT/'evidence/denali-26c91-z13-usb.json', media.WORK/'boot-_rkolb5n/usb-readback.json',
+            'c1ca63a6a71189671326cc6dc16b2d3b2213f127e23ea86c340107ff04061d2d',
+            'boot-1zhiz51g', '1d470a03be9150020e9ac7a07bd49ec225d521ce8bdf8fd4c422c7e34ed873aa'),
 }
 
 

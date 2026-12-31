@@ -134,8 +134,8 @@ def relocate_tree_fields(src, blob):
     # /chosen properties precede memory-map. The seed, DRAM and exclusions
     # precede the insertion, so only the two memory-map slots move.
     delta = len(blob) - 11644
-    require((0 <= delta <= 644 or delta in (884, 1060)) and delta % 4 == 0, 'ADT page count')
-    if delta in (884, 1060):
+    require((0 <= delta <= 644 or delta in (884, 1060, 1396)) and delta % 4 == 0, 'ADT page count')
+    if delta in (884, 1060, 1396):
         src = one(src, 'RamdiskAddress != TreeAddress + 12288', 'RamdiskAddress != TreeAddress + 16384')
     name = 'DenaliBase' if 'DenaliBase' in adt.decode(blob)['/chosen/memory-map'] else 'RAMDisk'
     if name != 'RAMDisk':
@@ -222,7 +222,8 @@ static int same(const void *a,const void *b,unsigned n) { return CompareMem(a,b,
 
 
 # Only the dedicated display collection may bind the 212 graphics exports.
-AES_TAGS = frozenset({'Z11', 'Z12', 'Z13'})
+PREBOOT_TAGS = frozenset({'Z14'})
+AES_TAGS = frozenset({'Z11', 'Z12', 'Z13'}) | PREBOOT_TAGS
 COVER_TAGS = frozenset({'Z06', 'Z07', 'Z08', 'Z09', 'Z10'}) | AES_TAGS
 PANEL_TAGS = frozenset({'Z04', 'Z05'}) | COVER_TAGS
 
@@ -234,7 +235,7 @@ def pinned(folder, generate=rk.sources, *, tag='Y91'):
     report = json.loads(image.with_name('verified.json').read_text())
     expected_branches = 0
     if tag in PANEL_TAGS:
-        if tag == 'Z13':
+        if tag == 'Z13' or tag in PREBOOT_TAGS:
             import denali_26c91_image_services as panel
         elif tag == 'Z12':
             import denali_26c91_media_identity as panel
@@ -312,6 +313,9 @@ def package(folder, generate=rk.sources, tag='Y91'):
     blob = recovery_tree(tag, record=record)
     if tag >= 'Z03':
         blob = dual.tree(blob, g['end'], record)
+        if tag in PREBOOT_TAGS:
+            import denali_26c91_preboot as preboot
+            blob = preboot.extend(blob)
     paths[TREE].write_bytes(blob)
     paths[TRUST].write_bytes(trust_cache(image.with_name('kernel.macho.trustcache'), apple=apple))
     shutil.copyfile(image, paths[STEM])

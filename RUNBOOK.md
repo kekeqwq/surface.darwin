@@ -1,8 +1,16 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z13 · 检查 Image4 服务启动顺序
+## 待实测 · Z14 · 补充安装盘的 Preboot 位置
 
-[Z13 介质](evidence/denali-26c91-z13-usb.json)在 Z12 基础上恢复了 `com.apple.security.Image4` 的原有匹配信息。两个组件此前都在集合中，但只有 AppleImage4 的匹配信息保留下来。[打包核对](tools/denali_26c91_image_services.py)逐项比较两个组件和 26C91 原件。保留原始检查、服务请求以及查询返回路径。此调整能否解除等待取决于实机结果。
+[Z14 U 盘](evidence/denali-26c91-z14-usb.json)保留 Z13 的内核和信任缓存。[启动元数据](tools/denali_26c91_preboot.py)从 Mac 上用 Apple 安装器制作的项目磁盘镜像读取，按 [26C91 分块清单](evidence/denali-26c91-yoga-source.json)逐块核对来源。所选系统卷组下的启动对象目录与 4,057 字节 IM4M 文件的 SHA-384 [一致](evidence/denali-26c91-preboot.json)。仅传入卷组、对象路径和清单摘要。该核对能确定源文件属于哪一个目录，不能证明 Surface 通过硬件认证。没有复制身份、密钥、策略或 NVRAM。当前只读缓存未包含该路径下的全部文件，需留意 LBA MISS。
+
+选 Z14，短按电源确认，看到提示后按 M。若进恢复界面，在“磁盘工具”中选择“显示所有设备”，确认内置三星整盘。若出现红色 PANIC 可立即拍照，若停在文字约 15 秒，拍到彩条和完整 19 行。当前内盘只读。
+
+## 已实测 · Z13 · 定位到 Image4 初始化
+
+[IMG_0333](evidence/denali-26c91-z13-live.json) 显示 S237，CALL 0451597C 和 FORMAT 00C82569 都位于 `com.apple.security.Image4`。对应原始报错为 `Image4: unable to initialize magazine`，未显示具体错误号。DEFAULTS 1、APPLE4 2、IMAGE4 1、AES WAIT 4，说明观察到 AppleImage4 启动成功，Image4 启动后尚未返回。这次早于 PID 1 和整盘观察线程，不能由 SSD 行的 0 推断硬盘丢失。
+
+[Z13 介质](evidence/denali-26c91-z13-usb.json)在 Z12 基础上恢复了 `com.apple.security.Image4` 的原有匹配信息。两个组件此前都在集合中，但只有 AppleImage4 的匹配信息保留下来。[打包核对](tools/denali_26c91_image_services.py)逐项比较两个组件和 26C91 原件。保留原始检查、服务请求以及查询返回路径。
 
 选 Z13，短按电源确认，提示时按 M。若进入恢复界面，打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。若停在文字，等 SAMPLE 至少为 0000000F，拍摄顶部彩条与完整 19 行，尤其要保留最后两行。内盘仍只读。
 

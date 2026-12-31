@@ -1,0 +1,20 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "source": "Apple installer disk, System group Preboot",
+  "source_index_sha256": "6c964507768541c77b80d50aa734dbcf8efbe5d82c70d49aeedc3b0594b354ec",
+  "source_chunks_checked_on_read": true,
+  "previous_receipt_sha256": "c1ca63a6a71189671326cc6dc16b2d3b2213f127e23ea86c340107ff04061d2d",
+  "manifest_kind": "IM4M",
+  "manifest_bytes": 4057,
+  "directory_matches_sha384": true,
+  "chosen_field_sizes": {
+    "apfs-preboot-uuid": 37,
+    "boot-objects-path": 139,
+    "boot-manifest-hash": 48
+  },
+  "signature_verified_by_this_check": false,
+  "hardware_execution": false,
+  "machine_identity_copied": false,
+  "surface_disk_written": false
+}

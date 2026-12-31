@@ -1,0 +1,76 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Z13 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "c1ca63a6a71189671326cc6dc16b2d3b2213f127e23ea86c340107ff04061d2d",
+  "kernel_sha256": "dfb04567b163195d10fcdf5aede199c0ae3d1e8186cc310d7caf3f4edc0ba8fc",
+  "apfs_format_offsets_checked": 14,
+  "internal_writes_enabled": false,
+  "IMG_0333": {
+    "bitmap_sha256": "95a3e45394c8bb74add5ab859879aa291b7f5c8277eec227ef03fc26d0f84398",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        354,
+        782
+      ],
+      [
+        2115,
+        761
+      ],
+      [
+        3797,
+        742
+      ]
+    ],
+    "words": [
+      "d3800011",
+      "00000000",
+      "ffed0699"
+    ],
+    "phase": 15,
+    "crc16": "0699",
+    "step": 237,
+    "completions_mod_8388608": 17,
+    "timer_interrupt_seen": true,
+    "info_hex": "00000000",
+    "source_sha256": "d7894fe818a10632e1c8b802eeca08d517b5e6dce508b0a9b32b1793b775d0fe"
+  },
+  "panel_rows": [
+    " S237  BSD INIT COMPLETE        IO 00000011    IRQ 0000068F    INFO 00000000",
+    " PANIC   CALL 0451597C FORMAT 00C82569",
+    " APFS    SEEN 000000FF  FOUND 0000009F COUNT 0000005D   MEDIA 001CFC61",
+    " LOG   00D5E456  00D5E564  00D47823  00D27FD9  00D3C09B  00D3B991  00D3BBA5",
+    " LOG   00D45F91  00D3DDE5  00D3DBDF  00D14B6B  00D45F91  00D3C09B  00D3B991",
+    " BASE     00000001 DEFAULT  FFFFFFFF NAMED    FFFFFFFF FLAGS    04101001",
+    " LBA MISS FFFFFFFF SECTORS  00000000 FIRST    00D3B932 SECOND   00D3B967",
+    " GOP      00000000 STAGE    0000000A SURFACE  00000000 DT START 00010001",
+    " SAM BUS  00000001 PID1     00000000 PROBE    01010001 PM       04000000",
+    " EXEC     00000000 CALLS    00000000 ROLES    00000000 FRAMES   00000000",
+    " SAMPLE   00000000 SVC      00000000 OTHER EC 00000000 PID1 BSD 00000000",
+    " LAST ERR 00000000 REGION   00000000 SPAWN    00000000 SP ERR   00000000",
+    " QUERY    00000000 MIB      00000000 NODE     00000000 QUERIES  00000000",
+    " PATH",
+    " COPY     00000000 MATCH    00000000 BLOCK    00000000 BLOCKS   00000000",
+    " AES      00000001 KAT      00000001 INTERFACE00000001 REGISTER 00000001",
+    " SSD      00000000 WHOLE    00000000 BSD      00000000 ACCESS   00000000",
+    " DEFAULTS 00000001 APPLE4   00000002 IMAGE4   00000001 AES WAIT 00000004",
+    " A WAIT   04000000 A BLOCK  00000001 I WAIT   04000000 I BLOCK  000000C6"
+  ],
+  "panic_member": "com.apple.security.Image4",
+  "format_string": "\"Image4: unable to initialize magazine: %u\" @%s:%d",
+  "numeric_error_visible": false,
+  "defaults_count": 1,
+  "apple_image4_start_returned_success": true,
+  "image4_start_entered": true,
+  "image4_start_return_observed": false,
+  "aes_match_observed": true,
+  "samsung_media_sample_available": false,
+  "userspace_observed": false,
+  "installer_ui_observed": false,
+  "disk_utility_observed": false,
+  "limits": "Zero disk fields precede the sampler. The format string alone gives neither the numeric error nor the missing input."
+}
