@@ -57,7 +57,7 @@ def sources(end):
     return out
 
 
-def verify(work):
+def verify(work, *, generate=sources):
     display.check_panel(work)
     late.check(work)
     target = work/(PROFILE+'-fileset')
@@ -68,7 +68,7 @@ def verify(work):
             report['missing'] == report['stubbed'] == 0 and report['members'] == 80 and
             report['closure'] == 87 and report['trust_sha256'] == sha(target/'kernel.macho.trustcache'),
             'incomplete two-volume display collection')
-    for name, content in (sources(report['bytes']) | panel.sources()).items():
+    for name, content in (generate(report['bytes']) | panel.sources()).items():
         require((work/PROFILE/name).read_text() == content, 'changed source '+name)
     return report
 

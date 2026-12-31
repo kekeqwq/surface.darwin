@@ -222,7 +222,7 @@ static int same(const void *a,const void *b,unsigned n) { return CompareMem(a,b,
 
 
 # Only the dedicated display collection may bind the 212 graphics exports.
-PANEL_TAGS = frozenset({'Z04'})
+PANEL_TAGS = frozenset({'Z04', 'Z05'})
 
 
 def pinned(folder, generate=rk.sources, *, tag='Y91'):
@@ -232,7 +232,10 @@ def pinned(folder, generate=rk.sources, *, tag='Y91'):
     report = json.loads(image.with_name('verified.json').read_text())
     expected_branches = 0
     if tag in PANEL_TAGS:
-        import denali_26c91_dual_panel as panel
+        if tag == 'Z05':
+            import denali_26c91_ramfile as panel
+        else:
+            import denali_26c91_dual_panel as panel
         require(generate is panel.sources and panel.verify(folder) == report, 'wrong display collection')
         expected_branches = 212
     require(report['sha256'] == sha(image) and report['members'] == 80 and report['closure'] == 87 and

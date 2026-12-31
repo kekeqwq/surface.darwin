@@ -1,8 +1,16 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z04 · 主卷认证后接入恢复镜像
+## 待实测 · Z05 · Apple 磁盘映像驱动接入 BaseSystem
 
-[Z04 启动盘](evidence/denali-26c91-z04-usb.json)只有一个菜单项。选中后短按电源键确认，再按 M。拍摄上方完整八行，保留两行 LOG、FIRST、SECOND 和 GOP。进入恢复界面后打开“磁盘工具”，选择“显示所有设备”。本版三星内盘仍为只读，不能抹盘。
+[Z05](evidence/denali-26c91-z05-usb.json) 选唯一菜单项，短按电源键确认，再按 M。若停住，拍下顶部所有行，保留 S 编号、INFO、MEDIA、两行 LOG、FIRST、SECOND 和 GOP。进入恢复界面后，打开“磁盘工具”并选择“显示所有设备”。本版三星内盘仍只读。
+
+[映像封装](probe/denali_ramfile.inc)把从原始 GPT 保留的前 20,480 字节、已校验的 1,847,590,912 字节 APFS 数据和后 16,896 字节按原顺序交给 XNU。它通过 [Apple DiskImages](probe/denali_image_controller.inc) 创建磁盘，按恢复卷 UUID 匹配设备，并继续执行原有的只读挂载及根认证。
+
+S232 的 INFO 高四位 9、A、B、C、D 依次表示加载 Apple 驱动、查找 IOHDIXController、提交内存镜像、等待枚举、查找恢复卷。MEDIA 中 0x100000 代表找到控制器，0x80000 代表已提交镜像，0x40000 代表控制器返回成功且枚举已结束。只有出现后续 0x40、0x2000、0x4000 才分别表示已挂载恢复卷、通过认证和切换完成。
+
+## 已实测 · Z04 · 后接入的恢复盘枚举完成，第二次挂载仍返回 EBUSY
+
+[IMG_0326](evidence/denali-26c91-z04-live.json) 与 [Z04 启动盘](evidence/denali-26c91-z04-usb.json) 已核对。S249、INFO 00000010，MEDIA 00049C3B。主系统卷认证成功，第二个盘也已完成枚举。APFS 先报告缓存外部设备的容器信息，再报告根挂载资格检查失败。FIRST 00D3B932，SECOND FFFFFFFF，没有第二个卷的类型记录。GOP 尚未调用。
 
 [恢复盘注册](tools/denali_26c91_late_media.py)移到主卷认证、devfs 就绪之后。MEDIA 的 0x40000 表示恢复盘子树已完成枚举，0x10000 和 0x20000 分别表示观察到 `vfs_is_basesystem` 返回真和假。两个标记可因不同调用同时出现，均不改变返回值。FIRST 和 SECOND 按是否进入第二次 VFS_MOUNT 分组，记录最近一次根哈希日志中已知的卷类型标签。00D3B932 是普通根卷，00D3B967 是 BaseSystem，FFFFFFFF 表示尚未观察到日志，0 表示标签不在已知列表内。
 
