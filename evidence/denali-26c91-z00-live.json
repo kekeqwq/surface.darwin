@@ -1,0 +1,100 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Z00 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "ea2d1c0c5a5a3035adeb8d978f0eac0a326cec713f03fc1b16ebe984b2f96833",
+  "kernel_sha256": "db87c6e30c93064503875e23c7386ca618c06bdb5f776a1de592f829b9c01039",
+  "IMG_0322": {
+    "bitmap_sha256": "46a89afbcd9d6afb6b3a363202e15baead5ec7a8418e8d3c633e0ab8d7a70acf",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        266,
+        950
+      ],
+      [
+        2103,
+        917
+      ],
+      [
+        3829,
+        886
+      ]
+    ],
+    "words": [
+      "d380004e",
+      "01000006",
+      "ffe4b6ed"
+    ],
+    "phase": 15,
+    "crc16": "b6ed",
+    "step": 228,
+    "completions_mod_8388608": 78,
+    "timer_interrupt_seen": true,
+    "info_hex": "01000006",
+    "source_sha256": "0ed802ca7c4706a921b942e4e822864e23cc596b753aa8911f0dff461b6fc918",
+    "geometry": "upper row only",
+    "projection": "individual words and octets"
+  },
+  "manual_transcription": {
+    "header": "S228 MOUNT BASESYSTEM IO 0000004E IRQ 000000F7 INFO 01000006",
+    "panic": "CALL 047A52FC FORMAT 00D3CC85",
+    "apfs": "SEEN 000000ED FOUND 00000089 COUNT 0000001B MEDIA 0000003B",
+    "detail": "BASE 00000000 DEFAULT 00000002 NAMED 00000002 FLAGS 04101001",
+    "log_offsets": [
+      "00d280c0",
+      "00d27f94",
+      "00d27fd9",
+      "00d2b949",
+      "00d1e63a",
+      "00d1e6c3",
+      "00d5dcaf",
+      "00d5d72c",
+      "00d5e456",
+      "00d5e564",
+      "00d47823",
+      "00d225e2",
+      "00d3d623",
+      "00d3cbd5"
+    ]
+  },
+  "registry_scope": "All clients of the instrumented OSSymbol lookup, not all DT interfaces.",
+  "seen": [
+    "system-volume-auth-blob",
+    "root-snapshot-name",
+    "osenvironment",
+    "apfs-preboot-uuid",
+    "boot-manifest-hash",
+    "crypto-hash-method"
+  ],
+  "found": [
+    "system-volume-auth-blob",
+    "osenvironment",
+    "crypto-hash-method"
+  ],
+  "apfs_format_offsets_checked": 14,
+  "iokit_media_flags_hex": "3b",
+  "basesystem_mount_flag_applied": true,
+  "same_apfs_log_offsets_as_y97": false,
+  "last_root_hash_import_basesystem": 0,
+  "default_snapshot_errno": 2,
+  "named_snapshot_errno": 2,
+  "pre_mount_vfs_flags_hex": "04101001",
+  "readonly": true,
+  "mnt_rootfs_before_mount": false,
+  "root_hash_import_logged": true,
+  "root_snapshot_lookup_panic": true,
+  "mountroot_log_visible": false,
+  "vfs_mount_volume_path": true,
+  "volume_mount_returned_success": false,
+  "apfs_reported_missing_default_snapshot": true,
+  "missing_payload_log_visible": false,
+  "root_mount_observed": false,
+  "pid1_observed": false,
+  "disk_utility_observed": false,
+  "installer_ui_observed": false,
+  "internal_media_write": false
+}

@@ -1,8 +1,14 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z00 · 核对恢复卷类型与挂载点
+## 待实测 · Z01 · 恢复卷挂载期间暂缓注册根设备
 
-[本轮 U 盘](evidence/denali-26c91-z00-usb.json)手选 Z00，短按电源键确认，出现提示后按 M。拍下顶部 S 编号、INFO、APFS、MEDIA、两行 LOG 以及下方的 BASE 行。若进入恢复界面，打开「磁盘工具 → 显示 → 显示所有设备」。内置三星仍只读。
+[本轮 U 盘](evidence/denali-26c91-z01-usb.json)手选 Z01，短按电源键确认，按提示按 M。拍摄整个顶部，含 S 编号、INFO、APFS、MEDIA、两行 LOG、BASE。若出现恢复界面，先打开「磁盘工具 → 显示 → 显示所有设备」核对三星内盘。
+
+[Z01](tools/denali_26c91_pending.py) 将待挂载设备单独保存，成功后才设置 rootdev 和 rootvp。MEDIA 高位 0x80 表示进入该路径，0x40 记录挂载成功分支。保留 Apple 根卷认证与只读限制。
+
+## 已实测 · Z00 · 核对恢复卷类型与挂载点
+
+[IMG_0322](evidence/denali-26c91-z00-live.json) 两行色块校验通过。S228，MEDIA 3B，BASE 0，DEFAULT 2，NAMED 2，FLAGS 04101001。APFS 仍按主系统导入哈希并查找快照，恢复卷没有快照。更改挂载点没有解除阻塞。
 
 [Z00](tools/denali_26c91_pivot.py) 在调用文件系统期间使用 XNU 的 `/System/Volumes/BaseSystem` 挂载点名称和挂载中标志，成功后再发布为根。BASE 来自 APFS 导入根哈希时的类型参数，DEFAULT 和 NAMED 记录两次快照查找日志中的错误号，FLAGS 是进入文件系统前的 VFS 挂载标志。尚未取得的值显示为 FFFFFFFF。数值来自三条已按文件集核对的日志格式，不读取字符串参数的内容。
 

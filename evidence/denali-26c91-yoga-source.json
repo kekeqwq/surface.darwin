@@ -1,0 +1,28 @@
+{
+  "build": "26C91",
+  "version": "27.3.1",
+  "inventory_sha256": "304e53d4a55aceb401a5073cc1d419a7bf151abae041d659556d891fbd0e500f",
+  "tool_sha256": "4d7ca72a3d78ae85565c29586d2576ab69d7edc2609b1c016960ee277fbe4dc2",
+  "chunk_bytes": 2097152,
+  "part_limit": 1073741824,
+  "inputs": {
+    "APFS": {
+      "length": 94107000832,
+      "payload_bytes": 24893194240,
+      "zero_bytes": 69213806592,
+      "parts_1gib": 24
+    },
+    "iSC": {
+      "length": 524288000,
+      "payload_bytes": 4194304,
+      "zero_bytes": 520093696,
+      "parts_1gib": 1
+    }
+  },
+  "complete_sources_hashed": true,
+  "zero_fill_required": true,
+  "transfer_data_bytes": 24897388544,
+  "physical_destination_defined": false,
+  "usb_copy": false,
+  "surface_write": false
+}

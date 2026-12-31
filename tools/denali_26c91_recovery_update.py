@@ -223,6 +223,9 @@ VERSIONS = {
     'Z00': ('Z00', ROOT/'evidence/denali-26c91-y99-usb.json', media.WORK/'boot-nl697yx4/usb-readback.json',
             '20f6d562fdf6aef606afb292f0bcb0d159de93443ba1aa73d0dd1c7276f9cf71',
             'boot-rafewrhh', '3931c52bfcac80fa3a8caff21faecd8a498c341393b30ce98b04a94fe8d98d9e'),
+    'Z01': ('Z01', ROOT/'evidence/denali-26c91-z00-usb.json', media.WORK/'boot-rafewrhh/usb-readback.json',
+            'ea2d1c0c5a5a3035adeb8d978f0eac0a326cec713f03fc1b16ebe984b2f96833',
+            'boot-5_s96_mg', '9b6abc46cf22cc33f60697808531db7bee1661d29cc29bee9d991404349ec97c'),
 }
 
 

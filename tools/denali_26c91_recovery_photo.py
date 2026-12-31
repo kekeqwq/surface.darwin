@@ -41,12 +41,37 @@ def isolated_band(sample, width, height):
     return matches[0]
 
 
-def read(raw, *, isolate=False):
+def by_word(sample, band, radius):
+    """Allow camera distortion across the full row. Use the four measured
+    octets of each word as a group, independently of the byte-level check.
+    """
+    require(len(band.octets) == 12 and len(band.tags) == 4, 'incomplete row')
+    decoded = []
+    for i in range(3):
+        x, y = band.octets[4*i][0]
+        u, v = band.octets[4*i+3][1]
+        value = 0
+        for n in range(32):
+            # 32 tiles and three one-tile gaps span 34 centre intervals.
+            t = (n+n//8)/34
+            pix = wire.photo.window(sample, round(x+(u-x)*t), round(y+(v-y)*t), radius)
+            diff = median(b-r for r, _, b in pix)
+            require(abs(diff) > 80 and median(g for _, g, _ in pix) > 100, 'weak word color')
+            value |= int(diff > 0) << n
+        decoded.append(value)
+    require(all(g > 140 and g-max(r, b) > 55 for t in band.tags
+                for r, g, b in wire.photo.window(sample, *t, radius)), 'word phase color')
+    return decoded, 15
+
+
+def read(raw, *, isolate=False, local=False):
     width, height = struct.unpack_from('<ii', raw, 18)
     sample = wire.bmp(raw)
     band = (isolated_band if isolate else band_for)(sample, width, abs(height))
-    words, phase = wire.row(sample, band.anchors, 0)
-    require(phase == 15 and all(wire.row(sample, band.anchors, n) == (words, phase) for n in (2, 4)),
+    def project(radius):
+        return by_word(sample, band, radius) if local else wire.row(sample, band.anchors, radius)
+    words, phase = project(0)
+    require(phase == 15 and all(project(n) == (words, phase) for n in (2, 4)),
             'phase or sampling disagreement')
     # Cross-check independent interpolation of the measured ends of each byte.
     for radius in (0, 2, 5):
@@ -76,7 +101,7 @@ def read(raw, *, isolate=False):
     return result
 
 
-def photo(path, *, isolate=False):
+def photo(path, *, isolate=False, local=False):
     require(path.is_file() and not path.is_symlink() and path.suffix.lower() in ('.heic', '.jpg', '.jpeg', '.bmp')
             and path.stat().st_size < (144 if path.suffix.lower() == '.bmp' else 32) << 20, 'local camera file')
     raw = path.read_bytes()
@@ -91,9 +116,11 @@ def photo(path, *, isolate=False):
                            check=True, timeout=40, stdout=subprocess.DEVNULL)
             require(dest.stat().st_size <= 144 << 20, 'large bitmap')
             bmp = dest.read_bytes()
-        info = read(bmp, isolate=isolate) | {'source_sha256': hashlib.sha256(raw).hexdigest()}
+        info = read(bmp, isolate=isolate, local=local) | {'source_sha256': hashlib.sha256(raw).hexdigest()}
         if isolate:
             info['geometry'] = 'upper row only'
+        if local:
+            info['projection'] = 'individual words and octets'
         return info
 
 
@@ -102,5 +129,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('image', type=Path)
     parser.add_argument('--isolate', action='store_true', help='limit geometry detection to the upper row')
+    parser.add_argument('--local', action='store_true', help='measure each 32-bit group independently')
     args = parser.parse_args()
-    print(json.dumps(photo(args.image, isolate=args.isolate), indent=2))
+    print(json.dumps(photo(args.image, isolate=args.isolate, local=args.local), indent=2))

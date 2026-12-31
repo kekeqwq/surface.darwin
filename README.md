@@ -1,10 +1,10 @@
 # Surface Pro 11 原生 macOS 27.3.1 · Denali 实机进展
 
-**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 目标为 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。[Y99 实机](evidence/denali-26c91-y99-live.json) 已改用只读恢复卷挂载入口。APFS 的日志发生变化，仍在 S228 查找根快照时停止。尚未观察到挂载完成、恢复界面或桌面。[内盘测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)已通过，原分区保留。
+**2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** 目标为 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i)。[Z00 实机](evidence/denali-26c91-z00-live.json) 停在 S228，APFS 仍按主系统导入哈希，两次快照查找均报告 ENOENT。未观察到挂载成功、恢复界面或桌面。[内盘测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)已通过，原分区保留。
 
-**下一次实机启动选 [Z00 Recovery](RUNBOOK.md)。** [Z00](evidence/denali-26c91-z00-usb.json) 使用 XNU 挂载 BaseSystem 时的路径，并记录 APFS 导入根哈希时报告的卷类型。手选第 1 项，按电源键确认，再按 M。三星内盘仍只读。进入恢复界面后，先在磁盘工具中显示所有设备。
+**下一次实机启动选 [Z01 Recovery](RUNBOOK.md)。** [Z01](evidence/denali-26c91-z01-usb.json) 将根设备的注册推迟到只读挂载成功之后。手选第 1 项，按电源键确认，再按 M。三星内盘仍只读。进入恢复界面后，先在磁盘工具中显示所有设备。
 
-**按 [Yoga Slim 7x 实测流程](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)制备系统盘。** 从 Apple 获取完整 26C91 恢复包，用 [VZMacOSInstaller](https://developer.apple.com/documentation/virtualization/vzmacosinstaller) 生成系统盘，再核对主 APFS、系统卷组、Preboot 和 iBootSystemContainer。Yoga 的维护者报告使用 26C60，最初从早期版本升级。直接安装 26C91 和 Surface 的启动、驱动、显示都要分别验证。详见[现场记录](RUNBOOK.md)。
+**已按 [Yoga Slim 7x 流程](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)制备系统盘。** Apple [VZMacOSInstaller](https://developer.apple.com/documentation/virtualization/vzmacosinstaller) 完成 26C91 安装。[磁盘清单](evidence/denali-26c91-apple.json)确认两份 GPT 一致、主 APFS 中有配对的系统与数据卷、Preboot、一个系统快照以及独立的 iSC 容器。[分块核对](evidence/denali-26c91-yoga-source.json)共需传输 23.19 GiB，重建时还须将标记为全零的范围置零。镜像保存在本地，尚未写入 Surface。Yoga 维护者报告的是从早期版本升级的 26C60。
 
 [OS、SystemOS、App](evidence/denali-26c91-images.json) 已逐一核对 Apple 恢复清单。[首次预链接](evidence/denali-26c91.json)缺少的 5 处引用已解决。[新版诊断内核集合](evidence/denali-26c91-linked.json)含 80 个成员，未解析引用和占位实现均为零。
 

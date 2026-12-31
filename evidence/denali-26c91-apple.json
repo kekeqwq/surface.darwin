@@ -1,0 +1,128 @@
+{
+  "installer": "VZMacOSInstaller",
+  "build": "26C91",
+  "version": "27.3.1",
+  "ipsw_bytes": 25731481818,
+  "ipsw_sha256": "92b0957141a4685d6beed7c9b8c58b2384ca18c28c3bac627b0aa9e0c45845e8",
+  "disk_bytes": 100000000000,
+  "sector_bytes": 512,
+  "gpt_pair_matches": true,
+  "partitions": {
+    "iSC": {
+      "number": 1,
+      "length": 524288000,
+      "offset": 20480,
+      "blocks": 128000,
+      "volumes": [
+        {
+          "role": "Preboot",
+          "sealed_flag": false,
+          "integrity_object": false,
+          "snapshots": 0
+        },
+        {
+          "role": "xART",
+          "sealed_flag": false,
+          "integrity_object": false,
+          "snapshots": 0
+        },
+        {
+          "role": "Hardware",
+          "sealed_flag": false,
+          "integrity_object": false,
+          "snapshots": 0
+        },
+        {
+          "role": "Recovery",
+          "sealed_flag": false,
+          "integrity_object": false,
+          "snapshots": 0
+        }
+      ]
+    },
+    "APFS": {
+      "number": 2,
+      "length": 94107000832,
+      "offset": 524308480,
+      "blocks": 22975342,
+      "volumes": [
+        {
+          "role": "System",
+          "sealed_flag": true,
+          "integrity_object": true,
+          "snapshots": 1
+        },
+        {
+          "role": "Preboot",
+          "sealed_flag": false,
+          "integrity_object": false,
+          "snapshots": 0
+        },
+        {
+          "role": "Recovery",
+          "sealed_flag": false,
+          "integrity_object": false,
+          "snapshots": 0
+        },
+        {
+          "role": "Update",
+          "sealed_flag": false,
+          "integrity_object": false,
+          "snapshots": 0
+        },
+        {
+          "role": "Data",
+          "sealed_flag": false,
+          "integrity_object": false,
+          "snapshots": 0
+        }
+      ]
+    },
+    "Recovery": {
+      "number": 3,
+      "length": 5368672256,
+      "offset": 94631309312,
+      "blocks": 1310711,
+      "volumes": [
+        {
+          "role": "Recovery",
+          "sealed_flag": false,
+          "integrity_object": false,
+          "snapshots": 0
+        }
+      ]
+    }
+  },
+  "yoga_source": {
+    "sector_bytes": 512,
+    "windows": {
+      "APFS": {
+        "source_offset_bytes": 524308480,
+        "copy_bytes": 94107000832,
+        "minimum_destination_sectors": 183802736,
+        "reserved_tail_sectors": 0
+      },
+      "iSC": {
+        "source_offset_bytes": 20480,
+        "copy_bytes": 524288000,
+        "minimum_destination_sectors": 1026048,
+        "reserved_tail_sectors": 2048
+      }
+    },
+    "target_lba_assigned": false,
+    "old_table_is_a_destination": false,
+    "source_recovery_excluded_from_copy": true
+  },
+  "system_and_data_paired": true,
+  "preboot_group_directory_verified": true,
+  "surface_write": false,
+  "surface_boot": false,
+  "system_seal_verified": false,
+  "installer_ui_observed": false,
+  "sources": {
+    "denali_26c91_volumes.py": "fb8a8bc9ee976c2cd9e8e817997d73e5fd3050113e3dceeb9dc8acb2f9ac9816",
+    "denali_26c91_apple.m": "c3f4bb07bc4edb547a62f0edcc883174a729d8f90952eb49e8728a90b6e477be",
+    "denali_26c91_apple.py": "7b68a07b1558b7f9cb91bf0eeb4741ca6b7c1c30cebcc0992c7717c2ee075a80",
+    "denali_26c91_ipsw.py": "53ad95bd3b327c969f2f9b1b57cbe771072fa318b862c3ea0b660dbe420c77d2"
+  }
+}
