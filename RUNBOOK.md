@@ -1,8 +1,10 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待接回 U 盘 · Z12 · 同一轮检查 AES 与内盘
+## 待实测 · Z12 · 同一轮检查 AES 与内盘
 
-[Z12 构建记录](evidence/denali-26c91-z12-build.json)包含 Z11 的软件 AES 服务和[三星整盘观察](probe/DenaliSamsungMedia.inc)。两版均以 Z10 介质为输入。下一次直接从 Z10 更新至 Z12，省去单独启动 Z11。当前记录只核对到构建，写盘后另存回读凭据。
+[Z12 U 盘](evidence/denali-26c91-z12-usb.json)从 Z10 直接更新。[启动包](evidence/denali-26c91-z12-build.json)包含 Z11 的软件 AES 服务和[三星整盘观察](probe/DenaliSamsungMedia.inc)。只读重挂后核对了 8 个路径，其中 7 个文件逐字节计算摘要。未改动的 BaseSystem 沿用原回执及文件属性，移交前由 Surface 上的 EFI 完整校验。
+
+选 Z12，短按电源键确认，在下一次提示时按 M。进入恢复界面后，打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。此版内盘只读。若停在文字界面，等顶部 SAMPLE 显示 0000000F 或更大，拍下顶部完整 17 行，包括 PATH、COPY、AES 和 SSD。下方白条不用等满。
 
 [介质代码](tools/denali_26c91_media_identity.py)在驱动注册前发布厂商、产品和固态介质类型。每次采样只查三星设备下的 IOBlockStorageDriver 及其直属的整盘 IOMedia。不会按磁盘编号全局搜索。若十七行诊断仍显示，按下表核对最后一行的[预期读数](evidence/denali-26c91-media-objects.json)。
 
@@ -17,13 +19,13 @@
 
 ## 已构建 · Z11 · 为恢复系统提供软件 AES 服务
 
-[构建核对](evidence/denali-26c91-z11-build.json)单独记录内核与启动包。尚无 Z11 现场结论。现有 Z10 介质仍可用于确认 PATH。
+[构建核对](evidence/denali-26c91-z11-build.json)单独记录内核与启动包。Z11 未单独写盘，功能已合入 Z12。
 
 [驱动](tools/denali_26c91_accelerator.py)使用 UniXNU SoftwareAES 和现有的 macOS 板级注册代码。两份 Apple 卷通过认证后启动服务，调用 XNU 已注册的 corecrypto。使用 26C91 的 IOCryptoAcceleratorFamily 解析全部 10 个函数和 1 个数据符号，核对 285 个方法槽。将原有的板卡特定密钥派生代码排除在 Surface 构建之外。只处理显式传入的软件密钥，拒绝硬件密钥请求。设备树保留 defaults 节点，未改 AppleImage4 的处理函数、认证数据或等待条件。
 
 在 Surface 上，AES、KAT、INTERFACE、REGISTER 四项都为 1 才表明驱动通过已知答案测试和接口自检并完成注册。再看 PID1 BSD、CALLS、REGION、SPAWN 和 FRAMES，确认启动是否越过第 40 次 BSD 调用。即使服务全部通过，也需要看到实际的恢复界面。若系统停在文字画面，拍到第 16 行。内置三星盘保持只读。
 
-## 待实测 · Z10 · 查明 PID 1 在等待什么
+## 已更替 · Z10 · 查明 PID 1 在等待什么
 
 [Z10](evidence/denali-26c91-z10-usb.json) 选唯一菜单项，短按电源键确认，再按 M。若进恢复界面，打开“磁盘工具”并选择“显示所有设备”，先确认 Samsung。若仍是文字，等顶部 SAMPLE 到 0000000F 或更大，拍到全部十五行，尤其是 PATH 和 COPY 两行。内盘保持只读。
 

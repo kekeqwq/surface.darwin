@@ -2,7 +2,7 @@
 
 **2026-12-31 · X1E-80-100，16 GiB，OLED，内置三星 1 TB。** [Z09 实机](evidence/denali-26c91-z09-live.json) 与 [Z08](evidence/denali-26c91-z08-live.json) 都采样到 PID 1 第 40 次 BSD 调用。这是第 6 次 `sysctl`，已到处理函数调用点，采样时未见返回、子进程或图形帧。三星盘首尾读取通过，探测不再依赖现有分区。[Z07](evidence/denali-26c91-z07-live.json) 已从 Apple 恢复卷装入 `/sbin/launchd`。[Z06](evidence/denali-26c91-z06-live.json) 已启动屏幕服务和 Type Cover 总线。[Z05](evidence/denali-26c91-z05-live.json) 通过 [macOS 27.3.1 (26C91)](https://developer.apple.com/news/releases/release-20261221i) 系统快照和 BaseSystem 的两次认证，切换到 Apple 恢复卷。恢复卷从 U 盘装入内存。三星内盘只做过[测试文件写入、回读与恢复](evidence/denali-ssd-r91-live.json)，原分区仍保留。
 
-**[Z10 Recovery](evidence/denali-26c91-z10-usb.json) 已写入 U 盘，[Z12](evidence/denali-26c91-z12-build.json) 已构建待写入。** Z10 显示内核登记的查询名和等待阶段。Z12 合并软件 AES 服务与三星整盘节点检查，可以从 Z10 直接更新。内盘保持只读，详见[现场步骤](RUNBOOK.md)。
+**[Z12 Recovery](evidence/denali-26c91-z12-usb.json) 已写入 U 盘并回读。** [本版](evidence/denali-26c91-z12-build.json)保留 Z10 的查询名和等待阶段显示，同一次启动检查软件 AES 自检、服务注册和三星整盘节点。内盘仍只读。恢复界面和磁盘工具中的设备列表有待实机确认，详见[现场步骤](RUNBOOK.md)。
 
 **已按 [Yoga Slim 7x 流程](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/4ac64ecb6275aeca0fb3bb65794f5ee7889ba305/docs/zh-CN/install.md#42-系统盘在-apple-silicon-mac-上制作)制备系统盘。** Apple [VZMacOSInstaller](https://developer.apple.com/documentation/virtualization/vzmacosinstaller) 完成 26C91 安装。[磁盘清单](evidence/denali-26c91-apple.json)确认两份 GPT 一致、主 APFS 中有配对的系统与数据卷、Preboot、一个系统快照以及独立的 iSC 容器。[分块核对](evidence/denali-26c91-yoga-source.json)共需传输 23.19 GiB，重建时还须将标记为全零的范围置零。镜像保存在本地，尚未写入 Surface。Yoga 维护者报告的是从早期版本升级的 26C60。
 
