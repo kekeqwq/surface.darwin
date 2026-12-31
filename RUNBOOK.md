@@ -1,23 +1,43 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z23 · 捕获内核 PAC 失败的操作数与调用帧
+## 待实测 · Z24 · 记录 launchd exec 失败 errno，并让 kobject 端口回收不再触发 PAC 陷阱
 
-[Z22 实机](evidence/denali-26c91-z22-live.json) 已越过 Z19–Z21 的阻塞：pmap 非法 VA panic 不再出现，`bsd_init()` 返回（S237 BSD INIT COMPLETE），APFS `SEEN/FOUND 000000FF`、`COUNT 0000005D`、`MEDIA 001CFC61`，`init_stage`（PID1）到 1，`EXEC/CALLS/ROLES/SVC` 均为 0（launchd 尚未启动）。随后内核在 `_ipc_kobject_dealloc_port_and_unlock+0xd0` 触发内核态 PAC 认证失败：第 1 行 `FAULT PC 049885D0 LR 04988664 ESR 72000002`。ESR `0x72000002`：EC=`0x1C`（`ESR_EC_PAC_FAIL`）、IL=1、key 字段=2（ASDA，`ptrauth_key_process_independent_data`）。PC `049885D0` 是内联 `ipc_kobject_get_raw(port, type)` 的 `autda x16, x17`，用 `ptrauth_blend_discriminator(&port->ip_kobject, type ^ 0x5A)` 认证 `port->ip_kobject`（port+0x50）；同一函数 +0x50 对 `iol_pointer` 的 autda 已成功，说明端口已加锁、`io_label_lock` 正常且传入的 `type` 等于端口 `io_type`。LR `04988664` 是同一函数内联 `waitq_held()` 断言调用留下的链接寄存器（+0x164），不是调用者返回地址。
+[Z23 实机](evidence/denali-26c91-z23-live.json) 已捕获 PAC 失败的操作数与调用帧：故障在 `_ipc_kobject_disable_locked+0x38` 的 `autda x16, x17`（认证 `port->ip_object.iol_pointer`），端口是 `IKOT_TASK_CONTROL`（x1=0x11），`io_bits`=0x00010211（类型 0x11、状态 2 `IO_STATE_IN_SPACE_IMMOVABLE`、本次调用置上的 `io_label_lock`=1），`x8`=0x63CE=0x211+0x61BD 与判别式一致，但槽内原始指针 `0x0012C54000000000` 低 32 位为 0，既不是签名 NULL（低 48 位应为 0），也不是规范内核地址。调用链为 `__mac_execve+0x31C`（`exit_with_error` 的 `task_terminate_internal(new_task)`）→ `task_terminate_internal` → `ipc_task_disable` → `ipc_kobject_disable` → `ipc_kobject_disable_locked`：即 `/sbin/launchd`（attempt 1，INFO 0x10010000）exec 返回了错误，错误清理路径在记录 errno 之前就 PAC 失败。Z18–Z21 的 `exec_stage` 曾是 0x20010000（errno 0），说明回归与 Z22 的 39 位用户 pmap 改动相关。
 
-Z23 保留 Z22 的全部内核改动（39 位用户 pmap），只在 `panic_with_thread_kernel_state` 钩子中、`denali_abort_line` 画完第 1 行后再调用 `denali_fault_state(state)`，用故障时的寄存器与保存的 x29 帧链覆盖第 2–6、13 行。驱动、I/O、策略与启动参数不变；信任缓存、ADT 与 Z22 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z23-build.json)与[介质回执](evidence/denali-26c91-z23-usb.json)。
+Z24 保留全部 Z23 改动，新增三处：
 
-| 面板字段 | Z23 预期 | 含义 |
+- `kern_exec.c`：在 `exit_with_error` 的 `task_terminate_internal(new_task)` 之前调用 `denali_exec_stage(0x60000000 | (error & 0xFFFF))`，把 exec 的 errno 写进 INFO（面板标签 `EXEC FAIL ERRNO`，读数 `0x6000xxxx`）；
+- `ipc_kobject.c`（重新编译）：kobject 端口回收路径不再用 `autda` 认证——`denali_ip_label_soft()` 直接读原始 label，用 `xpacd`（`__builtin_ptrauth_strip(…, 2)`）去签名，若去签名后不是规范内核地址（`0xffffffc000000000..0xffffffffffffffff`）则就地把该端口修复为重新签名的 NULL label（`io_label_init`）；`denali_kobject_get_raw_soft()` 对 `port->ip_kobject` 同样去签名、非规范值返回 `IKO_NULL`；`ipc_kobject_disable_locked` 与 `ipc_kobject_disable_internal`（内联进 `ipc_kobject_dealloc_port_and_unlock`）都改用这两个函数，Z22 与 Z23 的两个故障点都不会在清理路径中止启动；
+- `ArmCpu.cpp`：第 14 行改为 `PAC PHI/PLO/SLH/SLL`：端口地址高 32 位（x0>>32）、低 32 位、去签名后的 label 指针高/低 32 位。
+
+驱动、I/O、只读三星策略与启动参数不变；信任缓存、ADT 与 Z23 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z24-build.json)与[介质回执](evidence/denali-26c91-z24-usb.json)。
+
+| 面板字段 | Z24 预期 | 含义 |
 | --- | --- | --- |
-| 第 1 行 FAULT | PC / LR / ESR 随内核偏移变化 | Z22 已见 `PC 049885D0 LR 04988664 ESR 72000002` |
-| 第 2 行 PAC | `PORT xxxxxxxx TYPE xxxxxxxx IOB xxxxxxxx KOBJ xxxxxxxx` | x0 端口低 32 位；x2（kotype）；端口 `[0]` 的 `io_bits`（byte0=io_type，byte1 位 0–2=io_state，byte2=io_label_lock）；x16 原始 `ip_kobject` 低 32 位 |
-| 第 3 行 PAC | `X17 xxxxxxxx X8 xxxxxxxx SCTL xxxxxxxx CPSR xxxxxxxx` | x17 判别式低 32 位；x8 已认证 label 指针低 32 位；`SCTLR_EL1` 低 32 位（bit31/30/27/13 为 IA/IB/DA/DB 使能）；保存的 CPSR |
-| 第 4 行 CALL | 7 个 8 位十六进制偏移 | 从 x29 帧链取出的 7 个去签名返回地址（相对 `0xfffffff007004000`） |
-| 第 5 行 PAC | `KHI xxxxxxxx IOLP xxxxxxxx X1 xxxxxxxx STG xxxxxxxx` | x16 高 32 位（含 PAC 签名位）；端口 `[8]` 的 `iol_pointer` 低 32 位；x1（mscount）；`init_stage` |
-| 第 6 行 PAC | `SP xxxxxxxx FP xxxxxxxx X10 xxxxxxxx X3 xxxxxxxx` | 故障时 SP、FP（x29）、x10（`io_bits`+`io_references`）、x3 |
-| 第 13 行 CALL2 | 7 个偏移 | 帧链后续 7 个返回地址 |
-| 第 7–12、14–18 行 | 继承 Z22 面板 | GOP、SAM、AES、SSD、DEFAULTS 等同前 |
+| 第 0 行 | `S240 EXEC FAIL ERRNO … INFO 6000xxxx` 或 `S240 EXEC RESULT … INFO 2001xxxx` | 前者为 `__mac_execve` 记录的错误码；后者为 `load_init_program_at_path` 返回后的结果 |
+| 第 1 行 FAULT | 若仍失败：PC / LR / ESR 随内核偏移变化 | 若不再出现，说明回收路径不再 PAC 陷阱 |
+| 第 2–6、13 行 | 继承 Z23 | 若再次 PAC 失败时给出操作数与帧链 |
+| 第 14 行 PAC | `PHI xxxxxxxx PLO xxxxxxxx SLH xxxxxxxx SLL xxxxxxxx` | 端口地址高/低 32 位；去签名后的 label 指针高/低 32 位 |
 
-选 Z23，短按电源确认，下一次提示按 M。出现红字 FAULT 后等约 15 秒再拍顶部彩条和完整 19 行，重点是第 1–6、13 行。若进入恢复界面，打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+选 Z24，短按电源确认，下一次提示按 M。出现红字 FAULT（或面板停在 S240）后等约 15 秒再拍顶部彩条和完整 19 行，重点是第 0、1–6、13、14 行。若进入恢复界面，打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+
+## 已实测 · Z23 · PAC 失败的操作数与调用帧：exec 失败清理时端口 label 指针异常
+
+[IMG_0345](evidence/denali-26c91-z23-live.json) 显示 Z23 在 S240 的 exec attempt 1（INFO 10010000，`/sbin/launchd`）触发内核态 PAC 失败；照片由操作者以 HEIC 提供（画面旋转 180°，转录前已转正），顶部彩条未解码，19 行由照片转录并与[构建回执](evidence/denali-26c91-z23-build.json)、[介质回执](evidence/denali-26c91-z23-usb.json)核对。
+
+| 实机字段 | 读数 | 含义 |
+| --- | --- | --- |
+| 头部 | `S240 EXEC ATTEMPT` / IO 00000011 / IRQ 00000F30 / INFO 10010000 | `init_stage`=4，`load_init_program` 正在执行 attempt 1（`/sbin/launchd`）；attempt 0（`/usr/appleinternal/sbin/launchd.development`）已失败并完成清理 |
+| FAULT | PC 049887A8 / LR 0498887C / ESR 72000002 | `_ipc_kobject_disable_locked+0x38` 的 `autda x16, x17`（内联 `io_label_get(port)` 认证 `port->ip_object.iol_pointer`）；EC 0x1C、key ASDA；LR 为同一函数 +0x10C |
+| 第 2 行 PAC | PORT 742EEF60 / TYPE 00000018 / IOB 00010211 / KOBJ 00000000 | 端口低 32 位；x2=0x18（残留寄存器）；`io_bits`：类型 0x11、状态 2 `IO_STATE_IN_SPACE_IMMOVABLE`、本次调用置上的 `io_label_lock`=1；x16 低 32 位为 0 |
+| 第 3 行 PAC | X17 742EEF60 / X8 000063CE / SCTL FC54799D / CPSR 80400204 | 判别式低 32 位等于端口低 32 位；x8=0x211+0x61BD=0x63CE；`SCTLR_EL1` 的 EnIA/EnIB/EnDA 置位（PAC 陷阱开启）；EL1、DAIF 全屏蔽 |
+| 第 4 行 CALL | 0498890C 0498A7FC 049D4AA8 04EF4CC4 04EF537C 04EF515C 04EBAA68 | `_ipc_kobject_disable+0x28`、`_ipc_task_disable+0x58`、`_task_terminate_internal+0xF0`、`___mac_execve+0x31C`、`_load_init_program_at_path+0x15C`、`_load_init_program+0x1C4`、`_bsdinit_task+0x94` |
+| 第 5 行 PAC | KHI 0012C540 / IOLP 00000000 / X1 00000011 / STG 00000004 | 原始 `iol_pointer` 高 32 位 0x0012C540、低 32 位 0 → `0x0012C54000000000`；x1=kotype 0x11=`IKOT_TASK_CONTROL`；`init_stage`=4 |
+| 第 6 行 PAC | SP 75804A70 / FP 75804A90 / X10 00000211 / X3 75804A20 | 内核栈；x10 低 32 位=加锁前的 `io_bits` 0x211（`io_references`=0，端口无发送权） |
+| 第 13 行 CALL2 | 04F1AC28 0497139C 04B9CD88 04B9CB1C 04BA2870 | `_bsd_ast+0x334`、`_ast_taken_user+0x130`、`user_take_ast+0xC`、`_thread_bootstrap_return+0x4`、`_Call_continuation+0x70` |
+| 其余 | 第 7–12、14–18 行与 Z22 同源（GOP 0/0xA/0/0x10001、SAM 1/4/0x01010001/0x04000000、AES 1/1/1/1、DEFAULTS 1/2/2/4、A WAIT 04000000 A BLOCK 1 I WAIT 04000019 I BLOCK 0xE） | 显示、输入、AES 与等待状态未变 |
+
+结论：exec attempt 1 返回错误后，`exit_with_error` 调用 `task_terminate_internal(new_task)` → `ipc_task_disable` → `ipc_kobject_disable(kport, IKOT_TASK_CONTROL)` → `ipc_kobject_disable_locked`；内联 `io_label_get` 认证端口 label 指针时失败。端口本身是真实的任务控制端口（类型 0x11、不可移动状态、`io_references` 0），判别式与端口地址一致，但槽内保存的 `iol_pointer` 为 `0x0012C54000000000`：低 48 位 `0xC54000000000` 不是规范内核地址，也不是签名 NULL 的低 48 位全 0 形态。Z22（`ipc_kobject_dealloc_port_and_unlock+0xD0` 的 `ip_kobject`）与 Z23（`ipc_kobject_disable_locked+0x38` 的 `iol_pointer`）是不同端口、不同字段的同类失败，均出现在 Z22 的 39 位用户 pmap 改动之后、PID 1 启动阶段；Z20/Z21 同一阶段 exec 成功（`exec_stage` 0x20010000）。errno 未记录是因为在 `__mac_execve` 返回前就已 panic。Z24 已写入 SanDisk 并弹出（[构建回执](evidence/denali-26c91-z24-build.json)、[介质回执](evidence/denali-26c91-z24-usb.json)），用于记录 exec errno 并让回收路径不再陷阱。
 
 ## 已实测 · Z22 · 39 位用户 pmap 生效，转入内核态 PAC 认证失败
 
