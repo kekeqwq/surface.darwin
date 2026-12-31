@@ -4,7 +4,7 @@
 
 [Z18 实机](evidence/denali-26c91-z18-live.json)显示软件 AES 服务已注册成功（AES / KAT / INTERFACE / REGISTER = 1/1/1/1），AppleImage4 与 Image4 推进到第 2 阶段，PID 1 进入用户态并完成 0x164 次 launch 调用与 0x1A3 次系统调用（最后一次 sysctl 查询为 `kern.dyld_flags`），随后出现 PANIC：`CALL 04B7BE5C FORMAT 0022D6F6`。该格式串位于 `_pmap_enter_options_internal+0xa58`，内容为 `"%s: attempt to map illegal VA 0x%llx in pmap %p @%s:%d"`（`pmap.c:6300`），对应 `v < pmap->min || v >= pmap->max || v < 0x1000` 检查失败；Z18 面板不显示参数。
 
-Z19 只增加显示钩子：按内容匹配该格式串，从原始 `va_list` 的副本读取 VA 与 pmap，判断失败的区间检查类别，并沿帧指针链记录内核返回地址，覆盖第 2–4 行（原 APFS / LOG / LOG）。驱动、I/O、策略与启动行为不变；信任缓存、ADT、启动参数与 Z18 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z19-build.json)。
+Z19 只增加显示钩子：按内容匹配该格式串，从原始 `va_list` 的副本读取 VA 与 pmap，判断失败的区间检查类别，并沿帧指针链记录内核返回地址，覆盖第 2–4 行（原 APFS / LOG / LOG）。驱动、I/O、策略与启动行为不变；信任缓存、ADT、启动参数与 Z18 相同，内盘仍只读。见[构建回执](evidence/denali-26c91-z19-build.json)与[介质回执](evidence/denali-26c91-z19-usb.json)。
 
 | 面板字段 | Z19 预期 | 含义 |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Z19 只增加显示钩子：按内容匹配该格式串，从原始 `va_list` �
 | SVC / QUERIES / PATH | 000001A3 / 0x10 / KERN.DYLD_FLAGS | PID 1 已发起 0x1A3 次系统调用与 0x10 次 sysctl 查询，最后查询 kern.dyld_flags |
 | PANIC | CALL 04B7BE5C FORMAT 0022D6F6 | `_pmap_enter_options_internal+0xa58` 的非法 VA 检查失败 |
 
-Z17 的接口自检修正生效：软件 AES 服务注册成功，AppleImage4 不再因加密失败阻塞，系统进入用户态并运行到 sysctl 查询之后，才在 pmap 映射非法地址时 panic。尚未进入恢复界面或磁盘工具。Z19 已构建并打包（[构建回执](evidence/denali-26c91-z19-build.json)），待 SanDisk 接入后写入并弹出，再上 Surface 实测。
+Z17 的接口自检修正生效：软件 AES 服务注册成功，AppleImage4 不再因加密失败阻塞，系统进入用户态并运行到 sysctl 查询之后，才在 pmap 映射非法地址时 panic。尚未进入恢复界面或磁盘工具。Z19 已写入 SanDisk 并弹出（[构建回执](evidence/denali-26c91-z19-build.json)、[介质回执](evidence/denali-26c91-z19-usb.json)），等待实机测试。
 
 ## 已实测 · Z17 · 接口自检失败，软件服务未注册
 
