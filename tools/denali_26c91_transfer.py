@@ -5,15 +5,18 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import plistlib
 import shutil
 import stat
+import subprocess
 import time
 
 import denali_26c91_native_live as live
 import denali_26c91_native_usb as prior
 import denali_26c91_pack as pack
 from denali_26c91_images import private
-from denali_protection_usb import current, idle, store
+from denali_counts_usb import identify as original_port, nodes
+from denali_protection_usb import binding, idle, store
 from denali_26c91_native_usb import usb
 from r0 import require, sha
 from sources import ROOT
@@ -152,6 +155,26 @@ def copy_file(name,row,path,chunks,dev,guard):
     require(not os.path.lexists(out) and os.path.samestat(meta,checked(tmp,dev)),'changed destination')
     tmp.rename(out)
     print('Staged',name,size,int(time.time()),flush=True)
+
+
+def current(whole, part, before):
+    """Use the same Cruzer on either of its two previously recorded ports."""
+    info = usb.identify(whole, part)
+    require(info['Size'] == 30764171264 and info['Internal'] is False and info['Ejectable'] is True and
+            info['RemovableMedia'] is True and info['WritableMedia'] is True, 'wrong removable partition')
+    roots = plistlib.loads(subprocess.check_output(
+        ['/usr/sbin/ioreg', '-a', '-l', '-r', '-n', 'Cruzer Force', '-p', 'IOService'], timeout=12))
+    require(len(roots) == 1, 'Cruzer Force absent or ambiguous')
+    if roots[0].get('locationID') != before['identity']['locationID']:
+        return binding(roots, before, whole, part)
+    # The first port has its own pinned serial, topology and fresh-session checks.
+    record = original_port(roots, before, whole, part)
+    interface, = [n['IORegistryEntryID'] for n in nodes(roots[0]) if n['IOObjectClass']=='IOUSBHostInterface']
+    ids = [record['entry'], *record['media_ids'], interface]
+    require(type(interface) is int and interface > 0 and len(set(ids)) == 4 and
+            not set(ids).intersection([before['entry'], *before['media_ids'], before['interface']]),
+            'reused USB instance')
+    return record | {'interface':interface, 'locationID':roots[0]['locationID']}
 
 
 def connect():

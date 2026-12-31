@@ -1,0 +1,94 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "menu": "Z09 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "f708520f4aa9d46a4432701e962e27a8a73033c7bc929cf34c74193765771cce",
+  "kernel_sha256": "aa8cb50f8777159c7be252906edd1dfeeae0a85416d9791be1ea77fbab0d967f",
+  "apfs_format_offsets_checked": 14,
+  "internal_writes_enabled": false,
+  "IMG_0331": {
+    "bitmap_sha256": "73744a99887cbc89890687c6c6f0eefaebcc3a2084aa11c5e6fc615bce64d008",
+    "pixels": [
+      4032,
+      3024
+    ],
+    "anchors": [
+      [
+        394,
+        918
+      ],
+      [
+        2054,
+        882
+      ],
+      [
+        3749,
+        846
+      ]
+    ],
+    "words": [
+      "d3800011",
+      "5000000a",
+      "fff0ab7a"
+    ],
+    "phase": 15,
+    "crc16": "ab7a",
+    "step": 240,
+    "completions_mod_8388608": 17,
+    "timer_interrupt_seen": true,
+    "info_hex": "5000000a",
+    "source_sha256": "8f7078be7ea9b28d7ffd732d88c5ff0257f2edcf592b36ffff044c613d50b509",
+    "geometry": "upper row only"
+  },
+  "manual_transcription": {
+    "header": "S240 USER STARTUP SAMPLE IO 00000011 IRQ 00002184 INFO 5000000A",
+    "apfs": "SEEN 000000FF FOUND 0000009F COUNT 0000005D MEDIA 001DFC61",
+    "detail": "BASE 00000001 DEFAULT FFFFFFFF NAMED FFFFFFFF FLAGS 04101001",
+    "sectors": "LBA MISS FFFFFFFF SECTORS 00000000 FIRST 00D3B932 SECOND 00D3B967",
+    "display": "GOP 00000000 STAGE 0000000A SURFACE 00000000 DT START 00010001",
+    "input": "SAM BUS 00000001 PID1 00000005 PROBE 01010001 PM 04000000",
+    "user": "EXEC 20010000 CALLS 00000028 ROLES 00000001 FRAMES 00000000",
+    "activity": "SAMPLE 00000006 SVC 00000034 OTHER EC 2000007C PID1 BSD 00CAFFFF",
+    "services": "LAST ERR 01E30001 REGION 0126000C SPAWN 00000000 SP ERR 00000000",
+    "query": "QUERY 08000000 MIB 00640064 NODE 00000064 QUERIES 00000006",
+    "log_offsets": [
+      "00d5e456",
+      "00d5e564",
+      "00d47823",
+      "00d27fd9",
+      "00d3c09b",
+      "00d3b991",
+      "00d3bba5",
+      "00d45f91",
+      "00d3dde5",
+      "00d3dbdf",
+      "00d14b6b",
+      "00d45f91",
+      "00d3c09b",
+      "00d3b991"
+    ]
+  },
+  "syscall_names": {
+    "202": "sysctl",
+    "244": "posix_spawn",
+    "294": "shared_region_check_np",
+    "483": "csrctl"
+  },
+  "sample_seconds": 6,
+  "pid1_bsd_entries": 40,
+  "svc_entries": 52,
+  "query_phase": 8,
+  "matched_mib": [
+    100,
+    100
+  ],
+  "node_label": null,
+  "query_count": 6,
+  "reading": "The photo catches a refresh. The header and D3 already show 10 seconds, the lower row still shows 6. Query 6 reached handler dispatch. No return was observed in this sample. Auto number 100 alone does not identify the handler.",
+  "other_user_process_observed": false,
+  "presented_frame_observed": false,
+  "independent_samsung_probe_passed": true,
+  "userspace_observed": true,
+  "disk_utility_observed": false,
+  "installer_ui_observed": false
+}

@@ -120,7 +120,13 @@ def build(end=prev.END, *, generate=sources, extra_units=(), tag='y91', storage_
                             extra_units=extra_units, denali_gop=denali_gop)
         report = release.prelink(work, denali_gop=denali_gop, denali_cover=denali_cover)
         if report['bytes'] != end:
+            # This private staging directory has no deployable kernel. The
+            # convergence log retains both sizes. Never follow its tree link.
             end = report['bytes']
+            if (shutil.rmtree.avoids_symlink_attacks and work.parent == ROOT/'build' and
+                    work.resolve() == work and (work/'tree').is_symlink()):
+                print('Discarding size probe', work.name, 'next', hex(end), flush=True)
+                shutil.rmtree(work)
             continue
         image = efi.layout.fileset(work)
         argv = json.loads((work/PROFILE/'bsd_init.argv.json').read_text())

@@ -440,10 +440,12 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_u
     for unit,name,base in [('start','start.s',kpi.OLD),('arm_init','arm_init.c',n.PRIOR),
                            ('return','denali_return.inc',n.PRIOR),('startup','startup.c',n.PRIOR),
                            ('bsd_init','bsd_init.c',kpi.OLD), *extra_units]:
-        obj=unit+('.cpo' if unit == 'IORegistryEntry' else '.o')
+        cpp_unit = unit in ('IORegistryEntry', 'IOService')
+        obj=unit+('.cpo' if cpp_unit else '.o')
         source_units = {'vfs_syscalls': ('bsd', 'vfs'), 'kpi_vfs': ('bsd', 'vfs'),
                         'systemcalls': ('bsd', 'dev/arm'), 'kern_newsysctl': ('bsd', 'kern'),
                         'dtrace_subr': ('bsd', 'dev/dtrace'), 'log': ('libkern', 'os'),
+                        'sched_prim': ('osfmk', 'kern'), 'IOService': ('iokit', 'Kernel'),
                         'IORegistryEntry': ('iokit', 'Kernel')}
         if unit in source_units:
             area, source_folder = source_units[unit]
@@ -451,7 +453,7 @@ def compile_board(work,generated,storage_inputs,seed_bytes,*,owner_store,extra_u
             rec=json.loads((base/(obj+'.json')).read_text().strip().removesuffix(','))
             args=[s.replace('/private/tmp/denali-xsn4s0os/out/tree/',str(field.TREE)+'/') for s in rec['arguments']]
             original=field.TREE/'.cache/xnu-work'/area/source_folder/name
-            language = '-xc++' if unit == 'IORegistryEntry' else '-xc'
+            language = '-xc++' if cpp_unit else '-xc'
             require(args[1:5]==[language,str(original),'-o',obj] and '-c' in args, 'wrong compile source')
             args[2:5]=[str(dest/name),'-o',str(dest/obj)]
             args+=['-iquote',str(original.parent),'-ffile-prefix-map='+str(work)+'=/denali/26C91']

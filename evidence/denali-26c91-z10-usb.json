@@ -1,0 +1,36 @@
+{
+  "build": "26C91",
+  "release": "27.3.1",
+  "title": "Z10 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "args": "-v window-auto=0 smp=0 armcpu-self-ipi=0 armcpu-spi-ipi=0 dtrace_kernel_symbol_mode=0 offline-mobile-graphics-load=1 offline-legacy-register=1 offline-legacy-phase=4 offline-legacy-gop=1 offline-legacy-pm=1 offline-legacy-validate=1 offline-legacy-transfer=1 offline-legacy-cpu-present=1 offline-legacy-retire=1 sp11-sam-hid=1 sam-legacy-mouse=1",
+  "previous_receipt_sha256": "f708520f4aa9d46a4432701e962e27a8a73033c7bc929cf34c74193765771cce",
+  "evidence_sha256": "cbf8703e32b6f924eb004c6a50678d73b8a59000dda717215967acde5f053a5f",
+  "bundle_sha256": "e657c13f88b363365706a0933420a1950aa7e8a56d677aede1cde6398b714bff",
+  "files_sha256": {
+    "EFI/BOOT/BOOTAA64.EFI": "33ea3f5bb7a8707b00ad229c766c6bcd839633885d535574185a8bfd5c1db2ac",
+    "EFI/UniXNU/Payloads/Z10Kernel.macho.adt": "3f5435cdabbb76509125405ab2f121aa302041cb2cf5fbc7724158e261b96209",
+    "EFI/UniXNU/Payloads/Z10Kernel.macho.trustcache": "73c0deb1b982a65ec5bedf6707328b874499fc4e1d53a72f18bcbf92b1209f04",
+    "EFI/UniXNU/Payloads/Z10Kernel.macho": "a429dc09c7d5f5608dfce05be28491803afba479c9f17c2adc83bdc50e5597c0",
+    "EFI/UniXNU/Payloads/Z10Boot.efi": "4fcd5cd8d686d50131398c0ba0d02d1ae9eeddfcdce7e46ae72d736328f02954",
+    "EFI/UniXNU/unixnu.toml": "895c2cd4a5ec05184c4a799a7bb0c7d1214822553190f932837b1156374ac61b",
+    "SYSTEM01.BIN": "aaac8eb62a500bc88809c264f1e72b80a76749d2c8875a5b1043fd15bb27230a"
+  },
+  "readback_sha256": "d2054948122e020a30ba25c3ce48f26dd3cd8e243ff3087800644c2a81b2e827",
+  "shared_expected_sha256": {
+    "Y91BASE.BIN": "193f66f2e31239629b5368b0174c240faa9dcf459a75b0f16948338f93def022"
+  },
+  "surface_full_image_digests_required": [
+    "Y91BASE.BIN",
+    "SYSTEM01.BIN"
+  ],
+  "host_readback_scope": "New boot files, menu, EFI entry and System cache. BaseSystem pinned separately.",
+  "paths_checked": 8,
+  "digests_reread": 7,
+  "retired_inventory_paths": 5,
+  "manual_entries": 1,
+  "ejected": true,
+  "autoboot": false,
+  "internal_writes_enabled": false,
+  "installer_ui_observed": false,
+  "surface_boot_observed": false
+}
