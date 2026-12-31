@@ -14,7 +14,7 @@
 
 **[SSD09 · 已写入并弹出 U 盘](evidence/denali-ssd-r91-usb.json)。** [原生队列程序](probe/denali_ssd_native.inc)仅对这台机器的 NS1 执行。实机结果待观察。只有同一设备、分区表、FAT 链和 64 KiB 原始文件全部匹配时才能试写首个 4 KiB 页。未清盘。
 
-[27.3.1 的系统文件](evidence/denali-26c91-files.json)已在原始 APFS 系统卷核实，包括 launchd、dyld、WindowServer、loginwindow、Dock、Finder。卷尚未写入 Surface，尚未运行这些程序。
+[27.3.1 的系统文件](evidence/denali-26c91-files.json)已从原始 APFS 系统卷核实，包括 launchd、dyld、WindowServer、loginwindow、Dock、Finder。OS、SystemOS 与 App 的 [4,240,384 个原始块](evidence/denali-26c91-windows.json)已通过本地 VerifiedRoot 安装签名和内容校验。[FAT32 搬运索引](evidence/denali-26c91-transfer.json)每 2 MiB 留一条摘要，包含 18 个镜像分片和 6 个辅助文件。未向 Surface 写入这些系统卷。安装签名不能证明系统卷已通过 Apple 启动认证。
 
 [前两次](evidence/denali-lock-interval-live.json)[实测](evidence/denali-protection-live.json)都显示 S130。[无盘复现](evidence/denali-hint-tcg.json)发现内层 `__TEXT` 连续页提示位与后续保护调用冲突。保留原内核和 EFI，在[菜单中追加](evidence/denali-hint-usb.json) `use_contiguous_hint=0` 后实机到达 S049。照片无法反推出前两次的故障 PC。
 

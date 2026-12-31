@@ -1,0 +1,227 @@
+{
+  "scope": "Pinned input to FAT32 copy and Surface installer. Actual files are private.",
+  "version": "27.3.1",
+  "build": "26C91",
+  "windows_evidence_sha256": "6a4f4a686f544ffff3eb4c8f8c4accbe77a381775ba808fcb74ad64de0daf574",
+  "fat32_directory": "DENALI91",
+  "chunk_bytes": 2097152,
+  "index": {
+    "name": "CHUNKS.SHA",
+    "length": 267200,
+    "sha256": "9bd3ab0645b5ad919a9fee058cd0a93c5e117331014c63f1886dd2de41bf9bf1"
+  },
+  "files": {
+    "OS00.BIN": {
+      "window": "OS",
+      "offset": 0,
+      "length": 1073741824,
+      "root_offset": 1048576,
+      "chunk_start": 0,
+      "sha256": "43f2629224af2a12c146c64d033a9bdf323933657bbe59eaacef2fb488c8d97c",
+      "chunks": 512
+    },
+    "OS01.BIN": {
+      "window": "OS",
+      "offset": 1073741824,
+      "length": 1073741824,
+      "root_offset": 1074790400,
+      "chunk_start": 512,
+      "sha256": "a816b92b3b666530a3a440ef5e2621ac8f05e251bc14ebfec8f58484fae959de",
+      "chunks": 512
+    },
+    "OS02.BIN": {
+      "window": "OS",
+      "offset": 2147483648,
+      "length": 1073741824,
+      "root_offset": 2148532224,
+      "chunk_start": 1024,
+      "sha256": "c2ed68ab20d63285c582b7d5586b44a692dea403f2996b106b22488870bc4534",
+      "chunks": 512
+    },
+    "OS03.BIN": {
+      "window": "OS",
+      "offset": 3221225472,
+      "length": 1073741824,
+      "root_offset": 3222274048,
+      "chunk_start": 1536,
+      "sha256": "0f6ae161d9f5d6aa7398487b4967dbe5afdf0241e41138b5a610f7374291754e",
+      "chunks": 512
+    },
+    "OS04.BIN": {
+      "window": "OS",
+      "offset": 4294967296,
+      "length": 1073741824,
+      "root_offset": 4296015872,
+      "chunk_start": 2048,
+      "sha256": "8ada7ad365f004644980a346971794938e57f0273af1e4e0268668f0acc9c94d",
+      "chunks": 512
+    },
+    "OS05.BIN": {
+      "window": "OS",
+      "offset": 5368709120,
+      "length": 1073741824,
+      "root_offset": 5369757696,
+      "chunk_start": 2560,
+      "sha256": "5371fd7ea30e5cf5b02799bb3099e883fefaedbcb659fd563cfa9bbbae1002a5",
+      "chunks": 512
+    },
+    "OS06.BIN": {
+      "window": "OS",
+      "offset": 6442450944,
+      "length": 1073741824,
+      "root_offset": 6443499520,
+      "chunk_start": 3072,
+      "sha256": "573950ce6388f0e24ffae951a170cba772d410fab110257862311f008732d7b3",
+      "chunks": 512
+    },
+    "OS07.BIN": {
+      "window": "OS",
+      "offset": 7516192768,
+      "length": 1073741824,
+      "root_offset": 7517241344,
+      "chunk_start": 3584,
+      "sha256": "bb3601808bbfc3734428427c00a5e3b9eb305075394b38ffa70db51abfe22ae1",
+      "chunks": 512
+    },
+    "OS08.BIN": {
+      "window": "OS",
+      "offset": 8589934592,
+      "length": 1073741824,
+      "root_offset": 8590983168,
+      "chunk_start": 4096,
+      "sha256": "5ac190f07b2aadbab8860946c59c30b57690aa77bd8565dda760178fad95cda5",
+      "chunks": 512
+    },
+    "OS09.BIN": {
+      "window": "OS",
+      "offset": 9663676416,
+      "length": 1073741824,
+      "root_offset": 9664724992,
+      "chunk_start": 4608,
+      "sha256": "67574c56edfd7e8e3de206704d893a31e3a59d3cfd150c770d2c00721444d876",
+      "chunks": 512
+    },
+    "OS10.BIN": {
+      "window": "OS",
+      "offset": 10737418240,
+      "length": 1073741824,
+      "root_offset": 10738466816,
+      "chunk_start": 5120,
+      "sha256": "d51879bfbf58d710bd5044064d6f5db3f5b41b48e16cb8bce851fd24574d10d0",
+      "chunks": 512
+    },
+    "OS11.BIN": {
+      "window": "OS",
+      "offset": 11811160064,
+      "length": 1073741824,
+      "root_offset": 11812208640,
+      "chunk_start": 5632,
+      "sha256": "9fac9e1b90e220273914979ce1240a6b28770534cda77cb24e2ddc72735fa4c8",
+      "chunks": 512
+    },
+    "OS12.BIN": {
+      "window": "OS",
+      "offset": 12884901888,
+      "length": 1073741824,
+      "root_offset": 12885950464,
+      "chunk_start": 6144,
+      "sha256": "7e2fa7d877a3cb29b8ca1db6f2b676f867f9cabb0c64e55b8c1de674c9e2c01d",
+      "chunks": 512
+    },
+    "OS13.BIN": {
+      "window": "OS",
+      "offset": 13958643712,
+      "length": 434110464,
+      "root_offset": 13959692288,
+      "chunk_start": 6656,
+      "sha256": "1b45cd023a281d4df15c1b72bec973d17c58295346d626be6feef621d45871be",
+      "chunks": 207
+    },
+    "SYS00.BIN": {
+      "window": "SystemOS",
+      "offset": 0,
+      "length": 1073741824,
+      "root_offset": 14393802752,
+      "chunk_start": 6863,
+      "sha256": "14e433c2f4f64c642722904cf4db7d20deb569e7e808b8651df342c03e180102",
+      "chunks": 512
+    },
+    "SYS01.BIN": {
+      "window": "SystemOS",
+      "offset": 1073741824,
+      "length": 1073741824,
+      "root_offset": 15467544576,
+      "chunk_start": 7375,
+      "sha256": "f96d3a5fc7f63fcb616b9327f8ed55a62c4572844c23bf2d526cf10ccf5419e6",
+      "chunks": 512
+    },
+    "SYS02.BIN": {
+      "window": "SystemOS",
+      "offset": 2147483648,
+      "length": 775946240,
+      "root_offset": 16541286400,
+      "chunk_start": 7887,
+      "sha256": "ccc41ae7b5b6d5d7f7513cbbebfb4e90637dae129303607d9d173e3a4378bc27",
+      "chunks": 370
+    },
+    "APP00.BIN": {
+      "window": "App",
+      "offset": 0,
+      "length": 52428800,
+      "root_offset": 17317232640,
+      "chunk_start": 8257,
+      "sha256": "dce4486e4d8e380b32fff4500e10c60cd97ede2dccfa8a5e2b63f7a85d31a326",
+      "chunks": 25
+    },
+    "OS.VRT": {
+      "window": "OS.vroot",
+      "offset": 0,
+      "length": 112443392,
+      "root_offset": 17369661440,
+      "chunk_start": 8282,
+      "sha256": "29fa0df669a063a30395ae6cb8e8dc5505251c159276c394e0e4db1f2ae6c4b8",
+      "chunks": 54
+    },
+    "SYS.VRT": {
+      "window": "SystemOS.vroot",
+      "offset": 0,
+      "length": 22839296,
+      "root_offset": 17482907648,
+      "chunk_start": 8336,
+      "sha256": "8655ce8153ceabd7cdc1a85b73f4666d9f70d5e13e8dda356e0dedae64ae2e84",
+      "chunks": 11
+    },
+    "APP.VRT": {
+      "window": "App.vroot",
+      "offset": 0,
+      "length": 409600,
+      "root_offset": 17505976320,
+      "chunk_start": 8347,
+      "sha256": "bbc798cbad51a084cab873bdc5006693a3b50b1b9fb897250f94a11957df6a12",
+      "chunks": 1
+    },
+    "LAYOUT.BIN": {
+      "window": "LAYOUT.BIN",
+      "offset": 0,
+      "length": 4096,
+      "root_offset": 0,
+      "chunk_start": 8348,
+      "sha256": "f7be03262e9890a03ba87ecc126c3766f2c03ac5358694e641676ef2bbafd930",
+      "chunks": 1
+    },
+    "POLICIES.BIN": {
+      "window": "POLICIES.BIN",
+      "offset": 0,
+      "length": 1712,
+      "root_offset": null,
+      "chunk_start": 8349,
+      "sha256": "0887943a2d8599ff998967c8a8731f83c4c5ef0decbcc837b9dc7c614d0280ce",
+      "chunks": 1
+    }
+  },
+  "root_bytes": 17507024896,
+  "usb_bytes": 17504578160,
+  "private_key_included": false,
+  "usb_copy": false,
+  "surface_disk_written": false
+}

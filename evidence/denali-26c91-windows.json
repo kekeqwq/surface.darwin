@@ -1,0 +1,98 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "source_evidence_sha256": "8bafd9c92abdc15eb2a38e2d6e0d668c9b9a91c9f6f774913d29abdc1c8f3922",
+  "scope": "Unmodified 26C91 restore images. Local installation-owner signatures for VerifiedRoot.",
+  "volumes": {
+    "OS": {
+      "blocks": 3513856,
+      "bytes": 14392754176,
+      "image_sha256": "efda5932e82e16be774cc93f6fb75072dfc8033f44f2c4a7bcfd0ebc90679f02",
+      "header_sha256": "124fb32fda37be3936105d1cae6b0abfc8bc5dc47e0e3b2de78ed1212888f27c",
+      "table_sha256": "29fa0df669a063a30395ae6cb8e8dc5505251c159276c394e0e4db1f2ae6c4b8",
+      "verified_blocks": 3513856,
+      "volume_uuid": "f0e48403-5da1-4fcb-9a47-9eca8b7d9d5a"
+    },
+    "SystemOS": {
+      "blocks": 713728,
+      "bytes": 2923429888,
+      "image_sha256": "fb1c25bc24936addb7dbf524db6d57fb552abf5fdb4598d2631bbd28d5d2c4fc",
+      "header_sha256": "4525ffd965187851cc7364ce640287c83fd679b8b862ca19543c31c9566af886",
+      "table_sha256": "8655ce8153ceabd7cdc1a85b73f4666d9f70d5e13e8dda356e0dedae64ae2e84",
+      "verified_blocks": 713728,
+      "volume_uuid": "5d539b86-239c-47db-af3b-814ac7d54482"
+    },
+    "App": {
+      "blocks": 12800,
+      "bytes": 52428800,
+      "image_sha256": "dce4486e4d8e380b32fff4500e10c60cd97ede2dccfa8a5e2b63f7a85d31a326",
+      "header_sha256": "1aa47b513636ba42fdef066c7fe5daefcf0abd27238ef501b502dd465ba1c4c2",
+      "table_sha256": "bbc798cbad51a084cab873bdc5006693a3b50b1b9fb897250f94a11957df6a12",
+      "verified_blocks": 12800,
+      "volume_uuid": "8954ab8f-1ec7-4520-b41c-d1739b3e5597"
+    }
+  },
+  "trusted_public_key_sha256": "533d6b2a2499c78e9140e07ff4a3696aedbe8b2f751e25ff626c178a58ddd09b",
+  "vrootb01_sha256": "0887943a2d8599ff998967c8a8731f83c4c5ef0decbcc837b9dc7c614d0280ce",
+  "bytes_per_block": 4096,
+  "blocks_verified": 4240384,
+  "manifest_tool_sha256": "707d0a4d967c2e8ab381bf1cc7eb760ec72f348d450b187a2bffa47988379354",
+  "verification_tool_sha256": "ba0fa6ba818f51767ed064a4d1f0e385809d7308cc3a738dc29486ad39bd2a20",
+  "layout": "SHNGROOT v2",
+  "logical_bytes": 17507024896,
+  "layout_sha256": "f7be03262e9890a03ba87ecc126c3766f2c03ac5358694e641676ef2bbafd930",
+  "windows": [
+    {
+      "name": "OS",
+      "offset": 1048576,
+      "bytes": 14392754176,
+      "block": 512,
+      "flags": 1,
+      "sha256": "efda5932e82e16be774cc93f6fb75072dfc8033f44f2c4a7bcfd0ebc90679f02"
+    },
+    {
+      "name": "SystemOS",
+      "offset": 14393802752,
+      "bytes": 2923429888,
+      "block": 512,
+      "flags": 1,
+      "sha256": "fb1c25bc24936addb7dbf524db6d57fb552abf5fdb4598d2631bbd28d5d2c4fc"
+    },
+    {
+      "name": "App",
+      "offset": 17317232640,
+      "bytes": 52428800,
+      "block": 512,
+      "flags": 1,
+      "sha256": "dce4486e4d8e380b32fff4500e10c60cd97ede2dccfa8a5e2b63f7a85d31a326"
+    },
+    {
+      "name": "OS.vroot",
+      "offset": 17369661440,
+      "bytes": 112443392,
+      "block": 4096,
+      "flags": 3,
+      "sha256": "29fa0df669a063a30395ae6cb8e8dc5505251c159276c394e0e4db1f2ae6c4b8"
+    },
+    {
+      "name": "SystemOS.vroot",
+      "offset": 17482907648,
+      "bytes": 22839296,
+      "block": 4096,
+      "flags": 3,
+      "sha256": "8655ce8153ceabd7cdc1a85b73f4666d9f70d5e13e8dda356e0dedae64ae2e84"
+    },
+    {
+      "name": "App.vroot",
+      "offset": 17505976320,
+      "bytes": 409600,
+      "block": 4096,
+      "flags": 3,
+      "sha256": "bbc798cbad51a084cab873bdc5006693a3b50b1b9fb897250f94a11957df6a12"
+    }
+  ],
+  "apple_personalization": false,
+  "surface_execution": false,
+  "root_mounted": false,
+  "boot_verified": false
+}
