@@ -1,6 +1,6 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待写入 U 盘并实测 · Z30 · 从根因修复 T0SZ 切换导致的已签名 NULL 数据指针 PAC 失效，并附硬件自证面板
+## 已写入 U 盘、待 Surface 实测 · Z30 · 从根因修复 T0SZ 切换导致的已签名 NULL 数据指针 PAC 失效，并附硬件自证面板
 
 ### Z28 实机结论（[证据](evidence/denali-26c91-z28-live.json)，IMG_0352）
 
@@ -29,7 +29,8 @@ Z30 = Z29 的逻辑内容 + 内联汇编换行分隔修正（Z29 未在 Surface 
 ### Z30 构建与部署状态
 
 - [Z30 构建回执](evidence/denali-26c91-z30-build.json)：内核 sha256 `3bdcb8d2c11080c2411d5d86e879e9ce46468180a97308e276c32ba1a05979d5`（142868480 字节），bundle 目录 `boot-qrxmviy4`，bundle sha256 `bd93790aef2f7de428b5c8e353cf756a145c3e676f401ad1f5a41fe5b88cf0c4`。
-- 当前 U 盘状态：U 盘里暂存的是未上机的 Z29（[Z29 介质回执](evidence/denali-26c91-z29-usb.json)，sha256 `8a92694d3391f15ed203b95903e7ff559cee8c05557d5cd7a62fd792ba3178ea`，已只读弹出）。需要把 SanDisk 重新插回 Mac 后执行 `check-base` + `deploy` 写入 Z30 并只读弹出；U 盘写入前不要在 Surface 上选 Z29 启动项测试。
+- 当前 U 盘状态：**Z30 已只读写入 SanDisk 并自动弹出**（[Z30 介质回执](evidence/denali-26c91-z30-usb.json)，sha256 `5e25cebdbf420e1829eac11e195ef323f92cbe6d47a0530925cf9b261959ce94`）。回执确认 `title = Z30 - macOS 27.3.1 Recovery - internal NVMe read only`、`ejected: True`、`internal_writes_enabled: False`、`autoboot: False`、`paths_checked = 8`（7 个完整文件摘要重读校验通过，含 `SYSTEM01.BIN` 共 8 路径核对）；U 盘内原有的 Z29 启动文件与旧备份共 10 个退休文件已全部清理，payload 目录只剩 `Z30Boot.efi` 与 `Z30Kernel.macho`（含 `.adt`、`.trustcache`）等 Z30 文件，手动启动项只有 Z30 一个。
+- 部署过程备注：`check-base` 通过后首次 `deploy` 在重挂载 FAT32 分区时遇到 Disk Arbitration 延迟——挂载返回后 `diskutil list -plist external physical` 里的 `VolumeUUID` 尚未恢复（原固定 `sleep(2)` 不够），导致 `guard()` 里的 `find_target()` 报 `known external DENALIP2 absent or ambiguous`。首次中断发生在写盘前（重跑后完成 staging）；staging 后 `prune` 入口的 `guard()` 再次撞上同一窗口。已将 `tools/denali_26c91_transfer_readback.py` 的 `switch()` 固定等待改为最长 60 秒轮询 `usb.find_target()` 直到 UUID 恢复再执行 `guard()`，随后运行 `Z30 finish-readback` 一次性完成退休清理、切回只读、全量摘要重读与自动弹出（`Disk disk4 ejected`）。三星内盘全程未连接写入，写盘工具只操作 SanDisk。
 
 ### Z30 面板判读表
 
@@ -47,7 +48,7 @@ Z30 = Z29 的逻辑内容 + 内联汇编换行分隔修正（Z29 未在 Surface 
 
 `MFLG` 位含义：`0x1` 当前 `TCR` 重签名 == 存储 `x16`；`0x2` `T0SZ=26` 重签名 == 存储 `x16`；`0x4` 至少找到一个 `salt16`；`0x8` `pmap_init` 自测完成标记在；`0x10` 硬件自测 `V26 != V25`（`pacda` 受 `T0SZ` 影响实锤）；bits 8–15 为 `salt16` 匹配个数；`0x10000` 实时 `APDAKeyLo` 等于 `native_pac_keys[4]`；`0x20000` 未观测到 `APDAKey` 运行中变化。
 
-**上机操作步骤（待 Z30 写入 U 盘后执行）**：选 **`Z30 - macOS 27.3.1 Recovery - internal NVMe read only`**，短按电源确认，下一次提示按 **M**。面板停住约 15 秒无变化后拍完整 19 行（正对屏幕，保证第 2–6 行与第 13、14 行数字清晰；**不要选 U 盘菜单里残留的 Z29 项**，Z30 部署时会自动退休旧项）。若顺利进入恢复界面则拍界面，并打开“磁盘工具 → 显示所有设备”拍设备列表（内盘仍只读，先不要抹掉/分区）。
+**上机操作步骤（Z30 已写入 U 盘并弹出，可直接上机）**：把 SanDisk 从 Mac 拔下插到 Surface，在菜单里选 **`Z30 - macOS 27.3.1 Recovery - internal NVMe read only`**（U 盘上旧的 Z29 项已在部署时退休清理，正常不会出现在菜单中；万一列表里还看到旧的 Z29 条目请不要选），短按电源确认，下一次提示按 **M**。面板停住约 15 秒无变化后拍完整 19 行（正对屏幕，保证第 2–6 行与第 13、14 行数字清晰）。若顺利进入恢复界面则拍界面，并打开“磁盘工具 → 显示所有设备”拍设备列表（内盘仍只读，先不要抹掉/分区）。
 
 ## 已实测 · Z28 · 捕获 launchd 路径与 host_priv 端口标签 PAC 认证失败（IMG_0352 已出结果，判读表留档）
 

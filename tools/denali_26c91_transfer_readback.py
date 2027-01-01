@@ -32,8 +32,17 @@ def switch(whole,part,guard,writable):
     guard()
     print(usb.disk('mount',*(() if writable else ('readOnly',)),part).decode().strip(),flush=True)
     # Disk Arbitration may return from mount before the FAT volume UUID
-    # reappears in the physical disk list. Keep the full identity checks.
-    time.sleep(2)
+    # reappears in the physical disk list. Keep the full identity checks,
+    # and poll until the UUID is visible again before running guard().
+    deadline = time.time() + 60
+    while True:
+        try:
+            if usb.find_target() == (whole, part):
+                break
+        except Exception:
+            pass
+        require(time.time() < deadline, 'FAT volume UUID did not reappear after mount')
+        time.sleep(0.5)
     guard()
     return usb.mounted(whole,part,writable)
 
