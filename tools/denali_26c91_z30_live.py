@@ -52,15 +52,15 @@ subcache .05 at slide-0 VAs):
   array `[x19+0x108]` (count in `[x19+0x114]` = N) into a freshly
   allocated buffer:
       0x193EC4698: bl 0x193A625B8  -> `WTF::fastMalloc(N*8)` (bmalloc;
-              returns the allocation WITHOUT zeroing it for the small
-              bucket used here)
+              the small-object path (< 0x1B0) does NOT zero the block;
+              the caller is responsible for initialization)
       0x193EC469C: x23 = ret; 0x193EC46A0: x24 = x23 + 8 (element area)
       0x193EC46A4: str w10(N), [x23] (count header at byte 0)
       0x193EC46B0: bl 0x19806E210  -> GOT stub -> `_bzero(x24, N*8)`
               (chained-relocated GOT slot 0x0000055EAA30 = 0x1855EAA30,
               standard `dc zva` + `stnp` zero-fill implementation; the
-              small-length path `0x1855EAB40` stores byte/word loops -
-              both zero correctly)
+              small-length path `0x1855EAB40` uses byte/word `str`/`strb`
+              loops - both paths zero correctly)
       0x193EC4708: ldr x0, [x24, x27, lsl #3]   (old slot value)
       0x193EC470C: str x1, [x24, x27, lsl #3]   (new retained pointer)
       0x193EC4710: cbnz x0, 0x193EC5308
@@ -68,12 +68,25 @@ subcache .05 at slide-0 VAs):
       0x193EC530C: ldadd w8, w8, [x0]   <-- FAULT: x0 = 0x00002B01DB180E18
   The only incoming branch into the fault block is `0x193EC4710`.
   The allocated element area WAS explicitly zero-filled via `_bzero`
-  before the loop, and no other thread/branch writes the same slots in
-  between; yet the old-slot load returned the garbage value
-  0x00002B01DB180E18. This is NOT a JSC C++ logic bug (identical binary
-  runs on real Macs) - the stale read is a userspace memory-state
-  anomaly on the Denali board, most plausibly in the newly-allocated
-  bmalloc block's page or the `_bzero` store path.
+  before the loop (length = N*8 bytes = exactly the element area,
+  verified: x9 = x10*8 at 0x193EC4690, x0 = x9+8 at 0x193EC4694,
+  bl bzero at 0x193EC46B0). No other thread/branch writes the same
+  slots between the bzero call and the loop. Yet the old-slot load
+  returned garbage value 0x00002B01DB180E18. This is NOT a JSC C++
+  logic bug (identical binary runs on real Macs) - the stale read is
+  a userspace memory-state anomaly on the Denali board. Two candidate
+  mechanisms:
+    (a) bmalloc metadata corruption: the free-list pointer for the
+        small-size class was stale, causing a double-allocation; the
+        "fresh" block is actually shared with another live object that
+        a concurrent JSC helper thread is writing.
+    (b) DC ZVA silent failure: on X1E, if the page mapping was
+        corrupted (TLB stale, wrong memory type, or the page was
+        not actually backed by DRAM), `dc zva` could have no effect
+        and the bzero stores would be lost.
+  Both are consistent with the observation that the bzero call
+  completed normally (no exception, no kernel fault) but the
+  subsequent read returned non-zero garbage.
 
 Why JSC runs in PID 1:
   launchd's 11 direct `LC_LOAD_DYLIB` deps (libSystem, libobjc, libc++,
@@ -607,12 +620,16 @@ def observed():
                 ],
             },
             'fault_site_dataflow': {
-                'allocation_call': '0x193EC4698 bl 0x193A625B8 (WTF::fastMalloc(N*8); bmalloc, no zero-init)',
+                'allocation_call': '0x193EC4698 bl 0x193A625B8 (WTF::fastMalloc(N*8); bmalloc small-object path does NOT zero)',
                 'count_header': '0x193EC46A4 str w10(N), [x23] (byte 0 of allocation)',
                 'element_area': 'x24 = x23 + 8',
                 'zero_fill_call': '0x193EC46B0 bl 0x19806E210 (GOT stub) -> _bzero(x24, N*8)',
+                'bzero_length_proof': ('x9 = x10*8 at 0x193EC4690; x0 = x9+8 at 0x193EC4694; '
+                                      'bzero(target=x24=x23+8, length=x9=N*8). The count header '
+                                      '(4 bytes at [x23]) is intentionally NOT zeroed. '
+                                      'The N*8 element bytes ARE zeroed. Length is correct.'),
                 'bzero_impl': ('0x1855EAA30 in dyld_shared_cache_arm64e.01: large path uses dc zva '
-                               'zero-blocks aligned to 64 bytes + stnp q0,q0 tail; small path '
+                               '64-byte zero-blocks + stnp q0,q0 tail; small-length path '
                                '0x1855EAB40 uses str/strb loops; both zero correctly'),
                 'bzero_got_chain': (f'GOT slot 0x{BZERO_STUB_GOT_SLOT:X} raw value '
                                     f'0x{BZERO_GOT_TARGET_RAW:016X} = chained relocation '
@@ -625,8 +642,16 @@ def observed():
                 'follow_up': ('0x193EC5310 cmp w8, #0x2; b.ne 0x193EC4714; '
                               '0x193EC5318 bl 0x193A73D20 (WTF::StringImpl::destroy) only when '
                               'refcount reaches 2->0 path'),
-                'x0_value': '0x00002B01DB180E18 (old slot read after explicit _bzero of count*8 bytes; '
-                            'stale/uninitialized content - NOT a JSC logic bug)',
+                'x0_value': ('0x00002B01DB180E18 (old slot read after explicit _bzero of N*8 bytes; '
+                             'stale content - NOT a JSC logic bug)'),
+                'candidate_mechanisms': [
+                    ('bmalloc metadata corruption: the small-size-class free-list pointer was '
+                     'stale, causing a double-allocation; the "fresh" block is actually shared '
+                     'with another live object that a concurrent thread is writing'),
+                    ('DC ZVA silent failure: on X1E, if the page mapping was corrupted '
+                     '(stale TLB, wrong memory type, or page not backed by DRAM), dc zva '
+                     'could have no effect and the bzero stores would be lost'),
+                ],
             },
             'unhandled_user_abort_count': CNT,
             'max_far': f'0x{((FAR_HI) << 32) | FAR_LO:016X}',

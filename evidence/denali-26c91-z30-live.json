@@ -113,17 +113,22 @@
       ]
     },
     "fault_site_dataflow": {
-      "allocation_call": "0x193EC4698 bl 0x193A625B8 (WTF::fastMalloc(N*8); bmalloc, no zero-init)",
+      "allocation_call": "0x193EC4698 bl 0x193A625B8 (WTF::fastMalloc(N*8); bmalloc small-object path does NOT zero)",
       "count_header": "0x193EC46A4 str w10(N), [x23] (byte 0 of allocation)",
       "element_area": "x24 = x23 + 8",
       "zero_fill_call": "0x193EC46B0 bl 0x19806E210 (GOT stub) -> _bzero(x24, N*8)",
-      "bzero_impl": "0x1855EAA30 in dyld_shared_cache_arm64e.01: large path uses dc zva zero-blocks aligned to 64 bytes + stnp q0,q0 tail; small path 0x1855EAB40 uses str/strb loops; both zero correctly",
+      "bzero_length_proof": "x9 = x10*8 at 0x193EC4690; x0 = x9+8 at 0x193EC4694; bzero(target=x24=x23+8, length=x9=N*8). The count header (4 bytes at [x23]) is intentionally NOT zeroed. The N*8 element bytes ARE zeroed. Length is correct.",
+      "bzero_impl": "0x1855EAA30 in dyld_shared_cache_arm64e.01: large path uses dc zva 64-byte zero-blocks + stnp q0,q0 tail; small-length path 0x1855EAB40 uses str/strb loops; both zero correctly",
       "bzero_got_chain": "GOT slot 0x1C1920160 raw value 0x80140000055EAA30 = chained relocation (cache base 0x180000000 + offset 0x055EAA30)",
       "deref_loop": "0x193EC46D4..0x193EC4720: per slot, load new x1=[x25], retain x1 (ldadd +2 variants), ldr x0,[x24, x27, lsl #3] (old value), str x1, [x24, x27, lsl #3], cbnz x0, 0x193EC5308",
       "only_incoming_branch_to_fault_block": "0x193EC4710 cbnz x0, 0x193EC5308",
       "fault_insn": "0x193EC5308 mov w8, #-2; 0x193EC530C ldadd w8, w8, [x0]  (refcount decrement)",
       "follow_up": "0x193EC5310 cmp w8, #0x2; b.ne 0x193EC4714; 0x193EC5318 bl 0x193A73D20 (WTF::StringImpl::destroy) only when refcount reaches 2->0 path",
-      "x0_value": "0x00002B01DB180E18 (old slot read after explicit _bzero of count*8 bytes; stale/uninitialized content - NOT a JSC logic bug)"
+      "x0_value": "0x00002B01DB180E18 (old slot read after explicit _bzero of N*8 bytes; stale content - NOT a JSC logic bug)",
+      "candidate_mechanisms": [
+        "bmalloc metadata corruption: the small-size-class free-list pointer was stale, causing a double-allocation; the \"fresh\" block is actually shared with another live object that a concurrent thread is writing",
+        "DC ZVA silent failure: on X1E, if the page mapping was corrupted (stale TLB, wrong memory type, or page not backed by DRAM), dc zva could have no effect and the bzero stores would be lost"
+      ]
     },
     "unhandled_user_abort_count": 1,
     "max_far": "0x00002B01DB180E18",
