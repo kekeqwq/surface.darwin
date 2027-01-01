@@ -20,6 +20,31 @@
 - 轨迹与 Z27 对比：Z30 `CALLS=0x164`（356，Z27 为 355）、`SVC=0x1A3`（419，Z27 为 418）、`OTHER EC=0x24000379`（`last_ec=0x24`、`other_count=0x379`）、`MIB=0x000100A8`、`QUERIES=16`、`PID1 BSD=0x004A0000`（`mprotect(74)` err 0，与 Z27 完全一致）、`LAST ERR=0x02170005`、`REGION=0x01260000`；Z30 `I BLOCK=0xE`（Z27 为 0xF，少一次只读块操作）。Z30 第 1 行 panic 位置 `0x052F1BA4`（`_proc_prepareexit.cold.2`）不同于 Z27 的 `0x052F2500`（`_exit_with_reason` 冷路径家族），为同一 PID-1 退出 panic 在 Z30 内核构建中的不同内联冷路径。
 - 内盘安全：三星 NVMe 全程只读（`SSD/WHOLE/BSD/ACCESS` 均 0，`I BLOCK 0xE`），恢复界面/磁盘工具/安装器**仍未到达**。
 
+### 第二次启动对照（IMG_0354，同一 Z30 内核）
+
+**IMG_0354（[证据](evidence/denali-26c91-z30-live.json) `IMG_0354` 节点，source sha256 `35ca871a…`）：**
+同一部署内核（`3bdcb8d2…`）的第二次启动，`PANIC CALL 052F1BA4 FORMAT 002805D1` 与第一次完全一致
+（同一 `proc_prepareexit` 冷路径），但用户态故障点**完全不同**：
+
+| 字段 | 第一次（IMG_0353） | 第二次（IMG_0354） |
+| --- | --- | --- |
+| 步骤标签 | `S240` | `S237`（同一 INIT EXEC RETURNED 阶段的构建特定编号） |
+| 最后用户 PC | `0x0000000193EC530C` | `0x000000018D7593D0` |
+| 所在库 | JavaScriptCore（`.05`） | CoreNLP（PrivateFramework，`.03`，`0x18d6e9000 -> 0x18d8050c0`） |
+| 指令 | `ldadd w8, w8, [x0]`（引用计数递减） | `sub x19, x19, #8`（dealloc 保留链表步进，callee `0x18D759338` 做 `ldr x0,[x1]; cbz; bl 0x19006CCF0`=`ldadd` retain） |
+| 最后 FAR | `0x00002B01DB180E18` | `0x0000510104A14E18` |
+| ESR / codes[0] | `0x92000004` / 1 | `0x92000004` / 1（相同） |
+| CALLS / SVC | `0x164` / `0x1A3` | `0x163` / `0x1A2`（各少一次） |
+| ERP | `0x95598570` | `0x8F892740`（`p_exit_reason` 内核指针每次启动不同） |
+| I BLOCK | `0xE` | `0xE`（相同） |
+
+**结论：故障非确定性。** 两次启动的故障签名完全相同（stale 指针的 retain/`ldadd`、
+`DABORT_EL0` 零级转换故障、`KERN_INVALID_ADDRESS`、`SIGSEGV` → PID 1 panic），
+但落点框架不同（JSC DFG vs CoreNLP），FAR 不同。这排除了"某个特定函数写坏指针"的
+单点 bug 假设，指向**共享内存子系统异常**：bmalloc 分配块 stale/aliased（双分配），
+或 X1E 上 `dc zva` / 页映射故障导致新分配内存未真正清零。与 Z31 候选 (a)
+"用户态遥测 bmalloc 页状态 + `_bzero` 读回验证"直接对应。
+
 ### 下一步（Z31 候选）
 
 1. **用户态内存状态采集**：在 PID 1 的 `JSC::DFG::Plan::finalize()` 故障点前加遥测行，打印 `x23`（`fastMalloc` 返回的分配基址）周围 16 字节、`_bzero` 完成后同函数内的槽值读回（逐槽比对是否真为 0），以及 bmalloc zone/页状态，以区分「分配时未清零」vs「`_bzero` 存储路径失效」。

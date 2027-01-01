@@ -175,6 +175,37 @@ Internal Samsung NVMe stayed read-only throughout (SSD/WHOLE/BSD/ACCESS
 all 0, I BLOCK 0xE is the read-only block count, identical in shape to
 Z27's 0xF with one fewer observed block operation).
 
+Second boot of the SAME Z30 kernel (IMG_0354, build/z31-photo/source.jpg,
+sha256 35ca871a...): launchd died at a DIFFERENT userspace site -
+CoreNLP (PrivateFramework, subcache .03, VA range 0x18D6E9000..0x18D8050C0):
+  last FAR  = 0x0000510104A14E18 (lo32 0x04A14E18, hi32 0x00005101)
+  last ESR  = 0x92000004 (same DABORT_EL0/DFSC-4 as first boot)
+  last user PC = 0x000000018D7593D0 = CoreNLP dealloc-loop
+      `sub x19, x19, #8; mov x0, x20; mov x1, x19; bl 0x18D759338`
+      (0x18D759338: `ldr x0, [x1]; cbz x0, skip; bl 0x19006CCF0` = ldadd
+       retain at 0x19006CCF0; the loop steps a linked list down by 8
+       and retains each node)
+      This is a RETAIN-list-walk in CoreNLP teardown: it retained garbage
+      0x0000510104A14E18 and the ldadd deref faulted.
+  Same exit-reason fields as first boot: NS=2, CLO=0xB, CSF=0x22014A01,
+  RV/GST=0xB, ERP=0x8F892740 (different from first boot's 0x95598570 -
+  the p_exit_reason kernel pointer varies per boot), LEN=4, LAUNCHD.
+  Trajectory: CALLS=0x163 (355), SVC=0x1A2 (418) - ONE FEWER launch
+  call and SVC than first boot; I BLOCK=0xE.
+  S237 step tag on the top row (vs S240 first boot): the Z30 kernel
+  prints a 3-digit step number that this build labels 237 at this
+  point (S237 = INIT EXEC RETURNED stage).
+  No FAULT/PAC rows - T0SZ fix still holds.
+
+Conclusion across both boots: the launchd userspace SIGSEGV is
+NON-DETERMINISTIC - it lands in different frameworks (JSC DFG on
+boot 1, CoreNLP on boot 2) at different addresses each time, all
+with the same signature (ldadd/retain of a stale pointer, DABORT_EL0
+translation-fault level 0, KERN_INVALID_ADDRESS). This is consistent
+with a shared memory-subsystem anomaly (stale/aliased bmalloc blocks,
+or a DC ZVA / page-mapping fault on X1E) affecting arbitrary user
+allocations during early launchd bootstrap, not a single code bug.
+
 Next step (Z31 candidate): capture who zero-fills / maps the bmalloc
 page backing the `fastMalloc` result and who loads JSC into PID 1:
   (a) add a userspace telemetry row that dumps the bmalloc zone /
@@ -736,13 +767,43 @@ def observed():
         'installer_ui_observed': False,
         'disk_utility_observed': False,
         'samsung_media_sample_available': False,
+        'IMG_0354': {
+            'source': 'operator-supplied second boot of the same Z30 kernel',
+            'source_local_copy': 'build/z31-photo/source.jpg',
+            'source_sha256': '35ca871ac90845cc2dad0e406144f2c8334f395726cc2538b44324970af0bccd',
+            'note': ('Second boot of identical Z30 kernel.macho (sha 3bdcb8d2...). Different userspace '
+                     'fault site: CoreNLP dealloc retain-list walk, NOT JSC DFG. No FAULT/PAC rows. '
+                     'S237 step tag (vs S240 first boot) - same INIT EXEC RETURNED stage, build-specific label.'),
+            'fault': {
+                'last_user_pc': '0x000000018D7593D0',
+                'library': '/System/Library/PrivateFrameworks/CoreNLP.framework/Versions/A/CoreNLP',
+                'subcache': 'dyld_shared_cache_arm64e.03',
+                'va_range': '0x18d6e9000 -> 0x18d8050c0',
+                'instruction': 'sub x19, x19, #8 (retain-list walk, bl callee 0x18D759338 does ldr x0,[x1]; cbz; bl 0x19006CCF0 = ldadd retain)',
+                'last_far': '0x0000510104A14E18',
+                'esr': '0x92000004',
+                'codes0': 1,
+                'uu_exception': 1,
+                'calls': 0x163,
+                'svc': 0x1A2,
+                'i_block': 0xE,
+            },
+        },
+        'non_deterministic_fault': True,
+        'fault_signature_across_boots': (
+            'Same signature (retain/ldadd of stale pointer, DABORT_EL0 DFSC-4, KERN_INVALID_ADDRESS) '
+            'at DIFFERENT frameworks each boot: JSC::DFG::Plan::finalize (boot 1, FAR 0x00002B01DB180E18, '
+            'PC 0x193EC530C) vs CoreNLP dealloc-list walk (boot 2, FAR 0x0000510104A14E18, PC 0x18D7593D0). '
+            'Points to a shared memory-subsystem anomaly (stale/aliased bmalloc blocks or DC ZVA / page '
+            'mapping fault on X1E), not a single code bug.'),
         'limits': (
-            'Panel transcribed from operator photo with C-template byte simulation; row 13 UCD '
+            'Panels transcribed from operator photos with C-template byte simulation; row 13 UCD '
             '(uu_code) exact hex not confirmed due to the denali_hex4 80-byte rodata overflow '
             'gluing the value to the next literal (non-critical: KRC=1 / UEX=1 pin the class). '
             'JSC slide=0 proven by LC_FUNCTION_STARTS + adrp target membership, not by a '
-            'runtime shared_region print. No Samsung internal media access performed '
-            '(SSD/WHOLE/BSD/ACCESS all 0).'),
+            'runtime shared_region print. CoreNLP function symbol not in the shared .19 symtab '
+            '(stripped); identified by subcache VA range + .map library entry. '
+            'No Samsung internal media access performed (SSD/WHOLE/BSD/ACCESS all 0).'),
     }
 
 
