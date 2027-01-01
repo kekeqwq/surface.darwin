@@ -462,6 +462,12 @@ VERSIONS = {
     'Z28': ('Z28', ROOT/'evidence/denali-26c91-z27-usb.json', media.WORK/'boot-lkea2086/usb-readback.json',
             'c2d728ad12f77fed7b5b39b8f56ceffec91dea0bce36d17b1700071b9876277b',
             'boot-lw02p58d', '61c0559a684689b4e2b9dbfd9c7789e56b4e9375698c5a9fde32fc1cedf21b8d'),
+    'Z29': ('Z29', ROOT/'evidence/denali-26c91-z28-usb.json', media.WORK/'boot-lw02p58d/usb-readback.json',
+            '4c47e57f9f1e4586ae6d63a8f9bd1443fa3376b8b73a9d1cf3853e7def28471e',
+            'boot-l3d_dz82', 'fc25e0a7b5213643688e1d370d23e13deebe47a109e499d3bd4e7a76693c111f'),
+    'Z30': ('Z30', ROOT/'evidence/denali-26c91-z29-usb.json', media.WORK/'boot-l3d_dz82/usb-readback.json',
+            '8a92694d3391f15ed203b95903e7ff559cee8c05557d5cd7a62fd792ba3178ea',
+            'boot-qrxmviy4', 'bd93790aef2f7de428b5c8e353cf756a145c3e676f401ad1f5a41fe5b88cf0c4'),
 }
 
 

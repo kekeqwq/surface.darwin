@@ -1,0 +1,206 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "tag": "Z28",
+  "menu": "Z28 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "4c47e57f9f1e4586ae6d63a8f9bd1443fa3376b8b73a9d1cf3853e7def28471e",
+  "kernel_sha256": "79e18f60f05e7036adb466a46e7ede8d7178bba0faf8db9db150354ad3b714f2",
+  "build_evidence_sha256": "6258379a1bc059951ca97dfd366ee5587db5980aff101e2511bc235f53edb3f1",
+  "internal_writes_enabled": false,
+  "IMG_0352": {
+    "source": "operator-supplied HEIC attachment decoded via ffmpeg default EXIF autorotation",
+    "source_local_copy": "build/z28-photo/source.jpg (upright JPEG, EXIF orientation applied once)",
+    "rectified_working_files": [
+      "build/z28-photo/rect2x.png",
+      "build/z28-photo/hi_rows16.png",
+      "build/z28-photo/hi_rows912.png",
+      "build/z28-photo/row18_tall.png"
+    ],
+    "pixels": [
+      1440,
+      1080
+    ],
+    "source_sha256": "46cc5c12636068d8231f380f2fa0c9ab1832a686fe77cfb015c747b405bcfad3",
+    "packet_decoded": false,
+    "note": "Perspective-rectified at native 2x sampling and read from sharp crops; cross-checked with C template byte simulation and register invariants (x8 = 0x61BD + io_bits = 0x63D6, KHI/IOLP/KOBJ x16 fields, bl return sites)."
+  },
+  "panel_rows": [
+    " S240  INIT EXEC RETURNED       IO 00000011    IRQ 00001C84    INFO 00000005    ",
+    " FAULT   PC 0495B118   LR 0495B154   ESR 72000002                               ",
+    " PAC  PORT 00000219 TYPE 0C8C2F90 IOB  00000000 KOBJ 00000000                   ",
+    " PAC  X17  C995B060 X8   000063D6 SCTL FC547990 CPSR 80400204                   ",
+    " CALL04958790 0495F824 04B8D1A4 052C9C88 04B90874                               ",
+    " PAC  KHI  007BE440 IOLP 00000000 X1   0000000A STG  00000005                   ",
+    " PAC  SP   0C02CCB0 FP   0C02CC00 X10  80000002 X3   0C02CC60                   ",
+    " GOP      00000000 STAGE    0000000A SURFACE  00000000 DT START 00010001        ",
+    " SAM BUS  00000001 PID1     00000005 PROBE    01010001 PM       04000000        ",
+    " EXEC     20010000 CALLS    00000153 ROLES    00000001 FRAMES   00000000        ",
+    " SAMPLE   00000000 SVC      00000174 OTHER EC 24000201 PID1 BSD 00210002        ",
+    " LAST ERR 00210002 REGION   01260000 SPAWN    00000000 SP ERR   00000000        ",
+    " QUERY    0A000000 MIB      000100A8 NODE     000000A8 QUERIES  00000010        ",
+    " STK  EVT 00000079  CNT 00000000  OK  00000000  RST 00000000                    ",
+    " BSN  RHI  0041B140 RLO  00000000 SHI  00000040 CNT  0000007B                   ",
+    " AES      00000001 KAT      00000001 INTERFACE00000001 REGISTER 00000001        ",
+    " SSD      00000000 WHOLE    00000000 BSD      00000000 ACCESS   00000000        ",
+    " DEFAULTS 00000001 APPLE4   00000002 IMAGE4   00000002 AES WAIT 00000004        ",
+    " A WAIT   04000000 A BLOCK  00000001 I WAIT   04000019 I BLOCK  0000000F        "
+  ],
+  "header": {
+    "step": 240,
+    "label": "INIT EXEC RETURNED",
+    "io": 17,
+    "irq": 7300,
+    "info": 5
+  },
+  "launchd_exit_observed": false,
+  "exit_magic_present": false,
+  "fault": {
+    "row1_raw": " FAULT   PC 0495B118   LR 0495B154   ESR 72000002",
+    "pc_offset": "0x0495B118",
+    "pc_va": "0xfffffff00b95f118",
+    "instruction_word": "0xdac11a30",
+    "instruction": "autda x16, x17",
+    "pc_symbol": {
+      "symbol": "_ipc_port_lock_check_aligned",
+      "symbol_va": "0xfffffff00b95f0c4",
+      "offset_in_symbol": "0x54"
+    },
+    "lr_offset": "0x0495B154",
+    "lr_symbol": {
+      "symbol": "_ipc_port_lock_check_aligned",
+      "symbol_va": "0xfffffff00b95f0c4",
+      "offset_in_symbol": "0x90"
+    },
+    "esr": "0x72000002",
+    "esr_ec": "0x1C",
+    "esr_ec_name": "ESR_EC_PAC_FAIL",
+    "esr_key_field": 2,
+    "esr_key_name": "DA (ptrauth_key_process_independent_data / APDAKey)",
+    "panic_path": "handle_pac_fail() in sleh.c (PAC failure from kernel with DA key while authing x16, FPAC enabled) -> panic_with_thread_kernel_state() (sleh.c:637) -> denali_abort_line() + denali_fault_state(); not proc_handle_critical_exit",
+    "function_bl_targets_from": {
+      "_ipc_port_lock_check_aligned.cold.1": [
+        "0x495b160"
+      ],
+      "_ipc_port_lock_check_aligned.cold.2": [
+        "0x495b144"
+      ],
+      "_waitq_held": [
+        "0x495b150"
+      ],
+      "_waitq_lock": [
+        "0x495b0ec"
+      ],
+      "_zone_id_require_aligned": [
+        "0x495b0e4"
+      ]
+    }
+  },
+  "operands": {
+    "x0_full_note": "ldp x0, x16, [x19] loaded io_bits (low32) and io_references (high32); only low32 printed on row 2 PORT",
+    "x0_low32_io_bits": "0x00000219",
+    "io_type": 25,
+    "io_type_name": "IKOT_HOST_PRIV",
+    "io_state": 2,
+    "io_state_name": "IO_STATE_IN_SPACE_IMMOVABLE",
+    "io_filtered": 0,
+    "label_io_label_lock_byte": 0,
+    "x2_low32_type": "0x0C8C2F90",
+    "x1_low32": "0x0000000A",
+    "x8_salt": "0x000063D6",
+    "salt16_expected": "0x61BD (ptrauth_string_discriminator(\"ipc_object.iol_pointer\")) + 0x219 = 0x63D6",
+    "x16_iol_pointer_full": "0x007BE44000000000",
+    "x16_low38_address_bits": 0,
+    "x16_pac26": "0x1EF91",
+    "x16_interpretation": "PAC-signed NULL pointer (38-bit kernel VA address bits [37:0] all zero, T1SZ_BOOT=26)",
+    "x17_modifier_low32": "0xC995B060",
+    "x17_modifier_note": "x17 = bfi(port, 0x63D6, #48, #16) so x17 low32 = port bits [31:0] = 0xC995B060 and salt16 in [63:48] = 0x63D6",
+    "sctlr_el1": "0xFC547990",
+    "cpsr": "0x80400204 (EL1h kernel mode)",
+    "sp_lo32": "0x0C02CCB0",
+    "fp_lo32": "0x0C02CC00",
+    "x10_lo32": "0x80000002",
+    "x3_lo32": "0x0C02CC60",
+    "t1sz_boot": 26,
+    "kernel_va_bits": 38
+  },
+  "call_chain": [
+    {
+      "offset": "0x04958790",
+      "symbol": "_ipc_object_copyout",
+      "symbol_va": "0xfffffff00b95c6ac",
+      "offset_in_symbol": "0xe4"
+    },
+    {
+      "offset": "0x0495F824",
+      "symbol": "_ipc_port_copyout_send",
+      "symbol_va": "0xfffffff00b9637dc",
+      "offset_in_symbol": "0x48"
+    },
+    {
+      "offset": "0x04B8D1A4",
+      "symbol": "_mach_syscall",
+      "symbol_va": "0xfffffff00bb90ff0",
+      "offset_in_symbol": "0x1b4"
+    },
+    {
+      "offset": "0x052C9C88",
+      "symbol": "_sleh_synchronous",
+      "symbol_va": "0xfffffff00c2cd5f8",
+      "offset_in_symbol": "0x690"
+    },
+    {
+      "offset": "0x04B90874",
+      "symbol": "_arm64_ipi_test",
+      "symbol_va": "0xfffffff00bb94784",
+      "offset_in_symbol": "0xf0"
+    }
+  ],
+  "call_chain_source_path": "EL0 Mach trap -> _sleh_synchronous (0x52C9C88) -> _mach_syscall (0x4B8D1A4) -> _ipc_port_copyout_send (0x495F824) -> _ipc_object_copyout (0x4958790, return after bl _ipc_port_lock_check_aligned) -> _ipc_port_lock_check_aligned+0x54 autda x16, x17 inside inlined ip_label_get / __io_label_validate (ipc_object.h:396)",
+  "trajectory": {
+    "exec_stage": "0x20010000",
+    "launch_calls": 339,
+    "svc_count": 372,
+    "other_ec_packed": "0x24000201",
+    "last_ec": "0x24 (ESR_EC_DABORT_EL0)",
+    "other_count": 513,
+    "queries": 16,
+    "query_stage": "0x0A000000",
+    "query_mib": "0x000100A8",
+    "query_node": "0xA8",
+    "last_bsd_packed": "0x00210002",
+    "last_bsd_number": 33,
+    "last_bsd_name": "access",
+    "last_bsd_error": 2,
+    "last_bsd_error_name": "ENOENT",
+    "region": "0x01260000",
+    "spawn": 0,
+    "comparison_with_z27": "Z27 stopped after sysctl #16 with mprotect(74) err 0 and SIGSEGV (CALLS 0x163=355, SVC 0x1A2=418, other_count 0x379=889). Z28 ran fewer counted calls (CALLS 0x153=339, SVC 0x174=372, other_count 0x201=513), last BSD syscall was access(33) returning ENOENT(2), and then a Mach syscall triggered ipc_port_copyout_send -> ipc_object_copyout on the IKOT_HOST_PRIV (host_priv) port, faulting in ip_label_get on its signed-NULL iol_pointer before any PID 1 exit."
+  },
+  "pmap_t0sz_link": {
+    "z22_switch_site": "pmap_switch_user_ttb() in pmap.c: if T0SZ != 25 set T0SZ=25 and never restore 26 (even for kernel_pmap)",
+    "kernel_t1sz_boot": 26,
+    "kernel_t1sz_unchanged": true,
+    "user_t0sz_after_switch": 25,
+    "z25_xpacd_evidence": "Z25 fault_state xpacd(0x004B30C000000000) = 0x0000004000000000: bits [63:39] cleared, bit 38 kept -> runtime data-pointer PAC width was 25 bits (39-bit address field [38:0]) after T0SZ became 25.",
+    "four_signed_nulls_with_bit38_one": [
+      "Z23 iol_pointer = 0x0012C54000000000",
+      "Z24 stack.next = 0x000BA7C000000000",
+      "Z25 bastion_globals[0] = 0x004B30C000000000",
+      "Z28 iol_pointer = 0x007BE44000000000"
+    ],
+    "mechanism": "Data pointer PAC instructions (PACDA/AUTDA/XPACD) place PAC in the field determined by T0SZ for low-half/NULL pointers (XPACD empirically used 39-bit width = T0SZ 25). Pointers signed by PACDA BEFORE Z22 switched T0SZ 26 -> 25 carry a 26-bit PAC in bits [63:38] with 38-bit address in [37:0]; for all four observed signed NULLs the PAC LSB (bit 38) happened to be 1. Once T0SZ=25 is active, AUTDA reads a 25-bit PAC from [63:39] and treats bit 38 as part of the address -> PAC mismatch (ESR 0x72000002, DA key) on previously signed NULL data pointers, while newly signed pointers after the switch and IA-key code pointers (T1SZ=26 unchanged) keep working."
+  },
+  "bastion_patch": {
+    "present_in_kernel_macho": true,
+    "cnt_observed": 123,
+    "rhi": "0x0041B140",
+    "shi": "0x00000040"
+  },
+  "diagnosis": "Z28 launchd survived exec and ran further into Mach IPC than Z27 (no PID 1 exit reason, exit magic 0). The kernel panicked on a DA-key FPAC authentication failure in ip_label_get() for the IKOT_HOST_PRIV (host_priv) port: its stored iol_pointer (0x007BE440_00000000) is a PAC-signed NULL label pointer (low 38 address bits all zero). Five earlier/later kernel PAC traps across unrelated subsystems (Z22 ip_kobject, Z23 iol_pointer, Z24 stack.next, Z25 bastion_globals[0], Z28 iol_pointer) all regressed immediately after Z22 changed TCR_EL1.T0SZ from 26 to 25 at first user pmap activation. The four captured failing slots all hold a signed NULL whose 26-bit PAC LSB sits in bit 38, and Z25 xpacd proved runtime data-pointer PAC field placement uses the 39-bit layout (25-bit PAC in [63:39], address bits [38:0]). Switching T0SZ from 26 to 25 AFTER early boot pointers were signed therefore invalidates previously signed NULL (low-half TTBR0-regime) DA pointers. Root fix for Z29: set TCR_EL1.T0SZ=25 once at pmap_init() BEFORE any zones, IPC ports/labels, stack caches or policy globals are initialized, so every PACDA and every later AUTDA use the same 39-bit data PAC layout from the first signing onward (steady-state TCR_EL1 identical to Z22-Z28).",
+  "followup": "Z29: (1) pmap.c pmap_init() entry runs a safe non-trapping PACDA self-test (sign 0 and a fixed word with modifier 0xDEADBEEF under T0SZ=26 vs T0SZ=25, restoring and leaving T0SZ=25 permanently, flushing TLB, storing raw values into denali_exit_info[96..104]) to prove T0SZ sensitivity on hardware; (2) keeps Z28 user-abort capture in sleh.c plus APDAKeyLo_EL1 change monitoring into denali_exit_info[88..92]; (3) extends ArmCpu.cpp denali_fault_state with a once-only guard and prints X16 full64, current-key re-signed NULL pacda(NULL, x17) full64, X17 full64, pacda(NULL, x17) under T0SZ=26, MFLG flags (matches current / matches T0SZ26 / brute-force salt16 found / self-test ran / pacda differs by T0SZ / match count / APDAKeyLo matches native_pac_keys[4]), brute-forced matching salt16 values over all 65536 candidates with pacda, TCR_EL1 low32 before/after fix, self-test V26/V25 high words and APDAKey/native_pac_keys low32, plus launchd user-abort UAL/UAH/UPL/UPH on row 13 and UES/KRC/UCN/UHC on row 14. If launchd instead exits, Z28 exit rows still render its FL/FH/ESR/KRC and PL/PH. Bastion Z26 patch, Z25 stack self-healing, Z24 kobject soft teardown, Z22 39-bit user pmap tables, trustcache and Samsung read-only policy unchanged.",
+  "recovery_ui_observed": false,
+  "installer_ui_observed": false,
+  "disk_utility_observed": false,
+  "samsung_media_sample_available": false,
+  "limits": "Panel transcribed from operator photo after perspective rectification and cross-checked with kernel binary templates; x0 high32 (io_references), x17 high32 (modifier top 32 bits) and full port pointer were not printed by Z28 and are covered by Z29 full64 rows. No Samsung internal media access performed (SSD/WHOLE/BSD/ACCESS all 0)."
+}

@@ -1,6 +1,56 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z28 · 捕获导致 launchd SIGSEGV 的出错地址（FAR）、用户 PC 与 ESR
+## 待写入 U 盘并实测 · Z30 · 从根因修复 T0SZ 切换导致的已签名 NULL 数据指针 PAC 失效，并附硬件自证面板
+
+### Z28 实机结论（[证据](evidence/denali-26c91-z28-live.json)，IMG_0352）
+
+- 第 0–1 行：`S240 INIT EXEC RETURNED`（`IO 00000011`、`IRQ 00001C84`、`INFO 00000005`），`FAULT PC 0495B118 LR 0495B154 ESR 72000002`。退出原因 magic 未置位（`denali_exit_rows` 未画），说明这次不是 launchd 被 SIGSEGV 杀死，而是内核自身在 FPAC 异常里 panic（`handle_pac_fail` → `panic_with_thread_kernel_state` → `denali_abort_line` + `denali_fault_state`）。
+- 故障点：`PC = BASE + 0x0495B118` = `_ipc_port_lock_check_aligned+0x54`，指令字 `0xDAC11A30` = **`autda x16, x17`**（内联 `ip_label_get` / `__io_label_validate` 用 DA 密钥认证 `port->iol_pointer`）。`LR = +0x0495B154`（`_waitq_held` 返回后循环回到 `autda` 处留下的链接寄存器）。
+- 调用链（第 4 行 `CALL` 前 5 帧已与符号表核对）：`_sleh_synchronous`（`052C9C88`）→ `_mach_syscall`（`04B8D1A4`）→ `_ipc_port_copyout_send`（`0495F824`）→ `_ipc_object_copyout`（`04958790`，`bl _ipc_port_lock_check_aligned` 返回点）→ `_ipc_port_lock_check_aligned+0x54`。
+- 端口与操作数：`io_bits = x0 低32 = 0x00000219` → `io_type = 0x19 = 25 = IKOT_HOST_PRIV`（host_priv 特权主机端口）、`io_state = 2`（`IO_STATE_IN_SPACE_IMMOVABLE`），盐 `X8 = 0x000063D6 = 0x61BD + 0x219`（`0x61BD` 为 `"ipc_object.iol_pointer"` 字符串判别式低 16 位）完全吻合；`x17`（判别式混合后的修饰子）低 32 位 `0xC995B060`（即端口地址低 32 位）；`x16`（从 `[port+8]` 读出的 `iol_pointer`）由第 5 行 `KHI` 和第 2 行末位拼出 = **`0x007BE440_00000000`**。内核 `T1SZ_BOOT = 26`（38 位 VA，PAC 为 bits `[63:38]` 共 26 位），故 `x16` 的低 38 位地址全 0、PAC 字段 = `0x1EF91`（奇数 → **bit 38 = 1**），是标准的 **`PACDA` 签名 NULL**。
+- 轨迹变化：Z28 的 launchd 越过了 Z27 的死点（未发生 `exit`/信号退出）：`CALLS=0x153`（339）、`SVC=0x174`（372）、`OTHER EC=0x24000201`（`last_ec=0x24`，`other_count=0x201`=513），16 次 sysctl 后最后 BSD 调用为 **`access(33)` 返回 `ENOENT`**（`PID1 BSD` 与 `LAST ERR` 均为 `0x00210002`），随后发起 Mach 端口拷贝才在内核里撞上 host_priv 标签 `autda`。Bastion 补丁仍生效（第 14 行 `BSN RHI 0041B140 ... CNT 0000007B`）。
+
+### 跨轮根因统一（Z22–Z28 内核 `autda` 陷阱同根）
+
+1. Z22 的 `pmap_switch_user_ttb()` 在首个用户 pmap 激活时把 `TCR_EL1.T0SZ` 从 26（38 位）永久切到 **25（39 位）**，且切到 `kernel_pmap` 也不恢复 26。数据指针 PAC 指令（`PACDA/AUTDA/XPACD`）对低半区/NULL 指针按 **`T0SZ`** 决定 PAC 字段位置（`T1SZ` 不变则高半区内核指针与 IA 指令返回指针不受影响）。
+2. Z25 面板上 `xpacd` 的机器实测结果 `xpacd(0x004B30C000000000) = 0x0000004000000000` 是直接铁证：它清掉了 bits `[63:39]`、单独保留了 bit 38（`0x40_00000000`），证明运行时的数据指针 PAC 位宽已经是 **25 位 PAC 在 `[63:39]`、地址字段 39 位 `[38:0]`**（对应 `T0SZ=25`）。
+3. 四个子系统（Z22 `ip_kobject`、Z23 `iol_pointer`、Z24 `stack.next`、Z25 `bastion_globals[0]`、Z28 `iol_pointer`）里抓到的原始槽值 `0x0012C540_00000000`、`0x000BA7C0_00000000`、`0x004B30C0_00000000`、`0x007BE440_00000000` **根本不是内存低 32 位被清零的随机损坏**，而是切换前在 `T0SZ=26` 下 `PACDA(NULL, mod)` 合法生成的**签名 NULL**：低 38 位地址本来就是 0，bits `[63:38]` 是 26 位签名，其最低位恰好落在 bit 38（四次观测均为 1）。`T0SZ` 切到 25 之后，`AUTDA` 按 `[38:0]` 当地址、`[63:39]` 当 PAC 去认证旧签名，bit 38 既被当成多出来的地址位又不在 PAC 计算值里 → 认证失败报 `ESR 0x72000002`（DA 密钥 FPAC）。`retab/paciasp` 走 IA 密钥且 `T1SZ=26` 未变，所以函数返回几百万次都不会出错。
+
+### Z30 改动（与 Z29 的关系及工具链修正）
+
+Z30 = Z29 的逻辑内容 + 内联汇编换行分隔修正（Z29 未在 Surface 上机）：
+
+- **根因修复（`pmap.c` `pmap_init()` 最开头）**：在任何 `zone_create_ext`、`ipc_init`、`host_init`（host_priv 端口 `iol_pointer` 就在 `ipc_host_init` 里创建签名）、栈缓存初始化与 MAC/Bastion 策略初始化之前，一次性把 `TCR_EL1.T0SZ` 固定为 **25** 并做 `tlbi vmalle1; dsb sy; isb` 上下文同步。稳态 `TCR_EL1` 与 Z22–Z28 完全相同（`T1SZ=26`、`T0SZ=25`），只是不再“先按 `T0SZ=26` 签名、再按 `T0SZ=25` 认证”。用户 39 位页表几何、`pmap_user_va_bits` 与 Z22 补丁保持不变。
+- **同位置硬件 `pacda` 自测（纯寄存器指令，绝不解引用 TTBR0 内存，不会触发缺页）**：分别在临时 `T0SZ=26` 与 `T0SZ=25` 下用固定判别式 `0xDEADBEEF` 对 `NULL` 和 `0x1234567800000000` 执行 `pacda`，结果存入 `denali_exit_info[100..103]`，切换前后 `TCR_EL1` 存入 `[96]/[97]`，完成标记 `0x5A29C0DE` 存入 `[104]`。这样可以直接在屏幕上验证“`pacda` 结果确实随 `T0SZ` 改变”（第 6 行 `V26H != V25H` 且 `MFLG` bit `0x10` 为 1）。
+- **工具链修正记录**：核验 Z29 的 `pmap.o` 反汇编时发现 `"msr tcr_el1, %0; isb"` 只生成了 `msr`——Apple clang 的 AArch64 内联汇编把 `;` 当作行注释起始符，分号后的 `isb`、`dsb sy; isb` 全部被静默丢弃。Z29（已一度写入 U 盘）因此在未上机前弃用；Z30 全部改用 `
+	` 换行分隔，并在 `verify()` 中直接反汇编 `pmap.o` 与 `ArmCpu.o` 断言 `msr TCR_EL1` 后紧跟 `isb`、4 个 `pacda` 与 `dsb` 均存在。291 链接分支、`missing/stubbed=0`、信任缓存 `73c0deb1…`、启动参数、内盘只读策略全部不变。
+- **其他保留项**：Z26 Bastion 非陷阱二进制补丁、Z25 栈缓存自愈、Z24 kobject 软回收、Z28 `handle_user_abort` 用户异常采集与 `kern_exit.c` 退出捕获，另在 `handle_user_abort` 里监控 `APDAKeyLo_EL1`（基线 `[88]`、最近 `[89]`、变化次数 `[92]`）。
+
+### Z30 构建与部署状态
+
+- [Z30 构建回执](evidence/denali-26c91-z30-build.json)：内核 sha256 `3bdcb8d2c11080c2411d5d86e879e9ce46468180a97308e276c32ba1a05979d5`（142868480 字节），bundle 目录 `boot-qrxmviy4`，bundle sha256 `bd93790aef2f7de428b5c8e353cf756a145c3e676f401ad1f5a41fe5b88cf0c4`。
+- 当前 U 盘状态：U 盘里暂存的是未上机的 Z29（[Z29 介质回执](evidence/denali-26c91-z29-usb.json)，sha256 `8a92694d3391f15ed203b95903e7ff559cee8c05557d5cd7a62fd792ba3178ea`，已只读弹出）。需要把 SanDisk 重新插回 Mac 后执行 `check-base` + `deploy` 写入 Z30 并只读弹出；U 盘写入前不要在 Surface 上选 Z29 启动项测试。
+
+### Z30 面板判读表
+
+普通进展行仍来自 `log_rows`（第 7–12、15–18 行：GOP/SAM BUS/EXEC/CALLS/SVC/OTHER EC/PID1 BSD/QUERY/AES/SSD/DEFAULTS/A WAIT）。若 **launchd 退出**（`denali_exit_info[0]` magic 置位），走 Z28 的退出判读表（第 2 行 `NS/CLO/CHI/CSF`、第 3 行 `FL/FH/ESR/KRC` 为最后用户异常 FAR 与 ESR/返回码、第 4 行 `PL/PH/CNT/FLG` 为用户出错 PC 与计数）。若**内核故障 panic**，`denali_fault_state`（一次性防重入）画以下行，4 格 hex 均在索引 **11、25、39、53**：
+
+| 行 | 标签（索引 11/25/39/53 四个 hex） | 含义与预期 |
+| --- | --- | --- |
+| 第 2 行 | `X16H` / `X16L` / `PKH` / `PKL` | 故障寄存器 `x16` 完整 64 位高/低 32 位；`PK` = 用当前 CPU `APDAKey` 与故障 `x17` 修饰子在当前 `TCR` 下现场执行 `pacda(0, x17)` 得到的重签名 NULL（完整 64 位） |
+| 第 3 行 | `X17H` / `X17L` / `N2H` / `MFLG` | `x17` 完整 64 位高/低 32 位（低 32 位 = 端口地址低 32 位，`X17H` 低 16 位 = 端口 bits 47..32，高 16 位 = salt16）；`N2H` = 在 `T0SZ=26` 下重签名 NULL 的高 32 位；`MFLG` 标志位见下表 |
+| 第 4 行 | `CALL` 后 5 个内核偏移 | 与 Z28 相同的 PAC 去签名帧链返回地址（相对 `0xfffffff007004000`） |
+| 第 5 行 | `S16A` / `S16B` / `TCRL` / `TFIX` | 遍历全部 65536 个 `salt16` 用 `pacda` 重签比对找出的第 1、2 个匹配盐值（无匹配为 `FFFFFFFF`）；`TCRL` = 故障时 `TCR_EL1` 低 32 位（低字节应为 `0x19` 即 `T0SZ=25`，bits `[21:16]` 应为 `0x1A` 即 `T1SZ=26`）；`TFIX` = `pmap_init` 修复后记录的 `TCR_EL1` 低 32 位（低字节也应为 `19`） |
+| 第 6 行 | `V26H` / `V25H` / `AKL` / `NKL` | 自测 `pacda(NULL, 0xDEADBEEF)` 在 `T0SZ=26` 与 `T0SZ=25` 下的结果高 32 位（预期两者**不同**，直接证明硬件 `pacda` 受 `T0SZ` 控制）；`AKL` = 故障时实时 `APDAKeyLo_EL1` 低 32 位；`NKL` = 内核数组 `native_pac_keys[4]` 低 32 位（用于交叉核对 PAC 密钥是否一致） |
+| 第 13 行 | `UAL` / `UAH` / `UPL` / `UPH` | 最后一次未解决用户态访存异常的出错地址 `FAR`（低/高 32 位）与**用户态出错指令 PC**（低/高 32 位）——同时用来追 Z27 launchd SIGSEGV 的真正地址！ |
+| 第 14 行 | `UES` / `KRC` / `UCN` / `UHC` | 最后一次用户异常 `ESR` 低 32 位、`vm_fault` 返回码 `codes[0]`、未解决异常总次数与 `FAR >= 256 GiB` 异常次数 |
+
+`MFLG` 位含义：`0x1` 当前 `TCR` 重签名 == 存储 `x16`；`0x2` `T0SZ=26` 重签名 == 存储 `x16`；`0x4` 至少找到一个 `salt16`；`0x8` `pmap_init` 自测完成标记在；`0x10` 硬件自测 `V26 != V25`（`pacda` 受 `T0SZ` 影响实锤）；bits 8–15 为 `salt16` 匹配个数；`0x10000` 实时 `APDAKeyLo` 等于 `native_pac_keys[4]`；`0x20000` 未观测到 `APDAKey` 运行中变化。
+
+**上机操作步骤（待 Z30 写入 U 盘后执行）**：选 **`Z30 - macOS 27.3.1 Recovery - internal NVMe read only`**，短按电源确认，下一次提示按 **M**。面板停住约 15 秒无变化后拍完整 19 行（正对屏幕，保证第 2–6 行与第 13、14 行数字清晰；**不要选 U 盘菜单里残留的 Z29 项**，Z30 部署时会自动退休旧项）。若顺利进入恢复界面则拍界面，并打开“磁盘工具 → 显示所有设备”拍设备列表（内盘仍只读，先不要抹掉/分区）。
+
+## 已实测 · Z28 · 捕获 launchd 路径与 host_priv 端口标签 PAC 认证失败（IMG_0352 已出结果，判读表留档）
+
 
 [Z27 实机](evidence/denali-26c91-z27-live.json)（IMG_0350）用防覆盖面板拿到了干净的 PID 1 退出原因：`launchd` 收到 **SIGSEGV（11 号段错误）** 而死（namespace 2 = `OS_REASON_SIGNAL`、subcode 11、`rv=11`、`csflags 0x22014A01` 中 `CS_KILLED` 位为 0、`DESC` 为 `NONE`）。它的执行停在与 Z18–Z21/Z26 完全相同的点：第 16 次 sysctl（`MIB=0x000100A8`）返回 0、`mprotect(74)` 返回 0、`OTHER EC = 0x24000379`（最后异常 `0x24` = EL0 数据访问异常，累计非 SVC 异常 889 次）。Z22 的 39 位用户 pmap 消除了 Z21 的 `_pmap_enter` 非法 VA panic，但那次用户内存访问现在以 SIGSEGV 告终，尚未知道出错地址与失败原因（`KERN_INVALID_ADDRESS` 还是 `KERN_PROTECTION_FAILURE`，是普通映射失败还是 39 位页表映射写入后仍翻译/权限失败）。
 
