@@ -1,0 +1,449 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "tag": "Z26",
+  "menu": "Z26 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "4626fa995ed8759c42b38293527cf8ad78dc7128ff60b69fc6fc6001335e2fac",
+  "kernel_sha256": "b2ae6789638bc5045ba6955c1d1ecee5f7df2ae304a268b32609eec7e6aec4c9",
+  "provider_source_sha256": "a1bceec52d26727ef074e106566ce8286b739a81ad5d5d77a8ebf9cae8397693",
+  "build_evidence_sha256": "3856f1d9662b7f4007e1ef64a6fb3aee8d7bc64017a2bc3df347be892a8fc62a",
+  "internal_writes_enabled": false,
+  "IMG_0349": {
+    "source": "operator-supplied HEIC attachment decoded as JPEG",
+    "source_local_copy": "build/y26-photo/source.jpg (from operator clipboard JPEG)",
+    "pixels": [
+      1440,
+      1080
+    ],
+    "source_sha256": "0b26accfd989c1ea003a362800d21ff0e50696dc71ce7d0279f48c1500804375",
+    "packet_decoded": false,
+    "note": "Rows transcribed after rotating 180 degrees; per-field local perspective alignment with normalized cross-correlation glyph matching (NCC), high-confidence CALL/CALL2/Bastion/exit fields, 3x-5x crops for remaining hex fields, and exact C template simulation for spacing. r13 residual template characters at indices 14/41/50/59 verified by buffer simulation."
+  },
+  "panel_rows": [
+    " S240  INIT EXEC RETURNED       IO 00000011    IRQ 00001BD7    INFO 00000005    ",
+    " PANIC   CALL 052F1960 FORMAT 00280751                                          ",
+    " PAC  PORT 00000000 TYPE 0B9B3264 IOB  00000000 KOBJ 1CAD627C                   ",
+    " PAC  X17  0B9B3674 X8   07ED2668 SCTL FC54799D CPSR 604003C5                   ",
+    " CALL0497DF04 0497EF04 05288750 052C862C 04BA0008 04B9D9E0 04A1527C             ",
+    " PAC  KHI  00000010 IOLP 00000000 X1   0B9B3674 STG  00000005                   ",
+    " PAC  SP   937C8880 FP   937C8890 X10  0000000A X3   0B9B3674                   ",
+    " GOP      00000000 STAGE    0000000A SURFACE  00000000 DT START 00010001        ",
+    " SAM BUS  00000001 PID1     00000005 PROBE    01010001 PM       04000000        ",
+    " EXEC     20010000 CALLS    00000164 ROLES    00000001 FRAMES   00000000        ",
+    " SAMPLE   00000000 SVC      000001A3 OTHER EC 24000379 PID1 BSD 004A0000        ",
+    " LAST ERR 02170005 REGION   01260000 SPAWN    00000000 SP ERR   00000000        ",
+    " QUERY    0A000000 MIB      000100A8 NODE     000000A8 QUERIES  00000010        ",
+    " CALL2052C86FC004B9D874 05344768 0497E380004BB437CT04B9F3100052C8964            ",
+    " BSN  RHI  0039E740 RLO  00000000 SHI  00000040 CNT  0000007D                   ",
+    " AES      00000001 KAT      00000001 INTERFACE00000001 REGISTER 00000001        ",
+    " SSD      00000000 WHOLE    00000000 BSD      00000000 ACCESS   00000000        ",
+    " DEFAULTS 00000001 APPLE4   00000002 IMAGE4   00000002 AES WAIT 00000004        ",
+    " A WAIT   04000000 A BLOCK  00000001 I WAIT   04000019 I BLOCK  0000000E        "
+  ],
+  "header": {
+    "step": 240,
+    "label": "INIT EXEC RETURNED",
+    "io": 17,
+    "irq": 7127,
+    "info": 5
+  },
+  "software_service": {
+    "probe_state": 1,
+    "kat": 1,
+    "interface": 1,
+    "registered": 1
+  },
+  "image4": {
+    "defaults": 1,
+    "apple4_stage": 2,
+    "image4_stage": 2,
+    "aes_wait": 4
+  },
+  "samsung_nvme": {
+    "ssd": 0,
+    "whole": 0,
+    "bsd": 0,
+    "access": 0
+  },
+  "init_stage": 5,
+  "exec_stage": 536936448,
+  "exec_attempt_path": "/sbin/launchd",
+  "launchd_exec_succeeded_and_entered_userspace": true,
+  "userspace_trajectory": {
+    "launch_calls": 356,
+    "svc": 419,
+    "other_ec_packed": 603980665,
+    "last_ec": 36,
+    "other_count": 889,
+    "queries": 16,
+    "query_stage": 167772160,
+    "query_step": 10,
+    "query_return_error": 0,
+    "query_mib_packed": 65704,
+    "query_top": 1,
+    "query_second": 168,
+    "query_node_packed": 168,
+    "query_label_index": 0,
+    "matches_z18_z21_counts_exactly": true,
+    "z21_reference": {
+      "launch_calls": 356,
+      "syscalls": 419,
+      "queries": 16,
+      "exec_stage": 536936448,
+      "last_path": "KERN.DYLD_FLAGS",
+      "other_ec_from_rows": 603980665
+    },
+    "note": "launch_calls=356, syscalls=419, queries=16 and exec_stage=0x20010000 equal Z18-Z21. Z18-Z21 recorded last_path KERN.DYLD_FLAGS before their 38-bit pmap VA panic; here the query monitor finished step 10 (userland_sysctl returned error=0) for query #16."
+  },
+  "last_bsd_syscall": {
+    "packed": "0x004A0000",
+    "number": 74,
+    "number_hex": "0x4a",
+    "error": 0,
+    "name_from_syscalls_master": "mprotect",
+    "meaning": "last BSD syscall that RETURNED (hooks write result only on return) was mprotect(74) with err=0"
+  },
+  "region_monitor": {
+    "packed": "0x01260000",
+    "number": 294,
+    "error": 0,
+    "name_from_syscalls_master": "shared_region_check_np"
+  },
+  "last_err_monitor": {
+    "packed": "0x02170005",
+    "number": 535,
+    "error": 5,
+    "name_from_syscalls_master": "objc_bp_assist_cfg_np (number 535, err 5)"
+  },
+  "spawn_monitor": {
+    "successful_spawns": 0,
+    "spawn_error": 0,
+    "meaning": "posix_spawn(244) never completed successfully (and never failed returning an errno)"
+  },
+  "zygote_or_mach_exit_note": "last_bsd is 0x004A0000 (mprotect returned 0), NOT 0x0001FFFF (which bsd_enter(1) would write on entry to the exit(1) BSD syscall). launchd therefore did NOT exit via BSD syscall 1: it either received a fatal signal (signal/core-dump or code-signing kill), or terminated through a path carrying an exit_reason without returning from a BSD syscall.",
+  "panic": {
+    "observed": true,
+    "kind": "PID 1 critical exit panic (initproc exit reason panic)",
+    "row1_raw": " PANIC   CALL 052F1960 FORMAT 00280751",
+    "call_return_offset": "0x052F1960",
+    "call_return_va": "0xfffffff00c2f5960",
+    "call_site_symbol": {
+      "symbol": "_proc_prepareexit.cold.2",
+      "symbol_va": "0xfffffff00c2f5960",
+      "offset_in_symbol": "0x0"
+    },
+    "panic_callee_bl_target": {
+      "va": "0xfffffff00c28c7d0",
+      "symbol": "_panic_with_options",
+      "symbol_va": "0xfffffff00c28c7d0",
+      "offset_in_symbol": "0x0"
+    },
+    "format_offset": "0x00280751",
+    "format_va": "0xfffffff007284751",
+    "format_string": "%s %s -- exit reason namespace %d subcode 0x%llx description: %.800s",
+    "source_function": "proc_handle_critical_exit() in bsd/kern/kern_exit.c",
+    "source_format_branch": "p->p_exit_reason != OS_REASON_NULL (structured exit reason present)",
+    "source_arguments": {
+      "arg1_tag": "(proc_getcsflags(p) & CS_KILLED) ? \"CS_KILLED\" : \"\"",
+      "arg2_prefix_str": "\"initproc exited\" (if initproc_spawned) or \"initproc failed to start\" or LTE preinit",
+      "namespace": "p->p_exit_reason->osr_namespace (loaded from [reason + 32] in binary)",
+      "subcode": "p->p_exit_reason->osr_code (loaded from [reason + 40] in binary)",
+      "description": "exit_reason_get_string_desc(p->p_exit_reason) or \"none\""
+    },
+    "argument_setup_disassembly": [
+      {
+        "va": "0xfffffff00c2f5900",
+        "text": "mov\tx21, x1"
+      },
+      {
+        "va": "0xfffffff00c2f5904",
+        "text": "bl\t#-4102084"
+      },
+      {
+        "va": "0xfffffff00c2f5908",
+        "text": "adrp\tx8, #-84348928"
+      },
+      {
+        "va": "0xfffffff00c2f590c",
+        "text": "add\tx8, x8, #1863"
+      },
+      {
+        "va": "0xfffffff00c2f5910",
+        "text": "adrp\tx9, #-84967424"
+      },
+      {
+        "va": "0xfffffff00c2f5914",
+        "text": "add\tx9, x9, #3394"
+      },
+      {
+        "va": "0xfffffff00c2f5918",
+        "text": "tst\tx0, #0x1000000"
+      },
+      {
+        "va": "0xfffffff00c2f591c",
+        "text": "csel\tx8, x9, x8, eq"
+      },
+      {
+        "va": "0xfffffff00c2f5920",
+        "text": "ldr\tx9, [x21]"
+      },
+      {
+        "va": "0xfffffff00c2f5924",
+        "text": "ldr\tx10, [x9, #40]"
+      },
+      {
+        "va": "0xfffffff00c2f5928",
+        "text": "adrp\tx11, #-84426752"
+      },
+      {
+        "va": "0xfffffff00c2f592c",
+        "text": "add\tx11, x11, #3218"
+      },
+      {
+        "va": "0xfffffff00c2f5930",
+        "text": "cmp\tx20, #0"
+      },
+      {
+        "va": "0xfffffff00c2f5934",
+        "text": "csel\tx11, x11, x20, eq"
+      },
+      {
+        "va": "0xfffffff00c2f5938",
+        "text": "ldr\tw9, [x9, #32]"
+      },
+      {
+        "va": "0xfffffff00c2f593c",
+        "text": "stp\tx10, x11, [sp, #24]"
+      },
+      {
+        "va": "0xfffffff00c2f5940",
+        "text": "stp\tx19, x9, [sp, #8]"
+      },
+      {
+        "va": "0xfffffff00c2f5944",
+        "text": "str\tx8, [sp]"
+      },
+      {
+        "va": "0xfffffff00c2f5948",
+        "text": "adrp\tx3, #-84348928"
+      },
+      {
+        "va": "0xfffffff00c2f594c",
+        "text": "add\tx3, x3, #1873"
+      },
+      {
+        "va": "0xfffffff00c2f5950",
+        "text": "mov\tw0, #0                          ; =0x0"
+      },
+      {
+        "va": "0xfffffff00c2f5954",
+        "text": "mov\tx1, #0                          ; =0x0"
+      },
+      {
+        "va": "0xfffffff00c2f5958",
+        "text": "mov\tw2, #8224                       ; =0x2020"
+      },
+      {
+        "va": "0xfffffff00c2f595c",
+        "text": "bl\t#-430476"
+      }
+    ],
+    "values_not_displayed_on_z26_panel": [
+      "osr_namespace",
+      "osr_code (subcode)",
+      "rv (signal/exit status)",
+      "csflags CS_KILLED bit",
+      "description string"
+    ]
+  },
+  "z26_bastion_patch_effect": {
+    "worked_no_pac_trap": true,
+    "patched_function": "_bastion_profile_retain_transient",
+    "autda_removed_verified_in_kernel_macho": true,
+    "call_count": 125,
+    "last_raw_slot0": "0x0039E74000000000",
+    "rhi_raw_high32": "0x0039E740",
+    "rlo_raw_low32": "0x00000000",
+    "shi_stripped_high32": "0x00000040",
+    "inferred_stripped_slot0": "0x0000004000000000",
+    "bit38_pattern_persists": true,
+    "interpretation": "Bastion was called at least 125 times without trapping (the Z26 non-trapping patch bypassed autda and returned NULL every time). The slot value evolved from the Z25 boot value 0x004B30C0_00000000 to 0x0039E740_00000000 (low32 still zero), with device xpacd high32 still 0x00000040 (bit 38). Non-trapping NULL return let all Sandbox/Bastion callers proceed through launchd exec."
+  },
+  "secondary_panic_overwrite": {
+    "explains_pac_rows_despite_panic_row1": true,
+    "mechanism": "denali_abort_line and denali_panic_line guard on panic_drawn (so row 1 stayed PANIC), but denali_fault_state has no panic_drawn guard and overwrote rows 2-6, 13 and 14 during a subsequent exception.",
+    "fault_state_registers_from_second_exception": {
+      "x0_lo32_PORT": "0x00000000",
+      "x2_lo32_TYPE": "0x0B9B3264",
+      "iob": "0x00000000",
+      "x16": "0x000000101CAD627C (KHI 0x10, KOBJ 0x1CAD627C)",
+      "x17_lo32": "0x0B9B3674",
+      "x8_lo32": "0x07ED2668",
+      "sctlr_el1": "0xFC54799D",
+      "cpsr": "0x604003C5",
+      "x1_lo32": "0x0B9B3674",
+      "x3_lo32": "0x0B9B3674",
+      "x10_lo32": "0x0000000A",
+      "sp_lo32": "0x937C8880",
+      "fp_lo32": "0x937C8890"
+    },
+    "call_row4": [
+      {
+        "symbol": "_check_and_handle_nested_panic",
+        "symbol_va": "0xfffffff00b981d7c",
+        "offset_in_symbol": "0x188",
+        "kernel_relative_offset": "0x0497df04",
+        "va": "0xfffffff00b981f04",
+        "preceding_instruction": "bl\t#8912496",
+        "bl_target": "_PE_update_panicheader_nestedpanic (0xfffffff00c201d70)"
+      },
+      {
+        "symbol": "_panic_trap_to_debugger",
+        "symbol_va": "0xfffffff00b9828d4",
+        "offset_in_symbol": "0x630",
+        "kernel_relative_offset": "0x0497ef04",
+        "va": "0xfffffff00b982f04",
+        "preceding_instruction": "bl\t#-4484",
+        "bl_target": "_check_and_handle_nested_panic (0xfffffff00b981d7c)"
+      },
+      {
+        "symbol": "_Assert",
+        "symbol_va": "0xfffffff00c28c750",
+        "offset_in_symbol": "0x0",
+        "kernel_relative_offset": "0x05288750",
+        "va": "0xfffffff00c28c750",
+        "preceding_instruction": "bl\t#-9477752",
+        "bl_target": "_panic_trap_to_debugger (0xfffffff00b9828d4)"
+      },
+      {
+        "symbol": "_sleh_synchronous_sp1",
+        "symbol_va": "0xfffffff00c2cc62c",
+        "offset_in_symbol": "0x0",
+        "kernel_relative_offset": "0x052c862c",
+        "va": "0xfffffff00c2cc62c",
+        "preceding_instruction": "bl\t#-261908",
+        "bl_target": "_panic (0xfffffff00c28c714)"
+      },
+      {
+        "symbol": "_handle_recoverable_kernel_trap",
+        "symbol_va": "0xfffffff00bba4008",
+        "offset_in_symbol": "0x0",
+        "kernel_relative_offset": "0x04ba0008",
+        "va": "0xfffffff00bba4008",
+        "preceding_instruction": "bl\t#7504928",
+        "bl_target": "_panic_with_thread_kernel_state (0xfffffff00c2cc424)"
+      },
+      {
+        "symbol": "fleh_invalid_stack",
+        "symbol_va": "0xfffffff00bba19cc",
+        "offset_in_symbol": "0x14",
+        "kernel_relative_offset": "0x04b9d9e0",
+        "va": "0xfffffff00bba19e0",
+        "preceding_instruction": "bl\t#9412",
+        "bl_target": "_sleh_invalid_stack (0xfffffff00bba3ea0)"
+      },
+      {
+        "symbol": "_get_threadtask_early",
+        "symbol_va": "0xfffffff00ba19244",
+        "offset_in_symbol": "0x38",
+        "kernel_relative_offset": "0x04a1527c",
+        "va": "0xfffffff00ba1927c",
+        "preceding_instruction": "bl\t#-57912",
+        "bl_target": "_zone_require_ro (0xfffffff00ba0b040)"
+      }
+    ],
+    "call2_row13": [
+      {
+        "symbol": "_sleh_synchronous",
+        "symbol_va": "0xfffffff00c2cc694",
+        "offset_in_symbol": "0x68",
+        "kernel_relative_offset": "0x052c86fc",
+        "va": "0xfffffff00c2cc6fc",
+        "preceding_instruction": "bl\t#-9122996",
+        "bl_target": "_get_threadtask_early (0xfffffff00ba19244)"
+      },
+      {
+        "symbol": "_fleh_synchronous",
+        "symbol_va": "0xfffffff00bba185c",
+        "offset_in_symbol": "0x18",
+        "kernel_relative_offset": "0x04b9d874",
+        "va": "0xfffffff00bba1874",
+        "preceding_instruction": "bl\t#7515684",
+        "bl_target": "_sleh_synchronous (0xfffffff00c2cc694)"
+      },
+      {
+        "symbol": "_PE_update_panicheader_nestedpanic.cold.7",
+        "symbol_va": "0xfffffff00c34875c",
+        "offset_in_symbol": "0xc",
+        "kernel_relative_offset": "0x05344768",
+        "va": "0xfffffff00c348768",
+        "preceding_instruction": "add\tx8, x8, #1640"
+      },
+      {
+        "symbol": "_handle_debugger_trap",
+        "symbol_va": "0xfffffff00b981f58",
+        "offset_in_symbol": "0x428",
+        "kernel_relative_offset": "0x0497e380",
+        "va": "0xfffffff00b982380",
+        "preceding_instruction": "bl\t#8911348",
+        "bl_target": "_PE_update_panicheader_nestedpanic (0xfffffff00c201d70)"
+      },
+      {
+        "symbol": "_kdp_trap",
+        "symbol_va": "0xfffffff00bbb8358",
+        "offset_in_symbol": "0x24",
+        "kernel_relative_offset": "0x04bb437c",
+        "va": "0xfffffff00bbb837c",
+        "preceding_instruction": "bl\t#-2319392",
+        "bl_target": "_handle_debugger_trap (0xfffffff00b981f58)"
+      },
+      {
+        "symbol": "_handle_uncategorized",
+        "symbol_va": "0xfffffff00bba3184",
+        "offset_in_symbol": "0x18c",
+        "kernel_relative_offset": "0x04b9f310",
+        "va": "0xfffffff00bba3310",
+        "preceding_instruction": "bl\t#56424",
+        "bl_target": "_DebuggerCall (0xfffffff00bbb0f74)"
+      },
+      {
+        "symbol": "_sleh_synchronous",
+        "symbol_va": "0xfffffff00c2cc694",
+        "offset_in_symbol": "0x2d0",
+        "kernel_relative_offset": "0x052c8964",
+        "va": "0xfffffff00c2cc964",
+        "preceding_instruction": "bl\t#-7509980",
+        "bl_target": "_handle_uncategorized (0xfffffff00bba3184)"
+      }
+    ],
+    "row13_template_residual_simulation": " CALL2052C86FC004B9D874 05344768 0497E380004BB437CT04B9F3100052C8964",
+    "chain_interpretation": "Outer part (CALL2) resolves through _fleh_synchronous+0x18 -> _sleh_synchronous+0x68 (bl into function of 0x4A1527C) and exception vector sleh_invalid_stack / fleh_invalid_stack+0x14 (bl _sleh_invalid_stack at -4) -> bl _handle_recoverable_kernel_trap/_panic_with_thread_kernel_state return points (0x4BA0008, 0x52C862C near bl _panic) -> _panic_trap_to_debugger+0x630 (bl _check_and_handle_nested_panic at -4) -> _check_and_handle_nested_panic+0x188 (0x0497DF04); another frame segment shows _DebuggerCall -> _kdp_trap -> _handle_debugger_trap -> bl _PE_update_panicheader_nestedpanic. Together with the absence of FAULT on row 1, this shows that during the first (exit-reason) panic handling a second fault on an invalid exception stack (fleh_invalid_stack) caused a nested panic and a debugger/kdp trap.",
+    "r13_frame_values_clean": [
+      "0x052C86FC",
+      "0x04B9D874",
+      "0x05344768",
+      "0x0497E380",
+      "0x04BB437C",
+      "0x04B9F310",
+      "0x052C8964"
+    ],
+    "row4_call_values_clean": [
+      "0x0497DF04",
+      "0x0497EF04",
+      "0x05288750",
+      "0x052C862C",
+      "0x04BA0008",
+      "0x04B9D9E0",
+      "0x04A1527C"
+    ],
+    "non_bl_frames_note": "Frames 0x05288750, 0x052C862C, 0x04BA0008, 0x04B9D9E0 are exact function/vector symbol starts (preceded by bl to _panic_trap_to_debugger, _panic, _panic_with_thread_kernel_state, _sleh_invalid_stack respectively) and 0x04A1527C / 0x04B9F310 lie in assembly/exception paths; denali_fault_state walks raw frame lr slots (which include exception ELR / vector link values)."
+  },
+  "pmap_illegal_va_panic_recurred": false,
+  "recovery_ui_observed": false,
+  "installer_ui_observed": false,
+  "disk_utility_observed": false,
+  "samsung_media_sample_available": false,
+  "diagnosis": "Z26 achieved its primary goal completely: the non-trapping Bastion patch (125 calls, zero PAC traps) let launchd pass MAC label update, exec /sbin/launchd successfully (exec_stage 0x20010000, INFO 5, init_stage 5, S240 INIT EXEC RETURNED) and run in EL0. Once in userspace, launchd repeated the exact trajectory of Z18-Z21 (356 mach calls, 419 SVCs, 889 EL0 non-SVC exceptions with last_ec 0x24 and other_count 0x379, 16 sysctl queries, last sysctl returned error 0). In Z18-Z21 this point was followed by the illegal high VA (~0x7BFC000000, >38-bit pmap limit) panic; with Z22 39-bit user pmap in place that pmap panic did not recur. Instead PID 1 terminated and proc_handle_critical_exit panicked with its structured exit-reason format (p->p_exit_reason != OS_REASON_NULL). Monitoring shows last_bsd = mprotect(74) returned 0 (so NOT BSD exit(1)), shared_region_check_np(294) returned 0, no posix_spawn completed, and last recorded syscall error was number 0x217 err 5. After the first panic, a secondary fleh_invalid_stack exception produced a nested panic and overwrote rows 2-6/13/14. The exact launchd exit reason (namespace, subcode, signal/rv, CS_KILLED flag and description text) is available in proc_handle_critical_exit arguments but was never rendered on the Z26 panel.",
+  "followup": "Z27 keeps Z26 Bastion non-trapping patch and Z25 stack self-healing, recompiles kern_exit.c to record PID 1 critical-exit details (magic, osr_namespace, osr_code 64-bit, rv, csflags, WEXITSTATUS/WTERMSIG pack, exit_reason pointer, and up to 384 bytes of exit_reason description string) into a global uint64_t array denali_exit_info[64] without adding cross-module bl calls (keeps 291 branches and trustcache unchanged). ArmCpu.cpp renders the namespace/code/rv/csflags/signal/exit-status values on rows 2 and 9 and renders the uppercased, glyph-safe description text across rows 3-8 (64 chars per row, 384 chars total) inside denali_panic_line. Both denali_fault_state and denali_panic_map are guarded (and fault_state redraws the exit rows before returning) so the subsequent invalid_stack nested panic can no longer overwrite the launchd exit reason.",
+  "limits": "Panel read from a camera JPEG rotated 180 degrees; D3 colour packet not decoded. Perspective lens distortion required local field alignment and template simulation for row 13 gaps. osr_namespace, osr_code and the description string of launchd exit reason were not displayed on Z26 and remain unknown until Z27; x0/x1/x3/x17/x8/SP/FP rows 2-6 belong to the secondary exception, not the exit-reason decision point."
+}
