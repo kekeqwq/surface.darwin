@@ -1,6 +1,31 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z25 · 让 per-CPU 栈缓存去签名并自愈，避免损坏的栈基址再次触发 PAC 陷阱
+## 待实测 · Z26 · 跳过闭源 Bastion 的可选 transient profile 查找，让 launchd exec 继续推进
+
+[Z25 实机](evidence/denali-26c91-z25-live.json)（IMG_0347）确认 Z25 的栈缓存自愈生效：坏头 `0xFFFFFFFA72F79000`（低 15 位 0x1000）在读取 `stack.next` 前被拒绝并清空链表，Z24 的 `_stack_alloc_try` PAC 陷阱没有再发生；启动从 `init_stage` 1 推进到 `init_stage` 4，进入 launchd 第 1 次尝试 `/sbin/launchd`（S240 `EXEC ATTEMPT`，`IO` 0x11、`IRQ` 0x1096，`INFO` 与 `exec_stage` 均为 `0x10010000`）。随后在执行 `_exec_handle_sugid` 的 MAC label 更新时，Sandbox 的 `_sb_evaluate_internal` 调用闭源函数 `_bastion_profile_retain_transient`，在 `+0x30` 的 `autda x16, x17` 触发内核 PAC 失败（`FAULT PC 045D61D4 ESR 72000002`，ASDA）：
+
+- x16（KOBJ）= `0`、KHI = `004B30C0`，即 `bastion_globals[0]` 槽内原始 64 位值为 `0x004B30C0_00000000`；x17（X17 低 32 位 `0C7C72D0`）为 `g = &_bastion_globals[0]`。
+- policy 初始化（`_hook_policy_init` 一带）用 `pacda(0, g | (0x8DC8 << 48))` 把槽 0 初始化为**签名 NULL**（非 0 高 32 位是签名位，低 32 位应为 0 且 `xpacd` 后为 0）。实际读到的是 `xpacd` 后为 `0x00000040_00000000` 的值：非 0、非规范地址，认证必然失败。
+- 这是第三次同形态指针槽破坏：Z23 端口 `iol_pointer` = `0x0012C540_00000000`、Z24 栈链 `stack.next` = `0x000BA7C0_00000000`、本次 `bastion_globals[0]` = `0x004B30C0_00000000`——低 32 位全 0、低 38 位全 0 仅 bit 38 为 1（低 39 位均为 `2^38` 的整数倍），出现在三个互不相关的子系统里，属于随 Z22 39 位用户 pmap 改动出现的结构性内存/指针破坏，根因仍未定位。
+- 在 PID 1 首次 exec 时，任何用户态进程都还来不及注册 Bastion profile，因此 `_bastion_profile_retain_transient` **本来就应返回 NULL**（它自己的 `cbz x16` 分支就是返回 NULL 并解锁），调用方 `_sb_evaluate_internal+0xFC`（`cbz x0` 跳到 `+0xFC` 后的非 profile 分支）显式处理了 `NULL` 返回。14 帧 CALL/CALL2 链已逐条对照 `bl`/`blraa` 调用图验证（`c2` 为 `_mac_cred_label_update_execve+0x10C` 处的间接调用返回地址 `0x0520B068`，末端为 `_bsd_ast+0x334`）。
+
+Z26 保留全部 Z25 改动（栈缓存 `xpacd` + 基址校验 + 链表头自愈），另外：
+
+- Bastion 为闭源（XNU 源码树内无对应源文件），因此对链接后的 `kernel.macho` 中 `_bastion_profile_retain_transient` 做 **post-link 二进制补丁**：在原函数 `+0x20`（原互斥锁获取之后）覆盖 18 条指令（72 字节，原字节逐一核对）：不再执行 `autda`，而是用 `ldr` 读取 `g = _bastion_globals`、`raw = *g`，用 `xpacd` 计算去签名值 `strip`，连同调用计数一起写入 `stack.c` 中新导出的可写 `__DATA` 全局数组 `denali_bastion_diag[8]`（`diag[0]`=raw、`diag[1]`=strip、`diag[2]`=g、`diag[3]`=调用次数）；随后 `b` 到原函数 `+0x68` 的 `mov x19, #0` 正常返回分支，走原有解锁与 `retab` 返回 `NULL`（保持 `x20` 等 callee-saved 寄存器语义不变）。
+- 二进制补丁只改 `kernel.macho` 与 `verified.json` 中对应 sha256；`bytes` 大小不变，`kernel.macho.trustcache`（`73c0deb1…`）与 `mach.development.bcm2837` 完全不变，`dual_panel.verify` / `loader.pinned` / 启动信任缓存全部原样通过。内核 sha256 `b2ae6789638bc5045ba6955c1d1ecee5f7df2ae304a268b32609eec7e6aec4c9`（`142868480` 字节），bundle sha256 `04cf218070cf2dcead5c23a0f0b6529f24e3b8ed5b797a6de91dfddc362873dc`，291 条链接分支不变。
+- 驱动、I/O、只读三星策略与启动参数不变，内盘仍只读（`internal_writes_enabled=false`）。见[构建回执](evidence/denali-26c91-z26-build.json)与[介质回执](evidence/denali-26c91-z26-usb.json)（已只读写入 SanDisk 并自动弹出）。
+
+| 面板字段 | Z26 预期 | 含义 |
+| --- | --- | --- |
+| 第 0 行 | 若 Bastion 绕过成功：进入 `S240 EXEC RESULT`（INFO 0x2001xxxx）或恢复界面；若仍 exec 失败则显示 `EXEC FAIL ERRNO`（INFO 0x6xxxxxxx，读取 errno） | launchd 的 MAC label 更新是否继续完成、PID 1 是否启动用户态 |
+| 第 1 行 FAULT | 若再出现 PAC 陷阱，记录新 PC/LR/ESR；若不再出现且进入安装界面则不会再有红字 FAULT | 定位下一个故障点 |
+| 第 14 行（故障时） | ` BSN  RHI xxxxxxxx RLO xxxxxxxx SHI xxxxxxxx CNT xxxxxxxx` | `bastion_globals[0]` 原始值高/低 32 位、设备 `xpacd` 去签名值高 32 位、函数调用次数（若 `CNT`>0 且 `RHI/RLO` 复现 `004B30C0`/`00000000`，说明该槽损坏是确定性的） |
+| 第 13 行 | 帧数 >7 时仍为 ` CALL2` 调用链；帧数 ≤7 时为 ` STK  EVT/CNT/OK/RST` | 新故障的调用链或栈缓存自愈计数 |
+| 第 14 行（正常面板） | ` STK  EVT xxxxxxxx CNT xxxxxxxx OK xxxxxxxx RST xxxxxxxx` | 栈缓存自愈计数（`EVT`/`RST` 表示又拦下坏栈头） |
+
+选 `Z26 - macOS 27.3.1 Recovery - internal NVMe read only`，短按电源确认，下一次提示按 M。若面板停住或出现红字 FAULT，等约 15 秒再拍顶部彩条和完整 19 行（重点第 0、1–6、13、14 行）；若进入恢复界面，打开“磁盘工具”，选择“显示所有设备”（注意内盘目前仍是只读策略，先只拍设备列表，不要点抹掉/分区），把界面拍下来。内盘仍只读，原分区保留。
+
+## 已实测 · Z25 · 让 per-CPU 栈缓存去签名并自愈，避免损坏的栈基址再次触发 PAC 陷阱
 
 [Z24 实机](evidence/denali-26c91-z24-live.json)（IMG_0346）确认 Z24 的 kobject 回收改动生效：Z22/Z23 的端口 PAC 陷阱没有再出现，启动越过 `bsd_init()` 进入 PID 1 线程 `bsdinit_task()`（S240 `PID 1 THREAD`，`init_stage`=1，exec 钩子未触发故 `exec_stage`=0）。但调度器在给一个尚无内核栈的线程分配栈时触发新的内核 PAC 失败：`_stack_alloc_try+0x4C` 的 `autda x16, x17`（ESR 0x72000002，ASDA，判别式 0xCC48 = `ptrauth_string_discriminator("stack.next")`），调用链 `_stack_alloc_try+0x4C ← _thread_invoke+0x1DC ← _thread_block_reason+0x188 ← _thread_preempted_in_kernel+0x1C ← _ml_set_interrupts_enabled_with_debug+0xE0 ← _Call_continuation+0x60`。此时 x0=0 是 CPU0 的 per-CPU 基址（不是端口），x8 低 32 位 `0x0C8D8F00` 即 `_percpu_slot_stack_cache`；缓存头 `cache->free` 低 32 位 `0xF9599000` 不是合法栈基址（内核栈来自 0x8000 对齐分配加 2 页保护页，合法基址低 15 位应为 0x2000；当前线程 SP `0x????F940CDD0` 反推基址 `0x????F940A000` 合法），且头栈的 `stack.next` 槽（head + 0x4000 − 8）保存的原始值 `0x000BA7C000000000` 低 32 位为 0，与 Z23 的 `iol_pointer`（`0x0012C54000000000`）同一形态：已签名内核指针在内存中被写坏了低 32 位，而不是签名错误。
 
@@ -20,7 +45,7 @@ Z25 保留全部 Z24 改动，重新编译 `stack.c`（`EXTRA` 追加 `('stack',
 | 第 14 行（故障时） | ` STK  HDHI xxxxxxxx HDLO xxxxxxxx NXHI xxxxxxxx NXLO xxxxxxxx` | 被拒头与被拒 next 槽的完整 64 位值 |
 | 第 14 行（正常面板） | ` STK  EVT xxxxxxxx CNT xxxxxxxx OK xxxxxxxx RST xxxxxxxx` | 同上计数 |
 
-选 Z25，短按电源确认，下一次提示按 M。若面板停在 S240 或出现红字 FAULT，等约 15 秒再拍顶部彩条和完整 19 行（重点第 0、1–6、13、14 行）；若进入恢复界面，打开“磁盘工具”，选择“显示所有设备”，拍下设备列表。内盘仍只读，原分区保留。
+实测结果（[证据](evidence/denali-26c91-z25-live.json)，IMG_0347）：栈缓存自愈生效——第 14 行 `STK HDHI FFFFFFFA HDLO 72F79000`、`NXHI/NXLO = 0`（坏头 `0xFFFFFFFA72F79000` 低 15 位 0x1000，在读取 `stack.next` 前即被拒绝，未发生 `_stack_alloc_try` PAC 陷阱），启动从 `init_stage` 1 推进到 4，进入 `/sbin/launchd` 第 1 次尝试（`S240 EXEC ATTEMPT`，`IO` 0x11、`IRQ` 0x1096，`INFO`/`exec_stage` 0x10010000）。随后在 `_bastion_profile_retain_transient+0x30` 的 `autda x16, x17` 发生内核 PAC 失败（`PC 045D61D4`，`LR FFFFFFFF` 为残留值，`ESR 72000002` ASDA；`PORT` 00000000 / `TYPE` 00000018 / `IOB` 0 / `KOBJ` 0；`X17` 0x0C7C72D0、`X8` 0x08A7F000、`SCTL` 0xFC54799D、`CPSR` 0x00400204；`KHI` `004B30C0`、`IOLP`/`X1` 0、`STG` 4；`SP` 0x…`38DFC1C0`、`FP` 0x…`38DFC1D0`、`X10` 2、`X3` 0x…`38DFC140`）。第 4/13 行 14 帧链经 `bl`/`blraa` 核对为 `_bastion_profile_retain_transient+0x30 ← _sb_evaluate_internal+0xFC ← _hook_cred_label_update_execve+0x5B4 ← _mac_cred_label_update_execve+0x10C ← ___kauth_proc_label_update_execve_block_invoke+0x60 ← _kauth_cred_proc_update+0xC8 ← _kauth_proc_label_update_execve+0x90 ← _exec_handle_sugid+0x158 ← _exec_mach_imgact+0x7D4 ← _exec_activate_image+0x5EC ← ___mac_execve+0x180 ← _load_init_program_at_path+0x15C ← _load_init_program+0x1C4 ← _bsdinit_task+0x94`（最外显示帧为 `_bsd_ast+0x334`）。根因字段 `bastion_globals[0]` 为 `0x004B30C0_00000000`（初始化预期为签名 NULL），属第三次低 32 位清零型指针槽损坏（另两次为 Z23 `0x0012C540_00000000`、Z24 `0x000BA7C0_00000000`）。其余行：软件 AES `AES/KAT/INTERFACE/REGISTER = 1/1/1/1`；`DEFAULTS 1 APPLE4 2 IMAGE4 2 AES WAIT 4`；三星 SSD/WHOLE/BSD/ACCESS 仍为 0（尚未初始化存储驱动），`I WAIT 04000019 I BLOCK 0000000E` 表明 I/O 等待仍在推进。据此构建 Z26（见顶部待实测章节）。
 
 ## 已实测 · Z24 · kobject 回收不再陷阱，但调度器栈缓存交出了损坏的栈
 
