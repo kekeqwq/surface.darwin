@@ -1,0 +1,173 @@
+{
+  "version": "27.3.1",
+  "build": "26C91",
+  "tag": "Z27",
+  "menu": "Z27 - macOS 27.3.1 Recovery - internal NVMe read only",
+  "deployment_sha256": "c2d728ad12f77fed7b5b39b8f56ceffec91dea0bce36d17b1700071b9876277b",
+  "kernel_sha256": "f8e2a1de730882fc911ee5f26ed4a10814d84a849978876acf159815c1a0ade8",
+  "provider_source_sha256": "a1bceec52d26727ef074e106566ce8286b739a81ad5d5d77a8ebf9cae8397693",
+  "build_evidence_sha256": "ef787057f83f6d9e8abb186a5df2b42d1f6e96fd0279f8907cb8233ff55a131d",
+  "internal_writes_enabled": false,
+  "IMG_0350": {
+    "source": "operator-supplied HEIC attachment decoded as JPEG",
+    "source_local_copy": "build/z27-photo/source.jpg (from operator clipboard JPEG)",
+    "pixels": [
+      1440,
+      1080
+    ],
+    "source_sha256": "56dd0d513ca4b3bd842a6345c726bc76f78deeddcb6fbac3be8c5c968c178edd",
+    "packet_decoded": false,
+    "note": "Panel sharp and clean after 180-degree rotation; anti-overwrite protection held (DESC5/DESC6 blank, no PAC row overwrite of rows 2-6/13-14). Rows simulated byte-for-byte from C templates and verified against zoomed crops."
+  },
+  "panel_rows": [
+    " S240  INIT EXEC RETURNED       IO 00000011    IRQ 00001BD8    INFO 00000005    ",
+    " PANIC   CALL 052F2500 FORMAT 00280811                                          ",
+    "      NS   00000002 CLO  0000000B CHI  00000000 CSF  22014A01 LAUNCHD           ",
+    " DESC1NONE                                                                      ",
+    " DESC2                                                                          ",
+    " DESC3                                                                          ",
+    " DESC4                                                                          ",
+    "      RV   0000000B GST  0000000B ERP  C120A310 LEN  00000004 LAUNCHD           ",
+    " SAM BUS  00000001 PID1     00000005 PROBE    01010001 PM       04000000        ",
+    " EXEC     20010000 CALLS    00000163 ROLES    00000001 FRAMES   00000000        ",
+    " SAMPLE   00000000 SVC      000001A2 OTHER EC 24000379 PID1 BSD 004A0000        ",
+    " LAST ERR 02170005 REGION   01260000 SPAWN    00000000 SP ERR   00000000        ",
+    " QUERY    0A000000 MIB      000100A8 NODE     000000A8 QUERIES  00000010        ",
+    " DESC5                                                                          ",
+    " DESC6                                                                          ",
+    " AES      00000001 KAT      00000001 INTERFACE00000001 REGISTER 00000001        ",
+    " SSD      00000000 WHOLE    00000000 BSD      00000000 ACCESS   00000000        ",
+    " DEFAULTS 00000001APPLE4    00000002IMAGE4    00000002AES WAIT  00000004        ",
+    " A WAIT   04000000 A BLOCK  00000001 I WAIT   04000019 I BLOCK  0000000F        "
+  ],
+  "header": {
+    "step": 240,
+    "label": "INIT EXEC RETURNED",
+    "io": 17,
+    "irq": 7128,
+    "info": 5
+  },
+  "software_service": {
+    "probe_state": 1,
+    "kat": 1,
+    "interface": 1,
+    "registered": 1
+  },
+  "image4": {
+    "defaults": 1,
+    "apple4_stage": 2,
+    "image4_stage": 2,
+    "aes_wait": 4
+  },
+  "samsung_nvme": {
+    "ssd": 0,
+    "whole": 0,
+    "bsd": 0,
+    "access": 0
+  },
+  "i_block": 15,
+  "init_stage": 5,
+  "exec_stage": 536936448,
+  "launchd_exec_succeeded_and_entered_userspace": true,
+  "anti_overwrite_protection_worked": true,
+  "exit_reason_captured": {
+    "process_name": "LAUNCHD",
+    "magic_present": true,
+    "osr_namespace": 2,
+    "osr_namespace_name": "OS_REASON_SIGNAL",
+    "osr_namespace_source": "bsd/sys/reason.h #define OS_REASON_SIGNAL 2",
+    "osr_code": 11,
+    "osr_code_hex": "0xB",
+    "signal_number": 11,
+    "signal_name": "SIGSEGV",
+    "rv": 11,
+    "wtermsig": 11,
+    "wexitstatus": 0,
+    "csflags": "0x22014A01",
+    "csflags_decoded": [
+      "CS_VALID",
+      "CS_KILL",
+      "CS_RESTRICT",
+      "CS_ENTITLEMENTS_VALIDATED",
+      "CS_RUNTIME",
+      "CS_NO_UNTRUSTED_HELPERS",
+      "CS_SIGNED"
+    ],
+    "cs_killed": false,
+    "cs_valid": true,
+    "cs_signed": true,
+    "cs_kill_enforcement_flag": true,
+    "exit_reason_ptr_lo32": "0xC120A310",
+    "description": "NONE",
+    "description_source": "C hook fallback \"none\" uppercased by panel; exit_reason_get_string_desc() returned NULL because signal exit reasons have no EXIT_REASON_USER_DESC kcdata item",
+    "description_length": 4
+  },
+  "last_bsd_syscall": {
+    "packed": "0x004A0000",
+    "number": 74,
+    "name": "mprotect",
+    "error": 0,
+    "meaning": "mprotect returned 0; NOT BSD exit(1) syscall 1"
+  },
+  "userspace_trajectory": {
+    "launch_calls": 355,
+    "svc": 418,
+    "other_ec_packed": 603980665,
+    "last_ec": 36,
+    "last_ec_name": "ESR_EC_DABORT_EL0",
+    "other_count": 889,
+    "queries": 16,
+    "query_stage": 167772160,
+    "query_mib_packed": 65704,
+    "region_packed": 19267584,
+    "last_err_packed": 35061765,
+    "spawns": 0,
+    "spawn_error": 0,
+    "comparison_with_z26": "Z26 had CALLS 0x164 (356), SVC 0x1A3 (419); Z27 has one fewer (355 / 418), while last_ec (0x24 DABORT_EL0), other_count (889), sysctl query #16 stage/MIB and last_bsd mprotect are identical."
+  },
+  "panic": {
+    "observed": true,
+    "row1_raw": " PANIC   CALL 052F2500 FORMAT 00280811",
+    "call_value_offset": "0x052F2500",
+    "call_value_symbol": {
+      "symbol": "_exit_with_reason.cold.2",
+      "symbol_va": "0xfffffff00c2f64c8",
+      "offset_in_symbol": "0x38"
+    },
+    "call_value_note": "panic_caller unwinder value landed in _exit_with_reason.cold.2+0x38, which disassembles to the KERNEL_DEBUG_CONSTANT exit-reason commit trace helper ending in tail branch b _kernel_debug (not a panic call)",
+    "cold2_branch_target_symbol": {
+      "symbol": "_kernel_debug",
+      "symbol_va": "0xfffffff00bec1018",
+      "offset_in_symbol": "0x0"
+    },
+    "format_offset": "0x00280811",
+    "format_va": "0xfffffff007284811",
+    "format_string": "%s %s -- exit reason namespace %d subcode 0x%llx description: %.800s",
+    "format_adrp_add_references_in_text_exec": [
+      "0x052F25B8"
+    ],
+    "unique_reference_symbol": {
+      "symbol": "_proc_prepareexit.cold.1",
+      "symbol_va": "0xfffffff00c2f6550",
+      "offset_in_symbol": "0x68"
+    },
+    "bl_panic_with_options_site": {
+      "kernel_offset": "0x052F25CC",
+      "callee": {
+        "symbol": "_panic_with_options",
+        "symbol_va": "0xfffffff00c28d440",
+        "offset_in_symbol": "0x0"
+      },
+      "mov_options_hex": "0x52840402"
+    },
+    "source_function": "proc_handle_critical_exit() inlined into proc_prepareexit (p->p_exit_reason != OS_REASON_NULL)",
+    "panic_caller_unwind_discrepancy_note": "In Z27, compiler inlining placed the two proc_handle_critical_exit panic branches into _proc_prepareexit.cold.1 (exit_reason branch) and .cold.2 (OS_REASON_NULL branch, reversed from Z26 label numbering). panic_caller=0x052F2500 is a non-call frame slot; unique fmt cross-ref is decisive."
+  },
+  "diagnosis": "Z27 solved the visibility problem completely and identified the PID 1 killer class: launchd is NOT failing exec, NOT exiting via BSD exit(1), and NOT being killed for code signing (CS_KILLED=0, CS_VALID=1, CS_SIGNED=1; CS_KILL enforcement flag is present). It dies by SIGSEGV (exit reason namespace 2 = OS_REASON_SIGNAL, subcode = signal number 11, rv = 11). Its userspace execution still stops at the exact Z18-Z21/Z26 trajectory point right after sysctl #16 (kern.dyld_flags / MIB 0x000100A8, last_bsd mprotect(74)=0, other_count=0x379 EL0 non-SVC exceptions, last_ec=0x24 EL0 data abort). In Z21, immediately after this point, the kernel panicked in _pmap_enter_options_internal trying to map VA ~0x7BFC000000 (libmalloc xzone 455-512 GiB range) into a 38-bit (256 GiB max) user pmap. Z22-Z27 enable a 39-bit (512 GiB) user pmap so pmap_enter no longer panics, yet launchd still terminates at the same point with SIGSEGV (not progressing further: identical QUERIES=16, other_count=889, PID1 BSD mprotect). This means the user memory access at this point is still failing (either vm_fault returns KERN_INVALID_ADDRESS / KERN_PROTECTION_FAILURE / another kern_return_t without entering pmap_enter, or the pmap mapping is entered but CPU translation still faults / protection-faults because of 39-bit TTBR0/TCR/root table geometry or page permission mismatch), or launchd directly faults on a different invalid pointer right after mprotect.",
+  "followup": "Z28 keeps Z26 Bastion non-trapping patch, Z25 stack self-healing and Z27 anti-overwrite exit capture, enlarges denali_exit_info to [128] and records unhandled user-abort operands directly in handle_user_abort (sleh.c, already recompiled) right before boot_progress_user_abort: last FAR (64-bit), last user PC (get_saved_state_pc), last full ESR, last codes[0] (vm_fault result kern_return_t), unhandled abort count, osr_flags (0x400 = SHAREDREGION_FAULT, 0x4 = FROM_USERSPACE), max-FAR unhandled abort (FAR, ESR, codes[0], user PC), count of unhandled faults with FAR >= 256 GiB (0x4000000000), and last fault_type. Also captures current thread uthread uu_exception/uu_code/uu_subcode (from handle_ux_exception, subcode = fault address passed to threadsignal) in proc_handle_critical_exit. Renders these as compact 32-bit hex fields on rows 3, 4, 5, 6 and 13 (rows 2 and 7 keep NS/code/CSF and RV/GST/LEN, row 14 keeps DESC1), protected by the proven Z27 guards.",
+  "recovery_ui_observed": false,
+  "installer_ui_observed": false,
+  "disk_utility_observed": false,
+  "samsung_media_sample_available": false,
+  "limits": "Panel transcribed from operator JPEG after 180-degree rotation without decoding the D3 colour packet. description only shows \"NONE\" (no EXIT_REASON_USER_DESC string in kernel signal reason), and row 14 Bastion BSN row was replaced by DESC6 as designed (patch presence verified in kernel.macho, not re-read on panel). Faulting user VA, user PC and vm_fault return code for the SIGSEGV are not on Z27 panel and are what Z28 is built to capture."
+}

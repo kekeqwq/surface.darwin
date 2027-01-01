@@ -1,6 +1,35 @@
 # Surface Pro 11 Denali — 现场联调
 
-## 待实测 · Z27 · 直接读取 launchd（PID 1）退出原因的命名空间、subcode、信号与描述字符串
+## 待实测 · Z28 · 捕获导致 launchd SIGSEGV 的出错地址（FAR）、用户 PC 与 ESR
+
+[Z27 实机](evidence/denali-26c91-z27-live.json)（IMG_0350）用防覆盖面板拿到了干净的 PID 1 退出原因：`launchd` 收到 **SIGSEGV（11 号段错误）** 而死（namespace 2 = `OS_REASON_SIGNAL`、subcode 11、`rv=11`、`csflags 0x22014A01` 中 `CS_KILLED` 位为 0、`DESC` 为 `NONE`）。它的执行停在与 Z18–Z21/Z26 完全相同的点：第 16 次 sysctl（`MIB=0x000100A8`）返回 0、`mprotect(74)` 返回 0、`OTHER EC = 0x24000379`（最后异常 `0x24` = EL0 数据访问异常，累计非 SVC 异常 889 次）。Z22 的 39 位用户 pmap 消除了 Z21 的 `_pmap_enter` 非法 VA panic，但那次用户内存访问现在以 SIGSEGV 告终，尚未知道出错地址与失败原因（`KERN_INVALID_ADDRESS` 还是 `KERN_PROTECTION_FAILURE`，是普通映射失败还是 39 位页表映射写入后仍翻译/权限失败）。
+
+Z28 保留 Z27 全部退出捕获与防覆盖逻辑、Z26 Bastion 非陷阱补丁、Z25 栈缓存自愈与 Z22 39 位用户 pmap，只增加纯内存写的遥测（无跨模块新 `bl`，**291 链接分支不变**、`trustcache` 不变、内盘只读不变）：
+
+- **在 `handle_user_abort`（`sleh.c`，本来就在重编译列表中）**，位于所有 `vm_fault` 无法解决的用户缺页/访存异常即将通过 `boot_progress_user_abort` / Mach 异常分发出去的唯一公共点之前，写入 `denali_exit_info[64..78]`：最后一次未解决用户异常的 `fault_addr`（64 位 `FAR`）、`get_saved_state_pc(state)`（用户态出错指令 PC，64 位）、完整 `esr`、`codes[0]`（`vm_fault` 返回的 `kern_return_t`，或异常 fault code）、累计未解决异常次数；另外单独记录 `fault_addr` **最大值**那次异常的 `FAR`/`ESR`/`codes[0]`/用户 PC（防止后续小地址异常覆盖掉 `0x7BFC...` 这类高地址线索），以及 `FAR >= 0x4000000000`（≥ 256 GiB）的未解决异常计数与最后一次的 `fault_type`。
+- **在 `proc_handle_critical_exit`（`kern_exit.c`）** 把数组扩为 `denali_exit_info[128]` 并增写：当前线程 `ut->uu_exception`、`ut->uu_code`、`ut->uu_subcode`（由 `handle_ux_exception` 写入，即传给 `threadsignal` 的 64 位异常子码/出错地址）与 `p->p_exit_reason->osr_flags`（bit `0x4` = `FROM_USERSPACE` 来自用户态系统调用；bit `0x400` = `SHAREDREGION_FAULT` 位于共享缓存区）。
+
+Z28 已构建并只读写入 SanDisk 弹出（[构建回执](evidence/denali-26c91-z28-build.json)、[介质回执](evidence/denali-26c91-z28-usb.json)）。内核 sha256 `79e18f60f05e7036adb466a46e7ede8d7178bba0faf8db9db150354ad3b714f2`（142868480 字节），bundle sha256 `61c0559a684689b4e2b9dbfd9c7789e56b4e9375698c5a9fde32fc1cedf21b8d`，bundle 目录 `boot-lw02p58d`，信任缓存 `73c0deb1…` 与启动参数不变。
+
+### Z28 面板判读表
+
+每行的四个十六进制数字统一在**字符索引 11、25、39、53**（每 14 字符一格，8 位大写十六进制）。凡带 `lo/hi` 的 64 位值：**完整 64 位 = (hi 字段 << 32) | lo 字段**。
+
+| 行 | 标签模板与 4 个十六进制字段 | 含义与判读要点 |
+| --- | --- | --- |
+| 第 2 行 | `NS`（11）、`CLO`（25）、`CHI`（39）、`CSF`（53）+ 末尾进程名 | 预期仍与 Z27 相同：`NS=00000002`（`OS_REASON_SIGNAL`），`CLO=0000000B`（11），`CHI=00000000`，`CSF`（`CS_KILLED` 位 `0x01000000`） |
+| 第 3 行 | `FL`（11）、`FH`（25）、`ESR`（39）、`KRC`（53） | **最后一次未解决用户异常的 FAR 低 32 位（`FL`）与高 32 位（`FH`）**；`ESR` 低 32 位（高 6 位 `ESR>>26` 为异常类：`0x24` = EL0 数据异常，`0x20` = EL0 取指异常；低 6 位 `ESR & 0x3F` 为 DFSC 故障状态码：`0x04/05/06/07` 分别是 L0/L1/L2/L3 翻译错误，`0x0C/0D/0E/0F` 是 L0..L3 权限错误，`0x08/09` 是访问标志错误；`ESR & 0x40` 为写访问 WnR）；`KRC` = `codes[0]`（`vm_fault` 返回值：`00000001` = `KERN_INVALID_ADDRESS` 地址未映射，`00000002` = `KERN_PROTECTION_FAILURE` 权限不足，`00000005` = `KERN_FAILURE`） |
+| 第 4 行 | `PL`（11）、`PH`（25）、`CNT`（39）、`FLG`（53） | 最后一次未解决用户异常时的**用户态出错指令 PC**（低 32 位 `PL`、高 32 位 `PH`；可用于查 launchd/dyld 内指令）；`CNT` = 未解决用户异常总次数；`FLG` = `exit_reason->osr_flags`（`0x4` 表示用户态 syscall 主动带原因退出；`0x400` 表示共享缓存区故障） |
+| 第 5 行 | `ML`（11）、`MH`（25）、`MES`（39）、`MKC`（53） | **全程 `FAR` 最大的那次未解决异常的出错地址**（`ML` 低 32 位、`MH` 高 32 位——若 `MH` 为 `0000007B` 或 `00000073` 等即坐实落在 Z21 的 xzone 高地址区），以及该次 `ESR`（`MES`）与 `codes[0]`（`MKC`） |
+| 第 6 行 | `XL`（11）、`XH`（25）、`HC`（39）、`FT`（53） | 最大 `FAR` 异常对应的用户 PC（低 32 `XL`、高 32 `XH`）；`HC` = 出错地址 ≥ 256 GiB 的未解决异常次数；`FT` = 最后一次异常的 `fault_type`（`VM_PROT_*` 原始值，可区分读/写/取指） |
+| 第 7 行 | `RV`（11）、`GST`（25）、`ERP`（39）、`LEN`（53）+ 末尾进程名 | 同 Z27：`RV`（原始 `rv`，预期 `0000000B`）、`GST`（低 16 位信号号，预期 `000B` = SIGSEGV）、`LEN`（描述长度） |
+| 第 8–12 行 | `log_rows` 原有行（`PID1`、`EXEC/CALLS`、`SVC/OTHER EC/PID1 BSD`、`LAST ERR/REGION`、`QUERY`） | 对照 `CALLS`/`SVC`/`OTHER EC`/`QUERIES` 是否与 Z27 一致（若 `HC>0` 且 `KRC`/`MKC` 揭示映射后权限失败，可反推 39 位页表属性问题） |
+| 第 13 行 | `UL`（11）、`UH`（25）、`UEX`（39）、`UCD`（53） | `handle_ux_exception` 交给 BSD 信号层的 `uu_subcode`（低 32 位 `UL`、高 32 位 `UH`）、`uu_exception`（`UEX`：Mach 异常类型，`00000001` = `EXC_BAD_ACCESS`）与 `uu_code`（`UCD`：`00000001` 地址无效 / `00000002` 权限失败）。与第 3 行交叉核对：若第 3 行非零而第 13 行为另一地址，说明 SIGSEGV 来自不同路径 |
+| 第 14 行 | `DESC1` + 64 字符 | 退出原因描述（Z27 下为 `DESC1NONE`） |
+
+操作步骤：选 **`Z28 - macOS 27.3.1 Recovery - internal NVMe read only`**，短按电源确认，下一次提示按 **M**。面板停住约 15 秒无变化后拍完整 19 行（正对屏幕，确保第 3–7 行与第 13 行的十六进制数字清晰）。若意外进入恢复界面则直接拍界面，并打开“磁盘工具 → 显示所有设备”拍设备列表（内盘仍只读，先不要抹掉/分区）。
+
+## 已实测 · Z27 · 直接读取 launchd（PID 1）退出原因的命名空间、subcode、信号与描述字符串
 
 Z26 保留了 Z25 栈缓存自愈并对闭源 `_bastion_profile_retain_transient` 打了非陷阱 post-link 补丁。[Z26 实机](evidence/denali-26c91-z26-live.json)（IMG_0349）证明这一步成功让 launchd 进入用户态，但随后 launchd 异常终止并触发 PID 1 退出原因 panic：
 
@@ -29,6 +58,8 @@ Z27 已构建并通过完整离线核验后只读写入 SanDisk（已自动弹�
 | 第 13–14 行 | ` DESC5` / ` DESC6` + 各 64 字符大写文本 | 描述字符串第 257–384 个字符（6 行合计 384 字符） |
 
 操作步骤：选 `Z27 - macOS 27.3.1 Recovery - internal NVMe read only`，短按电源确认，下一次提示按 M。等面板停住（约 15 秒无变化）后拍完整 19 行（确保第 3–7 行与第 13–14 行的字母/数字清晰、正对镜头，方便直接读出 `DESC` 文本）。如果意外进入恢复界面（没有 panic），同样拍照并打开“磁盘工具 → 显示所有设备”拍设备列表（内盘仍只读，先不要抹掉/分区）。内盘仍只读，原分区保留，独立 U 盘启动入口不变。
+
+实测结果（[证据](evidence/denali-26c91-z27-live.json)，IMG_0350）：防覆盖保护完全生效（嵌套异常未能覆盖第 2–6、7、13、14 行）。第 2 行 `NS 00000002 CLO 0000000B CHI 00000000 CSF 22014A01 LAUNCHD`：退出原因命名空间 **2 = `OS_REASON_SIGNAL`**，subcode **11 = `SIGSEGV`**，进程名确认为 `LAUNCHD`；`CSF = 0x22014A01` 解码为 `CS_VALID | CS_KILL | CS_RESTRICT | CS_ENTITLEMENTS_VALIDATED | CS_RUNTIME | CS_NO_UNTRUSTED_HELPERS | CS_SIGNED`，其中 `CS_KILLED`（`0x01000000`）为 **0**（不是代码签名杀死）。第 7 行 `RV 0000000B GST 0000000B ERP C120A310 LEN 00000004 LAUNCHD`：`rv = 0xB`，`WTERMSIG = 11`、`WEXITSTATUS = 0`；`DESC1` 为 `NONE`（信号退出原因无 `EXIT_REASON_USER_DESC` kcdata 项，`exit_reason_get_string_desc` 返回 NULL 回退 `"none"`）。第 1 行 `PANIC CALL 052F2500 FORMAT 00280811`：`0x00280811` 格式串逐字节为退出原因 panic 格式串且全 `__TEXT_EXEC` 唯一 `adrp/add` 引用位于 `_proc_prepareexit.cold.1+0x68`（`bl _panic_with_options` 在 `0x052F25CC`，`mov w2, #8224` 在 `0x052F25C8`）；`CALL 052F2500` 落在 `_exit_with_reason.cold.2+0x38`（已反汇编核实为 `KERNEL_DEBUG_CONSTANT` 提交退出原因的 `_kernel_debug` 跟踪尾调用块，并非 panic 调用指令），说明 `panic_caller` 展开器取到了非调用返回帧槽。第 0/8/9/10/11/12 行：`S240 INIT EXEC RETURNED`、`IO 11`、`IRQ 0x1BD8`、`INFO 5`、`PID1=5`、`EXEC 0x20010000`、`CALLS 0x163`（355，Z26 为 356）、`SVC 0x1A2`（418，Z26 为 419）、`OTHER EC 0x24000379`（`last_ec=0x24` = EL0 数据异常，`other_count=889`）、`PID1 BSD 0x004A0000`（`mprotect` 返回 0）、`QUERIES 16`、`MIB 0x000100A8`；Z21 的非法 VA pmap panic 未出现。第 18 行 `I BLOCK` 为 `0x0000000F`（时序微差），其余 AES/Image4/三星行与 Z26 相同。据此构建 Z28（见顶部待实测章节）。
 
 ## 已实测 · Z26 · 跳过闭源 Bastion 的可选 transient profile 查找，让 launchd exec 继续推进
 
