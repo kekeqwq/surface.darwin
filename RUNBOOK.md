@@ -17,12 +17,14 @@ Z26 面板没有显示退出原因的 `osr_namespace`、`osr_code`、`rv`（信�
 2. `ArmCpu.cpp` 以 `extern "C" uint64_t denali_exit_info[64];` 只读该数组（不引入任何跨模块函数调用，链接分支仍为 **291**，`kernel.macho.trustcache` 与 ADT 不变）。新增 `denali_exit_rows(base)`：仅当 magic 匹配时绘制第 2、3、4、5、6、7、13、14 行（文字先转大写并清洗为面板字库支持的 `A–Z`/`0–9`/`.`/`_`/`-`/空格），并返回 `true`。
 3. 防二次覆盖：`denali_panic_line` 在 `log_rows(base)` 之后调用 `denali_exit_rows(base)`；`denali_fault_state` 在开头检测 magic 匹配则**只重绘上述退出信息行并立即 `return`**；`denali_panic_map` 在 magic 匹配时**直接 `return`**；`draw()` / `denali_abort_line` 原有 `panic_drawn` 保护保持第 0、1 行不变。这样即使随后再次发生 `fleh_invalid_stack` 嵌套异常，退出原因文本也永远不会被冲掉。
 
+Z27 已构建并通过完整离线核验后只读写入 SanDisk（已自动弹出）：内核 sha256 `f8e2a1de730882fc911ee5f26ed4a10814d84a849978876acf159815c1a0ade8`（142868480 字节，291 分支，内核文本尺寸与 Z26 相同故一次收敛完成），bundle sha256 `8b18687fa5b465b0498317906342f1f446e0754dd67e987834340468a8592b77`，`kernel.macho.trustcache`（`73c0deb1…`）与启动参数与 Z26 完全一致。见[构建回执](evidence/denali-26c91-z27-build.json)与[介质回执](evidence/denali-26c91-z27-usb.json)。
+
 | 面板行 | Z27 显示模板（`xxxxxxxx` 为 8 位大写十六进制） | 含义 |
 | --- | --- | --- |
 | 第 0 / 1 行 | `S240 ... INFO 00000005` / ` PANIC   CALL xxxxxxxx FORMAT 00280751` | 退出原因 panic；若 `FORMAT` 为 `00280751` 则再次确认走的是有 `exit_reason` 的分支 |
-| 第 2 行 | ` EX  NS  xxxxxxxx CDLO xxxxxxxx CDHI xxxxxxxx CSF  xxxxxxxx`（hex 在 11/25/39/53） | `osr_namespace`（低 32 位）、`osr_code` 低 32 位、高 32 位、`csflags`（检查 bit `0x01000000` 是否为 1，即 `CS_KILLED` 代码签名杀死） |
+| 第 2 行 | `      NS   xxxxxxxx CLO  xxxxxxxx CHI  xxxxxxxx CSF  xxxxxxxx ` + 末尾 8 字符大写进程名（hex 在 11/25/39/53，进程名在 62） | `osr_namespace`、`osr_code` 低 32 位（`CLO`）、高 32 位（`CHI`）、`csflags`（`CSF`，检查 bit `0x01000000` 是否为 1，即 `CS_KILLED` 代码签名杀死） |
 | 第 3–6 行 | ` DESC1` / ` DESC2` / ` DESC3` / ` DESC4` + 各 64 字符大写文本 | `exit_reason` 描述字符串第 1–256 个字符（共 256 字符） |
-| 第 7 行 | ` EX2  RV   xxxxxxxx SIGST xxxxxxxx ERLO xxxxxxxx LEN  xxxxxxxx` + 8 字符进程名 | `rv` 原始 32 位值；`SIGST` 高 16 位为退出码 `WEXITSTATUS(rv)`、低 16 位为终止信号 `WTERMSIG(rv)`（例如低 16 位 `000B` = 11 = SIGSEGV，`0009` = 9 = SIGKILL，`0006` = 6 = SIGABRT，`000A` = 10 = SIGBUS，`0004` = 4 = SIGILL，`0005` = 5 = SIGTRAP，`000C` = 12 = SIGSYS，`0001` = 1 = SIGHUP，`000F` = 15 = SIGTERM）；`ERLO` 为 `p_exit_reason` 指针低 32 位；`LEN` 为描述长度 |
+| 第 7 行 | `      RV   xxxxxxxx GST  xxxxxxxx ERP  xxxxxxxx LEN  xxxxxxxx ` + 末尾 8 字符进程名（hex 在 11/25/39/53） | `rv` 原始 32 位值（`RV`）；`GST` 高 16 位为退出码 `WEXITSTATUS(rv)`、低 16 位为终止信号 `WTERMSIG(rv)`（例如低 16 位 `000B` = 11 = SIGSEGV，`0009` = 9 = SIGKILL，`0006` = 6 = SIGABRT，`000A` = 10 = SIGBUS，`0004` = 4 = SIGILL，`0005` = 5 = SIGTRAP，`000C` = 12 = SIGSYS，`0001` = 1 = SIGHUP，`000F` = 15 = SIGTERM）；`ERP` 为 `p_exit_reason` 指针低 32 位；`LEN` 为描述长度 |
 | 第 8–12 行 | `log_rows` 原有内容（`PID1`、`EXEC/CALLS`、`SVC/OTHER EC/PID1 BSD`、`LAST ERR/REGION`、`QUERY`） | 与 Z26 同一时点对照，确认用户态轨迹与最后 BSD 调用 |
 | 第 13–14 行 | ` DESC5` / ` DESC6` + 各 64 字符大写文本 | 描述字符串第 257–384 个字符（6 行合计 384 字符） |
 

@@ -1,0 +1,130 @@
+{
+  "build": "26C91",
+  "family": "com.apple.iokit.IOCryptoAcceleratorFamily",
+  "kernelcache_sha256": "0c825660283362c6cfaf03a042f4d3e819d1c83d75b9d8fef980db0965157b87",
+  "slots": 285,
+  "overrides": [
+    0,
+    1,
+    7,
+    190,
+    215,
+    221,
+    272,
+    273,
+    274,
+    275,
+    276
+  ],
+  "functions": 10,
+  "data_symbols": 1,
+  "class_bytes": 288,
+  "software_keys_only": false,
+  "device_key_emulation": "selector-derived synthetic key (Yoga Slim 7x baseline)",
+  "self_tests_required": true,
+  "address_file_sha256": "34348d46aa045473b573d59c93e416092f68350bb406bd7c2c0a94c5528f4346",
+  "native_source_sha256": "a1bceec52d26727ef074e106566ce8286b739a81ad5d5d77a8ebf9cae8397693",
+  "probe_sha256": "532bc9a90160cfbbd51e45597946b4e0e2f9df7654abb0cb4970504e361c7d06",
+  "native_object_sha256": "466d63fe1bd46d7ca500b9ed9cd331b166158d4109246e7ab68166580e6c78e5",
+  "declarations_sha256": "b90a887071351683d819434644bc36f782a8fbc4ad5a423c720e3c3e5a1e1f10",
+  "nonce_selector": "0x8a4",
+  "block_modes": [
+    "CBC",
+    "ECB",
+    "CTR (software key only)"
+  ],
+  "version": "27.3.1",
+  "tag": "Z27",
+  "kind": "package verification only",
+  "previous_usb_receipt_sha256": "4626fa995ed8759c42b38293527cf8ad78dc7128ff60b69fc6fc6001335e2fac",
+  "bundle_sha256": "8b18687fa5b465b0498317906342f1f446e0754dd67e987834340468a8592b77",
+  "kernel_sha256": "f8e2a1de730882fc911ee5f26ed4a10814d84a849978876acf159815c1a0ade8",
+  "kernel_bytes": 142868480,
+  "kernel_report_sha256": "2e05eeb5596bd587b147e1d5a64f9b7c1cbfe0a92e8168f508225d528c6f3062",
+  "closure": 87,
+  "members": 80,
+  "missing": 0,
+  "stubbed": 0,
+  "linked_branches": 291,
+  "trust_cache_unchanged": true,
+  "boot_arguments_unchanged": true,
+  "defaults_node": true,
+  "root_authentication_blobs": 2,
+  "internal_writes_enabled": false,
+  "hardware_test_performed_by_this_check": false,
+  "runtime_selftests_performed_by_this_check": false,
+  "driver_recipe_sha256": "89bee7f9f6620580bf5d9b54eba8fad3b1e2712f834879deaad909cd43b49e5b",
+  "provider_source_sha256": "a1bceec52d26727ef074e106566ce8286b739a81ad5d5d77a8ebf9cae8397693",
+  "upstream_provider_sha256": "84ff85ab76455324126b7c1e2016c2f9e843a6130426abaecb58de0dbb808a5c",
+  "self_test_fix_inherited_from": "Z18",
+  "exit_reason_capture": {
+    "inherits_from": "Z26 (Bastion non-trapping post-link patch + Z25 stack self-healing)",
+    "z26_live_evidence": "evidence/denali-26c91-z26-live.json",
+    "z26_observed_panic": {
+      "call_return_offset": "0x052F1960",
+      "call_return_symbol": "_proc_prepareexit.cold.2",
+      "format_offset": "0x00280751",
+      "format": "%s %s -- exit reason namespace %d subcode 0x%llx description: %.800s",
+      "branch": "p->p_exit_reason != OS_REASON_NULL",
+      "last_bsd": "0x004A0000 (mprotect(74) err=0, not BSD exit(1))"
+    },
+    "source_unit": [
+      "kern_exit",
+      "kern_exit.c",
+      "bsd/kern"
+    ],
+    "global_array": "uint64_t denali_exit_info[64] aligned(64), symbol _denali_exit_info",
+    "magic_hex": "0x4558495450494431",
+    "slots": {
+      "0": "magic (release store last)",
+      "1": "osr_namespace (uint32)",
+      "2": "osr_code (full 64-bit subcode)",
+      "3": "rv raw (uint32)",
+      "4": "proc_getcsflags(p) (bit 0x01000000 = CS_KILLED)",
+      "5": "(WEXITSTATUS(rv)<<16) | (WTERMSIG(rv)&0xff)",
+      "6": "p->p_exit_reason pointer VA",
+      "7": "description byte length (0..384)",
+      "8..55": "first 384 bytes of exit_reason description string",
+      "56..57": "p->p_name ASCII (16 bytes)",
+      "58": "proc_getpid(p)",
+      "59": "initproc_spawned"
+    },
+    "cross_module_bl_added": 0,
+    "linked_branches": 291,
+    "panel_rows_rendered": {
+      "2": "NS (11), CDLO (25), CDHI (39), CSF (53) + 8-char uppercase proc name at 62",
+      "3..6": "DESC1..DESC4: 64 uppercase glyph-safe chars each (desc bytes 0..255)",
+      "7": "RV (11), GST (25, sigst), ERP (39, exit_reason ptr lo32), LEN (53) + proc name at 62",
+      "8..12": "unchanged log_rows (PID1, EXEC/CALLS, SVC/OTHER EC/PID1 BSD, LAST ERR/REGION, QUERY)",
+      "13..14": "DESC5..DESC6: desc bytes 256..383 (total 384 chars across DESC1-DESC6)"
+    },
+    "anti_overwrite": [
+      "denali_panic_line calls denali_exit_rows(base) after log_rows(base)",
+      "denali_fault_state calls denali_exit_rows(base) first and returns immediately when true",
+      "denali_panic_map returns immediately when exit magic is set",
+      "draw() and denali_abort_line retain panic_drawn guard so rows 0-1 stay frozen"
+    ]
+  },
+  "bastion_patch_inherited_from": "Z26",
+  "bastion_patch_symbol_va": "0xfffffff00b5da1a4",
+  "stack_cache_hardening_inherited_from": "Z25",
+  "user_address_space": {
+    "kernel_t0sz_boot": 26,
+    "user_t0sz": 25,
+    "user_va_bits": 39,
+    "user_max_address": "0x0000008000000000",
+    "user_root_level": 1,
+    "user_root_entries_per_page": 512,
+    "kernel_pmap_unchanged": true,
+    "ttbr1_t1sz_boot": 26,
+    "evidence": "evidence/denali-26c91-z22-live.json"
+  },
+  "yoga_baseline": {
+    "repository": "https://github.com/sqlsec/Snapdragon-Hackintosh",
+    "commit": "4ac64ecb6275aeca0fb3bb65794f5ee7889ba305",
+    "files": [
+      "tools/stage1-kc/native-aes/X1ESoftwareAES.cpp",
+      "tools/stage1-kc/native-aes/X1EBlockModes.hpp"
+    ]
+  }
+}
