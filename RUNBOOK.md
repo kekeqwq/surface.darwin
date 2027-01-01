@@ -1,5 +1,36 @@
 # Surface Pro 11 Denali — 现场联调
 
+## 已实测 · Z30 · IMG_0353（已出结果，T0SZ 根因修复生效，故障移入用户态 JSC）
+
+**Z30 实机（IMG_0353，[证据](evidence/denali-26c91-z30-live.json)）：** 第 0–1 行 `S240 INIT EXEC RETURNED`（`IO 00000011`、`IRQ 00001B53`、`INFO 00000005`）+ `PANIC CALL 052F1BA4 FORMAT 002805D1`。**面板没有任何 `FAULT`/`PAC` 行**——Z22–Z28 的内核 `autda` FPAC 陷阱族（`ESR 0x72000002`、DA 密钥）彻底消失，Z28 的 host_priv `iol_pointer` 签名 NULL 陷阱已被跨过。Z30 `pmap_init()` 入口钉死 `T0SZ=25` 的根因修复在硬件上验证通过。
+
+- 故障性质变化：这次是 **launchd（PID 1）在用户态被 SIGSEGV 杀死后正常退出**，XNU `proc_prepareexit`（`_proc_prepareexit.cold.2`，`PANIC CALL` 前一条指令为 `bl _panic_with_options`，`FORMAT` 字符串 `"%s %s -- exit reason namespace %d subcode 0x%llx description: %.800s"` 已在部署内核内核对到）因 PID 1 退出触发 panic，`denali_exit_rows`（Z28 模板）画出退出面板。
+- 退出原因（第 2/7 行）：`NS=0x2`（`OS_REASON_SIGNAL`）、`CLO=0xB`（信号 11 `SIGSEGV`）、`CHI=0`、`CSF=0x22014A01`（`CS_VALID|CS_KILL|CS_RESTRICT|CS_ENTITLEMENTS_VALIDATED|CS_RUNTIME|CS_NO_UNTRUSTED_HELPERS|CS_SIGNED`，`CS_KILLED=0`），`RV=0xB`、`GST=0xB`（`WTERMSIG=11`）、`ERP=0x95598570`（`p_exit_reason` 低 32 位）、`LEN=4`、进程名 `LAUNCHD`，描述 `NONE`。
+- 最后用户异常（第 3–6、13 行）：`FAR = 0x00002B01DB180E18`（超出 `T0SZ=25` 的 39 位用户上限 `0x7FFFFFFFFF`，硬件零级转换故障，无需页表行走）；`ESR = 0x92000004`（EC `0x24` = `ESR_EC_DABORT_EL0`，ISS=4 = DFSC 4 零级转换故障，WnR 位 6 在转换故障时报告为 0）；`KRC = 1` = `KERN_INVALID_ADDRESS`（`vm_fault` 返回码）；用户出错 PC = `0x0000000193EC530C`；未解决用户异常计数 `CNT=1`、`HC=1`（`FAR>=256GiB` 计数 1）、`FT=1`（`VM_PROT_READ`）；`uu_exception=1`（`EXC_BAD_ACCESS`）、`uu_subcode=0x00002B01DB180E18`（与 FAR 一致）。
+- **PC 精确符号化（slide 0 已证）**：`0x193EC530C` 位于 `dyld_shared_cache_arm64e.05` 中 `JavaScriptCore.framework` 的 `__TEXT`（`0x193A55000 -> 0x19605E4C0`），指令字 `0xB8280008` = `ldadd w8, w8, [x0]`（对 `x0` 指向对象的引用计数递减 `deref()`）。所属函数 = `JSC::DFG::Plan::finalize()`（`0x193EC4250`，`LC_FUNCTION_STARTS` 确认函数起点，下一条 `0x193EC56F8`，首指令 `pacibsp`，函数内 `adrp` 数据目标全部落在 JSC 自身段 → slide=0）。
+- 故障点数据流（`JSC::DFG::Plan::finalize()` 内指针数组替换循环）：
+  - `0x193EC4698: bl 0x193A625B8` = `WTF::fastMalloc(N*8)`（bmalloc，**不清零**）；
+  - `0x193EC46A4: str w10(N), [x23]`（分配区首 4 字节写计数头）；
+  - `0x193EC46B0: bl 0x19806E210` = GOT 链式重定位桩 → `_bzero(x23+8, N*8)`（**显式清零**元素区；目标 `0x1855EAA30` 在 `.01` 缓存，实现为标准 `dc zva` 大块 + `stnp` 尾部，小尺寸路径为 `str/strb` 循环，两者均正确清零）；
+  - 循环体 `0x193EC46D4..0x193EC4720`：`x1 = [x25]`（源指针）→ `retain(x1)`（`ldadd` 系列）→ **`x0 = [x24, x27, lsl #3]`（读旧槽值）** → `str x1, [x24, x27, lsl #3]`（覆写新指针）→ `cbnz x0, 0x193EC5308`（唯一进入故障块的分枝）；
+  - `0x193EC5308: mov w8, #-2`；**`0x193EC530C: ldadd w8, w8, [x0]`** ← 故障：旧槽值读出 `0x00002B01DB180E18`（垃圾，非指针）；
+  - `0x193EC5310: cmp w8, #2; b.ne 0x193EC4714`（跳过销毁循环下一槽）；`0x193EC5318: bl 0x193A73D20`（`WTF::StringImpl::destroy`，仅引用计数归零路径执行）。
+- 结论：该指针数组刚由 `fastMalloc` 分配并**显式 `_bzero` 清零**，替换循环读旧槽时却得到垃圾值 `0x00002B01DB180E18`。这不是 JSC 的 C++ 逻辑 bug（同一共享缓存在真机 Mac 上正常），而是 Denali 板上用户态内存状态异常，可能源：（a）`fastMalloc` 返回的 bmalloc 页在分配时未真正清零（bmalloc 惰性分配语义）且 `_bzero` 的 `dc zva` 大块路径在本硬件上未生效；（b）bmalloc 页映射/缓存一致性异常；（c）分配器头部/尺寸不匹配（`x24 = x23+8` 偏移错位）。
+- **JSC 为何在 PID 1 中运行**：launchd 直接依赖 11 个系统库，静态依赖闭包仅 60 个库，**无任何库链接 `JavaScriptCore`**；`JSC::DFG::Plan::finalize` 及全部 DFG 入口（`tryFinalizeJITData`、`JITData::tryInitialize`、`JITFinalizer::finalize`）在全部 12 个子缓存中**无静态调用者**（0 个 `bl`/`b`），且均不在导出 trie。JSC 经**运行时共享区/dlopen** 路径进入 PID 1（launchd 导入 `_dlopen`），具体触发源（哪个 bootstrap 组件拉入 JSC）是下一步待查项。
+- 轨迹与 Z27 对比：Z30 `CALLS=0x164`（356，Z27 为 355）、`SVC=0x1A3`（419，Z27 为 418）、`OTHER EC=0x24000379`（`last_ec=0x24`、`other_count=0x379`）、`MIB=0x000100A8`、`QUERIES=16`、`PID1 BSD=0x004A0000`（`mprotect(74)` err 0，与 Z27 完全一致）、`LAST ERR=0x02170005`、`REGION=0x01260000`；Z30 `I BLOCK=0xE`（Z27 为 0xF，少一次只读块操作）。Z30 第 1 行 panic 位置 `0x052F1BA4`（`_proc_prepareexit.cold.2`）不同于 Z27 的 `0x052F2500`（`_exit_with_reason` 冷路径家族），为同一 PID-1 退出 panic 在 Z30 内核构建中的不同内联冷路径。
+- 内盘安全：三星 NVMe 全程只读（`SSD/WHOLE/BSD/ACCESS` 均 0，`I BLOCK 0xE`），恢复界面/磁盘工具/安装器**仍未到达**。
+
+### 下一步（Z31 候选）
+
+1. **用户态内存状态采集**：在 PID 1 的 `JSC::DFG::Plan::finalize()` 故障点前加遥测行，打印 `x23`（`fastMalloc` 返回的分配基址）周围 16 字节、`_bzero` 完成后同函数内的槽值读回（逐槽比对是否真为 0），以及 bmalloc zone/页状态，以区分「分配时未清零」vs「`_bzero` 存储路径失效」。
+2. **JSC 加载触发源**：在 PID 1 记录 dyld 共享区映射事件与 `dlopen` 调用，定位是哪个 bootstrap 组件拉入 `JavaScriptCore`（候选：`libswiftPrespecialized`、某 PrivateFramework 的 lazy load、或 launchd 的 `com.apple.launchd` 服务 plist 触发的 `dlopen`）。
+3. 保持 T0SZ=25 预钉、Z26 Bastion、Z25 栈自愈、Z24 kobject 回收、Z22 39 位用户 pmap、信任缓存与三星内盘只读策略不变。
+
+---
+
+## 已写入 U 盘、待 Surface 实测 · Z30 · 从根因修复 T0SZ 切换导致的已签名 NULL 数据指针 PAC 失效，并附硬件自证面板
+
+
 ## 已写入 U 盘、待 Surface 实测 · Z30 · 从根因修复 T0SZ 切换导致的已签名 NULL 数据指针 PAC 失效，并附硬件自证面板
 
 ### Z28 实机结论（[证据](evidence/denali-26c91-z28-live.json)，IMG_0352）
